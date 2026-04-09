@@ -43,7 +43,7 @@ const ContactFooter = () => {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Farina Gelsenkirchen Standort"
+                title="Restaurant Farina Standort"
               />
             </motion.div>
 
@@ -58,7 +58,7 @@ const ContactFooter = () => {
                 <div className="flex items-start gap-3">
                   <MapPin className="text-accent mt-1 shrink-0" size={18} />
                   <div>
-                    <p className="font-medium text-foreground">Farina Gelsenkirchen</p>
+                    <p className="font-medium text-foreground">Restaurant Farina</p>
                     <p className="text-muted-foreground text-sm">Crangerstr.188, 45891 Gelsenkirchen</p>
                   </div>
                 </div>
@@ -103,7 +103,7 @@ const ContactFooter = () => {
       <footer className="bg-warm-dark text-warm-cream/60 py-8">
         <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
           <p className="font-serif text-orange-500 text-lg font-bold">Farina</p>
-          <p>© {new Date().getFullYear()} Farina Gelsenkirchen. Alle Rechte vorbehalten.</p>
+          <p>© {new Date().getFullYear()} Restaurant Farina. Alle Rechte vorbehalten.</p>
           <div className="flex gap-4">
             <Link to="/impressum" className="hover:text-warm-cream transition-colors">Impressum</Link>
             <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">Datenschutz</Link>
