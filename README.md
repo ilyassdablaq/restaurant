@@ -99,4 +99,4 @@ Wenn auf Netlify/Vercel deployed wird, muessen die `VITE_...` Variablen auch dor
 
 ## Lizenz
 
-Dieses Projekt dient als Kundenwebsite fuer Farina Gelsenkirchen.
+Dieses Projekt darf nicht benutzt werden ohne Genehmigung vom Author
