@@ -1,15 +1,63 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
+import { supabase } from "@/integrations/client";
 
 const ReservationSection = () => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [guests, setGuests] = useState("2");
+  const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    // Keep payload schema simple to match a broad range of table setups.
+    const payload = {
+      name,
+      email,
+      date,
+      time,
+      guests,
+      notes: notes || null,
+    };
+
+    let { error } = await (supabase as any).from("Reservierung").insert([payload]);
+
+    // Fallback for lowercase table names in Postgres/Supabase.
+    if (error?.message?.toLowerCase().includes("does not exist")) {
+      const retry = await (supabase as any).from("reservierung").insert([payload]);
+      error = retry.error;
+    }
+
+    setIsSubmitting(false);
+
+    if (error) {
+      const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
+      setSubmitError(
+        `Reservierung konnte nicht gespeichert werden: ${details || "Unbekannter Fehler"}`,
+      );
+      console.error("Supabase insert error:", error);
+      return;
+    }
+
     setSubmitted(true);
+    setName("");
+    setEmail("");
+    setDate("");
+    setTime("");
+    setGuests("2");
+    setNotes("");
     setTimeout(() => setSubmitted(false), 3000);
   };
 
@@ -42,6 +90,8 @@ const ReservationSection = () => {
               type="text"
               required
               placeholder="Ihr Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
             />
           </div>
@@ -51,6 +101,8 @@ const ReservationSection = () => {
               type="email"
               required
               placeholder="ihre@email.de"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
             />
           </div>
@@ -59,6 +111,8 @@ const ReservationSection = () => {
             <input
               type="date"
               required
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
             />
           </div>
@@ -67,6 +121,8 @@ const ReservationSection = () => {
             <div className="relative">
               <select
                 required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
                 <option className="bg-warm-dark text-warm-cream" value="">Bitte wählen</option>
@@ -82,6 +138,8 @@ const ReservationSection = () => {
             <div className="relative">
               <select
                 required
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -97,16 +155,23 @@ const ReservationSection = () => {
             <input
               type="text"
               placeholder="z.B. Terrasse, Kinderstuhl..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
             />
           </div>
           <div className="md:col-span-2">
+            {submitError && (
+              <p className="mb-3 rounded-sm border border-red-300/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                {submitError}
+              </p>
+            )}
             <button
               type="submit"
-              disabled={submitted}
+              disabled={submitted || isSubmitting}
               className="w-full py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              {submitted ? "Anfrage gesendet ✓" : <><Send size={16} /> Reservierung anfragen</>}
+              {isSubmitting ? "Wird gesendet..." : submitted ? "Anfrage gesendet ✓" : <><Send size={16} /> Reservierung anfragen</>}
             </button>
           </div>
         </motion.form>
