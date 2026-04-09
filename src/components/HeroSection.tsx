@@ -10,7 +10,7 @@ const HeroSection = () => {
     <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
       {/* Parallax bg */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-fixed"
+        className="absolute inset-0 bg-cover bg-no-repeat bg-scroll bg-[center_25%] md:bg-center md:bg-fixed"
         style={{ backgroundImage: `url(${heroImg})` }}
       />
       <div className="image-overlay" />

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 const hours = [
   { day: "Montag", time: "12:00 - 23:00" },
-  { day: "Dienstag", time: "Ruhetag (ausser feiertags & vor feiertagen)" },
+  { day: "Dienstag", time: " Ruhetag (außer feiertags & vor Feiertagen)" },
   { day: "Mittwoch - Sonntag", time: "12:00 - 23:00" },
 ];
 
