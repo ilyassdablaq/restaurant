@@ -1,6 +1,6 @@
 # Farina Gelsenkirchen
 
-Moderne Restaurant-Website fuer Farina in Gelsenkirchen, gebaut mit React, Vite, TypeScript und Tailwind CSS.
+Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
 
 ## Live Demo
 
