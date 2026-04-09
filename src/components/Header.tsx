@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const navLinks = [
   { label: "Über uns", href: "#about" },
@@ -13,6 +14,8 @@ const navLinks = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -20,9 +23,25 @@ const Header = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href);
+    if (!element) return;
+
+    // Keep section titles visible below the fixed header.
+    const y = element.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  };
+
   const handleClick = (href: string) => {
     setMobileOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+
+    if (location.pathname !== "/") {
+      navigate("/");
+      setTimeout(() => scrollToSection(href), 120);
+      return;
+    }
+
+    scrollToSection(href);
   };
 
   return (
@@ -32,7 +51,19 @@ const Header = () => {
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 flex items-center justify-between">
-        <a href="#" className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500">
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+            if (location.pathname !== "/") {
+              navigate("/");
+              return;
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500"
+        >
           Farina
         </a>
 
@@ -41,6 +72,7 @@ const Header = () => {
           {navLinks.map((l) => (
             <button
               key={l.href}
+              type="button"
               onClick={() => handleClick(l.href)}
               className="text-sm font-medium tracking-wide text-foreground/80 hover:text-accent transition-colors duration-300 uppercase"
             >
@@ -48,6 +80,7 @@ const Header = () => {
             </button>
           ))}
           <button
+            type="button"
             onClick={() => handleClick("#reservation")}
             className="px-5 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm hover:bg-accent/90 transition-colors"
           >
@@ -57,8 +90,10 @@ const Header = () => {
 
         {/* Mobile toggle */}
         <button
+          type="button"
           className="md:hidden text-foreground"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
           aria-label="Toggle menu"
         >
           {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -78,6 +113,7 @@ const Header = () => {
               {navLinks.map((l) => (
                 <button
                   key={l.href}
+                  type="button"
                   onClick={() => handleClick(l.href)}
                   className="text-sm font-medium tracking-wide text-foreground/80 hover:text-accent transition-colors uppercase"
                 >
@@ -85,6 +121,7 @@ const Header = () => {
                 </button>
               ))}
               <button
+                type="button"
                 onClick={() => handleClick("#reservation")}
                 className="mt-2 px-6 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm"
               >
