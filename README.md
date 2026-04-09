@@ -1,10 +1,7 @@
-# Farina Gelsenkirchen
+# Restaurant
 
 Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
 
-## Live Demo
-
-- Website: https://farina-gelsenkirchen.netlify.app/
 
 ## Features
 
@@ -23,47 +20,7 @@ Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript u
 - Framer Motion
 - Supabase (PostgreSQL + API)
 
-## Lokales Setup
-
-### 1) Projekt klonen
-
-```bash
-git clone https://github.com/ilyassdablaq/restaurant.git
-cd restaurant
-```
-
-### 2) Abhaengigkeiten installieren
-
-```bash
-npm install
-```
-
-### 3) Umgebungsvariablen anlegen
-
-Eine `.env` Datei im Projektroot erstellen:
-
-```dotenv
-VITE_SUPABASE_PROJECT_ID="vwbuexsshqvreakmcebj"
-VITE_SUPABASE_PUBLISHABLE_KEY="DEIN_PUBLISHABLE_KEY"
-VITE_SUPABASE_URL="https://vwbuexsshqvreakmcebj.supabase.co"
-```
-
-### 4) Development Server starten
-
-```bash
-npm run dev
-```
-
-## Verfuegbare Scripts
-
-- `npm run dev` - Startet Vite im Dev-Modus
-- `npm run build` - Erstellt Production-Build
-- `npm run preview` - Preview des Production-Builds
-- `npm run lint` - ESLint ausfuehren
-- `npm run test` - Tests einmalig ausfuehren
-- `npm run test:watch` - Tests im Watch-Modus
-
-## Supabase Setup fuer Reservierungen
+ ## Supabase Setup fuer Reservierungen
 
 Beispiel fuer die Tabelle `Reservierung`:
 
@@ -81,17 +38,6 @@ create table public."Reservierung" (
 );
 ```
 
-RLS aktivieren und Insert fuer `anon` erlauben:
-
-```sql
-alter table public."Reservierung" enable row level security;
-
-create policy "allow_anon_insert_reservierung"
-on public."Reservierung"
-for insert
-to anon
-with check (true);
-```
 
 ## Deployment Hinweis
 
