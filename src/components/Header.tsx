@@ -7,6 +7,7 @@ const navLinks = [
   { label: "Über uns", href: "#about" },
   { label: "Speisekarte", href: "#menu" },
   { label: "Galerie", href: "#gallery" },
+  { label: "Karriere", href: "#karriere" },
   { label: "Reservierung", href: "#reservation" },
   { label: "Kontakt", href: "#contact" },
 ];
