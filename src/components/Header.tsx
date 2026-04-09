@@ -14,6 +14,7 @@ const navLinks = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -22,6 +23,19 @@ const Header = () => {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const closeMenu = () => setMobileOpen(false);
+    window.addEventListener("scroll", closeMenu, { passive: true });
+    window.addEventListener("touchmove", closeMenu, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", closeMenu);
+      window.removeEventListener("touchmove", closeMenu);
+    };
+  }, [mobileOpen]);
 
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
@@ -33,16 +47,29 @@ const Header = () => {
   };
 
   const handleClick = (href: string) => {
-    setMobileOpen(false);
+    setPendingHref(href);
 
     if (location.pathname !== "/") {
       navigate("/");
-      setTimeout(() => scrollToSection(href), 120);
+      setMobileOpen(false);
       return;
     }
 
-    scrollToSection(href);
+    setMobileOpen(false);
   };
+
+  useEffect(() => {
+    if (!pendingHref) return;
+    if (location.pathname !== "/") return;
+    if (mobileOpen) return;
+
+    const timer = window.setTimeout(() => {
+      scrollToSection(pendingHref);
+      setPendingHref(null);
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [pendingHref, location.pathname, mobileOpen]);
 
   return (
     <header
