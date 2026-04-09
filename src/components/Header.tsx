@@ -14,7 +14,6 @@ const navLinks = [
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -46,30 +45,20 @@ const Header = () => {
     window.scrollTo({ top: y, behavior: "smooth" });
   };
 
-  const handleClick = (href: string) => {
-    setPendingHref(href);
-
-    if (location.pathname !== "/") {
-      navigate("/");
-      setMobileOpen(false);
-      return;
-    }
-
-    setMobileOpen(false);
-  };
-
   useEffect(() => {
-    if (!pendingHref) return;
-    if (location.pathname !== "/") return;
-    if (mobileOpen) return;
+    if (location.pathname !== "/" || !location.hash) return;
 
     const timer = window.setTimeout(() => {
-      scrollToSection(pendingHref);
-      setPendingHref(null);
-    }, 180);
+      scrollToSection(location.hash);
+    }, 140);
 
     return () => window.clearTimeout(timer);
-  }, [pendingHref, location.pathname, mobileOpen]);
+  }, [location.pathname, location.hash]);
+
+  const handleClick = (href: string) => {
+    setMobileOpen(false);
+    navigate(`/${href}`);
+  };
 
   return (
     <header

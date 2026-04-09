@@ -79,7 +79,7 @@ const ContactFooter = () => {
                 <div className="space-y-2">
                   {hours.map((h) => (
                     <div key={h.day} className="flex justify-between text-sm border-b border-border/30 pb-2">
-                      <span className={h.day === "Dienstag" ? "text-terracotta font-medium" : "text-foreground font-medium"}>{h.day}</span>
+                      <span className="text-foreground font-medium">{h.day}</span>
                       <span className={h.time.startsWith("Ruhetag") ? "text-terracotta" : "text-muted-foreground"}>{h.time}</span>
                     </div>
                   ))}
