@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
-import { supabase } from "@/integrations/client";
+import { hasSupabaseConfig, supabase } from "@/integrations/client";
 
 const ReservationSection = () => {
   const ref = useRef(null);
@@ -19,11 +19,16 @@ const ReservationSection = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!hasSupabaseConfig || !supabase) {
+      setSubmitError("Supabase ist nicht konfiguriert. Bitte Deployment-Umgebungsvariablen pruefen.");
+      return;
+    }
+
     // Debug environment setup
     console.log("=== SUPABASE CONNECTION DEBUG ===");
     console.log("VITE_SUPABASE_URL:", import.meta.env.VITE_SUPABASE_URL);
     console.log("VITE_SUPABASE_PUBLISHABLE_KEY exists:", !!import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
-    console.log("Supabase client URL:", (supabase as any)._url);
+    console.log("Supabase client URL:", (supabase as any)?.supabaseUrl ?? "n/a");
     console.log("====================================");
 
 
