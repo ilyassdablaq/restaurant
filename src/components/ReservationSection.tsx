@@ -19,6 +19,14 @@ const ReservationSection = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Debug environment setup
+    console.log("=== SUPABASE CONNECTION DEBUG ===");
+    console.log("VITE_SUPABASE_URL:", import.meta.env.VITE_SUPABASE_URL);
+    console.log("VITE_SUPABASE_PUBLISHABLE_KEY exists:", !!import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+    console.log("Supabase client URL:", (supabase as any)._url);
+    console.log("====================================");
+
+
     setSubmitError(null);
     setIsSubmitting(true);
 
@@ -32,12 +40,21 @@ const ReservationSection = () => {
       notes: notes || null,
     };
 
-    let { error } = await (supabase as any).from("Reservierung").insert([payload]);
+    console.log("Supabase URL:", import.meta.env.VITE_SUPABASE_URL);
+    console.log("Payload:", payload);
+
+    let result = await (supabase as any).from("Reservierung").insert([payload]);
+    let { error, data } = result;
+
+    console.log("Supabase response:", { error, data });
 
     // Fallback for lowercase table names in Postgres/Supabase.
     if (error?.message?.toLowerCase().includes("does not exist")) {
+      console.log("Trying lowercase table name...");
       const retry = await (supabase as any).from("reservierung").insert([payload]);
       error = retry.error;
+      data = retry.data;
+      console.log("Supabase retry response:", { error, data });
     }
 
     setIsSubmitting(false);
