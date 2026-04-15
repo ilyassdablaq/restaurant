@@ -46,6 +46,7 @@ Eine `.env` Datei im Projektroot erstellen:
 VITE_SUPABASE_PROJECT_ID="vwbuexsshqvreakmcebj"
 VITE_SUPABASE_PUBLISHABLE_KEY="DEIN_PUBLISHABLE_KEY"
 VITE_SUPABASE_URL="https://vwbuexsshqvreakmcebj.supabase.co"
+VITE_ADMIN_DASHBOARD_PASSWORD="DEIN_ADMIN_PASSWORT"
 ```
 
 ### 4) Development Server starten
@@ -91,7 +92,21 @@ on public."Reservierung"
 for insert
 to anon
 with check (true);
+
+create policy "allow_anon_select_reservierung"
+on public."Reservierung"
+for select
+to anon
+using (true);
 ```
+
+## Admin Dashboard (ohne Supabase Login)
+
+- Route: `/admin`
+- Login erfolgt mit `VITE_ADMIN_DASHBOARD_PASSWORD`
+- Zeigt Anzahl der Reservierungen, Anzahl der Personen und eine Tabelle aller Eintraege
+
+Hinweis: Dieses Passwort liegt als Vite-Variable im Frontend-Bundle und ist deshalb kein vollwertiger Sicherheitsmechanismus. Fuer echte Sicherheit sollte ein eigenes Backend mit Server-Auth genutzt werden.
 
 ## Deployment Hinweis
 
