@@ -1,7 +1,6 @@
 # Restaurant
 
-Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
-
+Moderne Restaurant-Website fuer Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
 
 ## Features
 
@@ -9,6 +8,7 @@ Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript u
 - Bereiche: Hero, Ueber uns, Speisekarte, Galerie, Karriere, Reservierung, Kontakt
 - Statische Karriere-Sektion mit mailto-Bewerbungen
 - Reservierungsformular mit Supabase-Anbindung
+- Admin Dashboard fuer Reservierungen ohne Supabase-Login
 - Klare UI fuer Erfolg/Fehler beim Senden von Reservierungen
 
 ## Tech Stack
@@ -20,7 +20,48 @@ Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript u
 - Framer Motion
 - Supabase (PostgreSQL + API)
 
- ## Supabase Setup fuer Reservierungen
+## Lokales Setup
+
+### 1) Projekt klonen
+
+```bash
+git clone https://github.com/ilyassdablaq/restaurant.git
+cd restaurant
+```
+
+### 2) Abhaengigkeiten installieren
+
+```bash
+npm install
+```
+
+### 3) Umgebungsvariablen anlegen
+
+Eine `.env` Datei im Projektroot erstellen:
+
+```dotenv
+VITE_SUPABASE_PROJECT_ID="vwbuexsshqvreakmcebj"
+VITE_SUPABASE_PUBLISHABLE_KEY="DEIN_PUBLISHABLE_KEY"
+VITE_SUPABASE_URL="https://vwbuexsshqvreakmcebj.supabase.co"
+VITE_ADMIN_DASHBOARD_PASSWORD="DEIN_ADMIN_PASSWORT"
+```
+
+### 4) Development Server starten
+
+```bash
+npm run dev
+```
+
+## Verfuegbare Scripts
+
+- `npm run dev` - Startet Vite im Dev-Modus
+- `npm run build` - Erstellt Production-Build
+- `npm run preview` - Preview des Production-Builds
+- `npm run lint` - ESLint ausfuehren
+- `npm run test` - Tests einmalig ausfuehren
+- `npm run test:watch` - Tests im Watch-Modus
+
+## Supabase Setup fuer Reservierungen
 
 Beispiel fuer die Tabelle `Reservierung`:
 
@@ -38,10 +79,35 @@ create table public."Reservierung" (
 );
 ```
 
+RLS aktivieren und Insert fuer `anon` erlauben:
+
+```sql
+alter table public."Reservierung" enable row level security;
+
+create policy "allow_anon_insert_reservierung"
+on public."Reservierung"
+for insert
+to anon
+with check (true);
+
+create policy "allow_anon_select_reservierung"
+on public."Reservierung"
+for select
+to anon
+using (true);
+```
+
+## Admin Dashboard (ohne Supabase Login)
+
+- Route: `/admin`
+- Login erfolgt mit `VITE_ADMIN_DASHBOARD_PASSWORD`
+- Zeigt Anzahl der Reservierungen, Anzahl der Personen und eine Tabelle aller Eintraege
 
 ## Deployment Hinweis
 
-Wenn auf Netlify/Vercel deployed wird, muessen die `VITE_...` Variablen auch dort als Environment Variables gesetzt sein. Sonst kann das Reservierungsformular nicht mit Supabase verbinden.
+Wenn auf Vercel deployed wird, muessen die `VITE_...` Variablen auch dort als Environment Variables gesetzt sein. Sonst kann das Reservierungsformular nicht mit Supabase verbinden.
+
+Hinweis: Dieses Passwort liegt als Vite-Variable im Frontend-Bundle und ist deshalb kein vollwertiger Sicherheitsmechanismus. Fuer echte Sicherheit sollte ein eigenes Backend mit Server-Auth genutzt werden.
 
 ## Lizenz
 
