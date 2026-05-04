@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import heroImg from "@/assets/restau-farina.jpg";
+import heroImg from "@/assets/restaurant.jpg";
 import { restaurantConfig } from "@/config/restaurant";
 
 const { name, tagline } = restaurantConfig;

@@ -1,17 +1,15 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import heroImg from "@/assets/restau-farina.jpg";
+import restaurantImg from "@/assets/restaurant.jpg";
 import pastaImg from "@/assets/pasta-fresh.jpg";
 import pizzaImg from "@/assets/pizza-oven.jpg";
 import tiramisuImg from "@/assets/tiramisu.jpg";
-import terraceImg from "@/assets/restau.jpg";
 
 const images = [
-  { src: heroImg, alt: "Restaurant Innenraum" },
-  { src: pizzaImg, alt: "Steinofen Pizza" },
-  { src: pastaImg, alt: "Frische Pasta" },
-  { src: terraceImg, alt: "Restaurantbereich" },
-  { src: tiramisuImg, alt: "Tiramisu" },
+  { src: restaurantImg, alt: "Restaurant" },
+  { src: pizzaImg,      alt: "Steinofen Pizza" },
+  { src: pastaImg,      alt: "Frische Pasta" },
+  { src: tiramisuImg,   alt: "Tiramisu" },
 ];
 
 const GallerySection = () => {
