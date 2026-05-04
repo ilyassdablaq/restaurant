@@ -23,6 +23,7 @@ export type RestaurantSettings = {
   legalCity: string;
   legalPhone: string;
   legalEmail: string;
+  careerVisible: string; // "true" | "false"
 };
 
 const DEFAULT: RestaurantSettings = {
@@ -46,6 +47,7 @@ const DEFAULT: RestaurantSettings = {
   legalCity:         restaurantConfig.legal.city,
   legalPhone:        restaurantConfig.legal.phone,
   legalEmail:        restaurantConfig.legal.email,
+  careerVisible:     "true",
 };
 
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
@@ -71,6 +73,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     legalCity:         map["legalCity"]         ?? DEFAULT.legalCity,
     legalPhone:        map["legalPhone"]        ?? DEFAULT.legalPhone,
     legalEmail:        map["legalEmail"]        ?? DEFAULT.legalEmail,
+    careerVisible:     map["careerVisible"]     ?? DEFAULT.careerVisible,
   };
 }
 

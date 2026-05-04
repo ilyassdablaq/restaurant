@@ -4,6 +4,7 @@ import { restaurantConfig } from "@/config/restaurant";
 import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown, Save } from "lucide-react";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { loadJobs, saveJob, deleteJob, type CareerJob, type CareerJobDraft } from "@/hooks/useCareerJobs";
 
 // ─── Reservierungen ───────────────────────────────────────────────────────────
 
@@ -643,7 +644,261 @@ function SettingsTab() {
   );
 }
 
+// ─── Karriere Tab ────────────────────────────────────────────────────────────
+
+const emptyJob = (): CareerJobDraft => ({
+  title: "", description: "", area: "", hours: "", active: true, sort_order: 0,
+});
+
+function JobForm({
+  initial, onSave, onCancel, isSaving,
+}: {
+  initial: CareerJobDraft;
+  onSave: (d: CareerJobDraft) => void;
+  onCancel: () => void;
+  isSaving: boolean;
+}) {
+  const [form, setForm] = useState<CareerJobDraft>(initial);
+  const set = (k: keyof CareerJobDraft, v: unknown) => setForm((p) => ({ ...p, [k]: v }));
+
+  return (
+    <div className="grid gap-3 rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Stellenbezeichnung *</label>
+        <input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="z.B. Koch / Köchin (m/w/d)"
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschreibung *</label>
+        <textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)}
+          placeholder="Aufgaben, Anforderungen..."
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
+      </div>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Arbeitsbereich *</label>
+        <input value={form.area} onChange={(e) => set("area", e.target.value)} placeholder="z.B. Küche, Service"
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+      </div>
+      <div>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Arbeitszeit *</label>
+        <input value={form.hours} onChange={(e) => set("hours", e.target.value)} placeholder="z.B. Vollzeit, Teilzeit"
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+      </div>
+      <div className="sm:col-span-2 flex items-center justify-between">
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} className="accent-accent" />
+          Stelle sichtbar auf der Website
+        </label>
+        <div className="flex gap-2">
+          <button type="button" onClick={onCancel}
+            className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5">
+            <X size={14} /> Abbrechen
+          </button>
+          <button type="button" disabled={isSaving || !form.title || !form.area || !form.hours}
+            onClick={() => onSave(form)}
+            className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50">
+            <Check size={14} /> {isSaving ? "Speichern…" : "Speichern"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CareerTab() {
+  const [jobs, setJobs] = useState<CareerJob[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [editingId, setEditingId] = useState<number | "new" | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sqlMissing, setSqlMissing] = useState(false);
+
+  // careerVisible toggle — lives in restaurant_settings
+  const [careerVisible, setCareerVisible] = useState(true);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    const data = await loadJobs();
+    setJobs(data);
+    setIsLoading(false);
+  }, []);
+
+  // Load career visibility from settings
+  useEffect(() => {
+    if (!hasSupabaseConfig || !supabase) { setIsLoading(false); return; }
+    void load();
+    (supabase as any)
+      .from("restaurant_settings")
+      .select("value")
+      .eq("key", "careerVisible")
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data) setCareerVisible(data.value !== "false");
+      });
+  }, [load]);
+
+  const toggleVisibility = async (visible: boolean) => {
+    if (!hasSupabaseConfig || !supabase) return;
+    setIsTogglingVisibility(true);
+    await (supabase as any)
+      .from("restaurant_settings")
+      .upsert([{ key: "careerVisible", value: String(visible) }], { onConflict: "key" });
+    setCareerVisible(visible);
+    setIsTogglingVisibility(false);
+  };
+
+  const handleSave = async (draft: CareerJobDraft, id?: number) => {
+    setIsSaving(true);
+    setError(null);
+    const err = await saveJob(draft, id);
+    setIsSaving(false);
+    if (err) {
+      if (err.includes("does not exist") || err.includes("relation")) {
+        setSqlMissing(true);
+        setError("Tabelle fehlt. SQL-Setup ausführen (siehe unten).");
+      } else {
+        setError(`Fehler: ${err}`);
+      }
+      return;
+    }
+    setEditingId(null);
+    void load();
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("Stelle wirklich löschen?")) return;
+    await deleteJob(id);
+    void load();
+  };
+
+  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">Lade Stellen…</p>;
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+          {sqlMissing && (
+            <details className="mt-3">
+              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_CAREER_SETUP}</pre>
+            </details>
+          )}
+        </div>
+      )}
+
+      {/* Sichtbarkeit */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">Karriere-Sektion</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">
+              Blendet den gesamten Karriere-Bereich auf der Website ein oder aus.
+            </p>
+          </div>
+          <button
+            onClick={() => void toggleVisibility(!careerVisible)}
+            disabled={isTogglingVisibility}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+              careerVisible ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              careerVisible ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">
+          Status: <span className={careerVisible ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {careerVisible ? "Sichtbar" : "Ausgeblendet"}
+          </span>
+        </p>
+      </section>
+
+      {/* Stellen */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="font-serif text-xl font-semibold">Offene Stellen</h3>
+          <button
+            onClick={() => setEditingId("new")}
+            className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90"
+          >
+            <Plus size={14} /> Neue Stelle
+          </button>
+        </div>
+
+        {editingId === "new" && (
+          <div className="mb-4">
+            <JobForm
+              initial={emptyJob()}
+              onSave={(d) => void handleSave(d)}
+              onCancel={() => setEditingId(null)}
+              isSaving={isSaving}
+            />
+          </div>
+        )}
+
+        {jobs.length === 0 && editingId !== "new" ? (
+          <p className="py-6 text-center text-sm text-warm-dark/40">Keine Stellen vorhanden.</p>
+        ) : (
+          <div className="divide-y divide-warm-dark/10">
+            {jobs.map((job) => (
+              <div key={job.id}>
+                {editingId === job.id ? (
+                  <div className="py-3">
+                    <JobForm
+                      initial={{ title: job.title, description: job.description, area: job.area, hours: job.hours, active: job.active, sort_order: job.sort_order }}
+                      onSave={(d) => void handleSave(d, job.id)}
+                      onCancel={() => setEditingId(null)}
+                      isSaving={isSaving}
+                    />
+                  </div>
+                ) : (
+                  <div className={`flex items-start gap-3 py-3 ${!job.active ? "opacity-40" : ""}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium">{job.title}</p>
+                      <p className="text-xs text-warm-dark/50 mt-0.5">
+                        {job.area} · {job.hours}
+                        {!job.active && " · ausgeblendet"}
+                      </p>
+                      <p className="truncate text-sm text-warm-dark/55 mt-1">{job.description}</p>
+                    </div>
+                    <button onClick={() => setEditingId(job.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
+                    <button onClick={() => void handleDelete(job.id)} className="p-1.5 text-red-400 hover:text-red-600"><Trash2 size={15} /></button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
 // ─── SQL Setup-Anleitung ──────────────────────────────────────────────────────
+
+const SQL_CAREER_SETUP = `-- Karriere-Tabelle in Supabase erstellen:
+
+create table public.career_jobs (
+  id bigint generated by default as identity primary key,
+  title text not null,
+  description text not null,
+  area text not null,
+  hours text not null,
+  active boolean not null default true,
+  sort_order integer not null default 0
+);
+
+alter table public.career_jobs enable row level security;
+
+create policy "public_read_jobs"
+  on public.career_jobs for select to anon using (true);
+
+create policy "anon_write_jobs"
+  on public.career_jobs for all to anon using (true) with check (true);`;
+
 
 const SQL_SETTINGS_SETUP = `-- Restaurant-Einstellungen Tabelle
 create table public.restaurant_settings (
@@ -703,7 +958,7 @@ insert into public.menu_categories (id, label, sort_order) values
 
 // ─── Haupt-Dashboard ──────────────────────────────────────────────────────────
 
-type Tab = "reservierungen" | "speisekarte" | "einstellungen";
+type Tab = "reservierungen" | "speisekarte" | "karriere" | "einstellungen";
 
 const AdminDashboard = () => {
   const [inputPassword, setInputPassword] = useState("");
@@ -825,7 +1080,7 @@ const AdminDashboard = () => {
           <>
             {/* Tabs */}
             <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
-              {(["reservierungen", "speisekarte", "einstellungen"] as Tab[]).map((tab) => (
+              {(["reservierungen", "speisekarte", "karriere", "einstellungen"] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -835,7 +1090,7 @@ const AdminDashboard = () => {
                       : "text-warm-dark/50 hover:text-warm-dark"
                   }`}
                 >
-                  {tab === "reservierungen" ? "Reservierungen" : tab === "speisekarte" ? "Speisekarte" : "Einstellungen"}
+                  {{ reservierungen: "Reservierungen", speisekarte: "Speisekarte", karriere: "Karriere", einstellungen: "Einstellungen" }[tab]}
                 </button>
               ))}
             </div>
@@ -913,6 +1168,9 @@ const AdminDashboard = () => {
 
             {/* Speisekarte Tab */}
             {activeTab === "speisekarte" && <MenuTab />}
+
+            {/* Karriere Tab */}
+            {activeTab === "karriere" && <CareerTab />}
 
             {/* Einstellungen Tab */}
             {activeTab === "einstellungen" && <SettingsTab />}
