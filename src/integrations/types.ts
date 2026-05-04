@@ -153,3 +153,22 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+// Menü-Datenbanktypen
+export type MenuItemRow = {
+  id: number;
+  created_at: string;
+  category_id: string;
+  name: string;
+  description: string;
+  price: string;
+  tags: string[] | null;
+  sort_order: number;
+  active: boolean;
+};
+
+export type MenuCategoryRow = {
+  id: string;
+  label: string;
+  sort_order: number;
+};

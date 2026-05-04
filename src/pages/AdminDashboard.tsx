@@ -1,5 +1,9 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState, useEffect, useCallback } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown } from "lucide-react";
+import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
+
+// ─── Reservierungen ───────────────────────────────────────────────────────────
 
 type ReservationRow = {
   id: number | string;
@@ -16,49 +20,497 @@ const formatCreatedAt = (value: string | null) => {
   if (!value) return "-";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("de-DE", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" }).format(date);
 };
 
 const normalizeGuests = (value: number | string | null) => {
   if (value === null || value === undefined || value === "") return 0;
   const parsed = Number(value);
-  if (Number.isNaN(parsed)) return 0;
-  return parsed;
+  return Number.isNaN(parsed) ? 0 : parsed;
 };
 
-const sortByDateAndTime = (rows: ReservationRow[]) => {
-  return [...rows].sort((a, b) => {
+const sortByDateAndTime = (rows: ReservationRow[]) =>
+  [...rows].sort((a, b) => {
     const dateA = `${a.date ?? ""}T${a.time ?? "00:00"}`;
     const dateB = `${b.date ?? ""}T${b.time ?? "00:00"}`;
     return new Date(dateA).getTime() - new Date(dateB).getTime();
   });
-};
+
+// ─── Menü-Verwaltung ─────────────────────────────────────────────────────────
+
+type MenuTag = "v" | "vg" | "spicy";
+
+const TAG_LABELS: Record<MenuTag, string> = { v: "Vegetarisch", vg: "Vegan", spicy: "Scharf" };
+
+const emptyItem = (): Omit<MenuItemRow, "id" | "created_at"> => ({
+  category_id: "",
+  name: "",
+  description: "",
+  price: "",
+  tags: null,
+  sort_order: 0,
+  active: true,
+});
+
+type ItemFormState = ReturnType<typeof emptyItem>;
+
+function ItemForm({
+  initial,
+  categories,
+  onSave,
+  onCancel,
+  isSaving,
+}: {
+  initial: ItemFormState;
+  categories: MenuCategoryRow[];
+  onSave: (data: ItemFormState) => void;
+  onCancel: () => void;
+  isSaving: boolean;
+}) {
+  const [form, setForm] = useState<ItemFormState>(initial);
+
+  const set = (key: keyof ItemFormState, value: unknown) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  const toggleTag = (tag: MenuTag) => {
+    const curr = (form.tags ?? []) as MenuTag[];
+    set("tags", curr.includes(tag) ? curr.filter((t) => t !== tag) : [...curr, tag]);
+  };
+
+  return (
+    <div className="grid gap-3 rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 sm:grid-cols-2">
+      <div className="sm:col-span-2 grid grid-cols-2 gap-3">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Kategorie *</label>
+          <select
+            required
+            value={form.category_id}
+            onChange={(e) => set("category_id", e.target.value)}
+            className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          >
+            <option value="">– Wählen –</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Name *</label>
+          <input
+            required
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder="z.B. Margherita"
+            className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="sm:col-span-2">
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschreibung *</label>
+        <input
+          required
+          value={form.description}
+          onChange={(e) => set("description", e.target.value)}
+          placeholder="Zutaten / Beschreibung"
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Preis (z.B. 12,90) *</label>
+        <input
+          required
+          value={form.price}
+          onChange={(e) => set("price", e.target.value)}
+          placeholder="12,90"
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Reihenfolge</label>
+        <input
+          type="number"
+          value={form.sort_order}
+          onChange={(e) => set("sort_order", Number(e.target.value))}
+          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+        />
+      </div>
+
+      <div className="sm:col-span-2">
+        <label className="mb-2 block text-xs font-medium text-warm-dark/70">Tags</label>
+        <div className="flex gap-3">
+          {(Object.entries(TAG_LABELS) as [MenuTag, string][]).map(([tag, label]) => {
+            const active = (form.tags ?? []).includes(tag);
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => toggleTag(tag)}
+                className={`rounded-sm border px-3 py-1 text-xs font-medium transition-colors ${
+                  active
+                    ? "border-accent bg-accent text-accent-foreground"
+                    : "border-warm-dark/20 text-warm-dark/60 hover:border-accent"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+          <label className="flex items-center gap-1.5 text-xs text-warm-dark/70 cursor-pointer ml-auto">
+            <input
+              type="checkbox"
+              checked={form.active}
+              onChange={(e) => set("active", e.target.checked)}
+              className="accent-accent"
+            />
+            Sichtbar
+          </label>
+        </div>
+      </div>
+
+      <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5"
+        >
+          <X size={14} /> Abbrechen
+        </button>
+        <button
+          type="button"
+          disabled={isSaving || !form.name || !form.category_id || !form.price}
+          onClick={() => onSave(form)}
+          className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
+        >
+          <Check size={14} /> {isSaving ? "Speichern..." : "Speichern"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Menü Tab ─────────────────────────────────────────────────────────────────
+
+function MenuTab() {
+  const [categories, setCategories] = useState<MenuCategoryRow[]>([]);
+  const [items, setItems] = useState<MenuItemRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<number | "new" | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [filterCat, setFilterCat] = useState<string>("all");
+
+  const [newCatLabel, setNewCatLabel] = useState("");
+  const [isAddingCat, setIsAddingCat] = useState(false);
+  const [isSavingCat, setIsSavingCat] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!hasSupabaseConfig || !supabase) {
+      setError("Supabase nicht konfiguriert.");
+      setIsLoading(false);
+      return;
+    }
+    setIsLoading(true);
+    setError(null);
+
+    const [catRes, itemRes] = await Promise.all([
+      (supabase as any).from("menu_categories").select("*").order("sort_order"),
+      (supabase as any).from("menu_items").select("*").order("sort_order"),
+    ]);
+
+    setIsLoading(false);
+
+    if (catRes.error) {
+      setError(
+        catRes.error.message.includes("does not exist")
+          ? "Tabellen fehlen. Bitte führe das SQL-Setup in Supabase aus (siehe Anleitung unten)."
+          : `Fehler: ${catRes.error.message}`,
+      );
+      return;
+    }
+
+    setCategories(catRes.data ?? []);
+    setItems(itemRes.data ?? []);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const saveItem = async (data: ItemFormState, id?: number) => {
+    if (!supabase) return;
+    setIsSaving(true);
+    const payload = { ...data, tags: data.tags?.length ? data.tags : null };
+
+    const res = id != null
+      ? await (supabase as any).from("menu_items").update(payload).eq("id", id)
+      : await (supabase as any).from("menu_items").insert([payload]);
+
+    setIsSaving(false);
+    if (res.error) { setError(`Speichern fehlgeschlagen: ${res.error.message}`); return; }
+    setEditingId(null);
+    void load();
+  };
+
+  const deleteItem = async (id: number) => {
+    if (!supabase) return;
+    if (!window.confirm("Gericht wirklich löschen?")) return;
+    await (supabase as any).from("menu_items").delete().eq("id", id);
+    void load();
+  };
+
+  const saveCat = async () => {
+    if (!supabase || !newCatLabel.trim()) return;
+    setIsSavingCat(true);
+    const maxOrder = categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
+    const id = newCatLabel.trim().toLowerCase().replace(/\s+/g, "_");
+    await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1 }]);
+    setIsSavingCat(false);
+    setNewCatLabel("");
+    setIsAddingCat(false);
+    void load();
+  };
+
+  const deleteCat = async (id: string) => {
+    if (!supabase) return;
+    if (!window.confirm("Kategorie und alle zugehörigen Gerichte löschen?")) return;
+    await (supabase as any).from("menu_items").delete().eq("category_id", id);
+    await (supabase as any).from("menu_categories").delete().eq("id", id);
+    void load();
+  };
+
+  const moveCat = async (id: string, direction: "up" | "down") => {
+    if (!supabase) return;
+    const idx = categories.findIndex((c) => c.id === id);
+    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= categories.length) return;
+    const a = categories[idx];
+    const b = categories[swapIdx];
+    await Promise.all([
+      (supabase as any).from("menu_categories").update({ sort_order: b.sort_order }).eq("id", a.id),
+      (supabase as any).from("menu_categories").update({ sort_order: a.sort_order }).eq("id", b.id),
+    ]);
+    void load();
+  };
+
+  const visibleItems = filterCat === "all" ? items : items.filter((i) => i.category_id === filterCat);
+  const getCatLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
+
+  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">Lade Speisekarte…</p>;
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 whitespace-pre-wrap">
+          {error}
+          {error.includes("Tabellen fehlen") && (
+            <details className="mt-3">
+              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_SETUP}</pre>
+            </details>
+          )}
+        </div>
+      )}
+
+      {/* Kategorien */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="font-serif text-xl font-semibold">Kategorien</h3>
+          <button
+            onClick={() => setIsAddingCat((v) => !v)}
+            className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream"
+          >
+            <Plus size={14} /> Neue Kategorie
+          </button>
+        </div>
+
+        {isAddingCat && (
+          <div className="mb-3 flex gap-2">
+            <input
+              value={newCatLabel}
+              onChange={(e) => setNewCatLabel(e.target.value)}
+              placeholder="Kategoriename (z.B. Desserts)"
+              className="flex-1 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              onKeyDown={(e) => e.key === "Enter" && void saveCat()}
+            />
+            <button
+              onClick={() => void saveCat()}
+              disabled={isSavingCat || !newCatLabel.trim()}
+              className="rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream disabled:opacity-50"
+            >
+              {isSavingCat ? "…" : "Hinzufügen"}
+            </button>
+            <button onClick={() => setIsAddingCat(false)} className="px-3 py-2 text-warm-dark/50 hover:text-warm-dark">
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
+        {categories.length === 0 ? (
+          <p className="text-sm text-warm-dark/40">Noch keine Kategorien.</p>
+        ) : (
+          <div className="divide-y divide-warm-dark/10">
+            {categories.map((cat, idx) => (
+              <div key={cat.id} className="flex items-center gap-2 py-2">
+                <span className="flex-1 font-medium">{cat.label}</span>
+                <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} Gerichte</span>
+                <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronUp size={14} /></button>
+                <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronDown size={14} /></button>
+                <button onClick={() => void deleteCat(cat.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Gerichte */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-serif text-xl font-semibold">Gerichte</h3>
+          <div className="flex items-center gap-2">
+            <select
+              value={filterCat}
+              onChange={(e) => setFilterCat(e.target.value)}
+              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
+            >
+              <option value="all">Alle Kategorien</option>
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+            <button
+              onClick={() => setEditingId("new")}
+              disabled={categories.length === 0}
+              className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
+            >
+              <Plus size={14} /> Neues Gericht
+            </button>
+          </div>
+        </div>
+
+        {editingId === "new" && (
+          <div className="mb-4">
+            <ItemForm
+              initial={{ ...emptyItem(), category_id: filterCat !== "all" ? filterCat : "" }}
+              categories={categories}
+              onSave={(data) => void saveItem(data)}
+              onCancel={() => setEditingId(null)}
+              isSaving={isSaving}
+            />
+          </div>
+        )}
+
+        {visibleItems.length === 0 && editingId !== "new" ? (
+          <p className="py-6 text-center text-sm text-warm-dark/40">Keine Gerichte vorhanden.</p>
+        ) : (
+          <div className="divide-y divide-warm-dark/10">
+            {visibleItems.map((item) => (
+              <div key={item.id}>
+                {editingId === item.id ? (
+                  <div className="py-3">
+                    <ItemForm
+                      initial={{
+                        category_id: item.category_id,
+                        name: item.name,
+                        description: item.description,
+                        price: item.price,
+                        tags: item.tags as MenuTag[] | null,
+                        sort_order: item.sort_order,
+                        active: item.active,
+                      }}
+                      categories={categories}
+                      onSave={(data) => void saveItem(data, item.id)}
+                      onCancel={() => setEditingId(null)}
+                      isSaving={isSaving}
+                    />
+                  </div>
+                ) : (
+                  <div className={`flex items-start gap-3 py-3 ${!item.active ? "opacity-40" : ""}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium">{item.name}</p>
+                      <p className="truncate text-sm text-warm-dark/55">{item.description}</p>
+                      <p className="text-xs text-warm-dark/40 mt-0.5">{getCatLabel(item.category_id)}{item.tags?.length ? ` · ${item.tags.join(", ")}` : ""}{!item.active ? " · ausgeblendet" : ""}</p>
+                    </div>
+                    <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} €</span>
+                    <button onClick={() => setEditingId(item.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
+                    <button onClick={() => void deleteItem(item.id)} className="p-1.5 text-red-400 hover:text-red-600"><Trash2 size={15} /></button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ─── SQL Setup-Anleitung ──────────────────────────────────────────────────────
+
+const SQL_SETUP = `-- In Supabase SQL Editor ausführen:
+
+create table public.menu_categories (
+  id text primary key,
+  label text not null,
+  sort_order integer not null default 0
+);
+
+create table public.menu_items (
+  id bigint generated by default as identity primary key,
+  created_at timestamp with time zone default now(),
+  category_id text not null references menu_categories(id) on delete cascade,
+  name text not null,
+  description text not null,
+  price text not null,
+  tags text[] null,
+  sort_order integer not null default 0,
+  active boolean not null default true
+);
+
+-- RLS aktivieren
+alter table public.menu_categories enable row level security;
+alter table public.menu_items enable row level security;
+
+-- Öffentlich lesbar (für die Website)
+create policy "public_read_categories" on public.menu_categories for select to anon using (true);
+create policy "public_read_items" on public.menu_items for select to anon using (true);
+
+-- Nur authentifizierte Nutzer dürfen schreiben
+create policy "auth_write_categories" on public.menu_categories for all to authenticated using (true) with check (true);
+create policy "auth_write_items" on public.menu_items for all to authenticated using (true) with check (true);
+
+-- Initialdaten einfügen
+insert into public.menu_categories (id, label, sort_order) values
+  ('pizza', 'Pizza', 1),
+  ('pasta', 'Pasta', 2),
+  ('insalate', 'Insalate & Antipasti', 3),
+  ('bevande', 'Bevande', 4);`;
+
+// ─── Haupt-Dashboard ──────────────────────────────────────────────────────────
+
+type Tab = "reservierungen" | "speisekarte";
 
 const AdminDashboard = () => {
   const [inputPassword, setInputPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
+
+  // Reservierungen state
   const [rows, setRows] = useState<ReservationRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const configuredPassword = import.meta.env.VITE_ADMIN_DASHBOARD_PASSWORD;
 
-  const totals = useMemo(() => {
-    const reservationCount = rows.length;
-    const guestCount = rows.reduce((sum, row) => sum + normalizeGuests(row.guests), 0);
-    return { reservationCount, guestCount };
-  }, [rows]);
+  const totals = useMemo(() => ({
+    reservationCount: rows.length,
+    guestCount: rows.reduce((sum, row) => sum + normalizeGuests(row.guests), 0),
+  }), [rows]);
 
   const loadReservations = async () => {
     if (!hasSupabaseConfig || !supabase) {
-      setLoadError("Supabase ist nicht konfiguriert. Bitte VITE_SUPABASE_* Variablen pruefen.");
+      setLoadError("Supabase ist nicht konfiguriert.");
       return;
     }
-
     setLoadError(null);
     setIsLoading(true);
 
@@ -85,9 +537,7 @@ const AdminDashboard = () => {
 
     if (error) {
       const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
-      setLoadError(
-        `Reservierungen konnten nicht geladen werden: ${details || "Unbekannter Fehler"}. Stelle sicher, dass eine SELECT-RLS-Policy fuer anon existiert.`,
-      );
+      setLoadError(`Fehler: ${details || "Unbekannter Fehler"}`);
       return;
     }
 
@@ -102,7 +552,6 @@ const AdminDashboard = () => {
       setLoginError("VITE_ADMIN_DASHBOARD_PASSWORD fehlt in der .env Datei.");
       return;
     }
-
     if (inputPassword !== configuredPassword) {
       setLoginError("Passwort ist falsch.");
       return;
@@ -115,13 +564,12 @@ const AdminDashboard = () => {
   return (
     <main className="min-h-screen bg-warm-cream px-4 py-8 text-warm-dark sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
+        {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent">Farina Admin</p>
-            <h1 className="font-serif text-3xl font-bold sm:text-4xl">Reservierungs Dashboard</h1>
-            <p className="mt-2 text-sm text-warm-dark/70">
-              Uebersicht aller eingegangenen Reservierungen ohne Supabase Login.
-            </p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Admin Panel</p>
+            <h1 className="font-serif text-3xl font-bold sm:text-4xl">Restaurant Dashboard</h1>
+            <p className="mt-1 text-sm text-warm-dark/60">Verwaltung von Reservierungen und Speisekarte</p>
           </div>
           <a
             href="/"
@@ -131,26 +579,22 @@ const AdminDashboard = () => {
           </a>
         </div>
 
+        {/* Login */}
         {!isAuthenticated ? (
           <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
             <h2 className="font-serif text-2xl font-semibold">Zugang</h2>
-            <p className="mt-2 text-sm text-warm-dark/70">
-              Bitte Admin-Passwort eingeben, um die Reservierungen zu sehen.
-            </p>
-
+            <p className="mt-2 text-sm text-warm-dark/70">Bitte Admin-Passwort eingeben.</p>
             <form onSubmit={handleLogin} className="mt-5 space-y-3">
               <input
                 type="password"
                 value={inputPassword}
-                onChange={(event) => setInputPassword(event.target.value)}
+                onChange={(e) => setInputPassword(e.target.value)}
                 placeholder="Admin Passwort"
                 className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
                 required
               />
               {loginError && (
-                <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {loginError}
-                </p>
+                <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>
               )}
               <button
                 type="submit"
@@ -162,73 +606,96 @@ const AdminDashboard = () => {
           </section>
         ) : (
           <>
-            <section className="mb-6 grid gap-4 sm:grid-cols-2">
-              <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                <p className="text-sm text-warm-dark/65">Gesamte Reservierungen</p>
-                <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
-              </article>
-              <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                <p className="text-sm text-warm-dark/65">Gesamte Personen</p>
-                <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
-              </article>
-            </section>
-
-            <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-serif text-2xl font-semibold">Reservierungen</h2>
+            {/* Tabs */}
+            <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
+              {(["reservierungen", "speisekarte"] as Tab[]).map((tab) => (
                 <button
-                  onClick={() => void loadReservations()}
-                  type="button"
-                  disabled={isLoading}
-                  className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-5 py-3 text-sm font-medium capitalize transition-colors ${
+                    activeTab === tab
+                      ? "border-b-2 border-accent text-accent"
+                      : "text-warm-dark/50 hover:text-warm-dark"
+                  }`}
                 >
-                  {isLoading ? "Laedt..." : "Aktualisieren"}
+                  {tab === "reservierungen" ? "Reservierungen" : "Speisekarte"}
                 </button>
-              </div>
+              ))}
+            </div>
 
-              {loadError && (
-                <p className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {loadError}
-                </p>
-              )}
+            {/* Reservierungen Tab */}
+            {activeTab === "reservierungen" && (
+              <>
+                <section className="mb-6 grid gap-4 sm:grid-cols-2">
+                  <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+                    <p className="text-sm text-warm-dark/65">Gesamte Reservierungen</p>
+                    <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
+                  </article>
+                  <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+                    <p className="text-sm text-warm-dark/65">Gesamte Personen</p>
+                    <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
+                  </article>
+                </section>
 
-              <div className="overflow-x-auto">
-                <table className="min-w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-warm-dark/15 text-warm-dark/70">
-                      <th className="px-2 py-3 font-medium">Datum</th>
-                      <th className="px-2 py-3 font-medium">Uhrzeit</th>
-                      <th className="px-2 py-3 font-medium">Name</th>
-                      <th className="px-2 py-3 font-medium">E-Mail</th>
-                      <th className="px-2 py-3 font-medium">Personen</th>
-                      <th className="px-2 py-3 font-medium">Wuensche</th>
-                      <th className="px-2 py-3 font-medium">Eingang</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
-                          Keine Reservierungen gefunden.
-                        </td>
-                      </tr>
-                    ) : (
-                      rows.map((row) => (
-                        <tr key={row.id} className="border-b border-warm-dark/10">
-                          <td className="px-2 py-3">{row.date || "-"}</td>
-                          <td className="px-2 py-3">{row.time || "-"}</td>
-                          <td className="px-2 py-3">{row.name || "-"}</td>
-                          <td className="px-2 py-3">{row.email || "-"}</td>
-                          <td className="px-2 py-3">{row.guests || "-"}</td>
-                          <td className="px-2 py-3">{row.notes || "-"}</td>
-                          <td className="px-2 py-3">{formatCreatedAt(row.created_at)}</td>
+                <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="font-serif text-2xl font-semibold">Reservierungen</h2>
+                    <button
+                      onClick={() => void loadReservations()}
+                      type="button"
+                      disabled={isLoading}
+                      className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isLoading ? "Lädt…" : "Aktualisieren"}
+                    </button>
+                  </div>
+
+                  {loadError && (
+                    <p className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>
+                  )}
+
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full border-collapse text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-warm-dark/15 text-warm-dark/70">
+                          <th className="px-2 py-3 font-medium">Datum</th>
+                          <th className="px-2 py-3 font-medium">Uhrzeit</th>
+                          <th className="px-2 py-3 font-medium">Name</th>
+                          <th className="px-2 py-3 font-medium">E-Mail</th>
+                          <th className="px-2 py-3 font-medium">Personen</th>
+                          <th className="px-2 py-3 font-medium">Wünsche</th>
+                          <th className="px-2 py-3 font-medium">Eingang</th>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                      </thead>
+                      <tbody>
+                        {rows.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
+                              Keine Reservierungen gefunden.
+                            </td>
+                          </tr>
+                        ) : (
+                          rows.map((row) => (
+                            <tr key={row.id} className="border-b border-warm-dark/10">
+                              <td className="px-2 py-3">{row.date || "-"}</td>
+                              <td className="px-2 py-3">{row.time || "-"}</td>
+                              <td className="px-2 py-3">{row.name || "-"}</td>
+                              <td className="px-2 py-3">{row.email || "-"}</td>
+                              <td className="px-2 py-3">{row.guests || "-"}</td>
+                              <td className="px-2 py-3">{row.notes || "-"}</td>
+                              <td className="px-2 py-3">{formatCreatedAt(row.created_at)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {/* Speisekarte Tab */}
+            {activeTab === "speisekarte" && <MenuTab />}
           </>
         )}
       </div>
