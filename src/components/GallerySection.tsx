@@ -1,20 +1,22 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 import pastaImg from "@/assets/pasta-fresh.jpg";
 import pizzaImg from "@/assets/pizza-oven.jpg";
 import tiramisuImg from "@/assets/tiramisu.jpg";
 
-const images = [
-  { src: restaurantImg, alt: "Restaurant" },
-  { src: pizzaImg,      alt: "Steinofen Pizza" },
-  { src: pastaImg,      alt: "Frische Pasta" },
-  { src: tiramisuImg,   alt: "Tiramisu" },
-];
-
 const GallerySection = () => {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const images = [
+    { src: restaurantImg, alt: t("gallery.alt_restaurant") },
+    { src: pizzaImg,      alt: t("gallery.alt_pizza") },
+    { src: pastaImg,      alt: t("gallery.alt_pasta") },
+    { src: tiramisuImg,   alt: t("gallery.alt_tiramisu") },
+  ];
 
   return (
     <section id="gallery" className="section-padding bg-background" ref={ref}>
@@ -25,8 +27,8 @@ const GallerySection = () => {
           transition={{ duration: 0.6 }}
           className="text-center max-w-2xl mx-auto mb-12"
         >
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Impressionen</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">Galerie</h2>
+          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("gallery.eyebrow")}</p>
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("gallery.title")}</h2>
         </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">

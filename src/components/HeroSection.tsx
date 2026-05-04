@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
 import heroImg from "@/assets/restaurant.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useTranslation } from "react-i18next";
 
 const HeroSection = () => {
   const s = useRestaurantSettings();
+  const { t } = useTranslation();
 
   const scrollTo = (id: string) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
@@ -24,7 +26,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8 }}
           className="text-warm-cream/70 text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans"
         >
-          Pizza · Pasta · Grill · Bar
+          {t("hero.subtitle")}
         </motion.p>
 
         <motion.h1
@@ -42,7 +44,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-warm-cream/80 text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light"
         >
-          Frische Zutaten, traditionelle Rezepte und die Leidenschaft für „La Dolce Vita".
+          {t("hero.description")}
         </motion.p>
 
         <motion.div
@@ -55,13 +57,13 @@ const HeroSection = () => {
             onClick={() => scrollTo("#reservation")}
             className="px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
           >
-            Tisch reservieren
+            {t("hero.reserve")}
           </button>
           <button
             onClick={() => scrollTo("#menu")}
             className="px-8 py-3.5 border border-warm-cream/40 text-warm-cream font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-warm-cream/10 transition-all duration-300"
           >
-            Speisekarte ansehen
+            {t("hero.view_menu")}
           </button>
         </motion.div>
       </div>

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import { Leaf, Vegan, Flame } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { defaultMenuData, type MenuTag } from "@/config/restaurant";
 
@@ -15,12 +16,6 @@ type MenuCategory = {
   id: string;
   label: string;
   items: MenuItem[];
-};
-
-const tagIcons = {
-  v:     { icon: Leaf,  label: "Vegetarisch", color: "text-accent" },
-  vg:    { icon: Vegan, label: "Vegan",        color: "text-accent" },
-  spicy: { icon: Flame, label: "Scharf",       color: "text-terracotta" },
 };
 
 async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
@@ -56,10 +51,17 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 }
 
 const MenuSection = () => {
+  const { t } = useTranslation();
   const [menuData, setMenuData] = useState<MenuCategory[]>(defaultMenuData);
   const [active, setActive] = useState("pizza");
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+
+  const tagIcons = {
+    v:     { icon: Leaf,  label: t("menu.vegetarian"), color: "text-accent" },
+    vg:    { icon: Vegan, label: t("menu.vegan"),       color: "text-accent" },
+    spicy: { icon: Flame, label: t("menu.spicy"),       color: "text-terracotta" },
+  };
 
   useEffect(() => {
     fetchMenuFromSupabase().then((data) => {
@@ -81,8 +83,8 @@ const MenuSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center max-w-2xl mx-auto mb-12"
         >
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">La Nostra Cucina</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">Speisekarte</h2>
+          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("menu.eyebrow")}</p>
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("menu.title")}</h2>
         </motion.div>
 
         <motion.div
@@ -123,11 +125,11 @@ const MenuSection = () => {
                 <div className="flex items-center gap-2 mb-1">
                   <h3 className="font-serif text-lg font-semibold text-foreground">{item.name}</h3>
                   {item.tags?.map((tag) => {
-                    const t = tagIcons[tag];
-                    if (!t) return null;
+                    const tg = tagIcons[tag];
+                    if (!tg) return null;
                     return (
-                      <span key={tag} title={t.label}>
-                        <t.icon size={14} className={t.color} />
+                      <span key={tag} title={tg.label}>
+                        <tg.icon size={14} className={tg.color} />
                       </span>
                     );
                   })}
@@ -140,9 +142,9 @@ const MenuSection = () => {
         </motion.div>
 
         <div className="flex justify-center gap-6 mt-8 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><Leaf size={12} className="text-accent" /> Vegetarisch</span>
-          <span className="flex items-center gap-1"><Vegan size={12} className="text-accent" /> Vegan</span>
-          <span className="flex items-center gap-1"><Flame size={12} className="text-terracotta" /> Scharf</span>
+          <span className="flex items-center gap-1"><Leaf size={12} className="text-accent" /> {t("menu.vegetarian")}</span>
+          <span className="flex items-center gap-1"><Vegan size={12} className="text-accent" /> {t("menu.vegan")}</span>
+          <span className="flex items-center gap-1"><Flame size={12} className="text-terracotta" /> {t("menu.spicy")}</span>
         </div>
       </div>
     </section>

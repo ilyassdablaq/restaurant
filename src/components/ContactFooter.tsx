@@ -2,9 +2,11 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
 
 const ContactFooter = () => {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
@@ -20,8 +22,8 @@ const ContactFooter = () => {
             transition={{ duration: 0.6 }}
             className="text-center max-w-2xl mx-auto mb-12"
           >
-            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Besuchen Sie uns</p>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">Kontakt & Anfahrt</h2>
+            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("contact.eyebrow")}</p>
+            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("contact.title")}</h2>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-10">
@@ -75,13 +77,13 @@ const ContactFooter = () => {
 
               <div>
                 <h3 className="font-serif text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <Clock size={18} className="text-accent" /> Öffnungszeiten
+                  <Clock size={18} className="text-accent" /> {t("contact.hours_title")}
                 </h3>
                 <div className="space-y-2">
                   {hours.map((h, i) => (
                     <div key={i} className="flex justify-between text-sm border-b border-border/30 pb-2">
                       <span className="text-foreground font-medium">{h.day}</span>
-                      <span className={h.time.toLowerCase().startsWith("ruhetag") ? "text-terracotta" : "text-muted-foreground"}>
+                      <span className={h.time.toLowerCase().startsWith("ruhetag") || h.time.toLowerCase().startsWith("closed") || h.time.toLowerCase().startsWith("fermé") ? "text-terracotta" : "text-muted-foreground"}>
                         {h.time}
                       </span>
                     </div>
@@ -108,10 +110,10 @@ const ContactFooter = () => {
       <footer className="bg-warm-dark text-warm-cream/60 py-8">
         <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
           <p className="font-serif text-orange-500 text-lg font-bold">{s.name}</p>
-          <p>© {new Date().getFullYear()} Restaurant {s.name}. Alle Rechte vorbehalten.</p>
+          <p>© {new Date().getFullYear()} Restaurant {s.name}. {t("contact.rights")}</p>
           <div className="flex gap-4">
-            <Link to="/impressum" className="hover:text-warm-cream transition-colors">Impressum</Link>
-            <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">Datenschutz</Link>
+            <Link to="/impressum" className="hover:text-warm-cream transition-colors">{t("contact.imprint")}</Link>
+            <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy")}</Link>
           </div>
         </div>
       </footer>

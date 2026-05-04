@@ -2,16 +2,9 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
-
-const navLinks = [
-  { label: "Über uns",    href: "#about" },
-  { label: "Speisekarte", href: "#menu" },
-  { label: "Galerie",     href: "#gallery" },
-  { label: "Karriere",    href: "#karriere" },
-  { label: "Reservierung",href: "#reservation" },
-  { label: "Kontakt",     href: "#contact" },
-];
+import LanguageSwitcher from "./LanguageSwitcher";
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -19,6 +12,16 @@ const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const s = useRestaurantSettings();
+  const { t } = useTranslation();
+
+  const navLinks = [
+    { label: t("nav.about"),       href: "#about" },
+    { label: t("nav.menu"),        href: "#menu" },
+    { label: t("nav.gallery"),     href: "#gallery" },
+    { label: t("nav.career"),      href: "#karriere" },
+    { label: t("nav.reservation"), href: "#reservation" },
+    { label: t("nav.contact"),     href: "#contact" },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -92,8 +95,9 @@ const Header = () => {
             onClick={() => handleClick("#reservation")}
             className="px-5 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm hover:bg-accent/90 transition-colors"
           >
-            Tisch reservieren
+            {t("nav.reserve_btn")}
           </button>
+          <LanguageSwitcher />
         </nav>
 
         {/* Mobile toggle */}
@@ -133,8 +137,9 @@ const Header = () => {
                 onClick={() => handleClick("#reservation")}
                 className="mt-2 px-6 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm"
               >
-                Tisch reservieren
+                {t("nav.reserve_btn")}
               </button>
+              <LanguageSwitcher />
             </nav>
           </motion.div>
         )}

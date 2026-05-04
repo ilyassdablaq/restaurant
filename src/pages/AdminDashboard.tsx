@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown, Save } from "lucide-react";
@@ -43,8 +44,6 @@ const sortByDateAndTime = (rows: ReservationRow[]) =>
 
 type MenuTag = "v" | "vg" | "spicy";
 
-const TAG_LABELS: Record<MenuTag, string> = { v: "Vegetarisch", vg: "Vegan", spicy: "Scharf" };
-
 const emptyItem = (): Omit<MenuItemRow, "id" | "created_at"> => ({
   category_id: "",
   name: "",
@@ -70,6 +69,7 @@ function ItemForm({
   onCancel: () => void;
   isSaving: boolean;
 }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<ItemFormState>(initial);
 
   const set = (key: keyof ItemFormState, value: unknown) =>
@@ -77,62 +77,68 @@ function ItemForm({
 
   const toggleTag = (tag: MenuTag) => {
     const curr = (form.tags ?? []) as MenuTag[];
-    set("tags", curr.includes(tag) ? curr.filter((t) => t !== tag) : [...curr, tag]);
+    set("tags", curr.includes(tag) ? curr.filter((tg) => tg !== tag) : [...curr, tag]);
+  };
+
+  const TAG_LABELS: Record<MenuTag, string> = {
+    v: t("admin.menu_tag_v"),
+    vg: t("admin.menu_tag_vg"),
+    spicy: t("admin.menu_tag_spicy"),
   };
 
   return (
     <div className="grid gap-3 rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 sm:grid-cols-2">
       <div className="sm:col-span-2 grid grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Kategorie *</label>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_category_label")}</label>
           <select
             required
             value={form.category_id}
             onChange={(e) => set("category_id", e.target.value)}
             className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
           >
-            <option value="">– Wählen –</option>
+            <option value="">{t("admin.menu_category_select")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Name *</label>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_name_label")}</label>
           <input
             required
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
-            placeholder="z.B. Margherita"
+            placeholder={t("admin.menu_name_placeholder")}
             className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
           />
         </div>
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschreibung *</label>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_desc_label")}</label>
         <input
           required
           value={form.description}
           onChange={(e) => set("description", e.target.value)}
-          placeholder="Zutaten / Beschreibung"
+          placeholder={t("admin.menu_desc_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Preis (z.B. 12,90) *</label>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_price_label")}</label>
         <input
           required
           value={form.price}
           onChange={(e) => set("price", e.target.value)}
-          placeholder="12,90"
+          placeholder={t("admin.menu_price_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Reihenfolge</label>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_order_label")}</label>
         <input
           type="number"
           value={form.sort_order}
@@ -142,7 +148,7 @@ function ItemForm({
       </div>
 
       <div className="sm:col-span-2">
-        <label className="mb-2 block text-xs font-medium text-warm-dark/70">Tags</label>
+        <label className="mb-2 block text-xs font-medium text-warm-dark/70">{t("admin.menu_tags")}</label>
         <div className="flex gap-3">
           {(Object.entries(TAG_LABELS) as [MenuTag, string][]).map(([tag, label]) => {
             const active = (form.tags ?? []).includes(tag);
@@ -168,7 +174,7 @@ function ItemForm({
               onChange={(e) => set("active", e.target.checked)}
               className="accent-accent"
             />
-            Sichtbar
+            {t("admin.menu_visible_label")}
           </label>
         </div>
       </div>
@@ -179,7 +185,7 @@ function ItemForm({
           onClick={onCancel}
           className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5"
         >
-          <X size={14} /> Abbrechen
+          <X size={14} /> {t("admin.cancel")}
         </button>
         <button
           type="button"
@@ -187,7 +193,7 @@ function ItemForm({
           onClick={() => onSave(form)}
           className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
         >
-          <Check size={14} /> {isSaving ? "Speichern..." : "Speichern"}
+          <Check size={14} /> {isSaving ? t("admin.saving") : t("admin.save")}
         </button>
       </div>
     </div>
@@ -197,6 +203,7 @@ function ItemForm({
 // ─── Menü Tab ─────────────────────────────────────────────────────────────────
 
 function MenuTab() {
+  const { t } = useTranslation();
   const [categories, setCategories] = useState<MenuCategoryRow[]>([]);
   const [items, setItems] = useState<MenuItemRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -211,7 +218,7 @@ function MenuTab() {
 
   const load = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
-      setError("Supabase nicht konfiguriert.");
+      setError(t("admin.error_no_supabase"));
       setIsLoading(false);
       return;
     }
@@ -228,7 +235,7 @@ function MenuTab() {
     if (catRes.error) {
       setError(
         catRes.error.message.includes("does not exist")
-          ? "Tabellen fehlen. Bitte führe das SQL-Setup in Supabase aus (siehe Anleitung unten)."
+          ? t("admin.menu_sql_missing")
           : `Fehler: ${catRes.error.message}`,
       );
       return;
@@ -236,7 +243,7 @@ function MenuTab() {
 
     setCategories(catRes.data ?? []);
     setItems(itemRes.data ?? []);
-  }, []);
+  }, [t]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -250,14 +257,14 @@ function MenuTab() {
       : await (supabase as any).from("menu_items").insert([payload]);
 
     setIsSaving(false);
-    if (res.error) { setError(`Speichern fehlgeschlagen: ${res.error.message}`); return; }
+    if (res.error) { setError(`Fehler: ${res.error.message}`); return; }
     setEditingId(null);
     void load();
   };
 
   const deleteItem = async (id: number) => {
     if (!supabase) return;
-    if (!window.confirm("Gericht wirklich löschen?")) return;
+    if (!window.confirm(t("admin.menu_delete_dish_confirm"))) return;
     await (supabase as any).from("menu_items").delete().eq("id", id);
     void load();
   };
@@ -276,7 +283,7 @@ function MenuTab() {
 
   const deleteCat = async (id: string) => {
     if (!supabase) return;
-    if (!window.confirm("Kategorie und alle zugehörigen Gerichte löschen?")) return;
+    if (!window.confirm(t("admin.menu_delete_cat_confirm"))) return;
     await (supabase as any).from("menu_items").delete().eq("category_id", id);
     await (supabase as any).from("menu_categories").delete().eq("id", id);
     void load();
@@ -299,31 +306,31 @@ function MenuTab() {
   const visibleItems = filterCat === "all" ? items : items.filter((i) => i.category_id === filterCat);
   const getCatLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
-  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">Lade Speisekarte…</p>;
+  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">{t("admin.loading")}</p>;
 
   return (
     <div className="space-y-6">
       {error && (
         <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 whitespace-pre-wrap">
           {error}
-          {error.includes("Tabellen fehlen") && (
+          {error.includes("missing") || error.includes("fehlen") ? (
             <details className="mt-3">
-              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <summary className="cursor-pointer font-semibold">SQL-Setup</summary>
               <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_SETUP}</pre>
             </details>
-          )}
+          ) : null}
         </div>
       )}
 
       {/* Kategorien */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="font-serif text-xl font-semibold">Kategorien</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.menu_categories")}</h3>
           <button
             onClick={() => setIsAddingCat((v) => !v)}
             className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream"
           >
-            <Plus size={14} /> Neue Kategorie
+            <Plus size={14} /> {t("admin.menu_new_category")}
           </button>
         </div>
 
@@ -332,7 +339,7 @@ function MenuTab() {
             <input
               value={newCatLabel}
               onChange={(e) => setNewCatLabel(e.target.value)}
-              placeholder="Kategoriename (z.B. Desserts)"
+              placeholder={t("admin.menu_category_placeholder")}
               className="flex-1 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none"
               onKeyDown={(e) => e.key === "Enter" && void saveCat()}
             />
@@ -341,7 +348,7 @@ function MenuTab() {
               disabled={isSavingCat || !newCatLabel.trim()}
               className="rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream disabled:opacity-50"
             >
-              {isSavingCat ? "…" : "Hinzufügen"}
+              {isSavingCat ? "…" : t("admin.menu_add")}
             </button>
             <button onClick={() => setIsAddingCat(false)} className="px-3 py-2 text-warm-dark/50 hover:text-warm-dark">
               <X size={16} />
@@ -350,13 +357,13 @@ function MenuTab() {
         )}
 
         {categories.length === 0 ? (
-          <p className="text-sm text-warm-dark/40">Noch keine Kategorien.</p>
+          <p className="text-sm text-warm-dark/40">{t("admin.menu_no_categories")}</p>
         ) : (
           <div className="divide-y divide-warm-dark/10">
             {categories.map((cat, idx) => (
               <div key={cat.id} className="flex items-center gap-2 py-2">
                 <span className="flex-1 font-medium">{cat.label}</span>
-                <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} Gerichte</span>
+                <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} {t("admin.menu_dishes_count")}</span>
                 <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronUp size={14} /></button>
                 <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronDown size={14} /></button>
                 <button onClick={() => void deleteCat(cat.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
@@ -369,14 +376,14 @@ function MenuTab() {
       {/* Gerichte */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-serif text-xl font-semibold">Gerichte</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.menu_dishes")}</h3>
           <div className="flex items-center gap-2">
             <select
               value={filterCat}
               onChange={(e) => setFilterCat(e.target.value)}
               className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
             >
-              <option value="all">Alle Kategorien</option>
+              <option value="all">{t("admin.menu_all_categories")}</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
             <button
@@ -384,7 +391,7 @@ function MenuTab() {
               disabled={categories.length === 0}
               className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
             >
-              <Plus size={14} /> Neues Gericht
+              <Plus size={14} /> {t("admin.menu_new_dish")}
             </button>
           </div>
         </div>
@@ -402,7 +409,7 @@ function MenuTab() {
         )}
 
         {visibleItems.length === 0 && editingId !== "new" ? (
-          <p className="py-6 text-center text-sm text-warm-dark/40">Keine Gerichte vorhanden.</p>
+          <p className="py-6 text-center text-sm text-warm-dark/40">{t("admin.menu_no_dishes")}</p>
         ) : (
           <div className="divide-y divide-warm-dark/10">
             {visibleItems.map((item) => (
@@ -430,7 +437,10 @@ function MenuTab() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium">{item.name}</p>
                       <p className="truncate text-sm text-warm-dark/55">{item.description}</p>
-                      <p className="text-xs text-warm-dark/40 mt-0.5">{getCatLabel(item.category_id)}{item.tags?.length ? ` · ${item.tags.join(", ")}` : ""}{!item.active ? " · ausgeblendet" : ""}</p>
+                      <p className="text-xs text-warm-dark/40 mt-0.5">
+                        {getCatLabel(item.category_id)}{item.tags?.length ? ` · ${item.tags.join(", ")}` : ""}
+                        {!item.active ? ` · ${t("admin.menu_hidden")}` : ""}
+                      </p>
                     </div>
                     <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} €</span>
                     <button onClick={() => setEditingId(item.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
@@ -472,6 +482,7 @@ function Field({
 type HourRow = { day: string; time: string };
 
 function SettingsTab() {
+  const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [hours, setHours] = useState<HourRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -511,17 +522,17 @@ function SettingsTab() {
     if (err) {
       if (err.includes("does not exist") || err.includes("relation")) {
         setSqlMissing(true);
-        setErrorMsg("Tabelle fehlt. Bitte SQL-Setup ausführen (siehe unten).");
+        setErrorMsg(t("admin.settings_sql_missing"));
       } else {
-        setErrorMsg(`Fehler beim Speichern: ${err}`);
+        setErrorMsg(`Fehler: ${err}`);
       }
     } else {
-      setSuccessMsg("Einstellungen gespeichert! Die Website zeigt die neuen Daten sofort.");
+      setSuccessMsg(t("admin.settings_saved"));
       setTimeout(() => setSuccessMsg(null), 4000);
     }
   };
 
-  if (isLoading || !form) return <p className="py-10 text-center text-warm-dark/50">Lade Einstellungen…</p>;
+  if (isLoading || !form) return <p className="py-10 text-center text-warm-dark/50">{t("admin.settings_loading")}</p>;
 
   return (
     <div className="space-y-6">
@@ -533,7 +544,7 @@ function SettingsTab() {
           {errorMsg}
           {sqlMissing && (
             <details className="mt-3">
-              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <summary className="cursor-pointer font-semibold">SQL-Setup</summary>
               <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_SETTINGS_SETUP}</pre>
             </details>
           )}
@@ -542,41 +553,35 @@ function SettingsTab() {
 
       {/* Restaurant */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-4">Restaurant</h3>
+        <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_restaurant")}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name des Restaurants *" value={form.name} onChange={(v) => set("name", v)} placeholder="z.B. La Bella Italia" />
-          <Field label="Tagline / Motto" value={form.tagline} onChange={(v) => set("tagline", v)} placeholder="z.B. La Dolce Vita" />
+          <Field label={t("admin.settings_name_label")} value={form.name} onChange={(v) => set("name", v)} placeholder={t("admin.settings_name_placeholder")} />
+          <Field label={t("admin.settings_tagline_label")} value={form.tagline} onChange={(v) => set("tagline", v)} placeholder={t("admin.settings_tagline_placeholder")} />
         </div>
       </section>
 
       {/* Kontakt */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-4">Kontakt & Adresse</h3>
+        <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_contact")}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Telefon (für tel:-Links)" value={form.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" hint='Format: +49... (kein Leerzeichen)' />
-          <Field label="Telefon (Anzeige)" value={form.phoneDisplay} onChange={(v) => set("phoneDisplay", v)} placeholder="000 000 000" hint="Wird auf der Website angezeigt" />
-          <Field label="E-Mail" value={form.email} onChange={(v) => set("email", v)} type="email" placeholder="info@restaurant.de" />
-          <Field label="Straße & Hausnummer" value={form.street} onChange={(v) => set("street", v)} placeholder="Musterstraße 1" />
-          <Field label="PLZ & Stadt" value={form.city} onChange={(v) => set("city", v)} placeholder="12345 Musterstadt" />
-          <Field
-            label="Google Maps Query"
-            value={form.mapsQuery}
-            onChange={(v) => set("mapsQuery", v)}
-            placeholder="Musterstrasse+1,+12345+Musterstadt"
-            hint="Adresse URL-kodiert (Leerzeichen = +)"
-          />
+          <Field label={t("admin.settings_phone_label")} value={form.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" hint={t("admin.settings_phone_hint")} />
+          <Field label={t("admin.settings_phone_display_label")} value={form.phoneDisplay} onChange={(v) => set("phoneDisplay", v)} placeholder="000 000 000" hint={t("admin.settings_phone_display_hint")} />
+          <Field label={t("admin.settings_email_label")} value={form.email} onChange={(v) => set("email", v)} type="email" placeholder="info@restaurant.de" />
+          <Field label={t("admin.settings_street_label")} value={form.street} onChange={(v) => set("street", v)} placeholder={t("admin.settings_maps_placeholder")} />
+          <Field label={t("admin.settings_city_label")} value={form.city} onChange={(v) => set("city", v)} placeholder="12345 Stadt" />
+          <Field label={t("admin.settings_maps_label")} value={form.mapsQuery} onChange={(v) => set("mapsQuery", v)} placeholder={t("admin.settings_maps_placeholder")} hint={t("admin.settings_maps_hint")} />
         </div>
       </section>
 
       {/* Öffnungszeiten */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-serif text-xl font-semibold">Öffnungszeiten</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.settings_hours")}</h3>
           <button
             onClick={addHourRow}
             className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream"
           >
-            <Plus size={14} /> Zeile
+            <Plus size={14} /> {t("admin.settings_hours_add")}
           </button>
         </div>
         <div className="space-y-2">
@@ -585,13 +590,13 @@ function SettingsTab() {
               <input
                 value={row.day}
                 onChange={(e) => setHourRow(i, "day", e.target.value)}
-                placeholder="z.B. Montag – Freitag"
+                placeholder={t("admin.settings_hours_day_placeholder")}
                 className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
               />
               <input
                 value={row.time}
                 onChange={(e) => setHourRow(i, "time", e.target.value)}
-                placeholder="z.B. 12:00 – 22:00 oder Ruhetag"
+                placeholder={t("admin.settings_hours_time_placeholder")}
                 className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
               />
               <button onClick={() => removeHourRow(i)} className="p-2 text-red-400 hover:text-red-600">
@@ -600,32 +605,32 @@ function SettingsTab() {
             </div>
           ))}
         </div>
-        <p className="mt-2 text-xs text-warm-dark/40">Zeilen mit "Ruhetag" werden rot dargestellt.</p>
+        <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_hours_hint")}</p>
       </section>
 
       {/* Social */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-4">Social Media</h3>
+        <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_social")}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Instagram URL" value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
-          <Field label="Facebook URL" value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="https://facebook.com/..." />
+          <Field label={t("admin.settings_instagram_label")} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
+          <Field label={t("admin.settings_facebook_label")} value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="https://facebook.com/..." />
         </div>
       </section>
 
       {/* Impressum / Rechtliches */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-1">Impressum & Rechtliches</h3>
-        <p className="mb-4 text-xs text-warm-dark/50">Diese Daten erscheinen im Impressum und in der Datenschutzerklärung.</p>
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_legal")}</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_legal_desc")}</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Firmenname" value={form.companyName} onChange={(v) => set("companyName", v)} placeholder="Muster GmbH" />
-          <Field label="Geschäftsführer/in" value={form.geschaeftsfuehrer} onChange={(v) => set("geschaeftsfuehrer", v)} placeholder="Max Mustermann" />
-          <Field label="Straße (Impressum)" value={form.legalStreet} onChange={(v) => set("legalStreet", v)} placeholder="Musterstraße 1" />
-          <Field label="PLZ & Stadt (Impressum)" value={form.legalCity} onChange={(v) => set("legalCity", v)} placeholder="12345 Musterstadt" />
-          <Field label="Telefon (Impressum)" value={form.legalPhone} onChange={(v) => set("legalPhone", v)} placeholder="+49 000 000000" />
-          <Field label="E-Mail (Impressum)" value={form.legalEmail} onChange={(v) => set("legalEmail", v)} type="email" placeholder="info@restaurant.de" />
-          <Field label="HR-Nummer" value={form.hrNummer} onChange={(v) => set("hrNummer", v)} placeholder="HRB 00000" />
-          <Field label="Steuernummer" value={form.steuernummer} onChange={(v) => set("steuernummer", v)} placeholder="000/0000/0000" />
-          <Field label="USt-ID" value={form.ustId} onChange={(v) => set("ustId", v)} placeholder="DE000000000" />
+          <Field label={t("admin.settings_company_label")} value={form.companyName} onChange={(v) => set("companyName", v)} placeholder="Muster GmbH" />
+          <Field label={t("admin.settings_manager_label")} value={form.geschaeftsfuehrer} onChange={(v) => set("geschaeftsfuehrer", v)} placeholder="Max Mustermann" />
+          <Field label={t("admin.settings_legal_street_label")} value={form.legalStreet} onChange={(v) => set("legalStreet", v)} placeholder="Musterstraße 1" />
+          <Field label={t("admin.settings_legal_city_label")} value={form.legalCity} onChange={(v) => set("legalCity", v)} placeholder="12345 Musterstadt" />
+          <Field label={t("admin.settings_legal_phone_label")} value={form.legalPhone} onChange={(v) => set("legalPhone", v)} placeholder="+49 000 000000" />
+          <Field label={t("admin.settings_legal_email_label")} value={form.legalEmail} onChange={(v) => set("legalEmail", v)} type="email" placeholder="info@restaurant.de" />
+          <Field label={t("admin.settings_hr_label")} value={form.hrNummer} onChange={(v) => set("hrNummer", v)} placeholder="HRB 00000" />
+          <Field label={t("admin.settings_tax_label")} value={form.steuernummer} onChange={(v) => set("steuernummer", v)} placeholder="000/0000/0000" />
+          <Field label={t("admin.settings_vat_label")} value={form.ustId} onChange={(v) => set("ustId", v)} placeholder="DE000000000" />
         </div>
       </section>
 
@@ -637,7 +642,7 @@ function SettingsTab() {
           className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
         >
           <Save size={16} />
-          {isSaving ? "Wird gespeichert…" : "Alle Einstellungen speichern"}
+          {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
         </button>
       </div>
     </div>
@@ -658,46 +663,47 @@ function JobForm({
   onCancel: () => void;
   isSaving: boolean;
 }) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<CareerJobDraft>(initial);
   const set = (k: keyof CareerJobDraft, v: unknown) => setForm((p) => ({ ...p, [k]: v }));
 
   return (
     <div className="grid gap-3 rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Stellenbezeichnung *</label>
-        <input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="z.B. Koch / Köchin (m/w/d)"
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.career_title_label")}</label>
+        <input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder={t("admin.career_title_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
       </div>
       <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschreibung *</label>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.career_desc_label")}</label>
         <textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)}
-          placeholder="Aufgaben, Anforderungen..."
+          placeholder={t("admin.career_desc_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Arbeitsbereich *</label>
-        <input value={form.area} onChange={(e) => set("area", e.target.value)} placeholder="z.B. Küche, Service"
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.career_area_label")}</label>
+        <input value={form.area} onChange={(e) => set("area", e.target.value)} placeholder={t("admin.career_area_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Arbeitszeit *</label>
-        <input value={form.hours} onChange={(e) => set("hours", e.target.value)} placeholder="z.B. Vollzeit, Teilzeit"
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.career_hours_label")}</label>
+        <input value={form.hours} onChange={(e) => set("hours", e.target.value)} placeholder={t("admin.career_hours_placeholder")}
           className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
       </div>
       <div className="sm:col-span-2 flex items-center justify-between">
         <label className="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} className="accent-accent" />
-          Stelle sichtbar auf der Website
+          {t("admin.career_active_label")}
         </label>
         <div className="flex gap-2">
           <button type="button" onClick={onCancel}
             className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5">
-            <X size={14} /> Abbrechen
+            <X size={14} /> {t("admin.cancel")}
           </button>
           <button type="button" disabled={isSaving || !form.title || !form.area || !form.hours}
             onClick={() => onSave(form)}
             className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50">
-            <Check size={14} /> {isSaving ? "Speichern…" : "Speichern"}
+            <Check size={14} /> {isSaving ? t("admin.saving") : t("admin.save")}
           </button>
         </div>
       </div>
@@ -706,6 +712,7 @@ function JobForm({
 }
 
 function CareerTab() {
+  const { t } = useTranslation();
   const [jobs, setJobs] = useState<CareerJob[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
@@ -713,7 +720,6 @@ function CareerTab() {
   const [error, setError] = useState<string | null>(null);
   const [sqlMissing, setSqlMissing] = useState(false);
 
-  // careerVisible toggle — lives in restaurant_settings
   const [careerVisible, setCareerVisible] = useState(true);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
@@ -724,7 +730,6 @@ function CareerTab() {
     setIsLoading(false);
   }, []);
 
-  // Load career visibility from settings
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) { setIsLoading(false); return; }
     void load();
@@ -756,7 +761,7 @@ function CareerTab() {
     if (err) {
       if (err.includes("does not exist") || err.includes("relation")) {
         setSqlMissing(true);
-        setError("Tabelle fehlt. SQL-Setup ausführen (siehe unten).");
+        setError(t("admin.career_sql_missing"));
       } else {
         setError(`Fehler: ${err}`);
       }
@@ -767,12 +772,12 @@ function CareerTab() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Stelle wirklich löschen?")) return;
+    if (!window.confirm(t("admin.career_delete_confirm"))) return;
     await deleteJob(id);
     void load();
   };
 
-  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">Lade Stellen…</p>;
+  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">{t("admin.loading")}</p>;
 
   return (
     <div className="space-y-6">
@@ -781,7 +786,7 @@ function CareerTab() {
           {error}
           {sqlMissing && (
             <details className="mt-3">
-              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <summary className="cursor-pointer font-semibold">SQL-Setup</summary>
               <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_CAREER_SETUP}</pre>
             </details>
           )}
@@ -792,10 +797,8 @@ function CareerTab() {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-serif text-xl font-semibold">Karriere-Sektion</h3>
-            <p className="mt-1 text-sm text-warm-dark/55">
-              Blendet den gesamten Karriere-Bereich auf der Website ein oder aus.
-            </p>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.career_section_title")}</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">{t("admin.career_section_desc")}</p>
           </div>
           <button
             onClick={() => void toggleVisibility(!careerVisible)}
@@ -811,7 +814,7 @@ function CareerTab() {
         </div>
         <p className="mt-3 text-xs text-warm-dark/40">
           Status: <span className={careerVisible ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
-            {careerVisible ? "Sichtbar" : "Ausgeblendet"}
+            {careerVisible ? t("admin.career_visible") : t("admin.career_hidden")}
           </span>
         </p>
       </section>
@@ -819,12 +822,12 @@ function CareerTab() {
       {/* Stellen */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-serif text-xl font-semibold">Offene Stellen</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.career_jobs_title")}</h3>
           <button
             onClick={() => setEditingId("new")}
             className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90"
           >
-            <Plus size={14} /> Neue Stelle
+            <Plus size={14} /> {t("admin.career_new_job")}
           </button>
         </div>
 
@@ -840,7 +843,7 @@ function CareerTab() {
         )}
 
         {jobs.length === 0 && editingId !== "new" ? (
-          <p className="py-6 text-center text-sm text-warm-dark/40">Keine Stellen vorhanden.</p>
+          <p className="py-6 text-center text-sm text-warm-dark/40">{t("admin.career_no_jobs")}</p>
         ) : (
           <div className="divide-y divide-warm-dark/10">
             {jobs.map((job) => (
@@ -860,7 +863,7 @@ function CareerTab() {
                       <p className="font-medium">{job.title}</p>
                       <p className="text-xs text-warm-dark/50 mt-0.5">
                         {job.area} · {job.hours}
-                        {!job.active && " · ausgeblendet"}
+                        {!job.active && ` · ${t("admin.career_hidden")}`}
                       </p>
                       <p className="truncate text-sm text-warm-dark/55 mt-1">{job.description}</p>
                     </div>
@@ -877,11 +880,9 @@ function CareerTab() {
   );
 }
 
-// ─── SQL Setup-Anleitung ──────────────────────────────────────────────────────
+// ─── SQL Setup ────────────────────────────────────────────────────────────────
 
-const SQL_CAREER_SETUP = `-- Karriere-Tabelle in Supabase erstellen:
-
-create table public.career_jobs (
+const SQL_CAREER_SETUP = `create table public.career_jobs (
   id bigint generated by default as identity primary key,
   title text not null,
   description text not null,
@@ -890,41 +891,23 @@ create table public.career_jobs (
   active boolean not null default true,
   sort_order integer not null default 0
 );
-
 alter table public.career_jobs enable row level security;
+create policy "public_read_jobs" on public.career_jobs for select to anon using (true);
+create policy "anon_write_jobs" on public.career_jobs for all to anon using (true) with check (true);`;
 
-create policy "public_read_jobs"
-  on public.career_jobs for select to anon using (true);
-
-create policy "anon_write_jobs"
-  on public.career_jobs for all to anon using (true) with check (true);`;
-
-
-const SQL_SETTINGS_SETUP = `-- Restaurant-Einstellungen Tabelle
-create table public.restaurant_settings (
+const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
   value text not null default ''
 );
-
 alter table public.restaurant_settings enable row level security;
+create policy "public_read_settings" on public.restaurant_settings for select to anon using (true);
+create policy "anon_write_settings" on public.restaurant_settings for all to anon using (true) with check (true);`;
 
--- Öffentlich lesbar (Website liest die Einstellungen)
-create policy "public_read_settings"
-  on public.restaurant_settings for select to anon using (true);
-
--- Schreiben erlaubt (Admin-Panel nutzt anon-Key)
-create policy "anon_write_settings"
-  on public.restaurant_settings for all to anon using (true) with check (true);`;
-
-
-const SQL_SETUP = `-- In Supabase SQL Editor ausführen:
-
-create table public.menu_categories (
+const SQL_SETUP = `create table public.menu_categories (
   id text primary key,
   label text not null,
   sort_order integer not null default 0
 );
-
 create table public.menu_items (
   id bigint generated by default as identity primary key,
   created_at timestamp with time zone default now(),
@@ -936,37 +919,24 @@ create table public.menu_items (
   sort_order integer not null default 0,
   active boolean not null default true
 );
-
--- RLS aktivieren
 alter table public.menu_categories enable row level security;
 alter table public.menu_items enable row level security;
-
--- Öffentlich lesbar (für die Website)
 create policy "public_read_categories" on public.menu_categories for select to anon using (true);
 create policy "public_read_items" on public.menu_items for select to anon using (true);
-
--- Nur authentifizierte Nutzer dürfen schreiben
-create policy "auth_write_categories" on public.menu_categories for all to authenticated using (true) with check (true);
-create policy "auth_write_items" on public.menu_items for all to authenticated using (true) with check (true);
-
--- Initialdaten einfügen
-insert into public.menu_categories (id, label, sort_order) values
-  ('pizza', 'Pizza', 1),
-  ('pasta', 'Pasta', 2),
-  ('insalate', 'Insalate & Antipasti', 3),
-  ('bevande', 'Bevande', 4);`;
+create policy "anon_write_categories" on public.menu_categories for all to anon using (true) with check (true);
+create policy "anon_write_items" on public.menu_items for all to anon using (true) with check (true);`;
 
 // ─── Haupt-Dashboard ──────────────────────────────────────────────────────────
 
 type Tab = "reservierungen" | "speisekarte" | "karriere" | "einstellungen";
 
 const AdminDashboard = () => {
+  const { t } = useTranslation();
   const [inputPassword, setInputPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
 
-  // Reservierungen state
   const [rows, setRows] = useState<ReservationRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -980,7 +950,7 @@ const AdminDashboard = () => {
 
   const loadReservations = async () => {
     if (!hasSupabaseConfig || !supabase) {
-      setLoadError("Supabase ist nicht konfiguriert.");
+      setLoadError(t("admin.error_no_supabase"));
       return;
     }
     setLoadError(null);
@@ -1021,16 +991,23 @@ const AdminDashboard = () => {
     setLoginError(null);
 
     if (!configuredPassword) {
-      setLoginError("VITE_ADMIN_DASHBOARD_PASSWORD fehlt in der .env Datei.");
+      setLoginError(t("admin.login_error_no_pw"));
       return;
     }
     if (inputPassword !== configuredPassword) {
-      setLoginError("Passwort ist falsch.");
+      setLoginError(t("admin.login_error_wrong"));
       return;
     }
 
     setIsAuthenticated(true);
     void loadReservations();
+  };
+
+  const TAB_LABELS: Record<Tab, string> = {
+    reservierungen: t("admin.tab_reservations"),
+    speisekarte: t("admin.tab_menu"),
+    karriere: t("admin.tab_career"),
+    einstellungen: t("admin.tab_settings"),
   };
 
   return (
@@ -1040,28 +1017,28 @@ const AdminDashboard = () => {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm uppercase tracking-[0.2em] text-accent">{restaurantConfig.admin.title}</p>
-            <h1 className="font-serif text-3xl font-bold sm:text-4xl">Restaurant Dashboard</h1>
-            <p className="mt-1 text-sm text-warm-dark/60">Verwaltung von Reservierungen und Speisekarte</p>
+            <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+            <p className="mt-1 text-sm text-warm-dark/60">{t("admin.subtitle")}</p>
           </div>
           <a
             href="/"
             className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
           >
-            Zur Website
+            {t("admin.to_website")}
           </a>
         </div>
 
         {/* Login */}
         {!isAuthenticated ? (
           <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
-            <h2 className="font-serif text-2xl font-semibold">Zugang</h2>
-            <p className="mt-2 text-sm text-warm-dark/70">Bitte Admin-Passwort eingeben.</p>
+            <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
+            <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
             <form onSubmit={handleLogin} className="mt-5 space-y-3">
               <input
                 type="password"
                 value={inputPassword}
                 onChange={(e) => setInputPassword(e.target.value)}
-                placeholder="Admin Passwort"
+                placeholder={t("admin.password_placeholder")}
                 className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
                 required
               />
@@ -1072,7 +1049,7 @@ const AdminDashboard = () => {
                 type="submit"
                 className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90"
               >
-                Einloggen
+                {t("admin.login_btn")}
               </button>
             </form>
           </section>
@@ -1090,7 +1067,7 @@ const AdminDashboard = () => {
                       : "text-warm-dark/50 hover:text-warm-dark"
                   }`}
                 >
-                  {{ reservierungen: "Reservierungen", speisekarte: "Speisekarte", karriere: "Karriere", einstellungen: "Einstellungen" }[tab]}
+                  {TAB_LABELS[tab]}
                 </button>
               ))}
             </div>
@@ -1100,25 +1077,25 @@ const AdminDashboard = () => {
               <>
                 <section className="mb-6 grid gap-4 sm:grid-cols-2">
                   <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-warm-dark/65">Gesamte Reservierungen</p>
+                    <p className="text-sm text-warm-dark/65">{t("admin.reservations_total")}</p>
                     <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
                   </article>
                   <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                    <p className="text-sm text-warm-dark/65">Gesamte Personen</p>
+                    <p className="text-sm text-warm-dark/65">{t("admin.guests_total")}</p>
                     <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
                   </article>
                 </section>
 
                 <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="font-serif text-2xl font-semibold">Reservierungen</h2>
+                    <h2 className="font-serif text-2xl font-semibold">{t("admin.reservations_title")}</h2>
                     <button
                       onClick={() => void loadReservations()}
                       type="button"
                       disabled={isLoading}
                       className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {isLoading ? "Lädt…" : "Aktualisieren"}
+                      {isLoading ? t("admin.loading") : t("admin.refresh")}
                     </button>
                   </div>
 
@@ -1130,20 +1107,20 @@ const AdminDashboard = () => {
                     <table className="min-w-full border-collapse text-left text-sm">
                       <thead>
                         <tr className="border-b border-warm-dark/15 text-warm-dark/70">
-                          <th className="px-2 py-3 font-medium">Datum</th>
-                          <th className="px-2 py-3 font-medium">Uhrzeit</th>
-                          <th className="px-2 py-3 font-medium">Name</th>
-                          <th className="px-2 py-3 font-medium">E-Mail</th>
-                          <th className="px-2 py-3 font-medium">Personen</th>
-                          <th className="px-2 py-3 font-medium">Wünsche</th>
-                          <th className="px-2 py-3 font-medium">Eingang</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_date")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_time")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_name")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_email")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_guests")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
+                          <th className="px-2 py-3 font-medium">{t("admin.col_received")}</th>
                         </tr>
                       </thead>
                       <tbody>
                         {rows.length === 0 ? (
                           <tr>
                             <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
-                              Keine Reservierungen gefunden.
+                              {t("admin.no_reservations")}
                             </td>
                           </tr>
                         ) : (
@@ -1166,13 +1143,8 @@ const AdminDashboard = () => {
               </>
             )}
 
-            {/* Speisekarte Tab */}
             {activeTab === "speisekarte" && <MenuTab />}
-
-            {/* Karriere Tab */}
             {activeTab === "karriere" && <CareerTab />}
-
-            {/* Einstellungen Tab */}
             {activeTab === "einstellungen" && <SettingsTab />}
           </>
         )}

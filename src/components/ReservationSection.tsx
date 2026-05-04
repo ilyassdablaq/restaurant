@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const ReservationSection = () => {
+  const { t } = useTranslation();
   const s = useRestaurantSettings();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -22,66 +24,33 @@ const ReservationSection = () => {
     e.preventDefault();
 
     if (!hasSupabaseConfig || !supabase) {
-      setSubmitError("Supabase ist nicht konfiguriert. Bitte Deployment-Umgebungsvariablen pruefen.");
+      setSubmitError(t("reservation.error_no_supabase"));
       return;
     }
-
-    // Debug environment setup
-    console.log("=== SUPABASE CONNECTION DEBUG ===");
-    console.log("VITE_SUPABASE_URL:", import.meta.env.VITE_SUPABASE_URL);
-    console.log("VITE_SUPABASE_PUBLISHABLE_KEY exists:", !!import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
-    console.log("Supabase client URL:", (supabase as any)?.supabaseUrl ?? "n/a");
-    console.log("====================================");
-
 
     setSubmitError(null);
     setIsSubmitting(true);
 
-    // Keep payload schema simple to match a broad range of table setups.
-    const payload = {
-      name,
-      email,
-      date,
-      time,
-      guests,
-      notes: notes || null,
-    };
-
-    console.log("Supabase URL:", import.meta.env.VITE_SUPABASE_URL);
-    console.log("Payload:", payload);
+    const payload = { name, email, date, time, guests, notes: notes || null };
 
     let result = await (supabase as any).from("Reservierung").insert([payload]);
-    let { error, data } = result;
+    let { error } = result;
 
-    console.log("Supabase response:", { error, data });
-
-    // Fallback for lowercase table names in Postgres/Supabase.
     if (error?.message?.toLowerCase().includes("does not exist")) {
-      console.log("Trying lowercase table name...");
       const retry = await (supabase as any).from("reservierung").insert([payload]);
       error = retry.error;
-      data = retry.data;
-      console.log("Supabase retry response:", { error, data });
     }
 
     setIsSubmitting(false);
 
     if (error) {
       const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
-      setSubmitError(
-        `Reservierung konnte nicht gespeichert werden: ${details || "Unbekannter Fehler"}`,
-      );
-      console.error("Supabase insert error:", error);
+      setSubmitError(`${t("reservation.error_save")}: ${details || "Unknown error"}`);
       return;
     }
 
     setSubmitted(true);
-    setName("");
-    setEmail("");
-    setDate("");
-    setTime("");
-    setGuests("2");
-    setNotes("");
+    setName(""); setEmail(""); setDate(""); setTime(""); setGuests("2"); setNotes("");
     setTimeout(() => setSubmitted(false), 3000);
   };
 
@@ -94,10 +63,10 @@ const ReservationSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Reservierung</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold">Reservieren Sie Ihren Tisch</h2>
+          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("reservation.eyebrow")}</p>
+          <h2 className="font-serif text-3xl md:text-5xl font-bold">{t("reservation.title")}</h2>
           <p className="text-warm-cream/60 mt-4 font-light">
-            Oder rufen Sie uns an: <a href={`tel:${s.phone}`} className="text-accent hover:underline">{s.phoneDisplay}</a>
+            {t("reservation.call")}: <a href={`tel:${s.phone}`} className="text-accent hover:underline">{s.phoneDisplay}</a>
           </p>
         </motion.div>
 
@@ -109,29 +78,29 @@ const ReservationSection = () => {
           className="grid md:grid-cols-2 gap-5"
         >
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">Name</label>
+            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.name")}</label>
             <input
               type="text"
               required
-              placeholder="Ihr Name"
+              placeholder={t("reservation.name_placeholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">E-Mail</label>
+            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.email")}</label>
             <input
               type="email"
               required
-              placeholder="ihre@email.de"
+              placeholder={t("reservation.email_placeholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Calendar size={14} /> Datum</label>
+            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Calendar size={14} /> {t("reservation.date")}</label>
             <input
               type="date"
               required
@@ -141,7 +110,7 @@ const ReservationSection = () => {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Clock size={14} /> Uhrzeit</label>
+            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Clock size={14} /> {t("reservation.time")}</label>
             <div className="relative">
               <select
                 required
@@ -149,16 +118,18 @@ const ReservationSection = () => {
                 onChange={(e) => setTime(e.target.value)}
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
-                <option className="bg-warm-dark text-warm-cream" value="">Bitte wählen</option>
-                {["12:00", "12:30", "13:00", "13:30", "14:00", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"].map((t) => (
-                  <option className="bg-warm-dark text-warm-cream" key={t} value={t}>{t} Uhr</option>
+                <option className="bg-warm-dark text-warm-cream" value="">{t("reservation.time_placeholder")}</option>
+                {["12:00", "12:30", "13:00", "13:30", "14:00", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"].map((tm) => (
+                  <option className="bg-warm-dark text-warm-cream" key={tm} value={tm}>
+                    {tm}{t("reservation.time_suffix") ? ` ${t("reservation.time_suffix")}` : ""}
+                  </option>
                 ))}
               </select>
               <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Users size={14} /> Personenanzahl</label>
+            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Users size={14} /> {t("reservation.guests")}</label>
             <div className="relative">
               <select
                 required
@@ -167,18 +138,20 @@ const ReservationSection = () => {
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option className="bg-warm-dark text-warm-cream" key={n} value={n}>{n} {n === 1 ? "Person" : "Personen"}</option>
+                  <option className="bg-warm-dark text-warm-cream" key={n} value={n}>
+                    {n} {n === 1 ? t("reservation.guest_singular") : t("reservation.guest_plural")}
+                  </option>
                 ))}
-                <option className="bg-warm-dark text-warm-cream" value="more">Mehr als 8</option>
+                <option className="bg-warm-dark text-warm-cream" value="more">{t("reservation.guest_more")}</option>
               </select>
               <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">Besondere Wünsche</label>
+            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.notes")}</label>
             <input
               type="text"
-              placeholder="z.B. Terrasse, Kinderstuhl..."
+              placeholder={t("reservation.notes_placeholder")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
@@ -195,7 +168,11 @@ const ReservationSection = () => {
               disabled={submitted || isSubmitting}
               className="w-full py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              {isSubmitting ? "Wird gesendet..." : submitted ? "Anfrage gesendet ✓" : <><Send size={16} /> Reservierung anfragen</>}
+              {isSubmitting
+                ? t("reservation.submitting")
+                : submitted
+                  ? t("reservation.submitted")
+                  : <><Send size={16} /> {t("reservation.submit")}</>}
             </button>
           </div>
         </motion.form>

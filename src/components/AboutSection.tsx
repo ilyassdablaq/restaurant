@@ -1,17 +1,10 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Flame, Wheat, Heart } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import pastaImg from "@/assets/pasta-fresh.jpg";
 import pizzaImg from "@/assets/pizza-oven.jpg";
-import { restaurantConfig } from "@/config/restaurant";
-
-const { name } = restaurantConfig;
-
-const features = [
-  { icon: Wheat, title: "Pasta Fresca",   desc: "Täglich frisch zubereitet aus feinstem italienischem Weizenmehl." },
-  { icon: Flame, title: "Steinofen Pizza", desc: "Traditionell im Steinofen gebacken – für den authentischen Geschmack." },
-  { icon: Heart, title: "Con Amore",       desc: "Jedes Gericht mit Liebe und original-italienischen Zutaten zubereitet." },
-];
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -28,53 +21,64 @@ const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
   );
 };
 
-const AboutSection = () => (
-  <section id="about" className="section-padding bg-background">
-    <div className="container mx-auto">
-      <FadeIn>
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Unsere Philosophie</p>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">
-            {name} – Italienische Esskultur zwischen Tradition & Moderne
-          </h2>
-          <p className="text-muted-foreground font-light leading-relaxed">
-            Wir verwenden ausschließlich original-italienische Zutaten für kulinarische Höhenflüge. Tradition trifft auf moderne Küche.
-          </p>
-        </div>
-      </FadeIn>
+const AboutSection = () => {
+  const { t } = useTranslation();
+  const s = useRestaurantSettings();
 
-      <div className="grid md:grid-cols-3 gap-8 mb-20">
-        {features.map((f, i) => (
-          <FadeIn key={f.title} delay={i * 0.15}>
-            <div className="text-center p-8 rounded-sm border border-border/50 hover:border-accent/30 transition-all duration-300 group">
-              <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-                <f.icon className="text-accent" size={24} />
-              </div>
-              <h3 className="font-serif text-xl font-semibold mb-3 text-foreground">{f.title}</h3>
-              <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
-            </div>
-          </FadeIn>
-        ))}
-      </div>
+  const features = [
+    { icon: Wheat, title: t("about.feature1_title"), desc: t("about.feature1_desc") },
+    { icon: Flame, title: t("about.feature2_title"), desc: t("about.feature2_desc") },
+    { icon: Heart, title: t("about.feature3_title"), desc: t("about.feature3_desc") },
+  ];
 
-      <FadeIn>
-        <div className="grid md:grid-cols-2 gap-6 items-center">
-          <div className="grid grid-cols-2 gap-4">
-            <img src={pastaImg} alt="Frische Pasta" className="rounded-sm w-full h-64 object-cover" loading="lazy" />
-            <img src={pizzaImg} alt="Steinofen Pizza" className="rounded-sm w-full h-64 object-cover mt-8" loading="lazy" />
-          </div>
-          <div className="md:pl-12">
-            <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">
-              „Zeit, die wir uns nehmen, ist Zeit, die uns etwas gibt!"
-            </blockquote>
+  return (
+    <section id="about" className="section-padding bg-background">
+      <div className="container mx-auto">
+        <FadeIn>
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("about.eyebrow")}</p>
+            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">
+              {s.name} – {t("about.tradition")}
+            </h2>
             <p className="text-muted-foreground font-light leading-relaxed">
-              Genießen Sie unsere Fleisch-, Fisch- oder vegetarischen Variationen und tauchen Sie ein in „La Dolce Vita". Unsere Fleischgerichte bereiten wir auf dem offenen Grill zu – rare, medium oder durchgebraten.
+              {t("about.description")}
             </p>
           </div>
+        </FadeIn>
+
+        <div className="grid md:grid-cols-3 gap-8 mb-20">
+          {features.map((f, i) => (
+            <FadeIn key={f.title} delay={i * 0.15}>
+              <div className="text-center p-8 rounded-sm border border-border/50 hover:border-accent/30 transition-all duration-300 group">
+                <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                  <f.icon className="text-accent" size={24} />
+                </div>
+                <h3 className="font-serif text-xl font-semibold mb-3 text-foreground">{f.title}</h3>
+                <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
+              </div>
+            </FadeIn>
+          ))}
         </div>
-      </FadeIn>
-    </div>
-  </section>
-);
+
+        <FadeIn>
+          <div className="grid md:grid-cols-2 gap-6 items-center">
+            <div className="grid grid-cols-2 gap-4">
+              <img src={pastaImg} alt={t("gallery.alt_pasta")} className="rounded-sm w-full h-64 object-cover" loading="lazy" />
+              <img src={pizzaImg} alt={t("gallery.alt_pizza")} className="rounded-sm w-full h-64 object-cover mt-8" loading="lazy" />
+            </div>
+            <div className="md:pl-12">
+              <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">
+                {t("about.quote")}
+              </blockquote>
+              <p className="text-muted-foreground font-light leading-relaxed">
+                {t("about.body")}
+              </p>
+            </div>
+          </div>
+        </FadeIn>
+      </div>
+    </section>
+  );
+};
 
 export default AboutSection;
