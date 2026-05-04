@@ -6,6 +6,7 @@ import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown, Save } from "lu
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { loadJobs, saveJob, deleteJob, type CareerJob, type CareerJobDraft } from "@/hooks/useCareerJobs";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 // ─── Reservierungen ───────────────────────────────────────────────────────────
 
@@ -1026,6 +1027,7 @@ const AdminDashboard = () => {
           >
             {t("admin.to_website")}
           </a>
+          <LanguageSwitcher />
         </div>
 
         {/* Login */}
