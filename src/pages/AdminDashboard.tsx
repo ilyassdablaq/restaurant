@@ -561,6 +561,61 @@ function SettingsTab() {
         </div>
       </section>
 
+      {/* Philosophie */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_philosophy")}</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_philosophy_desc")}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t("admin.settings_about_eyebrow")} value={form.aboutEyebrow} onChange={(v) => set("aboutEyebrow", v)} placeholder={t("admin.settings_about_eyebrow_placeholder")} />
+          <Field label={t("admin.settings_about_title")} value={form.aboutTitle} onChange={(v) => set("aboutTitle", v)} placeholder={t("admin.settings_about_title_placeholder")} />
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_description")}</label>
+            <textarea
+              rows={2}
+              value={form.aboutDescription}
+              onChange={(e) => set("aboutDescription", e.target.value)}
+              placeholder={t("admin.settings_about_description_placeholder")}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_quote")}</label>
+            <textarea
+              rows={2}
+              value={form.aboutQuote}
+              onChange={(e) => set("aboutQuote", e.target.value)}
+              placeholder={t("admin.settings_about_quote_placeholder")}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_body")}</label>
+            <textarea
+              rows={3}
+              value={form.aboutBody}
+              onChange={(e) => set("aboutBody", e.target.value)}
+              placeholder={t("admin.settings_about_body_placeholder")}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none"
+            />
+          </div>
+        </div>
+
+        <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
+        <div className="grid gap-5">
+          {([
+            { titleKey: "feature1Title" as const, descKey: "feature1Desc" as const, label: t("admin.settings_feature1") },
+            { titleKey: "feature2Title" as const, descKey: "feature2Desc" as const, label: t("admin.settings_feature2") },
+            { titleKey: "feature3Title" as const, descKey: "feature3Desc" as const, label: t("admin.settings_feature3") },
+          ]).map((f) => (
+            <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+              <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+              <Field label={t("admin.settings_feature_title")} value={form[f.titleKey]} onChange={(v) => set(f.titleKey, v)} placeholder="z.B. Pasta Fresca" />
+              <Field label={t("admin.settings_feature_desc")} value={form[f.descKey]} onChange={(v) => set(f.descKey, v)} placeholder="z.B. Täglich frisch zubereitet..." />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Kontakt */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_contact")}</h3>

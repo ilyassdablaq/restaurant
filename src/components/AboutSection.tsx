@@ -25,10 +25,29 @@ const AboutSection = () => {
   const { t } = useTranslation();
   const s = useRestaurantSettings();
 
+  // DB values take priority; fall back to i18n translations
+  const eyebrow     = s.aboutEyebrow     || t("about.eyebrow");
+  const title       = s.aboutTitle       || t("about.tradition");
+  const description = s.aboutDescription || t("about.description");
+  const quote       = s.aboutQuote       || t("about.quote");
+  const body        = s.aboutBody        || t("about.body");
+
   const features = [
-    { icon: Wheat, title: t("about.feature1_title"), desc: t("about.feature1_desc") },
-    { icon: Flame, title: t("about.feature2_title"), desc: t("about.feature2_desc") },
-    { icon: Heart, title: t("about.feature3_title"), desc: t("about.feature3_desc") },
+    {
+      icon: Wheat,
+      title: s.feature1Title || t("about.feature1_title"),
+      desc:  s.feature1Desc  || t("about.feature1_desc"),
+    },
+    {
+      icon: Flame,
+      title: s.feature2Title || t("about.feature2_title"),
+      desc:  s.feature2Desc  || t("about.feature2_desc"),
+    },
+    {
+      icon: Heart,
+      title: s.feature3Title || t("about.feature3_title"),
+      desc:  s.feature3Desc  || t("about.feature3_desc"),
+    },
   ];
 
   return (
@@ -36,13 +55,11 @@ const AboutSection = () => {
       <div className="container mx-auto">
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("about.eyebrow")}</p>
+            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{eyebrow}</p>
             <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">
-              {s.name} – {t("about.tradition")}
+              {s.name} – {title}
             </h2>
-            <p className="text-muted-foreground font-light leading-relaxed">
-              {t("about.description")}
-            </p>
+            <p className="text-muted-foreground font-light leading-relaxed">{description}</p>
           </div>
         </FadeIn>
 
@@ -68,11 +85,9 @@ const AboutSection = () => {
             </div>
             <div className="md:pl-12">
               <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">
-                {t("about.quote")}
+                {quote}
               </blockquote>
-              <p className="text-muted-foreground font-light leading-relaxed">
-                {t("about.body")}
-              </p>
+              <p className="text-muted-foreground font-light leading-relaxed">{body}</p>
             </div>
           </div>
         </FadeIn>

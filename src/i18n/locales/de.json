@@ -256,6 +256,24 @@
     "save": "Speichern",
     "saving": "Speichern…",
     "delete": "Löschen",
-    "edit": "Bearbeiten"
+    "edit": "Bearbeiten",
+    "settings_philosophy": "Philosophie / Über uns",
+    "settings_philosophy_desc": "Texte der 'Über uns'-Sektion auf der Website anpassen.",
+    "settings_about_eyebrow": "Eyebrow-Text (kleiner Text oben)",
+    "settings_about_eyebrow_placeholder": "z.B. Unsere Philosophie",
+    "settings_about_title": "Haupttitel (nach Restaurantname)",
+    "settings_about_title_placeholder": "z.B. Italienische Esskultur zwischen Tradition & Moderne",
+    "settings_about_description": "Kurzbeschreibung",
+    "settings_about_description_placeholder": "Kurzer Einleitungstext...",
+    "settings_about_quote": "Zitat / Blockquote",
+    "settings_about_quote_placeholder": "z.B. Zeit, die wir uns nehmen...",
+    "settings_about_body": "Fließtext",
+    "settings_about_body_placeholder": "Längerer Beschreibungstext...",
+    "settings_features": "Drei Highlights / Features",
+    "settings_feature_title": "Titel",
+    "settings_feature_desc": "Beschreibung",
+    "settings_feature1": "Highlight 1",
+    "settings_feature2": "Highlight 2",
+    "settings_feature3": "Highlight 3"
   }
 }

@@ -256,6 +256,24 @@
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "delete": "Supprimer",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "settings_philosophy": "Philosophie / À propos",
+    "settings_philosophy_desc": "Personnaliser les textes de la section 'À propos' sur le site web.",
+    "settings_about_eyebrow": "Texte eyebrow (petit texte en haut)",
+    "settings_about_eyebrow_placeholder": "ex. Notre Philosophie",
+    "settings_about_title": "Titre principal (après le nom du restaurant)",
+    "settings_about_title_placeholder": "ex. Culture gastronomique italienne entre tradition et modernité",
+    "settings_about_description": "Courte description",
+    "settings_about_description_placeholder": "Texte d'introduction court...",
+    "settings_about_quote": "Citation / Blockquote",
+    "settings_about_quote_placeholder": "ex. Le temps que nous prenons...",
+    "settings_about_body": "Texte principal",
+    "settings_about_body_placeholder": "Texte de description plus long...",
+    "settings_features": "Trois points forts / Highlights",
+    "settings_feature_title": "Titre",
+    "settings_feature_desc": "Description",
+    "settings_feature1": "Point fort 1",
+    "settings_feature2": "Point fort 2",
+    "settings_feature3": "Point fort 3"
   }
 }

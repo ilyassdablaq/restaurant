@@ -24,6 +24,18 @@ export type RestaurantSettings = {
   legalPhone: string;
   legalEmail: string;
   careerVisible: string; // "true" | "false"
+  // Philosophie / About-Section
+  aboutEyebrow: string;
+  aboutTitle: string;
+  aboutDescription: string;
+  aboutQuote: string;
+  aboutBody: string;
+  feature1Title: string;
+  feature1Desc: string;
+  feature2Title: string;
+  feature2Desc: string;
+  feature3Title: string;
+  feature3Desc: string;
 };
 
 const DEFAULT: RestaurantSettings = {
@@ -48,6 +60,17 @@ const DEFAULT: RestaurantSettings = {
   legalPhone:        restaurantConfig.legal.phone,
   legalEmail:        restaurantConfig.legal.email,
   careerVisible:     "true",
+  aboutEyebrow:      "",
+  aboutTitle:        "",
+  aboutDescription:  "",
+  aboutQuote:        "",
+  aboutBody:         "",
+  feature1Title:     "",
+  feature1Desc:      "",
+  feature2Title:     "",
+  feature2Desc:      "",
+  feature3Title:     "",
+  feature3Desc:      "",
 };
 
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
@@ -74,6 +97,17 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     legalPhone:        map["legalPhone"]        ?? DEFAULT.legalPhone,
     legalEmail:        map["legalEmail"]        ?? DEFAULT.legalEmail,
     careerVisible:     map["careerVisible"]     ?? DEFAULT.careerVisible,
+    aboutEyebrow:      map["aboutEyebrow"]      ?? DEFAULT.aboutEyebrow,
+    aboutTitle:        map["aboutTitle"]        ?? DEFAULT.aboutTitle,
+    aboutDescription:  map["aboutDescription"]  ?? DEFAULT.aboutDescription,
+    aboutQuote:        map["aboutQuote"]        ?? DEFAULT.aboutQuote,
+    aboutBody:         map["aboutBody"]         ?? DEFAULT.aboutBody,
+    feature1Title:     map["feature1Title"]     ?? DEFAULT.feature1Title,
+    feature1Desc:      map["feature1Desc"]      ?? DEFAULT.feature1Desc,
+    feature2Title:     map["feature2Title"]     ?? DEFAULT.feature2Title,
+    feature2Desc:      map["feature2Desc"]      ?? DEFAULT.feature2Desc,
+    feature3Title:     map["feature3Title"]     ?? DEFAULT.feature3Title,
+    feature3Desc:      map["feature3Desc"]      ?? DEFAULT.feature3Desc,
   };
 }
 
