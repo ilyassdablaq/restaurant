@@ -1,8 +1,9 @@
 import { FormEvent, useMemo, useState, useEffect, useCallback } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
-import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown, Save } from "lucide-react";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
+import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 // ─── Reservierungen ───────────────────────────────────────────────────────────
 
@@ -444,7 +445,222 @@ function MenuTab() {
   );
 }
 
+// ─── Einstellungen Tab ───────────────────────────────────────────────────────
+
+function Field({
+  label, value, onChange, type = "text", placeholder, hint,
+}: {
+  label: string; value: string; onChange: (v: string) => void;
+  type?: string; placeholder?: string; hint?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{label}</label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+      />
+      {hint && <p className="mt-1 text-xs text-warm-dark/40">{hint}</p>}
+    </div>
+  );
+}
+
+type HourRow = { day: string; time: string };
+
+function SettingsTab() {
+  const [form, setForm] = useState<RestaurantSettings | null>(null);
+  const [hours, setHours] = useState<HourRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sqlMissing, setSqlMissing] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadSettings().then((s) => {
+      setForm(s);
+      setHours(parsedHours(s.hoursJson));
+      setIsLoading(false);
+    });
+  }, []);
+
+  const set = (key: keyof RestaurantSettings, value: string) =>
+    setForm((prev) => prev ? { ...prev, [key]: value } : prev);
+
+  const setHourRow = (i: number, field: keyof HourRow, value: string) =>
+    setHours((prev) => prev.map((r, idx) => idx === i ? { ...r, [field]: value } : r));
+
+  const addHourRow = () => setHours((prev) => [...prev, { day: "", time: "" }]);
+  const removeHourRow = (i: number) => setHours((prev) => prev.filter((_, idx) => idx !== i));
+
+  const handleSave = async () => {
+    if (!form) return;
+    setIsSaving(true);
+    setSuccessMsg(null);
+    setErrorMsg(null);
+
+    const merged: RestaurantSettings = { ...form, hoursJson: JSON.stringify(hours) };
+    const err = await saveSettings(merged);
+    setIsSaving(false);
+
+    if (err) {
+      if (err.includes("does not exist") || err.includes("relation")) {
+        setSqlMissing(true);
+        setErrorMsg("Tabelle fehlt. Bitte SQL-Setup ausführen (siehe unten).");
+      } else {
+        setErrorMsg(`Fehler beim Speichern: ${err}`);
+      }
+    } else {
+      setSuccessMsg("Einstellungen gespeichert! Die Website zeigt die neuen Daten sofort.");
+      setTimeout(() => setSuccessMsg(null), 4000);
+    }
+  };
+
+  if (isLoading || !form) return <p className="py-10 text-center text-warm-dark/50">Lade Einstellungen…</p>;
+
+  return (
+    <div className="space-y-6">
+      {successMsg && (
+        <div className="rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{successMsg}</div>
+      )}
+      {errorMsg && (
+        <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {errorMsg}
+          {sqlMissing && (
+            <details className="mt-3">
+              <summary className="cursor-pointer font-semibold">SQL-Setup anzeigen</summary>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_SETTINGS_SETUP}</pre>
+            </details>
+          )}
+        </div>
+      )}
+
+      {/* Restaurant */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-4">Restaurant</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Name des Restaurants *" value={form.name} onChange={(v) => set("name", v)} placeholder="z.B. La Bella Italia" />
+          <Field label="Tagline / Motto" value={form.tagline} onChange={(v) => set("tagline", v)} placeholder="z.B. La Dolce Vita" />
+        </div>
+      </section>
+
+      {/* Kontakt */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-4">Kontakt & Adresse</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Telefon (für tel:-Links)" value={form.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" hint='Format: +49... (kein Leerzeichen)' />
+          <Field label="Telefon (Anzeige)" value={form.phoneDisplay} onChange={(v) => set("phoneDisplay", v)} placeholder="000 000 000" hint="Wird auf der Website angezeigt" />
+          <Field label="E-Mail" value={form.email} onChange={(v) => set("email", v)} type="email" placeholder="info@restaurant.de" />
+          <Field label="Straße & Hausnummer" value={form.street} onChange={(v) => set("street", v)} placeholder="Musterstraße 1" />
+          <Field label="PLZ & Stadt" value={form.city} onChange={(v) => set("city", v)} placeholder="12345 Musterstadt" />
+          <Field
+            label="Google Maps Query"
+            value={form.mapsQuery}
+            onChange={(v) => set("mapsQuery", v)}
+            placeholder="Musterstrasse+1,+12345+Musterstadt"
+            hint="Adresse URL-kodiert (Leerzeichen = +)"
+          />
+        </div>
+      </section>
+
+      {/* Öffnungszeiten */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="font-serif text-xl font-semibold">Öffnungszeiten</h3>
+          <button
+            onClick={addHourRow}
+            className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream"
+          >
+            <Plus size={14} /> Zeile
+          </button>
+        </div>
+        <div className="space-y-2">
+          {hours.map((row, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              <input
+                value={row.day}
+                onChange={(e) => setHourRow(i, "day", e.target.value)}
+                placeholder="z.B. Montag – Freitag"
+                className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+              <input
+                value={row.time}
+                onChange={(e) => setHourRow(i, "time", e.target.value)}
+                placeholder="z.B. 12:00 – 22:00 oder Ruhetag"
+                className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+              <button onClick={() => removeHourRow(i)} className="p-2 text-red-400 hover:text-red-600">
+                <X size={15} />
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-warm-dark/40">Zeilen mit "Ruhetag" werden rot dargestellt.</p>
+      </section>
+
+      {/* Social */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-4">Social Media</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Instagram URL" value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
+          <Field label="Facebook URL" value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="https://facebook.com/..." />
+        </div>
+      </section>
+
+      {/* Impressum / Rechtliches */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-1">Impressum & Rechtliches</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">Diese Daten erscheinen im Impressum und in der Datenschutzerklärung.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Firmenname" value={form.companyName} onChange={(v) => set("companyName", v)} placeholder="Muster GmbH" />
+          <Field label="Geschäftsführer/in" value={form.geschaeftsfuehrer} onChange={(v) => set("geschaeftsfuehrer", v)} placeholder="Max Mustermann" />
+          <Field label="Straße (Impressum)" value={form.legalStreet} onChange={(v) => set("legalStreet", v)} placeholder="Musterstraße 1" />
+          <Field label="PLZ & Stadt (Impressum)" value={form.legalCity} onChange={(v) => set("legalCity", v)} placeholder="12345 Musterstadt" />
+          <Field label="Telefon (Impressum)" value={form.legalPhone} onChange={(v) => set("legalPhone", v)} placeholder="+49 000 000000" />
+          <Field label="E-Mail (Impressum)" value={form.legalEmail} onChange={(v) => set("legalEmail", v)} type="email" placeholder="info@restaurant.de" />
+          <Field label="HR-Nummer" value={form.hrNummer} onChange={(v) => set("hrNummer", v)} placeholder="HRB 00000" />
+          <Field label="Steuernummer" value={form.steuernummer} onChange={(v) => set("steuernummer", v)} placeholder="000/0000/0000" />
+          <Field label="USt-ID" value={form.ustId} onChange={(v) => set("ustId", v)} placeholder="DE000000000" />
+        </div>
+      </section>
+
+      {/* Speichern */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => void handleSave()}
+          disabled={isSaving}
+          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+        >
+          <Save size={16} />
+          {isSaving ? "Wird gespeichert…" : "Alle Einstellungen speichern"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── SQL Setup-Anleitung ──────────────────────────────────────────────────────
+
+const SQL_SETTINGS_SETUP = `-- Restaurant-Einstellungen Tabelle
+create table public.restaurant_settings (
+  key text primary key,
+  value text not null default ''
+);
+
+alter table public.restaurant_settings enable row level security;
+
+-- Öffentlich lesbar (Website liest die Einstellungen)
+create policy "public_read_settings"
+  on public.restaurant_settings for select to anon using (true);
+
+-- Schreiben erlaubt (Admin-Panel nutzt anon-Key)
+create policy "anon_write_settings"
+  on public.restaurant_settings for all to anon using (true) with check (true);`;
+
 
 const SQL_SETUP = `-- In Supabase SQL Editor ausführen:
 
@@ -487,7 +703,7 @@ insert into public.menu_categories (id, label, sort_order) values
 
 // ─── Haupt-Dashboard ──────────────────────────────────────────────────────────
 
-type Tab = "reservierungen" | "speisekarte";
+type Tab = "reservierungen" | "speisekarte" | "einstellungen";
 
 const AdminDashboard = () => {
   const [inputPassword, setInputPassword] = useState("");
@@ -609,17 +825,17 @@ const AdminDashboard = () => {
           <>
             {/* Tabs */}
             <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
-              {(["reservierungen", "speisekarte"] as Tab[]).map((tab) => (
+              {(["reservierungen", "speisekarte", "einstellungen"] as Tab[]).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`px-5 py-3 text-sm font-medium capitalize transition-colors ${
+                  className={`px-5 py-3 text-sm font-medium transition-colors ${
                     activeTab === tab
                       ? "border-b-2 border-accent text-accent"
                       : "text-warm-dark/50 hover:text-warm-dark"
                   }`}
                 >
-                  {tab === "reservierungen" ? "Reservierungen" : "Speisekarte"}
+                  {tab === "reservierungen" ? "Reservierungen" : tab === "speisekarte" ? "Speisekarte" : "Einstellungen"}
                 </button>
               ))}
             </div>
@@ -697,6 +913,9 @@ const AdminDashboard = () => {
 
             {/* Speisekarte Tab */}
             {activeTab === "speisekarte" && <MenuTab />}
+
+            {/* Einstellungen Tab */}
+            {activeTab === "einstellungen" && <SettingsTab />}
           </>
         )}
       </div>

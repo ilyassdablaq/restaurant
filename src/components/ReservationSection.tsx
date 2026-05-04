@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const ReservationSection = () => {
+  const s = useRestaurantSettings();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [name, setName] = useState("");
@@ -95,7 +97,7 @@ const ReservationSection = () => {
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Reservierung</p>
           <h2 className="font-serif text-3xl md:text-5xl font-bold">Reservieren Sie Ihren Tisch</h2>
           <p className="text-warm-cream/60 mt-4 font-light">
-            Oder rufen Sie uns an: <a href="tel:+4920993896400" className="text-accent hover:underline">020993896400</a>
+            Oder rufen Sie uns an: <a href={`tel:${s.phone}`} className="text-accent hover:underline">{s.phoneDisplay}</a>
           </p>
         </motion.div>
 

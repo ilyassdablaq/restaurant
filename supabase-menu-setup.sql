@@ -1,7 +1,25 @@
 -- ============================================================
--- MENÜ-VERWALTUNG: Supabase SQL Setup
--- Dieses Script im Supabase SQL Editor ausführen.
+-- VOLLSTÄNDIGES SUPABASE SETUP
+-- Einmalig im Supabase SQL Editor ausführen.
+-- Enthält: Menü-Verwaltung + Restaurant-Einstellungen
 -- ============================================================
+
+-- ─── Restaurant-Einstellungen ────────────────────────────────
+
+create table if not exists public.restaurant_settings (
+  key text primary key,
+  value text not null default ''
+);
+
+alter table public.restaurant_settings enable row level security;
+
+create policy "public_read_settings"
+  on public.restaurant_settings for select to anon using (true);
+
+create policy "anon_write_settings"
+  on public.restaurant_settings for all to anon using (true) with check (true);
+
+-- ─── Menü-Verwaltung ─────────────────────────────────────────
 
 -- 1. Tabellen erstellen
 create table if not exists public.menu_categories (

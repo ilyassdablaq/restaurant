@@ -1,14 +1,14 @@
 import "./CareerSection.css";
-import { restaurantConfig } from "@/config/restaurant";
-
-const { contact, name } = restaurantConfig;
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const CareerSection = () => {
+  const s = useRestaurantSettings();
+
   return (
     <section id="karriere" className="career section-padding" aria-labelledby="career-title">
       <div className="career__container container mx-auto">
         <header className="career__header" role="banner">
-          <p className="career__eyebrow">Karriere bei {name}</p>
+          <p className="career__eyebrow">Karriere bei {s.name}</p>
           <h2 id="career-title" className="career__title">Werde Teil unseres Teams</h2>
           <p className="career__subtitle">
             Wir suchen motivierte Menschen, die unsere Leidenschaft für gutes Essen und herzlichen Service teilen.
@@ -22,30 +22,21 @@ const CareerSection = () => {
               Erfahrener Koch mit Leidenschaft für authentische italienische Küche. Kenntnisse in Pasta fresca und
               Pizzabäckerei von Vorteil.
             </p>
-            <ul className="career-card__meta" aria-label="Details zur Stelle Koch / Köchin">
+            <ul className="career-card__meta" aria-label="Details Koch / Köchin">
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" /></svg>
                 <span>Arbeitsbereich: Küche</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" /></svg>
                 <span>Arbeitszeit: Vollzeit</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-                </svg>
-                <span>Standort: {contact.address.city}</span>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
+                <span>Standort: {s.city}</span>
               </li>
             </ul>
-            <a
-              className="career-card__button"
-              href={`mailto:${contact.email}?subject=Bewerbung%20als%20Koch`}
-            >
+            <a className="career-card__button" href={`mailto:${s.email}?subject=Bewerbung%20als%20Koch`}>
               Jetzt bewerben
             </a>
           </article>
@@ -56,30 +47,21 @@ const CareerSection = () => {
               Freundliche und belastbare Persönlichkeit mit Erfahrung in der Gastronomie. Teamfähigkeit und
               gepflegtes Auftreten erforderlich.
             </p>
-            <ul className="career-card__meta" aria-label="Details zur Stelle Servicekraft">
+            <ul className="career-card__meta" aria-label="Details Servicekraft">
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" /></svg>
                 <span>Arbeitsbereich: Service</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" /></svg>
                 <span>Arbeitszeit: Voll- oder Teilzeit</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-                </svg>
-                <span>Standort: {contact.address.city}</span>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
+                <span>Standort: {s.city}</span>
               </li>
             </ul>
-            <a
-              className="career-card__button"
-              href={`mailto:${contact.email}?subject=Bewerbung%20als%20Servicekraft`}
-            >
+            <a className="career-card__button" href={`mailto:${s.email}?subject=Bewerbung%20als%20Servicekraft`}>
               Jetzt bewerben
             </a>
           </article>
@@ -89,30 +71,21 @@ const CareerSection = () => {
             <p className="career-card__description">
               Ideal für Studierende oder als Nebenjob. Flexible Arbeitszeiten am Wochenende und abends.
             </p>
-            <ul className="career-card__meta" aria-label="Details zur Stelle Aushilfe Service">
+            <ul className="career-card__meta" aria-label="Details Aushilfe">
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" /></svg>
                 <span>Arbeitsbereich: Service</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" /></svg>
                 <span>Arbeitszeit: Minijob / Teilzeit</span>
               </li>
               <li className="career-card__meta-item">
-                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
-                  <path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-                </svg>
-                <span>Standort: {contact.address.city}</span>
+                <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
+                <span>Standort: {s.city}</span>
               </li>
             </ul>
-            <a
-              className="career-card__button"
-              href={`mailto:${contact.email}?subject=Bewerbung%20als%20Aushilfe%20Service`}
-            >
+            <a className="career-card__button" href={`mailto:${s.email}?subject=Bewerbung%20als%20Aushilfe%20Service`}>
               Jetzt bewerben
             </a>
           </article>

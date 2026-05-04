@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { restaurantConfig } from "@/config/restaurant";
-
-const { legal, name } = restaurantConfig;
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const Datenschutz = () => {
+  const s = useRestaurantSettings();
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <section className="section-padding">
@@ -19,23 +19,23 @@ const Datenschutz = () => {
             <h2 className="text-foreground font-semibold mb-3">Inhaltsübersicht</h2>
             <ul className="grid gap-2 text-sm text-muted-foreground">
               <li><a href="#verantwortlich" className="hover:text-accent transition-colors">1. Verantwortliche Stelle</a></li>
-              <li><a href="#daten" className="hover:text-accent transition-colors">2. Welche Daten wir verarbeiten</a></li>
-              <li><a href="#zwecke" className="hover:text-accent transition-colors">3. Zwecke und Rechtsgrundlagen</a></li>
-              <li><a href="#cookies" className="hover:text-accent transition-colors">4. Cookies</a></li>
-              <li><a href="#maps" className="hover:text-accent transition-colors">5. Google Maps</a></li>
-              <li><a href="#rechte" className="hover:text-accent transition-colors">6. Ihre Rechte</a></li>
-              <li><a href="#speicherung" className="hover:text-accent transition-colors">7. Speicherdauer</a></li>
-              <li><a href="#kontakt" className="hover:text-accent transition-colors">8. Kontakt zum Datenschutz</a></li>
+              <li><a href="#daten"          className="hover:text-accent transition-colors">2. Welche Daten wir verarbeiten</a></li>
+              <li><a href="#zwecke"         className="hover:text-accent transition-colors">3. Zwecke und Rechtsgrundlagen</a></li>
+              <li><a href="#cookies"        className="hover:text-accent transition-colors">4. Cookies</a></li>
+              <li><a href="#maps"           className="hover:text-accent transition-colors">5. Google Maps</a></li>
+              <li><a href="#rechte"         className="hover:text-accent transition-colors">6. Ihre Rechte</a></li>
+              <li><a href="#speicherung"    className="hover:text-accent transition-colors">7. Speicherdauer</a></li>
+              <li><a href="#kontakt"        className="hover:text-accent transition-colors">8. Kontakt zum Datenschutz</a></li>
             </ul>
           </div>
 
           <div className="space-y-10 text-sm md:text-base leading-7 text-muted-foreground">
             <section id="verantwortlich">
               <h2 className="text-foreground font-semibold text-xl mb-3">1. Verantwortliche Stelle</h2>
-              <p>Restaurant {name}</p>
-              <p>{legal.street}, {legal.city}</p>
-              <p>E-Mail: {legal.email}</p>
-              <p>Telefon: {legal.phone}</p>
+              <p>Restaurant {s.name}</p>
+              <p>{s.legalStreet}, {s.legalCity}</p>
+              <p>E-Mail: {s.legalEmail}</p>
+              <p>Telefon: {s.legalPhone}</p>
             </section>
 
             <section id="daten">
@@ -59,9 +59,7 @@ const Datenschutz = () => {
                 <li>Organisation und Verwaltung betrieblicher Abläufe</li>
               </ul>
               <p>
-                Rechtsgrundlagen sind insbesondere Art. 6 Abs. 1 lit. a, b, c und f DSGVO, je nachdem, ob eine
-                Einwilligung vorliegt, ein Vertrag vorbereitet/erfüllt wird, eine gesetzliche Pflicht besteht oder ein
-                berechtigtes Interesse gegeben ist.
+                Rechtsgrundlagen sind insbesondere Art. 6 Abs. 1 lit. a, b, c und f DSGVO.
               </p>
             </section>
 
@@ -69,8 +67,7 @@ const Datenschutz = () => {
               <h2 className="text-foreground font-semibold text-xl mb-3">4. Cookies</h2>
               <p>
                 Unsere Website kann Cookies verwenden, um Funktionen technisch bereitzustellen und die Nutzung zu
-                verbessern. Sie können Cookies in den Einstellungen Ihres Browsers einschränken oder löschen. Bitte
-                beachten Sie, dass dadurch einzelne Funktionen eingeschränkt sein können.
+                verbessern. Sie können Cookies in den Einstellungen Ihres Browsers einschränken oder löschen.
               </p>
             </section>
 
@@ -78,8 +75,8 @@ const Datenschutz = () => {
               <h2 className="text-foreground font-semibold text-xl mb-3">5. Einbindung von Google Maps</h2>
               <p>
                 Auf dieser Website ist eine Karte von Google Maps eingebunden. Anbieter ist Google LLC. Bei der
-                Nutzung können personenbezogene Daten (insbesondere IP-Adresse und ggf. Standortdaten) an Google
-                übermittelt werden. Weitere Informationen finden Sie in der{" "}
+                Nutzung können personenbezogene Daten (insbesondere IP-Adresse) an Google übermittelt werden.
+                Weitere Informationen:{" "}
                 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                   Datenschutzerklärung von Google
                 </a>.
@@ -96,7 +93,7 @@ const Datenschutz = () => {
                 <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
                 <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
                 <li>Widerspruch gegen Verarbeitungen (Art. 21 DSGVO)</li>
-                <li>Widerruf erteilter Einwilligungen mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
+                <li>Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO)</li>
                 <li>Beschwerde bei einer Aufsichtsbehörde (Art. 77 DSGVO)</li>
               </ul>
             </section>
@@ -105,15 +102,15 @@ const Datenschutz = () => {
               <h2 className="text-foreground font-semibold text-xl mb-3">7. Speicherdauer</h2>
               <p>
                 Wir speichern personenbezogene Daten nur so lange, wie es für die jeweiligen Zwecke erforderlich ist
-                oder gesetzliche Aufbewahrungspflichten bestehen. Danach werden Daten gelöscht oder gesperrt.
+                oder gesetzliche Aufbewahrungspflichten bestehen.
               </p>
             </section>
 
             <section id="kontakt">
               <h2 className="text-foreground font-semibold text-xl mb-3">8. Kontakt zum Datenschutz</h2>
               <p>
-                Bei Fragen zur Verarbeitung Ihrer personenbezogenen Daten können Sie uns jederzeit kontaktieren:{" "}
-                <a href={`mailto:${legal.email}`} className="text-accent hover:underline">{legal.email}</a>
+                Bei Fragen zur Verarbeitung Ihrer personenbezogenen Daten:{" "}
+                <a href={`mailto:${s.legalEmail}`} className="text-accent hover:underline">{s.legalEmail}</a>
               </p>
             </section>
           </div>

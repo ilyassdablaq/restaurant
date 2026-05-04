@@ -2,24 +2,23 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { restaurantConfig } from "@/config/restaurant";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const navLinks = [
-  { label: "Über uns", href: "#about" },
+  { label: "Über uns",    href: "#about" },
   { label: "Speisekarte", href: "#menu" },
-  { label: "Galerie", href: "#gallery" },
-  { label: "Karriere", href: "#karriere" },
-  { label: "Reservierung", href: "#reservation" },
-  { label: "Kontakt", href: "#contact" },
+  { label: "Galerie",     href: "#gallery" },
+  { label: "Karriere",    href: "#karriere" },
+  { label: "Reservierung",href: "#reservation" },
+  { label: "Kontakt",     href: "#contact" },
 ];
-
-const { name } = restaurantConfig;
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const s = useRestaurantSettings();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -29,11 +28,9 @@ const Header = () => {
 
   useEffect(() => {
     if (!mobileOpen) return;
-
     const closeMenu = () => setMobileOpen(false);
     window.addEventListener("scroll", closeMenu, { passive: true });
     window.addEventListener("touchmove", closeMenu, { passive: true });
-
     return () => {
       window.removeEventListener("scroll", closeMenu);
       window.removeEventListener("touchmove", closeMenu);
@@ -43,19 +40,13 @@ const Header = () => {
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
     if (!element) return;
-
-    // Keep section titles visible below the fixed header.
     const y = element.getBoundingClientRect().top + window.scrollY - 96;
     window.scrollTo({ top: y, behavior: "smooth" });
   };
 
   useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return;
-
-    const timer = window.setTimeout(() => {
-      scrollToSection(location.hash);
-    }, 140);
-
+    const timer = window.setTimeout(() => scrollToSection(location.hash), 140);
     return () => window.clearTimeout(timer);
   }, [location.pathname, location.hash]);
 
@@ -76,15 +67,12 @@ const Header = () => {
           onClick={(e) => {
             e.preventDefault();
             setMobileOpen(false);
-            if (location.pathname !== "/") {
-              navigate("/");
-              return;
-            }
+            if (location.pathname !== "/") { navigate("/"); return; }
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500"
         >
-          {name}
+          {s.name}
         </a>
 
         {/* Desktop nav */}

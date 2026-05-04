@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 import heroImg from "@/assets/restaurant.jpg";
-import { restaurantConfig } from "@/config/restaurant";
-
-const { name, tagline } = restaurantConfig;
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const HeroSection = () => {
+  const s = useRestaurantSettings();
+
   const scrollTo = (id: string) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
@@ -33,7 +33,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-warm-cream leading-tight mb-6"
         >
-          {tagline} – {name}
+          {s.tagline} – {s.name}
         </motion.h1>
 
         <motion.p
