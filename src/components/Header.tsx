@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
+import { restaurantConfig } from "@/config/restaurant";
 
 const navLinks = [
   { label: "Über uns", href: "#about" },
@@ -11,6 +12,8 @@ const navLinks = [
   { label: "Reservierung", href: "#reservation" },
   { label: "Kontakt", href: "#contact" },
 ];
+
+const { name } = restaurantConfig;
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -81,7 +84,7 @@ const Header = () => {
           }}
           className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500"
         >
-          Farina
+          {name}
         </a>
 
         {/* Desktop nav */}

@@ -1,5 +1,6 @@
 import { FormEvent, useMemo, useState, useEffect, useCallback } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { restaurantConfig } from "@/config/restaurant";
 import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown } from "lucide-react";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 
@@ -567,7 +568,7 @@ const AdminDashboard = () => {
         {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent">Admin Panel</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">{restaurantConfig.admin.title}</p>
             <h1 className="font-serif text-3xl font-bold sm:text-4xl">Restaurant Dashboard</h1>
             <p className="mt-1 text-sm text-warm-dark/60">Verwaltung von Reservierungen und Speisekarte</p>
           </div>

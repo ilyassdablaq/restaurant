@@ -1,5 +1,8 @@
 import { motion } from "framer-motion";
 import heroImg from "@/assets/restau-farina.jpg";
+import { restaurantConfig } from "@/config/restaurant";
+
+const { name, tagline } = restaurantConfig;
 
 const HeroSection = () => {
   const scrollTo = (id: string) => {
@@ -8,7 +11,6 @@ const HeroSection = () => {
 
   return (
     <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
-      {/* Parallax bg */}
       <div
         className="absolute inset-0 bg-cover bg-no-repeat bg-scroll bg-[center_25%] md:bg-center md:bg-fixed"
         style={{ backgroundImage: `url(${heroImg})` }}
@@ -31,7 +33,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-warm-cream leading-tight mb-6"
         >
-          Authentische Italienische Küche im Herzen von Gelsenkirchen
+          {tagline} – {name}
         </motion.h1>
 
         <motion.p
@@ -40,7 +42,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-warm-cream/80 text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light"
         >
-          Frische Zutaten, traditionelle Rezepte und die Leidenschaft für „La Dolce Vita" – seit über 10 Jahren.
+          Frische Zutaten, traditionelle Rezepte und die Leidenschaft für „La Dolce Vita".
         </motion.p>
 
         <motion.div
@@ -64,7 +66,6 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
-      {/* Scroll indicator */}
       <motion.div
         animate={{ y: [0, 8, 0] }}
         transition={{ repeat: Infinity, duration: 2 }}

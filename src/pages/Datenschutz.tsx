@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { restaurantConfig } from "@/config/restaurant";
+
+const { legal, name } = restaurantConfig;
 
 const Datenschutz = () => {
   return (
@@ -29,10 +32,10 @@ const Datenschutz = () => {
           <div className="space-y-10 text-sm md:text-base leading-7 text-muted-foreground">
             <section id="verantwortlich">
               <h2 className="text-foreground font-semibold text-xl mb-3">1. Verantwortliche Stelle</h2>
-              <p>Farina Gelsenkirchen</p>
-              <p>Crangerstr. 188, 45891 Gelsenkirchen</p>
-              <p>E-Mail: info@gelsenkirchen-farina.de</p>
-              <p>Telefon: 020993896400</p>
+              <p>Restaurant {name}</p>
+              <p>{legal.street}, {legal.city}</p>
+              <p>E-Mail: {legal.email}</p>
+              <p>Telefon: {legal.phone}</p>
             </section>
 
             <section id="daten">
@@ -76,8 +79,10 @@ const Datenschutz = () => {
               <p>
                 Auf dieser Website ist eine Karte von Google Maps eingebunden. Anbieter ist Google LLC. Bei der
                 Nutzung können personenbezogene Daten (insbesondere IP-Adresse und ggf. Standortdaten) an Google
-                übermittelt werden. Weitere Informationen finden Sie in der Datenschutzerklärung von Google:
-                https://policies.google.com/privacy
+                übermittelt werden. Weitere Informationen finden Sie in der{" "}
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  Datenschutzerklärung von Google
+                </a>.
               </p>
             </section>
 
@@ -107,19 +112,15 @@ const Datenschutz = () => {
             <section id="kontakt">
               <h2 className="text-foreground font-semibold text-xl mb-3">8. Kontakt zum Datenschutz</h2>
               <p>
-                Bei Fragen zur Verarbeitung Ihrer personenbezogenen Daten können Sie uns jederzeit kontaktieren:
-                info@gelsenkirchen-farina.de
+                Bei Fragen zur Verarbeitung Ihrer personenbezogenen Daten können Sie uns jederzeit kontaktieren:{" "}
+                <a href={`mailto:${legal.email}`} className="text-accent hover:underline">{legal.email}</a>
               </p>
             </section>
           </div>
 
           <div className="mt-10 flex items-center gap-6">
-            <Link to="/impressum" className="text-accent hover:underline">
-              Zum Impressum
-            </Link>
-            <Link to="/" className="text-accent hover:underline">
-              Zur Startseite
-            </Link>
+            <Link to="/impressum" className="text-accent hover:underline">Zum Impressum</Link>
+            <Link to="/" className="text-accent hover:underline">Zur Startseite</Link>
           </div>
         </div>
       </section>

@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { restaurantConfig } from "@/config/restaurant";
+
+const { legal, name } = restaurantConfig;
 
 const Impressum = () => {
   return (
@@ -11,25 +14,32 @@ const Impressum = () => {
           <div className="space-y-8 text-sm md:text-base leading-7 text-muted-foreground">
             <div>
               <h2 className="text-foreground font-semibold mb-2">Angaben gemäß § 5 TMG</h2>
-              <p>Restaurant Farina </p>
-              <p> A + M Gastronomie UG & Co.KG</p>
-              <p>Crangerstr. 188</p>
-              <p>45891 Gelsenkirchen</p>
+              <p>Restaurant {name}</p>
+              <p>{legal.companyName}</p>
+              <p>{legal.street}</p>
+              <p>{legal.city}</p>
             </div>
 
             <div>
               <h2 className="text-foreground font-semibold mb-2">Kontakt</h2>
-              <p>Telefon: 020993896400</p>
-              <p>E-Mail: info@gelsenkirchen-farina.de</p>
-              <p>Geschäftsführerin: Athanasia Tzintala</p>
-               <p>HRA 5062</p>
-                <p>Steuernummer: 381/5805/0613</p>
-                <p>USt-ID: DE290688805</p>
+              <p>Telefon: {legal.phone}</p>
+              <p>E-Mail: {legal.email}</p>
+              <p>Geschäftsführer/in: {legal.geschaeftsfuehrer}</p>
+              <p>{legal.hrNummer}</p>
+              <p>Steuernummer: {legal.steuernummer}</p>
+              <p>USt-ID: {legal.ustId}</p>
             </div>
 
             <div>
-              <h2 className="text-foreground font-semibold mb-2">Hinweis</h2>
-              <p>Die Europäische Kommission stellt eine Plattform für die außergerichtliche Online-Streitbeilegung (OS-Plattform) bereit, die unter www.ec.europa.eu/consumers/odr aufrufbar ist. Unsere E-Mail-Adresse lautet info@gelsenkirchen-farina.de. Wir nehmen am Streitschlichtungsverfahren teil. Eine Liste mit den Kontaktdaten der anerkannten Streitschlichtungsstellen finden Sie unter https://ec.europa.eu/consumers/odr/main/index.cfm?event=main.adr.show.
+              <h2 className="text-foreground font-semibold mb-2">Streitschlichtung</h2>
+              <p>
+                Die Europäische Kommission stellt eine Plattform für die außergerichtliche
+                Online-Streitbeilegung (OS-Plattform) bereit, die unter{" "}
+                <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  www.ec.europa.eu/consumers/odr
+                </a>{" "}
+                aufrufbar ist. Unsere E-Mail-Adresse lautet {legal.email}. Wir nehmen am
+                Streitschlichtungsverfahren teil.
               </p>
             </div>
           </div>

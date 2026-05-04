@@ -2,12 +2,9 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
+import { restaurantConfig } from "@/config/restaurant";
 
-const hours = [
-  { day: "Montag", time: "12:00 - 23:00" },
-  { day: "Dienstag", time: "Ruhetag (außer Feiertags & vor Feiertagen)" },
-  { day: "Mittwoch - Sonntag", time: "12:00 - 23:00" },
-];
+const { name, contact, hours, social, maps } = restaurantConfig;
 
 const ContactFooter = () => {
   const ref = useRef(null);
@@ -36,14 +33,14 @@ const ContactFooter = () => {
               className="rounded-sm overflow-hidden h-80 md:h-full min-h-[320px]"
             >
               <iframe
-                src="https://www.google.com/maps?output=embed&q=Crangerstr.+188,+45891+Gelsenkirchen"
+                src={`https://www.google.com/maps?output=embed&q=${maps.query}`}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Restaurant Farina Standort"
+                title={`Restaurant ${name} Standort`}
               />
             </motion.div>
 
@@ -58,17 +55,21 @@ const ContactFooter = () => {
                 <div className="flex items-start gap-3">
                   <MapPin className="text-accent mt-1 shrink-0" size={18} />
                   <div>
-                    <p className="font-medium text-foreground">Restaurant Farina</p>
-                    <p className="text-muted-foreground text-sm">Crangerstr.188, 45891 Gelsenkirchen</p>
+                    <p className="font-medium text-foreground">Restaurant {name}</p>
+                    <p className="text-muted-foreground text-sm">{contact.address.street}, {contact.address.city}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="text-accent shrink-0" size={18} />
-                  <a href="tel:+4920993896400" className="text-muted-foreground text-sm hover:text-accent transition-colors">020993896400</a>
+                  <a href={`tel:${contact.phone}`} className="text-muted-foreground text-sm hover:text-accent transition-colors">
+                    {contact.phoneDisplay}
+                  </a>
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="text-accent shrink-0" size={18} />
-                  <a href="mailto:info@gelsenkirchen-farina.de" className="text-muted-foreground text-sm hover:text-accent transition-colors">info@gelsenkirchen-farina.de</a>
+                  <a href={`mailto:${contact.email}`} className="text-muted-foreground text-sm hover:text-accent transition-colors">
+                    {contact.email}
+                  </a>
                 </div>
               </div>
 
@@ -87,10 +88,10 @@ const ContactFooter = () => {
               </div>
 
               <div className="flex gap-4">
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
+                <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
                   <Instagram size={18} className="text-accent" />
                 </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
+                <a href={social.facebook} target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
                   <Facebook size={18} className="text-accent" />
                 </a>
               </div>
@@ -102,8 +103,8 @@ const ContactFooter = () => {
       {/* Footer */}
       <footer className="bg-warm-dark text-warm-cream/60 py-8">
         <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-          <p className="font-serif text-orange-500 text-lg font-bold">Farina</p>
-          <p>© {new Date().getFullYear()} Restaurant Farina. Alle Rechte vorbehalten.</p>
+          <p className="font-serif text-orange-500 text-lg font-bold">{name}</p>
+          <p>© {new Date().getFullYear()} Restaurant {name}. Alle Rechte vorbehalten.</p>
           <div className="flex gap-4">
             <Link to="/impressum" className="hover:text-warm-cream transition-colors">Impressum</Link>
             <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">Datenschutz</Link>

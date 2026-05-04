@@ -1,14 +1,16 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Flame, Wheat, Heart } from "lucide-react";
 import pastaImg from "@/assets/pasta-fresh.jpg";
 import pizzaImg from "@/assets/pizza-oven.jpg";
+import { restaurantConfig } from "@/config/restaurant";
+
+const { name } = restaurantConfig;
 
 const features = [
-  { icon: Wheat, title: "Pasta Fresca", desc: "Täglich frisch zubereitet aus feinstem italienischem Weizenmehl." },
+  { icon: Wheat, title: "Pasta Fresca",   desc: "Täglich frisch zubereitet aus feinstem italienischem Weizenmehl." },
   { icon: Flame, title: "Steinofen Pizza", desc: "Traditionell im Steinofen gebacken – für den authentischen Geschmack." },
-  { icon: Heart, title: "Con Amore", desc: "Jedes Gericht mit Liebe und original-italienischen Zutaten zubereitet." },
+  { icon: Heart, title: "Con Amore",       desc: "Jedes Gericht mit Liebe und original-italienischen Zutaten zubereitet." },
 ];
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
@@ -33,15 +35,14 @@ const AboutSection = () => (
         <div className="text-center max-w-2xl mx-auto mb-16">
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Unsere Philosophie</p>
           <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-6">
-            Farina – Italienische Esskultur zwischen Tradition & Moderne
+            {name} – Italienische Esskultur zwischen Tradition & Moderne
           </h2>
           <p className="text-muted-foreground font-light leading-relaxed">
-            „Farina" bedeutet „Mehl" – die Basis für fast jedes unserer Gerichte. Von der Tradition bis zur Moderne: Wir verwenden ausschließlich original-italienische Zutaten für kulinarische Höhenflüge.
+            Wir verwenden ausschließlich original-italienische Zutaten für kulinarische Höhenflüge. Tradition trifft auf moderne Küche.
           </p>
         </div>
       </FadeIn>
 
-      {/* Feature cards */}
       <div className="grid md:grid-cols-3 gap-8 mb-20">
         {features.map((f, i) => (
           <FadeIn key={f.title} delay={i * 0.15}>
@@ -56,7 +57,6 @@ const AboutSection = () => (
         ))}
       </div>
 
-      {/* Image + quote */}
       <FadeIn>
         <div className="grid md:grid-cols-2 gap-6 items-center">
           <div className="grid grid-cols-2 gap-4">
