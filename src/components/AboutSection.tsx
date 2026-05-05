@@ -2,8 +2,8 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Flame, Wheat, Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import pastaImg from "@/assets/pasta-fresh.jpg";
-import pizzaImg from "@/assets/pizza-oven.jpg";
+import pastaImgFallback from "@/assets/pasta-fresh.jpg";
+import pizzaImgFallback from "@/assets/pizza-oven.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
@@ -80,8 +80,8 @@ const AboutSection = () => {
         <FadeIn>
           <div className="grid md:grid-cols-2 gap-6 items-center">
             <div className="grid grid-cols-2 gap-4">
-              <img src={pastaImg} alt={t("gallery.alt_pasta")} className="rounded-sm w-full h-64 object-cover" loading="lazy" />
-              <img src={pizzaImg} alt={t("gallery.alt_pizza")} className="rounded-sm w-full h-64 object-cover mt-8" loading="lazy" />
+              <img src={s.about1Url || pastaImgFallback} alt={t("gallery.alt_pasta")} className="rounded-sm w-full h-64 object-cover" loading="lazy" />
+              <img src={s.about2Url || pizzaImgFallback} alt={t("gallery.alt_pizza")} className="rounded-sm w-full h-64 object-cover mt-8" loading="lazy" />
             </div>
             <div className="md:pl-12">
               <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">

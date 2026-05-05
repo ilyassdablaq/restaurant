@@ -274,6 +274,23 @@
     "settings_feature_desc": "Description",
     "settings_feature1": "Point fort 1",
     "settings_feature2": "Point fort 2",
-    "settings_feature3": "Point fort 3"
+    "settings_feature3": "Point fort 3",
+    "tab_media": "Médias",
+    "media_title": "Images & Logo",
+    "media_desc": "Téléchargez ou supprimez des images. Tant qu'aucune image n'est téléchargée, l'image par défaut est utilisée. Max. 5 Mo par image.",
+    "media_hero": "Image Hero (Fond de la page d'accueil)",
+    "media_logo": "Logo (En-tête)",
+    "media_gallery1": "Image Galerie 1",
+    "media_gallery2": "Image Galerie 2",
+    "media_gallery3": "Image Galerie 3",
+    "media_gallery4": "Image Galerie 4",
+    "media_about1": "Image À propos 1",
+    "media_about2": "Image À propos 2",
+    "media_upload": "Télécharger",
+    "media_delete": "Supprimer",
+    "media_click_upload": "Cliquer pour télécharger",
+    "media_invalid_type": "Seuls les fichiers images sont autorisés (JPG, PNG, WebP …)",
+    "media_too_large": "Fichier trop volumineux (max. 5 Mo)",
+    "media_saved": "Images enregistrées ! Le site affichera les nouvelles images immédiatement."
   }
 }

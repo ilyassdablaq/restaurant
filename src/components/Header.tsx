@@ -75,7 +75,11 @@ const Header = () => {
           }}
           className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500"
         >
-          {s.name}
+          {s.logoUrl ? (
+            <img src={s.logoUrl} alt={s.name} className="h-10 w-auto object-contain" />
+          ) : (
+            s.name
+          )}
         </a>
 
         {/* Desktop nav */}
