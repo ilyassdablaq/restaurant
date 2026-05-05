@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import Seo from "@/components/Seo";
+import { breadcrumbJsonLd } from "@/lib/seo";
 
 const Datenschutz = () => {
   const { t } = useTranslation();
@@ -8,8 +10,24 @@ const Datenschutz = () => {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <Seo
+        title={`${t("legal.privacy_title")} – Restaurant ${s.name}`}
+        description={`Datenschutzerklärung gemäß DSGVO für Restaurant ${s.name} in ${s.legalCity}. Informationen zu Datenverarbeitung, Cookies, Google Maps und Ihren Rechten.`}
+        path="/datenschutz"
+        jsonLd={breadcrumbJsonLd([
+          { name: t("legal.home"), path: "/" },
+          { name: t("legal.privacy_title"), path: "/datenschutz" },
+        ])}
+      />
       <section className="section-padding">
         <div className="container mx-auto max-w-3xl px-4 sm:px-6">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link to="/" className="hover:text-accent">{t("legal.home")}</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">{t("legal.privacy_title")}</li>
+            </ol>
+          </nav>
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("legal.label")}</p>
           <h1 className="font-serif text-4xl md:text-6xl font-bold mb-4">{t("legal.privacy_title")}</h1>
           <p className="text-muted-foreground leading-7 mb-8">{t("legal.privacy_intro")}</p>

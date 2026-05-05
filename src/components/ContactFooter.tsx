@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -7,14 +7,27 @@ import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSetting
 
 const ContactFooter = () => {
   const { t } = useTranslation();
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
   const hours = parsedHours(s.hoursJson);
 
+  // Defer Maps iframe until the contact section is in viewport (saves initial JS/CSS).
+  const mapsRef = useRef<HTMLDivElement | null>(null);
+  const [mapsVisible, setMapsVisible] = useState(false);
+  useEffect(() => {
+    if (!mapsRef.current || mapsVisible) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setMapsVisible(true)),
+      { rootMargin: "200px" },
+    );
+    observer.observe(mapsRef.current);
+    return () => observer.disconnect();
+  }, [mapsVisible]);
+
   return (
     <>
-      <section id="contact" className="section-padding bg-secondary/30" ref={ref}>
+      <section id="contact" className="section-padding bg-secondary/30" ref={ref} aria-labelledby="contact-title">
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -23,53 +36,76 @@ const ContactFooter = () => {
             className="text-center max-w-2xl mx-auto mb-12"
           >
             <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("contact.eyebrow")}</p>
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("contact.title")}</h2>
+            <h2 id="contact-title" className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("contact.title")}</h2>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-10">
             {/* Map */}
             <motion.div
+              ref={mapsRef}
               initial={{ opacity: 0, x: -30 }}
               animate={inView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="rounded-sm overflow-hidden h-80 md:h-full min-h-[320px]"
+              className="rounded-sm overflow-hidden h-80 md:h-full min-h-[320px] bg-muted"
             >
-              <iframe
-                src={`https://www.google.com/maps?output=embed&q=${s.mapsQuery}`}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title={`Restaurant ${s.name} Standort`}
-              />
+              {mapsVisible ? (
+                <iframe
+                  src={`https://www.google.com/maps?output=embed&q=${s.mapsQuery}`}
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title={`Standort Restaurant ${s.name}, ${s.city}`}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+                  Karte wird geladen…
+                </div>
+              )}
             </motion.div>
 
-            {/* Info */}
-            <motion.div
+            {/* Info — semantic schema-friendly markup */}
+            <motion.address
               initial={{ opacity: 0, x: 30 }}
               animate={inView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="space-y-8"
+              className="space-y-8 not-italic"
+              itemScope
+              itemType="https://schema.org/Restaurant"
             >
+              <meta itemProp="name" content={`Restaurant ${s.name}`} />
+
               <div className="space-y-4">
                 <div className="flex items-start gap-3">
-                  <MapPin className="text-accent mt-1 shrink-0" size={18} />
-                  <div>
+                  <MapPin className="text-accent mt-1 shrink-0" size={18} aria-hidden="true" />
+                  <div itemProp="address" itemScope itemType="https://schema.org/PostalAddress">
                     <p className="font-medium text-foreground">Restaurant {s.name}</p>
-                    <p className="text-muted-foreground text-sm">{s.street}, {s.city}</p>
+                    <p className="text-muted-foreground text-sm">
+                      <span itemProp="streetAddress">{s.street}</span>,{" "}
+                      <span itemProp="postalCode">{s.city.split(" ")[0]}</span>{" "}
+                      <span itemProp="addressLocality">{s.city.split(" ").slice(1).join(" ")}</span>
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone className="text-accent shrink-0" size={18} />
-                  <a href={`tel:${s.phone}`} className="text-muted-foreground text-sm hover:text-accent transition-colors">
+                  <Phone className="text-accent shrink-0" size={18} aria-hidden="true" />
+                  <a
+                    href={`tel:${s.phone}`}
+                    itemProp="telephone"
+                    className="text-muted-foreground text-sm hover:text-accent transition-colors"
+                  >
                     {s.phoneDisplay}
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Mail className="text-accent shrink-0" size={18} />
-                  <a href={`mailto:${s.email}`} className="text-muted-foreground text-sm hover:text-accent transition-colors">
+                  <Mail className="text-accent shrink-0" size={18} aria-hidden="true" />
+                  <a
+                    href={`mailto:${s.email}`}
+                    itemProp="email"
+                    className="text-muted-foreground text-sm hover:text-accent transition-colors"
+                  >
                     {s.email}
                   </a>
                 </div>
@@ -77,43 +113,90 @@ const ContactFooter = () => {
 
               <div>
                 <h3 className="font-serif text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                  <Clock size={18} className="text-accent" /> {t("contact.hours_title")}
+                  <Clock size={18} className="text-accent" aria-hidden="true" /> {t("contact.hours_title")}
                 </h3>
-                <div className="space-y-2">
+                <dl className="space-y-2">
                   {hours.map((h, i) => (
                     <div key={i} className="flex justify-between text-sm border-b border-border/30 pb-2">
-                      <span className="text-foreground font-medium">{h.day}</span>
-                      <span className={h.time.toLowerCase().startsWith("ruhetag") || h.time.toLowerCase().startsWith("closed") || h.time.toLowerCase().startsWith("fermé") ? "text-terracotta" : "text-muted-foreground"}>
+                      <dt className="text-foreground font-medium">{h.day}</dt>
+                      <dd className={h.time.toLowerCase().startsWith("ruhetag") || h.time.toLowerCase().startsWith("closed") || h.time.toLowerCase().startsWith("fermé") ? "text-terracotta" : "text-muted-foreground"}>
                         {h.time}
-                      </span>
+                      </dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               </div>
 
-              <div className="flex gap-4">
-                <a href={s.instagramUrl} target="_blank" rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
-                  <Instagram size={18} className="text-accent" />
-                </a>
-                <a href={s.facebookUrl} target="_blank" rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors">
-                  <Facebook size={18} className="text-accent" />
-                </a>
-              </div>
-            </motion.div>
+              <ul className="flex gap-4" aria-label="Soziale Netzwerke">
+                <li>
+                  <a
+                    href={s.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    aria-label={`${s.name} auf Instagram`}
+                    className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors"
+                  >
+                    <Instagram size={18} className="text-accent" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={s.facebookUrl}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    aria-label={`${s.name} auf Facebook`}
+                    className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors"
+                  >
+                    <Facebook size={18} className="text-accent" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
+            </motion.address>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-warm-dark text-warm-cream/60 py-8">
-        <div className="container mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-          <p className="font-serif text-orange-500 text-lg font-bold">{s.name}</p>
-          <p>© {new Date().getFullYear()} Restaurant {s.name}. {t("contact.rights")}</p>
-          <div className="flex gap-4">
-            <Link to="/impressum" className="hover:text-warm-cream transition-colors">{t("contact.imprint")}</Link>
-            <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy")}</Link>
+      <footer role="contentinfo" className="bg-warm-dark text-warm-cream/60 py-10">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="grid gap-8 md:grid-cols-4 text-sm">
+            <div>
+              <p className="font-serif text-orange-500 text-xl font-bold mb-2">{s.name}</p>
+              <p className="text-warm-cream/60">{t("hero.subtitle")}</p>
+            </div>
+
+            <nav aria-label="Footer Navigation">
+              <h2 className="text-warm-cream font-semibold mb-3 text-sm uppercase tracking-wider">{t("nav.about")}</h2>
+              <ul className="space-y-2">
+                <li><a href="/#about"       className="hover:text-warm-cream transition-colors">{t("nav.about")}</a></li>
+                <li><a href="/#menu"        className="hover:text-warm-cream transition-colors">{t("nav.menu")}</a></li>
+                <li><a href="/#gallery"     className="hover:text-warm-cream transition-colors">{t("nav.gallery")}</a></li>
+                <li><a href="/#reservation" className="hover:text-warm-cream transition-colors">{t("nav.reservation")}</a></li>
+              </ul>
+            </nav>
+
+            <nav aria-label="Footer Kontakt">
+              <h2 className="text-warm-cream font-semibold mb-3 text-sm uppercase tracking-wider">{t("contact.title")}</h2>
+              <ul className="space-y-2">
+                <li>{s.street}</li>
+                <li>{s.city}</li>
+                <li><a href={`tel:${s.phone}`}    className="hover:text-warm-cream transition-colors">{s.phoneDisplay}</a></li>
+                <li><a href={`mailto:${s.email}`} className="hover:text-warm-cream transition-colors">{s.email}</a></li>
+              </ul>
+            </nav>
+
+            <nav aria-label="Footer Rechtliches">
+              <h2 className="text-warm-cream font-semibold mb-3 text-sm uppercase tracking-wider">{t("legal.label")}</h2>
+              <ul className="space-y-2">
+                <li><Link to="/impressum"  className="hover:text-warm-cream transition-colors">{t("contact.imprint")}</Link></li>
+                <li><Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy")}</Link></li>
+              </ul>
+            </nav>
+          </div>
+
+          <div className="mt-8 pt-6 border-t border-warm-cream/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
+            <p>© {new Date().getFullYear()} Restaurant {s.name}. {t("contact.rights")}</p>
+            <p className="text-warm-cream/40">{s.city}</p>
           </div>
         </div>
       </footer>

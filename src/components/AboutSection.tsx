@@ -80,8 +80,24 @@ const AboutSection = () => {
         <FadeIn>
           <div className="grid md:grid-cols-2 gap-6 items-center">
             <div className="grid grid-cols-2 gap-4">
-              <img src={s.about1Url || pastaImgFallback} alt={t("gallery.alt_pasta")} className="rounded-sm w-full h-64 object-cover" loading="lazy" />
-              <img src={s.about2Url || pizzaImgFallback} alt={t("gallery.alt_pizza")} className="rounded-sm w-full h-64 object-cover mt-8" loading="lazy" />
+              <img
+                src={s.about1Url || pastaImgFallback}
+                alt={`${t("gallery.alt_pasta")} – Restaurant ${s.name} ${s.city}`}
+                width="640"
+                height="480"
+                loading="lazy"
+                decoding="async"
+                className="rounded-sm w-full h-64 object-cover"
+              />
+              <img
+                src={s.about2Url || pizzaImgFallback}
+                alt={`${t("gallery.alt_pizza")} – Restaurant ${s.name} ${s.city}`}
+                width="640"
+                height="480"
+                loading="lazy"
+                decoding="async"
+                className="rounded-sm w-full h-64 object-cover mt-8"
+              />
             </div>
             <div className="md:pl-12">
               <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">
