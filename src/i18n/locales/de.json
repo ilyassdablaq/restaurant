@@ -274,6 +274,23 @@
     "settings_feature_desc": "Beschreibung",
     "settings_feature1": "Highlight 1",
     "settings_feature2": "Highlight 2",
-    "settings_feature3": "Highlight 3"
+    "settings_feature3": "Highlight 3",
+    "tab_media": "Medien",
+    "media_title": "Bilder & Logo",
+    "media_desc": "Lade Bilder hoch oder lösche sie. Solange kein Bild hochgeladen ist, wird das Standard-Bild verwendet. Max. 5 MB pro Bild.",
+    "media_hero": "Hero-Bild (Startseite Hintergrund)",
+    "media_logo": "Logo (Header)",
+    "media_gallery1": "Galerie Bild 1",
+    "media_gallery2": "Galerie Bild 2",
+    "media_gallery3": "Galerie Bild 3",
+    "media_gallery4": "Galerie Bild 4",
+    "media_about1": "Über uns Bild 1",
+    "media_about2": "Über uns Bild 2",
+    "media_upload": "Hochladen",
+    "media_delete": "Löschen",
+    "media_click_upload": "Klicken zum Hochladen",
+    "media_invalid_type": "Nur Bilddateien erlaubt (JPG, PNG, WebP …)",
+    "media_too_large": "Datei zu groß (max. 5 MB)",
+    "media_saved": "Bilder gespeichert! Die Website zeigt die neuen Bilder sofort."
   }
 }

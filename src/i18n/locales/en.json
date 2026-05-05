@@ -274,6 +274,23 @@
     "settings_feature_desc": "Description",
     "settings_feature1": "Highlight 1",
     "settings_feature2": "Highlight 2",
-    "settings_feature3": "Highlight 3"
+    "settings_feature3": "Highlight 3",
+    "tab_media": "Media",
+    "media_title": "Images & Logo",
+    "media_desc": "Upload or delete images. As long as no image is uploaded, the default image is used. Max. 5 MB per image.",
+    "media_hero": "Hero Image (Homepage Background)",
+    "media_logo": "Logo (Header)",
+    "media_gallery1": "Gallery Image 1",
+    "media_gallery2": "Gallery Image 2",
+    "media_gallery3": "Gallery Image 3",
+    "media_gallery4": "Gallery Image 4",
+    "media_about1": "About Us Image 1",
+    "media_about2": "About Us Image 2",
+    "media_upload": "Upload",
+    "media_delete": "Delete",
+    "media_click_upload": "Click to upload",
+    "media_invalid_type": "Only image files allowed (JPG, PNG, WebP …)",
+    "media_too_large": "File too large (max. 5 MB)",
+    "media_saved": "Images saved! The website will show the new images immediately."
   }
 }

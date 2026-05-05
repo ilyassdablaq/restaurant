@@ -1,21 +1,23 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import restaurantImg from "@/assets/restaurant.jpg";
-import pastaImg from "@/assets/pasta-fresh.jpg";
-import pizzaImg from "@/assets/pizza-oven.jpg";
-import tiramisuImg from "@/assets/tiramisu.jpg";
+import restaurantImgFallback from "@/assets/restaurant.jpg";
+import pastaImgFallback from "@/assets/pasta-fresh.jpg";
+import pizzaImgFallback from "@/assets/pizza-oven.jpg";
+import tiramisuImgFallback from "@/assets/tiramisu.jpg";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const GallerySection = () => {
   const { t } = useTranslation();
+  const s = useRestaurantSettings();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
   const images = [
-    { src: restaurantImg, alt: t("gallery.alt_restaurant") },
-    { src: pizzaImg,      alt: t("gallery.alt_pizza") },
-    { src: pastaImg,      alt: t("gallery.alt_pasta") },
-    { src: tiramisuImg,   alt: t("gallery.alt_tiramisu") },
+    { src: s.gallery1Url || restaurantImgFallback, alt: t("gallery.alt_restaurant") },
+    { src: s.gallery2Url || pizzaImgFallback,      alt: t("gallery.alt_pizza") },
+    { src: s.gallery3Url || pastaImgFallback,      alt: t("gallery.alt_pasta") },
+    { src: s.gallery4Url || tiramisuImgFallback,   alt: t("gallery.alt_tiramisu") },
   ];
 
   return (

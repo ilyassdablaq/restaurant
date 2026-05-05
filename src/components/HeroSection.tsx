@@ -1,11 +1,12 @@
 import { motion } from "framer-motion";
-import heroImg from "@/assets/restaurant.jpg";
+import heroImgFallback from "@/assets/restaurant.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
 
 const HeroSection = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const heroImg = s.heroImageUrl || heroImgFallback;
 
   const scrollTo = (id: string) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
