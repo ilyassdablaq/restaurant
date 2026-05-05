@@ -7,6 +7,7 @@ import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { loadJobs, saveJob, deleteJob, type CareerJob, type CareerJobDraft } from "@/hooks/useCareerJobs";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import Seo from "@/components/Seo";
 
 // ─── Reservierungen ───────────────────────────────────────────────────────────
 
@@ -1232,6 +1233,8 @@ type Tab = "reservierungen" | "speisekarte" | "karriere" | "medien" | "einstellu
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
+
+  // Render admin SEO blocker first via fragment below; keep state hooks intact.
   const [inputPassword, setInputPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -1312,6 +1315,14 @@ const AdminDashboard = () => {
   };
 
   return (
+    <>
+      <Seo
+        title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`}
+        description="Internes Admin-Dashboard."
+        path="/admin"
+        noindex
+        hreflang={false}
+      />
     <main className="min-h-screen bg-warm-cream px-4 py-8 text-warm-dark sm:px-6 lg:px-10">
       <div className="mx-auto w-full max-w-6xl">
         {/* Header */}
@@ -1453,6 +1464,7 @@ const AdminDashboard = () => {
         )}
       </div>
     </main>
+    </>
   );
 };
 

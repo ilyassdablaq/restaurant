@@ -13,10 +13,21 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-no-repeat bg-scroll bg-[center_25%] md:bg-center md:bg-fixed"
-        style={{ backgroundImage: `url(${heroImg})` }}
+    <section
+      id="home"
+      aria-label={t("hero.subtitle")}
+      className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden"
+    >
+      {/* LCP image — eager + fetchpriority high. width/height prevent CLS. */}
+      <img
+        src={heroImg}
+        alt={`Restaurant ${s.name} – ${s.tagline}`}
+        width="1920"
+        height="1080"
+        decoding="async"
+        fetchPriority="high"
+        loading="eager"
+        className="absolute inset-0 w-full h-full object-cover object-[center_25%] md:object-center"
       />
       <div className="image-overlay" />
 
@@ -55,13 +66,17 @@ const HeroSection = () => {
           className="flex flex-col sm:flex-row gap-4 justify-center"
         >
           <button
+            type="button"
             onClick={() => scrollTo("#reservation")}
+            aria-label={t("hero.reserve")}
             className="px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
           >
             {t("hero.reserve")}
           </button>
           <button
+            type="button"
             onClick={() => scrollTo("#menu")}
+            aria-label={t("hero.view_menu")}
             className="px-8 py-3.5 border border-warm-cream/40 text-warm-cream font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-warm-cream/10 transition-all duration-300"
           >
             {t("hero.view_menu")}
@@ -73,6 +88,7 @@ const HeroSection = () => {
         animate={{ y: [0, 8, 0] }}
         transition={{ repeat: Infinity, duration: 2 }}
         className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        aria-hidden="true"
       >
         <div className="w-5 h-8 border-2 border-warm-cream/40 rounded-full flex items-start justify-center p-1">
           <div className="w-1 h-2 bg-warm-cream/60 rounded-full" />

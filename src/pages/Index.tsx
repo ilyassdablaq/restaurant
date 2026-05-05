@@ -6,21 +6,63 @@ import GallerySection from "@/components/GallerySection";
 import CareerSection from "@/components/CareerSection";
 import ReservationSection from "@/components/ReservationSection";
 import ContactFooter from "@/components/ContactFooter";
+import Seo from "@/components/Seo";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useTranslation } from "react-i18next";
+import {
+  restaurantJsonLd,
+  organizationJsonLd,
+  websiteJsonLd,
+  breadcrumbJsonLd,
+  absoluteUrl,
+} from "@/lib/seo";
 
 const Index = () => {
   const s = useRestaurantSettings();
+  const { t } = useTranslation();
   const careerVisible = s.careerVisible !== "false";
+
+  const restaurantInfo = {
+    name: `Restaurant ${s.name}`,
+    street: s.street,
+    city: s.city,
+    phone: s.phone,
+    email: s.email,
+    hoursJson: s.hoursJson,
+    instagramUrl: s.instagramUrl,
+    facebookUrl: s.facebookUrl,
+    description: t("hero.description"),
+    image: s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined,
+    priceRange: "€€",
+    servesCuisine: ["Italienisch", "Pizza", "Pasta", "Grill"],
+  };
+
+  const jsonLd = [
+    restaurantJsonLd(restaurantInfo),
+    organizationJsonLd(restaurantInfo),
+    websiteJsonLd(),
+    breadcrumbJsonLd([{ name: t("nav.about"), path: "/" }]),
+  ];
 
   return (
     <div className="min-h-screen">
+      <Seo
+        title={`${s.name} Gelsenkirchen – Italienisches Restaurant | Pizza, Pasta, Grill & Bar`}
+        description={`Restaurant ${s.name} in Gelsenkirchen: authentische italienische Küche mit Steinofen-Pizza, frischer Pasta, Grill und Bar. ${t("hero.description")} Jetzt Tisch reservieren.`}
+        path="/"
+        type="restaurant.menu"
+        image={s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined}
+        jsonLd={jsonLd}
+      />
       <Header />
-      <HeroSection />
-      <AboutSection />
-      <MenuSection />
-      <GallerySection />
-      {careerVisible && <CareerSection />}
-      <ReservationSection />
+      <main id="main">
+        <HeroSection />
+        <AboutSection />
+        <MenuSection />
+        <GallerySection />
+        {careerVisible && <CareerSection />}
+        <ReservationSection />
+      </main>
       <ContactFooter />
     </div>
   );

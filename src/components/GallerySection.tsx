@@ -44,8 +44,11 @@ const GallerySection = () => {
             >
               <img
                 src={img.src}
-                alt={img.alt}
+                alt={`${img.alt} – Restaurant ${s.name} ${s.city}`}
+                width="800"
+                height="600"
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 group-hover:scale-110"
               />
             </motion.div>

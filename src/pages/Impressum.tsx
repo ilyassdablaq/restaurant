@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import Seo from "@/components/Seo";
+import { breadcrumbJsonLd } from "@/lib/seo";
 
 const Impressum = () => {
   const { t } = useTranslation();
@@ -8,8 +10,24 @@ const Impressum = () => {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <Seo
+        title={`${t("legal.imprint_title")} – Restaurant ${s.name}`}
+        description={`Impressum & rechtliche Angaben gemäß § 5 TMG für Restaurant ${s.name} in ${s.legalCity}.`}
+        path="/impressum"
+        jsonLd={breadcrumbJsonLd([
+          { name: t("legal.home"), path: "/" },
+          { name: t("legal.imprint_title"), path: "/impressum" },
+        ])}
+      />
       <section className="section-padding">
         <div className="container mx-auto max-w-3xl px-4 sm:px-6">
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link to="/" className="hover:text-accent">{t("legal.home")}</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">{t("legal.imprint_title")}</li>
+            </ol>
+          </nav>
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("legal.label")}</p>
           <h1 className="font-serif text-4xl md:text-6xl font-bold mb-8">{t("legal.imprint_title")}</h1>
 
