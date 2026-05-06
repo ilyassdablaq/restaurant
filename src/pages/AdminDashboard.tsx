@@ -1,238 +1,180 @@
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Loader2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { restaurantConfig } from "@/config/restaurant";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import Seo from "@/components/Seo";
+import { ReservationsTab } from "./admin/ReservationsTab";
+import { MenuTab } from "./admin/MenuTab";
+import { CareerTab } from "./admin/CareerTab";
+import { MediaTab } from "./admin/MediaTab";
+import { SettingsTab } from "./admin/SettingsTab";
 
-type ReservationRow = {
-  id: number | string;
-  created_at: string | null;
-  name: string | null;
-  email: string | null;
-  date: string | null;
-  time: string | null;
-  guests: number | string | null;
-  notes: string | null;
-};
-
-const formatCreatedAt = (value: string | null) => {
-  if (!value) return "-";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("de-DE", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-};
-
-const normalizeGuests = (value: number | string | null) => {
-  if (value === null || value === undefined || value === "") return 0;
-  const parsed = Number(value);
-  if (Number.isNaN(parsed)) return 0;
-  return parsed;
-};
-
-const sortByDateAndTime = (rows: ReservationRow[]) => {
-  return [...rows].sort((a, b) => {
-    const dateA = `${a.date ?? ""}T${a.time ?? "00:00"}`;
-    const dateB = `${b.date ?? ""}T${b.time ?? "00:00"}`;
-    return new Date(dateA).getTime() - new Date(dateB).getTime();
-  });
-};
+type Tab = "reservierungen" | "speisekarte" | "karriere" | "medien" | "einstellungen";
 
 const AdminDashboard = () => {
+  const { t } = useTranslation();
+
+  const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [rows, setRows] = useState<ReservationRow[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
 
-  const configuredPassword = import.meta.env.VITE_ADMIN_DASHBOARD_PASSWORD;
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setIsAuthenticated(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsAuthenticated(!!session);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
-  const totals = useMemo(() => {
-    const reservationCount = rows.length;
-    const guestCount = rows.reduce((sum, row) => sum + normalizeGuests(row.guests), 0);
-    return { reservationCount, guestCount };
-  }, [rows]);
-
-  const loadReservations = async () => {
-    if (!hasSupabaseConfig || !supabase) {
-      setLoadError("Supabase ist nicht konfiguriert. Bitte VITE_SUPABASE_* Variablen pruefen.");
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase) {
+      setLoginError(t("admin.error_no_supabase"));
       return;
     }
+    setLoginError(null);
+    setIsLoginLoading(true);
 
-    setLoadError(null);
-    setIsLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: inputEmail.trim(),
+      password: inputPassword,
+    });
 
-    const columns = "id, created_at, name, email, date, time, guests, notes";
-    let response = await (supabase as any)
-      .from("Reservierung")
-      .select(columns)
-      .order("date", { ascending: true })
-      .order("time", { ascending: true });
-
-    let { data, error } = response;
-
-    if (error?.message?.toLowerCase().includes("does not exist")) {
-      response = await (supabase as any)
-        .from("reservierung")
-        .select(columns)
-        .order("date", { ascending: true })
-        .order("time", { ascending: true });
-      data = response.data;
-      error = response.error;
-    }
-
-    setIsLoading(false);
+    setIsLoginLoading(false);
 
     if (error) {
-      const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
-      setLoadError(
-        `Reservierungen konnten nicht geladen werden: ${details || "Unbekannter Fehler"}. Stelle sicher, dass eine SELECT-RLS-Policy fuer anon existiert.`,
-      );
-      return;
-    }
-
-    setRows(sortByDateAndTime((data ?? []) as ReservationRow[]));
-  };
-
-  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoginError(null);
-
-    if (!configuredPassword) {
-      setLoginError("VITE_ADMIN_DASHBOARD_PASSWORD fehlt in der .env Datei.");
-      return;
-    }
-
-    if (inputPassword !== configuredPassword) {
-      setLoginError("Passwort ist falsch.");
+      setLoginError(t("admin.login_error_wrong"));
       return;
     }
 
     setIsAuthenticated(true);
-    void loadReservations();
+  };
+
+  const handleLogout = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setIsAuthenticated(false);
+  };
+
+  const TAB_LABELS: Record<Tab, string> = {
+    reservierungen: t("admin.tab_reservations"),
+    speisekarte: t("admin.tab_menu"),
+    karriere: t("admin.tab_career"),
+    medien: t("admin.tab_media"),
+    einstellungen: t("admin.tab_settings"),
   };
 
   return (
-    <main className="min-h-screen bg-warm-cream px-4 py-8 text-warm-dark sm:px-6 lg:px-10">
-      <div className="mx-auto w-full max-w-6xl">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent">Farina Admin</p>
-            <h1 className="font-serif text-3xl font-bold sm:text-4xl">Reservierungs Dashboard</h1>
-            <p className="mt-2 text-sm text-warm-dark/70">
-              Uebersicht aller eingegangenen Reservierungen ohne Supabase Login.
-            </p>
-          </div>
-          <a
-            href="/"
-            className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
-          >
-            Zur Website
-          </a>
-        </div>
-
-        {!isAuthenticated ? (
-          <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
-            <h2 className="font-serif text-2xl font-semibold">Zugang</h2>
-            <p className="mt-2 text-sm text-warm-dark/70">
-              Bitte Admin-Passwort eingeben, um die Reservierungen zu sehen.
-            </p>
-
-            <form onSubmit={handleLogin} className="mt-5 space-y-3">
-              <input
-                type="password"
-                value={inputPassword}
-                onChange={(event) => setInputPassword(event.target.value)}
-                placeholder="Admin Passwort"
-                className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                required
-              />
-              {loginError && (
-                <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {loginError}
-                </p>
-              )}
-              <button
-                type="submit"
-                className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90"
+    <>
+      <Seo
+        title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`}
+        description="Internes Admin-Dashboard."
+        path="/admin"
+        noindex
+        hreflang={false}
+      />
+      <main className="min-h-screen bg-warm-cream px-4 py-8 text-warm-dark sm:px-6 lg:px-10">
+        <div className="mx-auto w-full max-w-6xl">
+          {/* Header */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm uppercase tracking-[0.2em] text-accent">{restaurantConfig.admin.title}</p>
+              <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+              <p className="mt-1 text-sm text-warm-dark/60">{t("admin.subtitle")}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="/"
+                className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
               >
-                Einloggen
-              </button>
-            </form>
-          </section>
-        ) : (
-          <>
-            <section className="mb-6 grid gap-4 sm:grid-cols-2">
-              <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                <p className="text-sm text-warm-dark/65">Gesamte Reservierungen</p>
-                <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
-              </article>
-              <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-                <p className="text-sm text-warm-dark/65">Gesamte Personen</p>
-                <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
-              </article>
-            </section>
-
-            <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-serif text-2xl font-semibold">Reservierungen</h2>
+                {t("admin.to_website")}
+              </a>
+              {isAuthenticated && (
                 <button
-                  onClick={() => void loadReservations()}
                   type="button"
-                  disabled={isLoading}
-                  className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={() => void handleLogout()}
+                  className="rounded-sm border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50"
                 >
-                  {isLoading ? "Laedt..." : "Aktualisieren"}
+                  Logout
                 </button>
-              </div>
-
-              {loadError && (
-                <p className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                  {loadError}
-                </p>
               )}
+            </div>
+            <LanguageSwitcher />
+          </div>
 
-              <div className="overflow-x-auto">
-                <table className="min-w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-warm-dark/15 text-warm-dark/70">
-                      <th className="px-2 py-3 font-medium">Datum</th>
-                      <th className="px-2 py-3 font-medium">Uhrzeit</th>
-                      <th className="px-2 py-3 font-medium">Name</th>
-                      <th className="px-2 py-3 font-medium">E-Mail</th>
-                      <th className="px-2 py-3 font-medium">Personen</th>
-                      <th className="px-2 py-3 font-medium">Wuensche</th>
-                      <th className="px-2 py-3 font-medium">Eingang</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
-                          Keine Reservierungen gefunden.
-                        </td>
-                      </tr>
-                    ) : (
-                      rows.map((row) => (
-                        <tr key={row.id} className="border-b border-warm-dark/10">
-                          <td className="px-2 py-3">{row.date || "-"}</td>
-                          <td className="px-2 py-3">{row.time || "-"}</td>
-                          <td className="px-2 py-3">{row.name || "-"}</td>
-                          <td className="px-2 py-3">{row.email || "-"}</td>
-                          <td className="px-2 py-3">{row.guests || "-"}</td>
-                          <td className="px-2 py-3">{row.notes || "-"}</td>
-                          <td className="px-2 py-3">{formatCreatedAt(row.created_at)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+          {/* Login */}
+          {!isAuthenticated ? (
+            <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
+              <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
+              <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
+              <form onSubmit={handleLogin} className="mt-5 space-y-3" noValidate>
+                <input
+                  type="email"
+                  value={inputEmail}
+                  onChange={(e) => setInputEmail(e.target.value)}
+                  placeholder="E-Mail"
+                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                  required
+                  autoComplete="email"
+                />
+                <input
+                  type="password"
+                  value={inputPassword}
+                  onChange={(e) => setInputPassword(e.target.value)}
+                  placeholder={t("admin.password_placeholder")}
+                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                  required
+                  autoComplete="current-password"
+                />
+                {loginError && (
+                  <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={isLoginLoading}
+                  className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isLoginLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t("admin.login_btn")}
+                </button>
+              </form>
             </section>
-          </>
-        )}
-      </div>
-    </main>
+          ) : (
+            <>
+              {/* Tabs */}
+              <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
+                {(["reservierungen", "speisekarte", "karriere", "medien", "einstellungen"] as Tab[]).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`px-5 py-3 text-sm font-medium transition-colors ${
+                      activeTab === tab
+                        ? "border-b-2 border-accent text-accent"
+                        : "text-warm-dark/50 hover:text-warm-dark"
+                    }`}
+                  >
+                    {TAB_LABELS[tab]}
+                  </button>
+                ))}
+              </div>
+
+              {activeTab === "reservierungen" && <ReservationsTab />}
+              {activeTab === "speisekarte" && <MenuTab />}
+              {activeTab === "karriere" && <CareerTab />}
+              {activeTab === "medien" && <MediaTab />}
+              {activeTab === "einstellungen" && <SettingsTab />}
+            </>
+          )}
+        </div>
+      </main>
+    </>
   );
 };
 

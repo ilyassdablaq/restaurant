@@ -1,10 +1,6 @@
-# Farina Gelsenkirchen
+# Restaurant
 
-Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
-
-## Live Demo
-
-- Website: https://farina-gelsenkirchen.netlify.app/
+Moderne Restaurant-Website fuer Restaurant, gebaut mit React, Vite, TypeScript und Tailwind CSS.
 
 ## Features
 
@@ -12,6 +8,7 @@ Moderne Restaurant-Website für Restaurant, gebaut mit React, Vite, TypeScript u
 - Bereiche: Hero, Ueber uns, Speisekarte, Galerie, Karriere, Reservierung, Kontakt
 - Statische Karriere-Sektion mit mailto-Bewerbungen
 - Reservierungsformular mit Supabase-Anbindung
+- Admin Dashboard fuer Reservierungen ohne Supabase-Login
 - Klare UI fuer Erfolg/Fehler beim Senden von Reservierungen
 
 ## Tech Stack
@@ -106,11 +103,11 @@ using (true);
 - Login erfolgt mit `VITE_ADMIN_DASHBOARD_PASSWORD`
 - Zeigt Anzahl der Reservierungen, Anzahl der Personen und eine Tabelle aller Eintraege
 
-Hinweis: Dieses Passwort liegt als Vite-Variable im Frontend-Bundle und ist deshalb kein vollwertiger Sicherheitsmechanismus. Fuer echte Sicherheit sollte ein eigenes Backend mit Server-Auth genutzt werden.
-
 ## Deployment Hinweis
 
-Wenn auf Netlify/Vercel deployed wird, muessen die `VITE_...` Variablen auch dort als Environment Variables gesetzt sein. Sonst kann das Reservierungsformular nicht mit Supabase verbinden.
+Wenn auf Vercel deployed wird, muessen die `VITE_...` Variablen auch dort als Environment Variables gesetzt sein. Sonst kann das Reservierungsformular nicht mit Supabase verbinden.
+
+Hinweis: Dieses Passwort liegt als Vite-Variable im Frontend-Bundle und ist deshalb kein vollwertiger Sicherheitsmechanismus. Fuer echte Sicherheit sollte ein eigenes Backend mit Server-Auth genutzt werden.
 
 ## Lizenz
 

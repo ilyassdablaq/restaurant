@@ -1,43 +1,69 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import Seo from "@/components/Seo";
+import { breadcrumbJsonLd } from "@/lib/seo";
 
 const Impressum = () => {
+  const { t } = useTranslation();
+  const s = useRestaurantSettings();
+
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <Seo
+        title={`${t("legal.imprint_title")} – Restaurant ${s.name}`}
+        description={`Impressum & rechtliche Angaben gemäß § 5 TMG für Restaurant ${s.name} in ${s.legalCity}.`}
+        path="/impressum"
+        jsonLd={breadcrumbJsonLd([
+          { name: t("legal.home"), path: "/" },
+          { name: t("legal.imprint_title"), path: "/impressum" },
+        ])}
+      />
       <section className="section-padding">
         <div className="container mx-auto max-w-3xl px-4 sm:px-6">
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">Rechtliches</p>
-          <h1 className="font-serif text-4xl md:text-6xl font-bold mb-8">Impressum</h1>
+          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li><Link to="/" className="hover:text-accent">{t("legal.home")}</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">{t("legal.imprint_title")}</li>
+            </ol>
+          </nav>
+          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("legal.label")}</p>
+          <h1 className="font-serif text-4xl md:text-6xl font-bold mb-8">{t("legal.imprint_title")}</h1>
 
           <div className="space-y-8 text-sm md:text-base leading-7 text-muted-foreground">
             <div>
-              <h2 className="text-foreground font-semibold mb-2">Angaben gemäß § 5 TMG</h2>
-              <p>Restaurant Farina </p>
-              <p> A + M Gastronomie UG & Co.KG</p>
-              <p>Crangerstr. 188</p>
-              <p>45891 Gelsenkirchen</p>
+              <h2 className="text-foreground font-semibold mb-2">{t("legal.tmg")}</h2>
+              <p>Restaurant {s.name}</p>
+              <p>{s.companyName}</p>
+              <p>{s.legalStreet}</p>
+              <p>{s.legalCity}</p>
             </div>
 
             <div>
-              <h2 className="text-foreground font-semibold mb-2">Kontakt</h2>
-              <p>Telefon: 020993896400</p>
-              <p>E-Mail: info@gelsenkirchen-farina.de</p>
-              <p>Geschäftsführerin: Athanasia Tzintala</p>
-               <p>HRA 5062</p>
-                <p>Steuernummer: 381/5805/0613</p>
-                <p>USt-ID: DE290688805</p>
+              <h2 className="text-foreground font-semibold mb-2">{t("legal.contact_title")}</h2>
+              <p>{t("legal.phone")}: {s.legalPhone}</p>
+              <p>{t("legal.email")}: {s.legalEmail}</p>
+              <p>{t("legal.manager")}: {s.geschaeftsfuehrer}</p>
+              <p>{s.hrNummer}</p>
+              <p>{t("admin.settings_tax_label")}: {s.steuernummer}</p>
+              <p>{t("admin.settings_vat_label")}: {s.ustId}</p>
             </div>
 
             <div>
-              <h2 className="text-foreground font-semibold mb-2">Hinweis</h2>
-              <p>Die Europäische Kommission stellt eine Plattform für die außergerichtliche Online-Streitbeilegung (OS-Plattform) bereit, die unter www.ec.europa.eu/consumers/odr aufrufbar ist. Unsere E-Mail-Adresse lautet info@gelsenkirchen-farina.de. Wir nehmen am Streitschlichtungsverfahren teil. Eine Liste mit den Kontaktdaten der anerkannten Streitschlichtungsstellen finden Sie unter https://ec.europa.eu/consumers/odr/main/index.cfm?event=main.adr.show.
+              <h2 className="text-foreground font-semibold mb-2">{t("legal.dispute")}</h2>
+              <p>
+                {t("legal.dispute_text")}{" "}
+                <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  www.ec.europa.eu/consumers/odr
+                </a>{" "}
+                {t("legal.dispute_text2")} {s.legalEmail}. {t("legal.dispute_text3")}
               </p>
             </div>
           </div>
 
           <div className="mt-10">
-            <Link to="/" className="text-accent hover:underline">
-              Zur Startseite
-            </Link>
+            <Link to="/" className="text-accent hover:underline">{t("legal.home")}</Link>
           </div>
         </div>
       </section>
