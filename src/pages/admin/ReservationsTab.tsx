@@ -1,0 +1,154 @@
+import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { hasSupabaseConfig, supabase } from "@/integrations/client";
+
+type ReservationRow = {
+  id: number | string;
+  created_at: string | null;
+  name: string | null;
+  email: string | null;
+  date: string | null;
+  time: string | null;
+  guests: number | string | null;
+  notes: string | null;
+};
+
+const formatCreatedAt = (value: string | null) => {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" }).format(date);
+};
+
+const normalizeGuests = (value: number | string | null) => {
+  if (value === null || value === undefined || value === "") return 0;
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? 0 : parsed;
+};
+
+const sortByDateAndTime = (rows: ReservationRow[]) =>
+  [...rows].sort((a, b) => {
+    const dateA = `${a.date ?? ""}T${a.time ?? "00:00"}`;
+    const dateB = `${b.date ?? ""}T${b.time ?? "00:00"}`;
+    return new Date(dateA).getTime() - new Date(dateB).getTime();
+  });
+
+export function ReservationsTab() {
+  const { t } = useTranslation();
+  const [rows, setRows] = useState<ReservationRow[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const totals = useMemo(() => ({
+    reservationCount: rows.length,
+    guestCount: rows.reduce((sum, row) => sum + normalizeGuests(row.guests), 0),
+  }), [rows]);
+
+  const loadReservations = async () => {
+    if (!hasSupabaseConfig || !supabase) {
+      setLoadError(t("admin.error_no_supabase"));
+      return;
+    }
+    setLoadError(null);
+    setIsLoading(true);
+
+    const columns = "id, created_at, name, email, date, time, guests, notes";
+    let response = await (supabase as any)
+      .from("Reservierung")
+      .select(columns)
+      .order("date", { ascending: true })
+      .order("time", { ascending: true });
+
+    let { data, error } = response;
+
+    if (error?.message?.toLowerCase().includes("does not exist")) {
+      response = await (supabase as any)
+        .from("reservierung")
+        .select(columns)
+        .order("date", { ascending: true })
+        .order("time", { ascending: true });
+      data = response.data;
+      error = response.error;
+    }
+
+    setIsLoading(false);
+
+    if (error) {
+      const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
+      setLoadError(`Fehler: ${details || "Unbekannter Fehler"}`);
+      return;
+    }
+
+    setRows(sortByDateAndTime((data ?? []) as ReservationRow[]));
+  };
+
+  return (
+    <>
+      <section className="mb-6 grid gap-4 sm:grid-cols-2">
+        <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <p className="text-sm text-warm-dark/65">{t("admin.reservations_total")}</p>
+          <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
+        </article>
+        <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <p className="text-sm text-warm-dark/65">{t("admin.guests_total")}</p>
+          <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
+        </article>
+      </section>
+
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-serif text-2xl font-semibold">{t("admin.reservations_title")}</h2>
+          <button
+            onClick={() => void loadReservations()}
+            type="button"
+            disabled={isLoading}
+            className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isLoading ? t("admin.loading") : t("admin.refresh")}
+          </button>
+        </div>
+
+        {loadError && (
+          <p className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="min-w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-warm-dark/15 text-warm-dark/70">
+                <th className="px-2 py-3 font-medium">{t("admin.col_date")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_time")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_name")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_email")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_guests")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
+                <th className="px-2 py-3 font-medium">{t("admin.col_received")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
+                    {t("admin.no_reservations")}
+                  </td>
+                </tr>
+              ) : (
+                rows.map((row) => (
+                  <tr key={row.id} className="border-b border-warm-dark/10">
+                    <td className="px-2 py-3">{row.date || "-"}</td>
+                    <td className="px-2 py-3">{row.time || "-"}</td>
+                    <td className="px-2 py-3">{row.name || "-"}</td>
+                    <td className="px-2 py-3">{row.email || "-"}</td>
+                    <td className="px-2 py-3">{row.guests || "-"}</td>
+                    <td className="px-2 py-3">{row.notes || "-"}</td>
+                    <td className="px-2 py-3">{formatCreatedAt(row.created_at)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

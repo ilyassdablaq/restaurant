@@ -4,6 +4,16 @@ import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { reservationSchema } from "@/lib/schemas";
+import type { ZodIssue } from "zod";
+
+const RESERVE_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
+  ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/reserve`
+  : null;
+
+type FieldErrors = Partial<Record<string, string>>;
+
+const getError = (errors: FieldErrors, field: string) => errors[field];
 
 const ReservationSection = () => {
   const { t } = useTranslation();
@@ -19,9 +29,23 @@ const ReservationSection = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const parsed = reservationSchema.safeParse({ name, email, date, time, guests, notes: notes || undefined });
+
+    if (!parsed.success) {
+      const errors: FieldErrors = {};
+      parsed.error.issues.forEach((issue: ZodIssue) => {
+        const key = issue.path[0] as string;
+        if (!errors[key]) errors[key] = issue.message;
+      });
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
 
     if (!hasSupabaseConfig || !supabase) {
       setSubmitError(t("reservation.error_no_supabase"));
@@ -31,21 +55,47 @@ const ReservationSection = () => {
     setSubmitError(null);
     setIsSubmitting(true);
 
-    const payload = { name, email, date, time, guests, notes: notes || null };
+    const { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes } = parsed.data;
+    const payload = { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes ?? null };
 
-    let result = await (supabase as any).from("Reservierung").insert([payload]);
-    let { error } = result;
+    let submitOk = false;
 
-    if (error?.message?.toLowerCase().includes("does not exist")) {
-      const retry = await (supabase as any).from("reservierung").insert([payload]);
-      error = retry.error;
+    if (RESERVE_FUNCTION_URL) {
+      // Edge Function mit Rate Limiting
+      const { data: session } = await supabase.auth.getSession();
+      const token = session.session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const res = await fetch(RESERVE_FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+          "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 429) {
+        setIsSubmitting(false);
+        setSubmitError("Zu viele Anfragen. Bitte versuchen Sie es später erneut.");
+        return;
+      }
+
+      submitOk = res.ok;
+    } else {
+      // Fallback: direkt Supabase (kein Rate Limiting)
+      let result = await (supabase as any).from("Reservierung").insert([payload]);
+      let { error } = result;
+      if (error?.message?.toLowerCase().includes("does not exist")) {
+        const retry = await (supabase as any).from("reservierung").insert([payload]);
+        error = retry.error;
+      }
+      submitOk = !error;
     }
 
     setIsSubmitting(false);
 
-    if (error) {
-      const details = [error.message, error.details, error.hint].filter(Boolean).join(" | ");
-      setSubmitError(`${t("reservation.error_save")}: ${details || "Unknown error"}`);
+    if (!submitOk) {
+      setSubmitError(t("reservation.error_save"));
       return;
     }
 
@@ -53,6 +103,15 @@ const ReservationSection = () => {
     setName(""); setEmail(""); setDate(""); setTime(""); setGuests("2"); setNotes("");
     setTimeout(() => setSubmitted(false), 3000);
   };
+
+  const inputCls = (field: string) =>
+    `w-full px-4 py-3 bg-warm-cream/5 border rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none transition-colors ${
+      getError(fieldErrors, field)
+        ? "border-red-400 focus:border-red-400"
+        : "border-warm-cream/15 focus:border-accent"
+    }`;
+
+  const today = new Date().toISOString().split("T")[0];
 
   return (
     <section id="reservation" className="section-padding bg-warm-dark text-warm-cream" ref={ref}>
@@ -75,51 +134,59 @@ const ReservationSection = () => {
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
           onSubmit={handleSubmit}
+          noValidate
           className="grid md:grid-cols-2 gap-5"
         >
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.name")}</label>
             <input
               type="text"
-              required
               placeholder={t("reservation.name_placeholder")}
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
+              onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: undefined })); }}
+              className={inputCls("name")}
+              autoComplete="name"
             />
+            {getError(fieldErrors, "name") && <p className="text-xs text-red-300">{getError(fieldErrors, "name")}</p>}
           </div>
+
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.email")}</label>
             <input
               type="email"
-              required
               placeholder={t("reservation.email_placeholder")}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
+              onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })); }}
+              className={inputCls("email")}
+              autoComplete="email"
             />
+            {getError(fieldErrors, "email") && <p className="text-xs text-red-300">{getError(fieldErrors, "email")}</p>}
           </div>
+
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Calendar size={14} /> {t("reservation.date")}</label>
             <input
               type="date"
-              required
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
+              min={today}
+              onChange={(e) => { setDate(e.target.value); setFieldErrors((p) => ({ ...p, date: undefined })); }}
+              className={inputCls("date")}
             />
+            {getError(fieldErrors, "date") && <p className="text-xs text-red-300">{getError(fieldErrors, "date")}</p>}
           </div>
+
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Clock size={14} /> {t("reservation.time")}</label>
             <div className="relative">
               <select
-                required
                 value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
+                onChange={(e) => { setTime(e.target.value); setFieldErrors((p) => ({ ...p, time: undefined })); }}
+                className={`w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border rounded-sm text-warm-cream focus:outline-none transition-colors ${
+                  getError(fieldErrors, "time") ? "border-red-400" : "border-warm-cream/30 focus:border-accent"
+                }`}
               >
                 <option className="bg-warm-dark text-warm-cream" value="">{t("reservation.time_placeholder")}</option>
-                {["12:00", "12:30", "13:00", "13:30", "14:00", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"].map((tm) => (
+                {["12:00","12:30","13:00","13:30","14:00","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"].map((tm) => (
                   <option className="bg-warm-dark text-warm-cream" key={tm} value={tm}>
                     {tm}{t("reservation.time_suffix") ? ` ${t("reservation.time_suffix")}` : ""}
                   </option>
@@ -127,17 +194,18 @@ const ReservationSection = () => {
               </select>
               <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
             </div>
+            {getError(fieldErrors, "time") && <p className="text-xs text-red-300">{getError(fieldErrors, "time")}</p>}
           </div>
+
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Users size={14} /> {t("reservation.guests")}</label>
             <div className="relative">
               <select
-                required
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                {[1,2,3,4,5,6,7,8].map((n) => (
                   <option className="bg-warm-dark text-warm-cream" key={n} value={n}>
                     {n} {n === 1 ? t("reservation.guest_singular") : t("reservation.guest_plural")}
                   </option>
@@ -147,16 +215,20 @@ const ReservationSection = () => {
               <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
             </div>
           </div>
+
           <div className="space-y-1.5">
             <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.notes")}</label>
             <input
               type="text"
               placeholder={t("reservation.notes_placeholder")}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-4 py-3 bg-warm-cream/5 border border-warm-cream/15 rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none focus:border-accent transition-colors"
+              onChange={(e) => { setNotes(e.target.value); setFieldErrors((p) => ({ ...p, notes: undefined })); }}
+              className={inputCls("notes")}
+              maxLength={500}
             />
+            {getError(fieldErrors, "notes") && <p className="text-xs text-red-300">{getError(fieldErrors, "notes")}</p>}
           </div>
+
           <div className="md:col-span-2">
             {submitError && (
               <p className="mb-3 rounded-sm border border-red-300/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
