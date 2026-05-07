@@ -114,7 +114,11 @@ export default function RatingWidget() {
     setIsSubmitting(false);
 
     if (dbError) {
-      setError(t("rating.error_save"));
+      if (dbError.message?.toLowerCase().includes("does not exist")) {
+        setError("Tabelle fehlt – bitte SQL-Setup in Supabase ausführen.");
+      } else {
+        setError(`${t("rating.error_save")} (${dbError.message})`);
+      }
       return;
     }
 
