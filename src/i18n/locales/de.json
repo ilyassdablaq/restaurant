@@ -291,6 +291,34 @@
     "media_click_upload": "Klicken zum Hochladen",
     "media_invalid_type": "Nur Bilddateien erlaubt (JPG, PNG, WebP …)",
     "media_too_large": "Datei zu groß (max. 5 MB)",
-    "media_saved": "Bilder gespeichert! Die Website zeigt die neuen Bilder sofort."
+    "media_saved": "Bilder gespeichert! Die Website zeigt die neuen Bilder sofort.",
+    "tab_ratings": "Bewertungen",
+    "ratings_summary": "Übersicht",
+    "ratings_total": "{{count}} Bewertungen gesamt",
+    "ratings_list": "Alle Bewertungen",
+    "ratings_empty": "Noch keine Bewertungen vorhanden.",
+    "ratings_delete_confirm": "Bewertung wirklich löschen?",
+    "ratings_sql_missing": "Tabelle fehlt. Bitte SQL-Setup in Supabase ausführen."
+  },
+  "rating": {
+    "btn": "Bewertung abgeben",
+    "title": "Ihr Feedback",
+    "subtitle": "Wie war Ihr Besuch bei uns? Bitte bewerten Sie uns.",
+    "overall": "Gesamt",
+    "food": "Essen",
+    "service": "Service",
+    "atmosphere": "Atmosphäre",
+    "comment_placeholder": "Ihr Kommentar (optional)…",
+    "submit": "Bewertung senden",
+    "thanks_title": "Vielen Dank!",
+    "thanks_body": "Ihre Bewertung hilft uns, besser zu werden.",
+    "close": "Schließen",
+    "error_stars": "Bitte alle Kategorien bewerten.",
+    "error_save": "Fehler beim Speichern. Bitte versuchen Sie es erneut."
+  },
+  "reviews": {
+    "eyebrow": "Das sagen unsere Gäste",
+    "title": "Bewertungen",
+    "based_on": "Basierend auf {{count}} Bewertungen"
   }
 }

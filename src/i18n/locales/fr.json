@@ -291,6 +291,34 @@
     "media_click_upload": "Cliquer pour télécharger",
     "media_invalid_type": "Seuls les fichiers images sont autorisés (JPG, PNG, WebP …)",
     "media_too_large": "Fichier trop volumineux (max. 5 Mo)",
-    "media_saved": "Images enregistrées ! Le site affichera les nouvelles images immédiatement."
+    "media_saved": "Images enregistrées ! Le site affichera les nouvelles images immédiatement.",
+    "tab_ratings": "Avis",
+    "ratings_summary": "Aperçu",
+    "ratings_total": "{{count}} avis au total",
+    "ratings_list": "Tous les avis",
+    "ratings_empty": "Pas encore d'avis.",
+    "ratings_delete_confirm": "Vraiment supprimer cet avis ?",
+    "ratings_sql_missing": "Table manquante. Veuillez exécuter la configuration SQL dans Supabase."
+  },
+  "rating": {
+    "btn": "Laisser un avis",
+    "title": "Votre avis",
+    "subtitle": "Comment s'est passée votre visite ? Évaluez-nous.",
+    "overall": "Global",
+    "food": "Cuisine",
+    "service": "Service",
+    "atmosphere": "Atmosphère",
+    "comment_placeholder": "Votre commentaire (facultatif)…",
+    "submit": "Envoyer l'avis",
+    "thanks_title": "Merci !",
+    "thanks_body": "Votre avis nous aide à nous améliorer.",
+    "close": "Fermer",
+    "error_stars": "Veuillez noter toutes les catégories.",
+    "error_save": "Erreur lors de l'enregistrement. Veuillez réessayer."
+  },
+  "reviews": {
+    "eyebrow": "Ce que disent nos clients",
+    "title": "Avis",
+    "based_on": "Basé sur {{count}} avis"
   }
 }

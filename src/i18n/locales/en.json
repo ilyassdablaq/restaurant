@@ -291,6 +291,34 @@
     "media_click_upload": "Click to upload",
     "media_invalid_type": "Only image files allowed (JPG, PNG, WebP …)",
     "media_too_large": "File too large (max. 5 MB)",
-    "media_saved": "Images saved! The website will show the new images immediately."
+    "media_saved": "Images saved! The website will show the new images immediately.",
+    "tab_ratings": "Reviews",
+    "ratings_summary": "Overview",
+    "ratings_total": "{{count}} reviews total",
+    "ratings_list": "All Reviews",
+    "ratings_empty": "No reviews yet.",
+    "ratings_delete_confirm": "Really delete this review?",
+    "ratings_sql_missing": "Table missing. Please run SQL setup in Supabase."
+  },
+  "rating": {
+    "btn": "Leave a Review",
+    "title": "Your Feedback",
+    "subtitle": "How was your visit? Please rate us.",
+    "overall": "Overall",
+    "food": "Food",
+    "service": "Service",
+    "atmosphere": "Atmosphere",
+    "comment_placeholder": "Your comment (optional)…",
+    "submit": "Submit Review",
+    "thanks_title": "Thank you!",
+    "thanks_body": "Your review helps us improve.",
+    "close": "Close",
+    "error_stars": "Please rate all categories.",
+    "error_save": "Error saving. Please try again."
+  },
+  "reviews": {
+    "eyebrow": "What Our Guests Say",
+    "title": "Reviews",
+    "based_on": "Based on {{count}} reviews"
   }
 }

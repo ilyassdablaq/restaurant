@@ -5,7 +5,9 @@ import MenuSection from "@/components/MenuSection";
 import GallerySection from "@/components/GallerySection";
 import CareerSection from "@/components/CareerSection";
 import ReservationSection from "@/components/ReservationSection";
+import ReviewsSection from "@/components/ReviewsSection";
 import ContactFooter from "@/components/ContactFooter";
+import RatingWidget from "@/components/RatingWidget";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
@@ -62,8 +64,10 @@ const Index = () => {
         <GallerySection />
         {careerVisible && <CareerSection />}
         <ReservationSection />
+        <ReviewsSection />
       </main>
       <ContactFooter />
+      <RatingWidget />
     </div>
   );
 };

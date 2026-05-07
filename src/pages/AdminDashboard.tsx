@@ -10,8 +10,9 @@ import { MenuTab } from "./admin/MenuTab";
 import { CareerTab } from "./admin/CareerTab";
 import { MediaTab } from "./admin/MediaTab";
 import { SettingsTab } from "./admin/SettingsTab";
+import { RatingsTab } from "./admin/RatingsTab";
 
-type Tab = "reservierungen" | "speisekarte" | "karriere" | "medien" | "einstellungen";
+type Tab = "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "einstellungen";
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -68,6 +69,7 @@ const AdminDashboard = () => {
     reservierungen: t("admin.tab_reservations"),
     speisekarte: t("admin.tab_menu"),
     karriere: t("admin.tab_career"),
+    bewertungen: t("admin.tab_ratings"),
     medien: t("admin.tab_media"),
     einstellungen: t("admin.tab_settings"),
   };
@@ -150,7 +152,7 @@ const AdminDashboard = () => {
             <>
               {/* Tabs */}
               <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
-                {(["reservierungen", "speisekarte", "karriere", "medien", "einstellungen"] as Tab[]).map((tab) => (
+                {(["reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "einstellungen"] as Tab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
@@ -168,6 +170,7 @@ const AdminDashboard = () => {
               {activeTab === "reservierungen" && <ReservationsTab />}
               {activeTab === "speisekarte" && <MenuTab />}
               {activeTab === "karriere" && <CareerTab />}
+              {activeTab === "bewertungen" && <RatingsTab />}
               {activeTab === "medien" && <MediaTab />}
               {activeTab === "einstellungen" && <SettingsTab />}
             </>
