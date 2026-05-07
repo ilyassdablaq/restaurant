@@ -23,6 +23,7 @@ const Index = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
   const careerVisible = s.careerVisible !== "false";
+  const reservationVisible = s.reservationVisible !== "false";
 
   const restaurantInfo = {
     name: `Restaurant ${s.name}`,
@@ -63,7 +64,7 @@ const Index = () => {
         <MenuSection />
         <GallerySection />
         {careerVisible && <CareerSection />}
-        <ReservationSection />
+        {reservationVisible && <ReservationSection />}
         <ReviewsSection />
       </main>
       <ContactFooter />

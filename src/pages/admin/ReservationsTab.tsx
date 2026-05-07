@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 
@@ -38,6 +38,30 @@ export function ReservationsTab() {
   const [rows, setRows] = useState<ReservationRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reservationVisible, setReservationVisible] = useState(true);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+
+  useEffect(() => {
+    if (!hasSupabaseConfig || !supabase) return;
+    (supabase as any)
+      .from("restaurant_settings")
+      .select("value")
+      .eq("key", "reservationVisible")
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data) setReservationVisible(data.value !== "false");
+      });
+  }, []);
+
+  const toggleVisibility = async (visible: boolean) => {
+    if (!hasSupabaseConfig || !supabase) return;
+    setIsTogglingVisibility(true);
+    await (supabase as any)
+      .from("restaurant_settings")
+      .upsert([{ key: "reservationVisible", value: String(visible) }], { onConflict: "key" });
+    setReservationVisible(visible);
+    setIsTogglingVisibility(false);
+  };
 
   const totals = useMemo(() => ({
     reservationCount: rows.length,
@@ -84,6 +108,31 @@ export function ReservationsTab() {
 
   return (
     <>
+      <section className="mb-6 rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.reservation_section_title")}</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">{t("admin.reservation_section_desc")}</p>
+          </div>
+          <button
+            onClick={() => void toggleVisibility(!reservationVisible)}
+            disabled={isTogglingVisibility}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+              reservationVisible ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              reservationVisible ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">
+          Status: <span className={reservationVisible ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {reservationVisible ? t("admin.reservation_visible") : t("admin.reservation_hidden")}
+          </span>
+        </p>
+      </section>
+
       <section className="mb-6 grid gap-4 sm:grid-cols-2">
         <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
           <p className="text-sm text-warm-dark/65">{t("admin.reservations_total")}</p>

@@ -24,6 +24,7 @@ export type RestaurantSettings = {
   legalPhone: string;
   legalEmail: string;
   careerVisible: string; // "true" | "false"
+  reservationVisible: string; // "true" | "false"
   // Philosophie / About-Section
   aboutEyebrow: string;
   aboutTitle: string;
@@ -69,6 +70,7 @@ const DEFAULT: RestaurantSettings = {
   legalPhone:        restaurantConfig.legal.phone,
   legalEmail:        restaurantConfig.legal.email,
   careerVisible:     "true",
+  reservationVisible: "true",
   aboutEyebrow:      "",
   aboutTitle:        "",
   aboutDescription:  "",
@@ -114,6 +116,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     legalPhone:        map["legalPhone"]        ?? DEFAULT.legalPhone,
     legalEmail:        map["legalEmail"]        ?? DEFAULT.legalEmail,
     careerVisible:     map["careerVisible"]     ?? DEFAULT.careerVisible,
+    reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     aboutEyebrow:      map["aboutEyebrow"]      ?? DEFAULT.aboutEyebrow,
     aboutTitle:        map["aboutTitle"]        ?? DEFAULT.aboutTitle,
     aboutDescription:  map["aboutDescription"]  ?? DEFAULT.aboutDescription,
