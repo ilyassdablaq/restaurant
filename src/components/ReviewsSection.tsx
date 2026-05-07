@@ -56,7 +56,7 @@ export default function ReviewsSection() {
   const publicRatings = ratings.filter((r) => r.comment);
   const avgOverall = avg(ratings, "stars_overall");
 
-  if (isLoading || ratings.length === 0) return null;
+  if (isLoading || ratings.length === 0 || publicRatings.length === 0) return null;
 
   return (
     <section id="reviews" className="section-padding bg-warm-cream" ref={ref}>
