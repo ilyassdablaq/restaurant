@@ -141,6 +141,17 @@ export function SettingsTab() {
             />
             <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_currency_hint")}</p>
           </div>
+          <Field label={t("admin.settings_hero_subtitle_label")} value={form.heroSubtitle} onChange={(v) => set("heroSubtitle", v)} placeholder={t("admin.settings_hero_subtitle_placeholder")} />
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_hero_description_label")}</label>
+            <textarea
+              rows={2}
+              value={form.heroDescription}
+              onChange={(e) => set("heroDescription", e.target.value)}
+              placeholder={t("admin.settings_hero_description_placeholder")}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none"
+            />
+          </div>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_footer_subtitle_label")}</label>
             <input

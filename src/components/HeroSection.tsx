@@ -38,7 +38,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8 }}
           className="text-warm-cream/70 text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans"
         >
-          {t("hero.subtitle")}
+          {s.heroSubtitle || t("hero.subtitle")}
         </motion.p>
 
         <motion.h1
@@ -56,7 +56,7 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-warm-cream/80 text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light"
         >
-          {t("hero.description")}
+          {s.heroDescription || t("hero.description")}
         </motion.p>
 
         <motion.div

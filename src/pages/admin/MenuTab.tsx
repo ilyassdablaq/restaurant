@@ -218,6 +218,8 @@ export function MenuTab() {
   const [newCatLabel, setNewCatLabel] = useState("");
   const [isAddingCat, setIsAddingCat] = useState(false);
   const [isSavingCat, setIsSavingCat] = useState(false);
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatLabel, setEditingCatLabel] = useState("");
 
   const load = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
@@ -281,6 +283,14 @@ export function MenuTab() {
     setIsSavingCat(false);
     setNewCatLabel("");
     setIsAddingCat(false);
+    void load();
+  };
+
+  const renameCat = async (id: string) => {
+    if (!supabase || !editingCatLabel.trim()) return;
+    await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id);
+    setEditingCatId(null);
+    setEditingCatLabel("");
     void load();
   };
 
@@ -364,11 +374,28 @@ export function MenuTab() {
           <div className="divide-y divide-warm-dark/10">
             {categories.map((cat, idx) => (
               <div key={cat.id} className="flex items-center gap-2 py-2">
-                <span className="flex-1 font-medium">{cat.label}</span>
-                <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} {t("admin.menu_dishes_count")}</span>
-                <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronUp size={14} /></button>
-                <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronDown size={14} /></button>
-                <button onClick={() => void deleteCat(cat.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
+                {editingCatId === cat.id ? (
+                  <>
+                    <input
+                      autoFocus
+                      value={editingCatLabel}
+                      onChange={(e) => setEditingCatLabel(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") void renameCat(cat.id); if (e.key === "Escape") setEditingCatId(null); }}
+                      className="flex-1 rounded-sm border border-accent px-2 py-1 text-sm focus:outline-none"
+                    />
+                    <button onClick={() => void renameCat(cat.id)} className="p-1 text-green-600 hover:text-green-700"><Check size={14} /></button>
+                    <button onClick={() => setEditingCatId(null)} className="p-1 text-warm-dark/40 hover:text-warm-dark"><X size={14} /></button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 font-medium">{cat.label}</span>
+                    <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} {t("admin.menu_dishes_count")}</span>
+                    <button onClick={() => { setEditingCatId(cat.id); setEditingCatLabel(cat.label); }} className="p-1 text-warm-dark/40 hover:text-warm-dark"><Pencil size={14} /></button>
+                    <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronUp size={14} /></button>
+                    <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronDown size={14} /></button>
+                    <button onClick={() => void deleteCat(cat.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
+                  </>
+                )}
               </div>
             ))}
           </div>

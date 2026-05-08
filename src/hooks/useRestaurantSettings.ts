@@ -29,6 +29,8 @@ export type RestaurantSettings = {
   currency: string; // e.g. "€", "MAD", "DH"
   footerSubtitle: string; // e.g. "Pizza · Pasta · Grill · Bar", leer = versteckt
   footerNameColor: string; // CSS color value, e.g. "#f97316", "white", ""
+  heroSubtitle: string; // e.g. "Pizza · Pasta · Grill · Bar"
+  heroDescription: string; // short description text under the h1
   // Philosophie / About-Section
   aboutEyebrow: string;
   aboutTitle: string;
@@ -85,6 +87,8 @@ const DEFAULT: RestaurantSettings = {
   currency: "€",
   footerSubtitle:    "Pizza · Pasta · Grill · Bar",
   footerNameColor:   "#4d7060",
+  heroSubtitle:      "Pizza · Pasta · Grill · Bar",
+  heroDescription:   "",
   aboutEyebrow:      "",
   aboutTitle:        "",
   aboutDescription:  "",
@@ -141,6 +145,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,
+    heroSubtitle:      map["heroSubtitle"]      ?? DEFAULT.heroSubtitle,
+    heroDescription:   map["heroDescription"]   ?? DEFAULT.heroDescription,
     aboutEyebrow:      map["aboutEyebrow"]      ?? DEFAULT.aboutEyebrow,
     aboutTitle:        map["aboutTitle"]        ?? DEFAULT.aboutTitle,
     aboutDescription:  map["aboutDescription"]  ?? DEFAULT.aboutDescription,
