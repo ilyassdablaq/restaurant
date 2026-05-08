@@ -33,7 +33,7 @@ const sortByDateAndTime = (rows: ReservationRow[]) =>
     return new Date(dateA).getTime() - new Date(dateB).getTime();
   });
 
-export function ReservationsTab() {
+export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<ReservationRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -42,23 +42,27 @@ export function ReservationsTab() {
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
   useEffect(() => {
-    if (!hasSupabaseConfig || !supabase) return;
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     (supabase as any)
       .from("restaurant_settings")
       .select("value")
+      .eq("restaurant_id", restaurantId)
       .eq("key", "reservationVisible")
       .maybeSingle()
       .then(({ data }: any) => {
         if (data) setReservationVisible(data.value !== "false");
       });
-  }, []);
+  }, [restaurantId]);
 
   const toggleVisibility = async (visible: boolean) => {
-    if (!hasSupabaseConfig || !supabase) return;
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     setIsTogglingVisibility(true);
     await (supabase as any)
       .from("restaurant_settings")
-      .upsert([{ key: "reservationVisible", value: String(visible) }], { onConflict: "key" });
+      .upsert(
+        [{ key: "reservationVisible", value: String(visible), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
     setReservationVisible(visible);
     setIsTogglingVisibility(false);
   };
@@ -73,6 +77,10 @@ export function ReservationsTab() {
       setLoadError(t("admin.error_no_supabase"));
       return;
     }
+    if (!restaurantId) {
+      setLoadError("Kein Restaurant-Kontext.");
+      return;
+    }
     setLoadError(null);
     setIsLoading(true);
 
@@ -80,6 +88,7 @@ export function ReservationsTab() {
     let response = await (supabase as any)
       .from("Reservierung")
       .select(columns)
+      .eq("restaurant_id", restaurantId)
       .order("date", { ascending: true })
       .order("time", { ascending: true });
 
@@ -89,6 +98,7 @@ export function ReservationsTab() {
       response = await (supabase as any)
         .from("reservierung")
         .select(columns)
+        .eq("restaurant_id", restaurantId)
         .order("date", { ascending: true })
         .order("time", { ascending: true });
       data = response.data;

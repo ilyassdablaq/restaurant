@@ -7,6 +7,7 @@ import Index from "./pages/Index.tsx";
 import Impressum from "./pages/Impressum.tsx";
 import Datenschutz from "./pages/Datenschutz.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
+import SuperAdminDashboard from "./pages/SuperAdminDashboard.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 
@@ -22,6 +23,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/super-admin" element={<SuperAdminDashboard />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

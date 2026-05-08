@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
+import { setTenantCache } from "@/hooks/useTenant";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Seo from "@/components/Seo";
 import { ReservationsTab } from "./admin/ReservationsTab";
@@ -24,13 +25,49 @@ const AdminDashboard = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
 
+  // restaurant_id des eingeloggten Admins
+  const [restaurantId, setRestaurantId] = useState<string | null>(null);
+  const [loadingRestaurant, setLoadingRestaurant] = useState(false);
+  const [noRestaurantError, setNoRestaurantError] = useState(false);
+
+  const loadRestaurantForUser = async (userId: string) => {
+    if (!supabase) return;
+    setLoadingRestaurant(true);
+    setNoRestaurantError(false);
+
+    const { data } = await (supabase as any)
+      .from("restaurants")
+      .select("id, slug, name")
+      .eq("owner_user_id", userId)
+      .eq("active", true)
+      .maybeSingle();
+
+    setLoadingRestaurant(false);
+
+    if (data) {
+      setRestaurantId(data.id);
+      // Tenant-Cache setzen damit useRestaurantSettings sofort die richtige ID hat
+      setTenantCache({ id: data.id, slug: data.slug, name: data.name });
+    } else {
+      setNoRestaurantError(true);
+    }
+  };
+
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setIsAuthenticated(true);
+      if (data.session) {
+        setIsAuthenticated(true);
+        void loadRestaurantForUser(data.session.user.id);
+      }
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setIsAuthenticated(!!session);
+      if (session) {
+        void loadRestaurantForUser(session.user.id);
+      } else {
+        setRestaurantId(null);
+      }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -44,7 +81,7 @@ const AdminDashboard = () => {
     setLoginError(null);
     setIsLoginLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: inputEmail.trim(),
       password: inputPassword,
     });
@@ -57,12 +94,16 @@ const AdminDashboard = () => {
     }
 
     setIsAuthenticated(true);
+    if (data.session) {
+      void loadRestaurantForUser(data.session.user.id);
+    }
   };
 
   const handleLogout = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
     setIsAuthenticated(false);
+    setRestaurantId(null);
   };
 
   const TAB_LABELS: Record<Tab, string> = {
@@ -148,15 +189,32 @@ const AdminDashboard = () => {
                 </button>
               </form>
             </section>
-          ) : (
+          ) : loadingRestaurant ? (
+            <div className="flex items-center justify-center py-20">
+              <Loader2 className="animate-spin text-accent" size={32} />
+            </div>
+          ) : noRestaurantError ? (
+            <section className="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+              <p className="font-medium text-red-700">Kein Restaurant gefunden.</p>
+              <p className="mt-2 text-sm text-red-600">
+                Diesem Account ist kein Restaurant zugeordnet. Bitte kontaktiere den Super-Admin.
+              </p>
+              <button
+                onClick={() => void handleLogout()}
+                className="mt-4 text-sm text-red-600 underline"
+              >
+                Abmelden
+              </button>
+            </section>
+          ) : restaurantId ? (
             <>
               {/* Tabs */}
-              <div className="mb-6 flex gap-1 border-b border-warm-dark/15">
+              <div className="mb-6 flex gap-1 overflow-x-auto border-b border-warm-dark/15">
                 {(["reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "einstellungen"] as Tab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`px-5 py-3 text-sm font-medium transition-colors ${
+                    className={`whitespace-nowrap px-5 py-3 text-sm font-medium transition-colors ${
                       activeTab === tab
                         ? "border-b-2 border-accent text-accent"
                         : "text-warm-dark/50 hover:text-warm-dark"
@@ -167,14 +225,14 @@ const AdminDashboard = () => {
                 ))}
               </div>
 
-              <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab /></div>
-              <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab /></div>
-              <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab /></div>
-              <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab /></div>
-              <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab /></div>
-              <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab /></div>
+              <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
+              <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
+              <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
+              <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
+              <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
+              <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
             </>
-          )}
+          ) : null}
         </div>
       </main>
     </>

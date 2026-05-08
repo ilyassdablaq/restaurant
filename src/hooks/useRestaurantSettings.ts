@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
+import { getTenantId, loadTenant } from "./useTenant";
 
 export type RestaurantSettings = {
   name: string;
@@ -27,11 +28,10 @@ export type RestaurantSettings = {
   reservationVisible: string; // "true" | "false"
   reviewsVisible: string; // "true" | "false"
   currency: string; // e.g. "€", "MAD", "DH"
-  footerSubtitle: string; // e.g. "Pizza · Pasta · Grill · Bar", leer = versteckt
-  footerNameColor: string; // CSS color value, e.g. "#f97316", "white", ""
-  heroSubtitle: string; // e.g. "Pizza · Pasta · Grill · Bar"
-  heroDescription: string; // short description text under the h1
-  // Philosophie / About-Section
+  footerSubtitle: string;
+  footerNameColor: string;
+  heroSubtitle: string;
+  heroDescription: string;
   aboutEyebrow: string;
   aboutTitle: string;
   aboutDescription: string;
@@ -43,7 +43,6 @@ export type RestaurantSettings = {
   feature2Desc: string;
   feature3Title: string;
   feature3Desc: string;
-  // Medien / Bilder
   heroImageUrl: string;
   logoUrl: string;
   gallery1Url: string;
@@ -175,6 +174,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
   };
 }
 
+export { DEFAULT as defaultSettings };
+
 export function parsedHours(hoursJson: string): { day: string; time: string }[] {
   try {
     return JSON.parse(hoursJson);
@@ -183,50 +184,95 @@ export function parsedHours(hoursJson: string): { day: string; time: string }[] 
   }
 }
 
-let cachedSettings: RestaurantSettings | null = null;
-const listeners: Set<(s: RestaurantSettings) => void> = new Set();
+// Per-tenant cache: restaurant_id → settings
+const settingsCache = new Map<string, RestaurantSettings>();
+const settingsListeners = new Map<string, Set<(s: RestaurantSettings) => void>>();
 
-export async function loadSettings(): Promise<RestaurantSettings> {
+function getListeners(restaurantId: string) {
+  if (!settingsListeners.has(restaurantId)) {
+    settingsListeners.set(restaurantId, new Set());
+  }
+  return settingsListeners.get(restaurantId)!;
+}
+
+export async function loadSettings(restaurantId?: string | null): Promise<RestaurantSettings> {
   if (!hasSupabaseConfig || !supabase) return DEFAULT;
 
-  const { data, error } = await (supabase as any)
+  // Ohne restaurantId: Tenant aus Domain ermitteln
+  const rid = restaurantId ?? getTenantId() ?? (await loadTenant())?.id ?? null;
+  if (!rid) return DEFAULT;
+
+  let query = (supabase as any)
     .from("restaurant_settings")
-    .select("key, value");
+    .select("key, value")
+    .eq("restaurant_id", rid);
+
+  const { data, error } = await query;
 
   if (error || !data?.length) return DEFAULT;
 
   const settings = rowsToSettings(data);
-  cachedSettings = settings;
-  listeners.forEach((fn) => fn(settings));
+  settingsCache.set(rid, settings);
+  getListeners(rid).forEach((fn) => fn(settings));
   return settings;
 }
 
-export async function saveSettings(settings: RestaurantSettings): Promise<string | null> {
+export async function saveSettings(settings: RestaurantSettings, restaurantId?: string | null): Promise<string | null> {
   if (!hasSupabaseConfig || !supabase) return "Supabase nicht konfiguriert.";
 
-  const rows = Object.entries(settings).map(([key, value]) => ({ key, value }));
+  const rid = restaurantId ?? getTenantId();
+  if (!rid) return "Kein Restaurant-Kontext gefunden.";
 
+  const rows = Object.entries(settings).map(([key, value]) => ({
+    key,
+    value,
+    restaurant_id: rid,
+  }));
+
+  // Upsert basierend auf (restaurant_id, key) — braucht unique constraint
   const { error } = await (supabase as any)
     .from("restaurant_settings")
-    .upsert(rows, { onConflict: "key" });
+    .upsert(rows, { onConflict: "restaurant_id,key" });
 
-  if (error) return error.message;
+  if (error) {
+    // Fallback: einzelne Updates wenn upsert fehlschlägt (alter primary key)
+    for (const row of rows) {
+      const { error: uErr } = await (supabase as any)
+        .from("restaurant_settings")
+        .upsert([row], { onConflict: "key" });
+      if (uErr) return uErr.message;
+    }
+  }
 
-  cachedSettings = settings;
-  listeners.forEach((fn) => fn(settings));
+  settingsCache.set(rid, settings);
+  getListeners(rid).forEach((fn) => fn(settings));
   return null;
 }
 
-export function useRestaurantSettings(): RestaurantSettings {
-  const [settings, setSettings] = useState<RestaurantSettings>(cachedSettings ?? DEFAULT);
+export function useRestaurantSettings(restaurantId?: string | null): RestaurantSettings {
+  // Wenn keine ID übergeben: Tenant aus Domain nehmen
+  const effectiveId = restaurantId ?? getTenantId();
+  const cached = effectiveId ? settingsCache.get(effectiveId) : null;
+  const [settings, setSettings] = useState<RestaurantSettings>(cached ?? DEFAULT);
 
   useEffect(() => {
-    listeners.add(setSettings);
-    if (!cachedSettings) {
-      void loadSettings().then((s) => setSettings(s));
+    if (!effectiveId) {
+      // Kein Tenant bekannt → warten bis Tenant geladen
+      loadTenant().then((t) => {
+        if (t) void loadSettings(t.id).then(setSettings);
+      });
+      return;
     }
+
+    const listeners = getListeners(effectiveId);
+    listeners.add(setSettings);
+
+    if (!settingsCache.has(effectiveId)) {
+      void loadSettings(effectiveId).then(setSettings);
+    }
+
     return () => { listeners.delete(setSettings); };
-  }, []);
+  }, [effectiveId]);
 
   return settings;
 }

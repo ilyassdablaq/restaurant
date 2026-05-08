@@ -1,0 +1,362 @@
+import { useState, useEffect, FormEvent } from "react";
+import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink } from "lucide-react";
+
+type Restaurant = {
+  id: string;
+  slug: string;
+  name: string;
+  active: boolean;
+  created_at: string;
+  owner_user_id: string | null;
+};
+
+type CustomDomain = {
+  id: number;
+  domain: string;
+  verified: boolean;
+  restaurant_id: string;
+};
+
+export default function SuperAdminDashboard() {
+  const [authed, setAuthed] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
+  const [domains, setDomains] = useState<CustomDomain[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [newSlug, setNewSlug] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newOwnerEmail, setNewOwnerEmail] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createSuccess, setCreateSuccess] = useState<string | null>(null);
+
+  const [newDomainRestId, setNewDomainRestId] = useState("");
+  const [newDomain, setNewDomain] = useState("");
+  const [addingDomain, setAddingDomain] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) { setChecking(false); return; }
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) { setChecking(false); return; }
+      setAuthed(true);
+      const uid = data.session.user.id;
+      const { data: saRow } = await (supabase as any)
+        .from("super_admins")
+        .select("user_id")
+        .eq("user_id", uid)
+        .maybeSingle();
+      setIsSuperAdmin(!!saRow);
+      setChecking(false);
+    });
+    supabase.auth.onAuthStateChange((_e, session) => {
+      setAuthed(!!session);
+      if (!session) setIsSuperAdmin(false);
+    });
+  }, []);
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setLoginLoading(true);
+    setLoginError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setLoginLoading(false);
+    if (error) { setLoginError("Falsche Zugangsdaten."); return; }
+    setAuthed(true);
+    window.location.reload();
+  };
+
+  const load = async () => {
+    if (!supabase) return;
+    setIsLoading(true);
+    const [{ data: rests }, { data: doms }] = await Promise.all([
+      (supabase as any).from("restaurants").select("*").order("created_at", { ascending: false }),
+      (supabase as any).from("custom_domains").select("*").order("id"),
+    ]);
+    setRestaurants(rests ?? []);
+    setDomains(doms ?? []);
+    setIsLoading(false);
+  };
+
+  useEffect(() => { if (isSuperAdmin) void load(); }, [isSuperAdmin]);
+
+  const createRestaurant = async () => {
+    if (!supabase || !newSlug.trim() || !newName.trim()) return;
+    setCreating(true);
+    setCreateError(null);
+    setCreateSuccess(null);
+
+    const slug = newSlug.trim().toLowerCase().replace(/\s+/g, "-");
+
+    let ownerUserId: string | null = null;
+    if (newOwnerEmail.trim()) {
+      const { data: userData } = await (supabase as any).rpc("get_user_id_by_email", { email: newOwnerEmail.trim() });
+      ownerUserId = userData ?? null;
+    }
+
+    const { error } = await (supabase as any)
+      .from("restaurants")
+      .insert([{ slug, name: newName.trim(), owner_user_id: ownerUserId, active: true }]);
+
+    setCreating(false);
+    if (error) {
+      setCreateError(error.message.includes("unique") ? `Slug "${slug}" existiert bereits.` : error.message);
+      return;
+    }
+    setCreateSuccess(`Restaurant "${newName.trim()}" (${slug}) erfolgreich erstellt.`);
+    setNewSlug("");
+    setNewName("");
+    setNewOwnerEmail("");
+    void load();
+  };
+
+  const toggleActive = async (id: string, active: boolean) => {
+    if (!supabase) return;
+    await (supabase as any).from("restaurants").update({ active: !active }).eq("id", id);
+    void load();
+  };
+
+  const deleteRestaurant = async (id: string, name: string) => {
+    if (!supabase) return;
+    if (!window.confirm(`Restaurant "${name}" wirklich löschen? Alle Daten gehen verloren!`)) return;
+    await (supabase as any).from("restaurants").delete().eq("id", id);
+    void load();
+  };
+
+  const addDomain = async () => {
+    if (!supabase || !newDomain.trim() || !newDomainRestId) return;
+    setAddingDomain(true);
+    await (supabase as any).from("custom_domains").insert([{
+      domain: newDomain.trim().toLowerCase(),
+      restaurant_id: newDomainRestId,
+      verified: true,
+    }]);
+    setNewDomain("");
+    setNewDomainRestId("");
+    setAddingDomain(false);
+    void load();
+  };
+
+  const deleteDomain = async (id: number) => {
+    if (!supabase) return;
+    await (supabase as any).from("custom_domains").delete().eq("id", id);
+    void load();
+  };
+
+  if (checking) {
+    return <div className="flex min-h-screen items-center justify-center"><Loader2 className="animate-spin" size={32} /></div>;
+  }
+
+  if (!authed) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-warm-cream px-4">
+        <form onSubmit={handleLogin} className="w-full max-w-sm space-y-4 rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
+          <h1 className="font-serif text-2xl font-bold">Super-Admin Login</h1>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-Mail" required
+            className="w-full rounded-sm border border-warm-dark/20 px-3 py-2.5 text-sm focus:border-accent focus:outline-none" />
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Passwort" required
+            className="w-full rounded-sm border border-warm-dark/20 px-3 py-2.5 text-sm focus:border-accent focus:outline-none" />
+          {loginError && <p className="text-sm text-red-600">{loginError}</p>}
+          <button type="submit" disabled={loginLoading}
+            className="w-full rounded-sm bg-warm-dark py-2.5 text-sm font-medium text-warm-cream disabled:opacity-60">
+            {loginLoading ? <Loader2 className="mx-auto animate-spin" size={16} /> : "Anmelden"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  if (!isSuperAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-warm-cream">
+        <div className="text-center">
+          <p className="text-lg font-medium text-warm-dark">Kein Zugriff.</p>
+          <p className="text-sm text-warm-dark/60 mt-2">Dein Account hat keine Super-Admin-Berechtigung.</p>
+          <button onClick={() => supabase?.auth.signOut()} className="mt-4 text-sm text-accent underline">Abmelden</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-warm-cream px-4 py-8">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Plattform</p>
+            <h1 className="font-serif text-3xl font-bold">Super-Admin</h1>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => void load()} className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm hover:bg-warm-dark hover:text-warm-cream">
+              <RefreshCw size={14} /> Aktualisieren
+            </button>
+            <button onClick={() => supabase?.auth.signOut()} className="rounded-sm border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        {/* Neues Restaurant */}
+        <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <h2 className="font-serif text-xl font-semibold mb-4">Neues Restaurant anlegen</h2>
+          {createSuccess && <p className="mb-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-sm px-3 py-2">{createSuccess}</p>}
+          {createError && <p className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-sm px-3 py-2">{createError}</p>}
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Slug (URL-Name)</label>
+              <input value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="cuccineta"
+                className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+              <p className="mt-0.5 text-xs text-warm-dark/40">cuccineta.deine-domain.app</p>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Restaurant Name</label>
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Cuccineta"
+                className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail (optional)</label>
+              <input value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} placeholder="admin@cuccineta.de" type="email"
+                className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+            </div>
+          </div>
+          <button
+            onClick={() => void createRestaurant()}
+            disabled={creating || !newSlug.trim() || !newName.trim()}
+            className="mt-3 flex items-center gap-1.5 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream disabled:opacity-50"
+          >
+            <Plus size={14} /> {creating ? "Erstelle…" : "Restaurant erstellen"}
+          </button>
+        </section>
+
+        {/* Restaurants-Liste */}
+        <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <h2 className="font-serif text-xl font-semibold mb-4">
+            Restaurants ({restaurants.length})
+          </h2>
+          {isLoading ? (
+            <p className="text-center py-6 text-warm-dark/40 text-sm">Lädt…</p>
+          ) : restaurants.length === 0 ? (
+            <p className="text-center py-6 text-warm-dark/40 text-sm">Noch keine Restaurants.</p>
+          ) : (
+            <div className="divide-y divide-warm-dark/10">
+              {restaurants.map((r) => {
+                const restDomains = domains.filter((d) => d.restaurant_id === r.id);
+                return (
+                  <div key={r.id} className="py-4 flex items-start gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium">{r.name}</p>
+                        <span className={`text-xs rounded-full px-2 py-0.5 ${r.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}`}>
+                          {r.active ? "aktiv" : "inaktiv"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-warm-dark/50 mt-0.5">Slug: <code className="bg-warm-cream px-1 rounded">{r.slug}</code></p>
+                      <p className="text-xs text-warm-dark/40 mt-0.5 font-mono truncate">ID: {r.id}</p>
+                      {restDomains.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {restDomains.map((d) => (
+                            <span key={d.id} className="flex items-center gap-1 text-xs bg-warm-cream border border-warm-dark/15 rounded-sm px-2 py-0.5">
+                              <Globe size={10} /> {d.domain}
+                              {d.verified && <span className="text-green-600">✓</span>}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <a
+                        href={`/admin`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1.5 text-warm-dark/40 hover:text-warm-dark"
+                        title="Admin öffnen"
+                      >
+                        <ExternalLink size={15} />
+                      </a>
+                      <button
+                        onClick={() => void toggleActive(r.id, r.active)}
+                        className="px-2 py-1 text-xs rounded-sm border border-warm-dark/20 hover:bg-warm-dark/5"
+                      >
+                        {r.active ? "Deaktivieren" : "Aktivieren"}
+                      </button>
+                      <button
+                        onClick={() => void deleteRestaurant(r.id, r.name)}
+                        className="p-1.5 text-red-400 hover:text-red-600"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Custom Domains */}
+        <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <h2 className="font-serif text-xl font-semibold mb-4">Custom Domains</h2>
+          <p className="text-xs text-warm-dark/50 mb-4">
+            Wenn ein Restaurant eine eigene Domain kauft (z.B. cuccineta.de), trage sie hier ein.
+            Das Restaurant muss einen CNAME auf deine Vercel-Domain setzen.
+          </p>
+          <div className="flex gap-2 mb-4">
+            <select
+              value={newDomainRestId}
+              onChange={(e) => setNewDomainRestId(e.target.value)}
+              className="flex-1 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            >
+              <option value="">Restaurant wählen…</option>
+              {restaurants.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.slug})</option>)}
+            </select>
+            <input
+              value={newDomain}
+              onChange={(e) => setNewDomain(e.target.value)}
+              placeholder="cuccineta.de"
+              className="flex-1 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <button
+              onClick={() => void addDomain()}
+              disabled={addingDomain || !newDomain.trim() || !newDomainRestId}
+              className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-2 text-sm text-warm-cream disabled:opacity-50"
+            >
+              <Plus size={14} /> Hinzufügen
+            </button>
+          </div>
+          {domains.length === 0 ? (
+            <p className="text-sm text-warm-dark/40">Noch keine Custom Domains.</p>
+          ) : (
+            <div className="divide-y divide-warm-dark/10">
+              {domains.map((d) => {
+                const rest = restaurants.find((r) => r.id === d.restaurant_id);
+                return (
+                  <div key={d.id} className="py-3 flex items-center gap-3">
+                    <Globe size={14} className="text-warm-dark/40 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">{d.domain}</p>
+                      <p className="text-xs text-warm-dark/50">{rest?.name ?? d.restaurant_id}</p>
+                    </div>
+                    <span className={`text-xs rounded-full px-2 py-0.5 ${d.verified ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"}`}>
+                      {d.verified ? "verifiziert" : "ausstehend"}
+                    </span>
+                    <button onClick={() => void deleteDomain(d.id)} className="p-1 text-red-400 hover:text-red-600">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

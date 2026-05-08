@@ -35,7 +35,7 @@ function Field({
   );
 }
 
-export function SettingsTab() {
+export function SettingsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [hours, setHours] = useState<HourRow[]>([]);
@@ -47,12 +47,12 @@ export function SettingsTab() {
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings().then((s) => {
+    loadSettings(restaurantId).then((s) => {
       setForm(s);
       setHours(parsedHours(s.hoursJson));
       setIsLoading(false);
     });
-  }, []);
+  }, [restaurantId]);
 
   const set = (key: keyof RestaurantSettings, value: string) =>
     setForm((prev) => prev ? { ...prev, [key]: value } : prev);
@@ -78,7 +78,7 @@ export function SettingsTab() {
     setSuccessMsg(null);
     setErrorMsg(null);
 
-    const err = await saveSettings(merged);
+    const err = await saveSettings(merged, restaurantId);
     setIsSaving(false);
 
     if (err) {

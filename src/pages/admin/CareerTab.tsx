@@ -98,7 +98,7 @@ function JobForm({
   );
 }
 
-export function CareerTab() {
+export function CareerTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [jobs, setJobs] = useState<CareerJob[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -111,10 +111,10 @@ export function CareerTab() {
 
   const load = useCallback(async () => {
     setIsLoading(true);
-    const data = await loadJobs();
+    const data = await loadJobs(restaurantId);
     setJobs(data);
     setIsLoading(false);
-  }, []);
+  }, [restaurantId]);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) { setIsLoading(false); return; }
@@ -122,19 +122,23 @@ export function CareerTab() {
     (supabase as any)
       .from("restaurant_settings")
       .select("value")
+      .eq("restaurant_id", restaurantId)
       .eq("key", "careerVisible")
       .maybeSingle()
       .then(({ data }: any) => {
         if (data) setCareerVisible(data.value !== "false");
       });
-  }, [load]);
+  }, [load, restaurantId]);
 
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase) return;
     setIsTogglingVisibility(true);
     await (supabase as any)
       .from("restaurant_settings")
-      .upsert([{ key: "careerVisible", value: String(visible) }], { onConflict: "key" });
+      .upsert(
+        [{ key: "careerVisible", value: String(visible), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
     setCareerVisible(visible);
     setIsTogglingVisibility(false);
   };
@@ -142,7 +146,7 @@ export function CareerTab() {
   const handleSave = async (draft: CareerJobDraft, id?: number) => {
     setIsSaving(true);
     setError(null);
-    const err = await saveJob(draft, id);
+    const err = await saveJob(draft, id, restaurantId);
     setIsSaving(false);
     if (err) {
       if (err.includes("does not exist") || err.includes("relation")) {
@@ -159,7 +163,7 @@ export function CareerTab() {
 
   const handleDelete = async (id: number) => {
     if (!window.confirm(t("admin.career_delete_confirm"))) return;
-    await deleteJob(id);
+    await deleteJob(id, restaurantId);
     void load();
   };
 

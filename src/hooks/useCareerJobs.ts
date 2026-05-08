@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { getTenantId } from "./useTenant";
 
 export type CareerJob = {
   id: number;
@@ -19,54 +20,78 @@ const DEFAULT_JOBS: CareerJob[] = [
   { id: 3, title: "Aushilfe Service (m/w/d)", description: "Ideal für Studierende oder als Nebenjob. Flexible Arbeitszeiten am Wochenende und abends.",                                           area: "Service",  hours: "Minijob / Teilzeit", active: true, sort_order: 3 },
 ];
 
-let cachedJobs: CareerJob[] | null = null;
-const listeners: Set<(j: CareerJob[]) => void> = new Set();
+// Per-tenant cache
+const jobsCache = new Map<string, CareerJob[]>();
+const jobsListeners = new Map<string, Set<(j: CareerJob[]) => void>>();
 
-export async function loadJobs(): Promise<CareerJob[]> {
+function getListeners(rid: string) {
+  if (!jobsListeners.has(rid)) jobsListeners.set(rid, new Set());
+  return jobsListeners.get(rid)!;
+}
+
+export async function loadJobs(restaurantId?: string | null): Promise<CareerJob[]> {
   if (!hasSupabaseConfig || !supabase) return DEFAULT_JOBS;
+
+  const rid = restaurantId ?? getTenantId();
+  if (!rid) return DEFAULT_JOBS;
 
   const { data, error } = await (supabase as any)
     .from("career_jobs")
     .select("*")
+    .eq("restaurant_id", rid)
     .order("sort_order", { ascending: true });
 
   if (error || !data) return DEFAULT_JOBS;
 
-  cachedJobs = data as CareerJob[];
-  listeners.forEach((fn) => fn(cachedJobs!));
-  return cachedJobs;
+  const jobs = data as CareerJob[];
+  jobsCache.set(rid, jobs);
+  getListeners(rid).forEach((fn) => fn(jobs));
+  return jobs;
 }
 
-export async function saveJob(draft: CareerJobDraft, id?: number): Promise<string | null> {
+export async function saveJob(draft: CareerJobDraft, id?: number, restaurantId?: string | null): Promise<string | null> {
   if (!hasSupabaseConfig || !supabase) return "Supabase nicht konfiguriert.";
 
+  const rid = restaurantId ?? getTenantId();
+  if (!rid) return "Kein Restaurant-Kontext gefunden.";
+
+  const payload = { ...draft, restaurant_id: rid };
+
   const res = id != null
-    ? await (supabase as any).from("career_jobs").update(draft).eq("id", id)
-    : await (supabase as any).from("career_jobs").insert([draft]);
+    ? await (supabase as any).from("career_jobs").update(payload).eq("id", id).eq("restaurant_id", rid)
+    : await (supabase as any).from("career_jobs").insert([payload]);
 
   if (res.error) return res.error.message;
-  cachedJobs = null;
-  const jobs = await loadJobs();
-  listeners.forEach((fn) => fn(jobs));
+  jobsCache.delete(rid);
+  const jobs = await loadJobs(rid);
+  getListeners(rid).forEach((fn) => fn(jobs));
   return null;
 }
 
-export async function deleteJob(id: number): Promise<void> {
+export async function deleteJob(id: number, restaurantId?: string | null): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  await (supabase as any).from("career_jobs").delete().eq("id", id);
-  cachedJobs = null;
-  const jobs = await loadJobs();
-  listeners.forEach((fn) => fn(jobs));
+
+  const rid = restaurantId ?? getTenantId();
+  if (!rid) return;
+
+  await (supabase as any).from("career_jobs").delete().eq("id", id).eq("restaurant_id", rid);
+  jobsCache.delete(rid);
+  const jobs = await loadJobs(rid);
+  getListeners(rid).forEach((fn) => fn(jobs));
 }
 
-export function useCareerJobs(): CareerJob[] {
-  const [jobs, setJobs] = useState<CareerJob[]>(cachedJobs ?? DEFAULT_JOBS);
+export function useCareerJobs(restaurantId?: string | null): CareerJob[] {
+  const rid = restaurantId ?? getTenantId();
+  const cached = rid ? jobsCache.get(rid) : null;
+  const [jobs, setJobs] = useState<CareerJob[]>(cached ?? DEFAULT_JOBS);
 
   useEffect(() => {
+    if (!rid) return;
+    const listeners = getListeners(rid);
     listeners.add(setJobs);
-    if (!cachedJobs) void loadJobs().then(setJobs);
+    if (!jobsCache.has(rid)) void loadJobs(rid).then(setJobs);
     return () => { listeners.delete(setJobs); };
-  }, []);
+  }, [rid]);
 
   return jobs;
 }

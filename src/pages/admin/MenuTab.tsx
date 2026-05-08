@@ -205,9 +205,9 @@ function ItemForm({
   );
 }
 
-export function MenuTab() {
+export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
-  const { currency } = useRestaurantSettings();
+  const { currency } = useRestaurantSettings(restaurantId);
   const [categories, setCategories] = useState<MenuCategoryRow[]>([]);
   const [items, setItems] = useState<MenuItemRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -227,12 +227,13 @@ export function MenuTab() {
       setIsLoading(false);
       return;
     }
+    if (!restaurantId) { setIsLoading(false); return; }
     setIsLoading(true);
     setError(null);
 
     const [catRes, itemRes] = await Promise.all([
-      (supabase as any).from("menu_categories").select("*").order("sort_order"),
-      (supabase as any).from("menu_items").select("*").order("sort_order"),
+      (supabase as any).from("menu_categories").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
+      (supabase as any).from("menu_items").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
     ]);
 
     setIsLoading(false);
@@ -248,17 +249,17 @@ export function MenuTab() {
 
     setCategories(catRes.data ?? []);
     setItems(itemRes.data ?? []);
-  }, [t]);
+  }, [t, restaurantId]);
 
   useEffect(() => { void load(); }, [load]);
 
   const saveItem = async (data: ItemFormState, id?: number) => {
     if (!supabase) return;
     setIsSaving(true);
-    const payload = { ...data, tags: data.tags?.length ? data.tags : null };
+    const payload = { ...data, tags: data.tags?.length ? data.tags : null, restaurant_id: restaurantId };
 
     const res = id != null
-      ? await (supabase as any).from("menu_items").update(payload).eq("id", id)
+      ? await (supabase as any).from("menu_items").update(payload).eq("id", id).eq("restaurant_id", restaurantId)
       : await (supabase as any).from("menu_items").insert([payload]);
 
     setIsSaving(false);
@@ -270,7 +271,7 @@ export function MenuTab() {
   const deleteItem = async (id: number) => {
     if (!supabase) return;
     if (!window.confirm(t("admin.menu_delete_dish_confirm"))) return;
-    await (supabase as any).from("menu_items").delete().eq("id", id);
+    await (supabase as any).from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
     void load();
   };
 
@@ -278,8 +279,8 @@ export function MenuTab() {
     if (!supabase || !newCatLabel.trim()) return;
     setIsSavingCat(true);
     const maxOrder = categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
-    const id = newCatLabel.trim().toLowerCase().replace(/\s+/g, "_");
-    await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1 }]);
+    const id = `${restaurantId}_${newCatLabel.trim().toLowerCase().replace(/\s+/g, "_")}`;
+    await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1, restaurant_id: restaurantId }]);
     setIsSavingCat(false);
     setNewCatLabel("");
     setIsAddingCat(false);
@@ -288,7 +289,7 @@ export function MenuTab() {
 
   const renameCat = async (id: string) => {
     if (!supabase || !editingCatLabel.trim()) return;
-    await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id);
+    await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id).eq("restaurant_id", restaurantId);
     setEditingCatId(null);
     setEditingCatLabel("");
     void load();
@@ -297,8 +298,8 @@ export function MenuTab() {
   const deleteCat = async (id: string) => {
     if (!supabase) return;
     if (!window.confirm(t("admin.menu_delete_cat_confirm"))) return;
-    await (supabase as any).from("menu_items").delete().eq("category_id", id);
-    await (supabase as any).from("menu_categories").delete().eq("id", id);
+    await (supabase as any).from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
+    await (supabase as any).from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
     void load();
   };
 
@@ -310,8 +311,8 @@ export function MenuTab() {
     const a = categories[idx];
     const b = categories[swapIdx];
     await Promise.all([
-      (supabase as any).from("menu_categories").update({ sort_order: b.sort_order }).eq("id", a.id),
-      (supabase as any).from("menu_categories").update({ sort_order: a.sort_order }).eq("id", b.id),
+      (supabase as any).from("menu_categories").update({ sort_order: b.sort_order }).eq("id", a.id).eq("restaurant_id", restaurantId),
+      (supabase as any).from("menu_categories").update({ sort_order: a.sort_order }).eq("id", b.id).eq("restaurant_id", restaurantId),
     ]);
     void load();
   };

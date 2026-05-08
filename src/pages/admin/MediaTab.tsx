@@ -54,10 +54,11 @@ const IMAGE_SLOTS: ImageSlot[] = [
 ];
 
 function ImageCard({
-  slot, currentUrl, onUploaded, onDeleted,
+  slot, currentUrl, restaurantId, onUploaded, onDeleted,
 }: {
   slot: ImageSlot;
   currentUrl: string;
+  restaurantId: string;
   onUploaded: (key: keyof RestaurantSettings, url: string) => void;
   onDeleted: (key: keyof RestaurantSettings) => void;
 }) {
@@ -74,7 +75,8 @@ function ImageCard({
     setUploading(true);
     try {
       const ext = file.name.split(".").pop() ?? "jpg";
-      const path = `${slot.storagePrefix}.${ext}`;
+      // Namespace storage path per restaurant to avoid collisions
+      const path = `${restaurantId}/${slot.storagePrefix}.${ext}`;
       const url = await uploadToSupabase(file, path);
       onUploaded(slot.key, url);
     } catch (e: unknown) {
@@ -161,7 +163,7 @@ function ImageCard({
   );
 }
 
-export function MediaTab() {
+export function MediaTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -171,8 +173,8 @@ export function MediaTab() {
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings().then((s) => { setForm(s); setIsLoading(false); });
-  }, []);
+    loadSettings(restaurantId).then((s) => { setForm(s); setIsLoading(false); });
+  }, [restaurantId]);
 
   const handleUploaded = (key: keyof RestaurantSettings, url: string) => {
     setForm((prev) => prev ? { ...prev, [key]: url } : prev);
@@ -187,7 +189,7 @@ export function MediaTab() {
     setIsSaving(true);
     setSuccessMsg(null);
     setErrorMsg(null);
-    const err = await saveSettings(form);
+    const err = await saveSettings(form, restaurantId);
     setIsSaving(false);
     if (err) {
       setErrorMsg(`Fehler: ${err}`);
@@ -227,6 +229,7 @@ export function MediaTab() {
               key={slot.key}
               slot={slot}
               currentUrl={(form[slot.key] as string) || ""}
+              restaurantId={restaurantId}
               onUploaded={handleUploaded}
               onDeleted={handleDeleted}
             />

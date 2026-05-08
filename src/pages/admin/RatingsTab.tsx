@@ -47,7 +47,7 @@ function avg(ratings: Rating[], key: keyof Rating): string {
   return (sum / ratings.length).toFixed(1);
 }
 
-export function RatingsTab() {
+export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,23 +57,27 @@ export function RatingsTab() {
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
   useEffect(() => {
-    if (!hasSupabaseConfig || !supabase) return;
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     (supabase as any)
       .from("restaurant_settings")
       .select("value")
+      .eq("restaurant_id", restaurantId)
       .eq("key", "reviewsVisible")
       .maybeSingle()
       .then(({ data }: any) => {
         if (data) setReviewsVisible(data.value !== "false");
       });
-  }, []);
+  }, [restaurantId]);
 
   const toggleVisibility = async (visible: boolean) => {
-    if (!hasSupabaseConfig || !supabase) return;
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     setIsTogglingVisibility(true);
     await (supabase as any)
       .from("restaurant_settings")
-      .upsert([{ key: "reviewsVisible", value: String(visible) }], { onConflict: "key" });
+      .upsert(
+        [{ key: "reviewsVisible", value: String(visible), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
     setReviewsVisible(visible);
     setIsTogglingVisibility(false);
   };
@@ -84,12 +88,17 @@ export function RatingsTab() {
       setIsLoading(false);
       return;
     }
+    if (!restaurantId) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setError(null);
 
     const { data, error: dbError } = await (supabase as any)
       .from("ratings")
       .select("*")
+      .eq("restaurant_id", restaurantId)
       .order("created_at", { ascending: false });
 
     setIsLoading(false);
@@ -105,7 +114,7 @@ export function RatingsTab() {
     }
 
     setRatings(data ?? []);
-  }, [t]);
+  }, [t, restaurantId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -160,7 +169,6 @@ export function RatingsTab() {
         </div>
       )}
 
-      {/* Summary */}
       {ratings.length > 0 && (
         <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
           <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.ratings_summary")}</h3>
@@ -184,7 +192,6 @@ export function RatingsTab() {
         </section>
       )}
 
-      {/* Table */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-serif text-xl font-semibold">{t("admin.ratings_list")}</h3>
