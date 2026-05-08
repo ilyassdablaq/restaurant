@@ -43,6 +43,12 @@ export default function SuperAdminDashboard() {
   const [newDomain, setNewDomain] = useState("");
   const [addingDomain, setAddingDomain] = useState(false);
 
+  const [reassignId, setReassignId] = useState<string | null>(null);
+  const [reassignEmail, setReassignEmail] = useState("");
+  const [reassigning, setReassigning] = useState(false);
+  const [reassignError, setReassignError] = useState<string | null>(null);
+  const [reassignSuccess, setReassignSuccess] = useState<string | null>(null);
+
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
     supabase.auth.getSession().then(async ({ data }) => {
@@ -162,6 +168,44 @@ export default function SuperAdminDashboard() {
     void load();
   };
 
+  const reassignOwner = async (restaurantId: string, restaurantName: string) => {
+    if (!supabase || !reassignEmail.trim()) return;
+    setReassigning(true);
+    setReassignError(null);
+    setReassignSuccess(null);
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) { setReassignError("Sitzung abgelaufen."); setReassigning(false); return; }
+
+    // Use invite-customer edge function: it finds existing user or sends invite
+    // We pass a special flag to skip restaurant creation
+    const res = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/invite-customer`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({
+          email: reassignEmail.trim(),
+          restaurantName,
+          slug: `__reassign__${restaurantId}`,
+          reassignRestaurantId: restaurantId,
+        }),
+      }
+    );
+
+    const json = await res.json() as { success?: boolean; message?: string; error?: string };
+    setReassigning(false);
+    if (!res.ok || json.error) {
+      setReassignError(json.error ?? "Fehler beim Zuordnen.");
+      return;
+    }
+    setReassignSuccess(json.message ?? `Inhaber auf ${reassignEmail.trim()} geändert.`);
+    setReassignId(null);
+    setReassignEmail("");
+    void load();
+  };
+
   const addDomain = async () => {
     if (!supabase || !newDomain.trim() || !newDomainRestId) return;
     setAddingDomain(true);
@@ -273,6 +317,7 @@ export default function SuperAdminDashboard() {
           <h2 className="font-serif text-xl font-semibold mb-4">
             Restaurants ({restaurants.length})
           </h2>
+          {reassignSuccess && <p className="mb-3 text-sm text-green-600 bg-green-50 border border-green-200 rounded-sm px-3 py-2">{reassignSuccess}</p>}
           {isLoading ? (
             <p className="text-center py-6 text-warm-dark/40 text-sm">Lädt…</p>
           ) : restaurants.length === 0 ? (
@@ -292,17 +337,44 @@ export default function SuperAdminDashboard() {
                       </div>
                       <p className="text-xs text-warm-dark/50 mt-0.5">Slug: <code className="bg-warm-cream px-1 rounded">{r.slug}</code></p>
                       <p className="text-xs text-warm-dark/40 mt-0.5 font-mono truncate">ID: {r.id}</p>
-                      {r.owner_user_id ? (
-                        <p className="text-xs text-warm-dark/50 mt-0.5 flex items-center gap-1">
-                          <Mail size={10} className="text-green-600" />
-                          <span className="text-green-700">Inhaber verknüpft</span>
-                        </p>
-                      ) : (
-                        <p className="text-xs text-warm-dark/40 mt-0.5 flex items-center gap-1">
-                          <Mail size={10} />
-                          Kein Inhaber
-                        </p>
-                      )}
+                      <div className="mt-1.5">
+                        {reassignId === r.id ? (
+                          <div className="flex flex-col gap-1.5">
+                            <div className="flex gap-1.5 items-center">
+                              <input
+                                type="email"
+                                value={reassignEmail}
+                                onChange={(e) => setReassignEmail(e.target.value)}
+                                placeholder="neue@email.de"
+                                autoFocus
+                                className="rounded-sm border border-warm-dark/20 px-2 py-1 text-xs focus:border-accent focus:outline-none w-44"
+                              />
+                              <button
+                                onClick={() => void reassignOwner(r.id, r.name)}
+                                disabled={reassigning || !reassignEmail.trim()}
+                                className="rounded-sm bg-accent px-2 py-1 text-xs text-accent-foreground disabled:opacity-50"
+                              >
+                                {reassigning ? "…" : "Zuordnen"}
+                              </button>
+                              <button
+                                onClick={() => { setReassignId(null); setReassignEmail(""); setReassignError(null); }}
+                                className="text-xs text-warm-dark/40 hover:text-warm-dark px-1"
+                              >
+                                Abbrechen
+                              </button>
+                            </div>
+                            {reassignError && <p className="text-xs text-red-600">{reassignError}</p>}
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => { setReassignId(r.id); setReassignEmail(""); setReassignError(null); setReassignSuccess(null); }}
+                            className="flex items-center gap-1 text-xs text-warm-dark/40 hover:text-accent transition-colors"
+                          >
+                            <Mail size={10} />
+                            {r.owner_user_id ? "Inhaber ändern" : "Inhaber zuordnen"}
+                          </button>
+                        )}
+                      </div>
                       {restDomains.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {restDomains.map((d) => (

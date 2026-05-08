@@ -17,7 +17,6 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Verify caller is authenticated
   const authHeader = req.headers.get("authorization");
   if (!authHeader) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -31,7 +30,7 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  // Verify the caller is a super admin
+  // Verify caller is super admin
   const token = authHeader.replace("Bearer ", "");
   const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
   if (authError || !user) {
@@ -54,7 +53,6 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Parse body
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -65,23 +63,83 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const { email, restaurantName, slug } = body;
+  const { email, restaurantName, slug, reassignRestaurantId } = body;
 
-  if (
-    typeof email !== "string" || !email.includes("@") ||
-    typeof restaurantName !== "string" || restaurantName.trim().length < 1 ||
-    typeof slug !== "string" || slug.trim().length < 1
-  ) {
-    return new Response(JSON.stringify({ error: "Missing required fields: email, restaurantName, slug" }), {
+  if (typeof email !== "string" || !email.includes("@")) {
+    return new Response(JSON.stringify({ error: "Valid email required" }), {
       status: 422,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  const cleanSlug = slug.trim().toLowerCase().replace(/\s+/g, "-");
   const cleanEmail = email.trim().toLowerCase();
 
-  // Check if slug already exists
+  // Invite user or find existing
+  const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(cleanEmail);
+
+  if (inviteError && !inviteError.message.toLowerCase().includes("already")) {
+    return new Response(JSON.stringify({ error: inviteError.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  let ownerUserId: string | null = inviteData?.user?.id ?? null;
+  const wasInvited = !!inviteData?.user;
+
+  if (!ownerUserId) {
+    // User already exists — find them
+    const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+    const existingUser = listData?.users.find((u) => u.email === cleanEmail);
+    ownerUserId = existingUser?.id ?? null;
+  }
+
+  if (!ownerUserId) {
+    return new Response(JSON.stringify({ error: "Could not resolve user ID" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // REASSIGN MODE: update existing restaurant's owner
+  if (typeof reassignRestaurantId === "string" && reassignRestaurantId.length > 0) {
+    const { error: updateError } = await supabaseAdmin
+      .from("restaurants")
+      .update({ owner_user_id: ownerUserId })
+      .eq("id", reassignRestaurantId);
+
+    if (updateError) {
+      return new Response(JSON.stringify({ error: updateError.message }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
+      invited: wasInvited,
+      message: wasInvited
+        ? `Einladung an ${cleanEmail} gesendet und Restaurant zugeordnet.`
+        : `Restaurant wurde ${cleanEmail} zugeordnet.`,
+    }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // CREATE MODE: validate and create new restaurant
+  if (
+    typeof restaurantName !== "string" || restaurantName.trim().length < 1 ||
+    typeof slug !== "string" || slug.trim().length < 1
+  ) {
+    return new Response(JSON.stringify({ error: "Missing required fields: restaurantName, slug" }), {
+      status: 422,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  const cleanSlug = (slug as string).trim().toLowerCase().replace(/\s+/g, "-");
+
   const { data: existingRest } = await supabaseAdmin
     .from("restaurants")
     .select("id")
@@ -95,37 +153,11 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  // Invite the user (creates account + sends invitation email)
-  const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(cleanEmail, {
-    data: { restaurant_slug: cleanSlug },
-  });
-
-  if (inviteError) {
-    // If user already exists, look them up instead
-    if (!inviteError.message.toLowerCase().includes("already")) {
-      return new Response(JSON.stringify({ error: inviteError.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-  }
-
-  // Get user id — either from invite or existing user lookup
-  let ownerUserId: string | null = inviteData?.user?.id ?? null;
-
-  if (!ownerUserId) {
-    // User already exists — find by email via admin list
-    const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = listData?.users.find((u) => u.email === cleanEmail);
-    ownerUserId = existingUser?.id ?? null;
-  }
-
-  // Create the restaurant
   const { data: restaurant, error: restError } = await supabaseAdmin
     .from("restaurants")
     .insert([{
       slug: cleanSlug,
-      name: restaurantName.trim(),
+      name: (restaurantName as string).trim(),
       owner_user_id: ownerUserId,
       active: true,
     }])
@@ -139,15 +171,13 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const wasInvited = !!inviteData?.user;
-
   return new Response(JSON.stringify({
     success: true,
     restaurant,
     invited: wasInvited,
     message: wasInvited
-      ? `Einladung an ${cleanEmail} gesendet. Restaurant "${restaurantName.trim()}" wurde erstellt.`
-      : `Benutzer ${cleanEmail} existiert bereits. Restaurant "${restaurantName.trim()}" wurde verknüpft.`,
+      ? `Einladung an ${cleanEmail} gesendet. Restaurant "${(restaurantName as string).trim()}" wurde erstellt.`
+      : `Benutzer ${cleanEmail} existiert bereits. Restaurant "${(restaurantName as string).trim()}" wurde verknüpft.`,
   }), {
     status: 201,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
