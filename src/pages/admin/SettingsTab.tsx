@@ -112,7 +112,15 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
     setSuccessMsg(null);
     setErrorMsg(null);
 
-    const err = await saveSettings(merged, restaurantId);
+    // Clear legacy about fields so translations take full priority
+    const aboutFieldsToClear: (keyof RestaurantSettings)[] = [
+      "aboutEyebrow","aboutTitle","aboutDescription","aboutQuote","aboutBody",
+      "feature1Title","feature1Desc","feature2Title","feature2Desc","feature3Title","feature3Desc",
+    ];
+    const mergedCleared = { ...merged };
+    for (const k of aboutFieldsToClear) mergedCleared[k] = "";
+
+    const err = await saveSettings(mergedCleared, restaurantId);
 
     // Save about translations
     const trRows: Parameters<typeof saveTranslations>[0] = [];

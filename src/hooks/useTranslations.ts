@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId } from "./useTenant";
+import { getTenantId, loadTenant } from "./useTenant";
 
 export type SupportedLang = "de" | "en" | "fr" | "ar";
 export const SUPPORTED_LANGS: SupportedLang[] = ["de", "en", "fr", "ar"];
@@ -117,28 +117,34 @@ export function useTranslations(restaurantId?: string | null): {
   translations: Record<SupportedLang, TranslationMap>;
   isLoaded: boolean;
 } {
-  const rid = restaurantId ?? getTenantId();
-  const cached = rid ? cache.get(rid) : null;
+  const effectiveId = restaurantId ?? getTenantId();
+  const cached = effectiveId ? cache.get(effectiveId) : null;
   const [translations, setTranslations] = useState<Record<SupportedLang, TranslationMap>>(cached ?? emptyLangMap());
   const [isLoaded, setIsLoaded] = useState(!!cached);
 
   useEffect(() => {
-    if (!rid) return;
+    if (!effectiveId) {
+      // Tenant not yet known — wait for it (same pattern as useRestaurantSettings)
+      loadTenant().then((t) => {
+        if (t) void loadTranslations(t.id).then((tr) => { setTranslations(tr); setIsLoaded(true); });
+      });
+      return;
+    }
 
-    const set = listeners.get(rid) ?? new Set();
+    const set = listeners.get(effectiveId) ?? new Set();
     const handler = () => {
-      const c = cache.get(rid);
+      const c = cache.get(effectiveId);
       if (c) { setTranslations(c); setIsLoaded(true); }
     };
     set.add(handler);
-    listeners.set(rid, set);
+    listeners.set(effectiveId, set);
 
-    if (!cache.has(rid)) {
-      void loadTranslations(rid).then((t) => { setTranslations(t); setIsLoaded(true); });
+    if (!cache.has(effectiveId)) {
+      void loadTranslations(effectiveId).then((t) => { setTranslations(t); setIsLoaded(true); });
     }
 
     return () => { set.delete(handler); };
-  }, [rid]);
+  }, [effectiveId]);
 
   return { translations, isLoaded };
 }
