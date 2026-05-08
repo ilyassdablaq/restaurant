@@ -14,46 +14,66 @@ const tenantListeners: Set<(t: Tenant | null) => void> = new Set();
 // cuccineta.farina.app    → "cuccineta"
 // cuccineta.de            → lookup via custom_domains
 // localhost / farina.app  → "default" (Entwicklung / Super-Admin-Domain)
-function getSlugFromHostname(): string | null {
+function getTenantLookup(): { type: "id"; value: string } | { type: "slug"; value: string } | { type: "domain"; value: string } | null {
+  // 1. Query-Parameter ?restaurant=<uuid> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
+  const params = new URLSearchParams(window.location.search);
+  const qRestaurant = params.get("restaurant");
+  if (qRestaurant) return { type: "id", value: qRestaurant };
+
   const host = window.location.hostname;
-  // Localhost / direkte Plattform-Domain → kein Tenant-Kontext
+
+  // 2. Localhost / direkte Plattform-Domain ohne Query-Param → kein Tenant
   if (host === "localhost" || host === "127.0.0.1") return null;
 
-  // Subdomain-Schema: xxx.farina.app (oder anderer Plattform-Host mit 3+ Teilen)
+  // 3. Subdomain: cuccineta.farina.app → slug = "cuccineta"
   const parts = host.split(".");
-  if (parts.length >= 3) {
-    return parts[0]; // "cuccineta" aus "cuccineta.farina.app"
-  }
+  if (parts.length >= 3) return { type: "slug", value: parts[0] };
 
-  // Nur zwei Teile (z.B. cuccineta.de) → custom domain lookup
-  return host; // ganzer Host, wird via DB gesucht
+  // 4. Custom domain: cuccineta.de → domain lookup
+  return { type: "domain", value: host };
 }
 
 export async function loadTenant(): Promise<Tenant | null> {
   if (!hasSupabaseConfig || !supabase) return null;
 
-  const slugOrDomain = getSlugFromHostname();
-  if (!slugOrDomain) return null;
+  const lookup = getTenantLookup();
+  if (!lookup) return null;
 
-  // Erst via slug suchen
-  const { data: bySlug } = await (supabase as any)
-    .from("restaurants")
-    .select("id, slug, name")
-    .eq("slug", slugOrDomain)
-    .eq("active", true)
-    .maybeSingle();
-
-  if (bySlug) {
-    cachedTenant = bySlug as Tenant;
-    tenantListeners.forEach((fn) => fn(cachedTenant));
-    return cachedTenant;
+  if (lookup.type === "id") {
+    const { data } = await (supabase as any)
+      .from("restaurants")
+      .select("id, slug, name")
+      .eq("id", lookup.value)
+      .eq("active", true)
+      .maybeSingle();
+    if (data) {
+      cachedTenant = data as Tenant;
+      tenantListeners.forEach((fn) => fn(cachedTenant));
+      return cachedTenant;
+    }
+    return null;
   }
 
-  // Dann via custom_domain suchen
+  if (lookup.type === "slug") {
+    const { data } = await (supabase as any)
+      .from("restaurants")
+      .select("id, slug, name")
+      .eq("slug", lookup.value)
+      .eq("active", true)
+      .maybeSingle();
+    if (data) {
+      cachedTenant = data as Tenant;
+      tenantListeners.forEach((fn) => fn(cachedTenant));
+      return cachedTenant;
+    }
+    return null;
+  }
+
+  // domain lookup
   const { data: byDomain } = await (supabase as any)
     .from("custom_domains")
     .select("restaurant_id, restaurants(id, slug, name)")
-    .eq("domain", slugOrDomain)
+    .eq("domain", lookup.value)
     .eq("verified", true)
     .maybeSingle();
 

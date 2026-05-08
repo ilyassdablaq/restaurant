@@ -135,7 +135,7 @@ const AdminDashboard = () => {
             </div>
             <div className="flex items-center gap-2">
               <a
-                href="/"
+                href={restaurantId ? `/?restaurant=${restaurantId}` : "/"}
                 className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
               >
                 {t("admin.to_website")}
