@@ -1,22 +1,16 @@
 {
-  "name": "Farina Gelsenkirchen",
-  "short_name": "Farina",
-  "description": "Italienisches Restaurant in Gelsenkirchen – Pizza, Pasta, Grill & Bar.",
+  "name": "RestaurantOS",
+  "short_name": "RestaurantOS",
+  "description": "Die Plattform für Restaurant-Websites – Speisekarte, Reservierungen & mehr.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fff8f0",
-  "theme_color": "#1a1a1a",
+  "theme_color": "#4d7060",
   "lang": "de-DE",
-  "categories": ["food", "restaurant", "lifestyle"],
+  "categories": ["food", "restaurant", "business"],
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
     {
       "src": "/apple-touch-icon.png",
       "sizes": "180x180",
