@@ -322,7 +322,12 @@
     "ratings_list": "جميع التقييمات",
     "ratings_empty": "لا توجد تقييمات بعد.",
     "ratings_delete_confirm": "هل تريد حذف هذا التقييم؟",
-    "ratings_sql_missing": "الجدول مفقود. يرجى تشغيل إعداد SQL في Supabase."
+    "ratings_sql_missing": "الجدول مفقود. يرجى تشغيل إعداد SQL في Supabase.",
+    "lang_de": "الألمانية",
+    "lang_en": "الإنجليزية",
+    "lang_fr": "الفرنسية",
+    "lang_ar": "العربية",
+    "translations_sql_missing": "جدول الترجمات مفقود. يرجى تشغيل إعداد SQL."
   },
   "rating": {
     "btn": "اترك تقييماً",

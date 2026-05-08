@@ -6,6 +6,10 @@ import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { menuItemSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import {
+  loadTranslations, saveTranslations, deleteTranslations,
+  SUPPORTED_LANGS, type SupportedLang,
+} from "@/hooks/useTranslations";
 
 type MenuTag = "v" | "vg" | "spicy";
 
@@ -44,17 +48,28 @@ create policy "public_read_items" on public.menu_items for select to anon using 
 create policy "auth_write_categories" on public.menu_categories for all to authenticated using (true) with check (true);
 create policy "auth_write_items" on public.menu_items for all to authenticated using (true) with check (true);`;
 
+type ItemTranslations = Record<SupportedLang, { name: string; description: string }>;
+const ITEM_TR_KEYS = ["name", "description"] as const;
+
+function emptyItemTr(): ItemTranslations {
+  const e = { name: "", description: "" };
+  return { de: { ...e }, en: { ...e }, fr: { ...e }, ar: { ...e } };
+}
+
 function ItemForm({
-  initial, categories, onSave, onCancel, isSaving,
+  initial, initialTr, categories, onSave, onCancel, isSaving,
 }: {
   initial: ItemFormState;
+  initialTr: ItemTranslations;
   categories: MenuCategoryRow[];
-  onSave: (data: ItemFormState) => void;
+  onSave: (data: ItemFormState, tr: ItemTranslations) => void;
   onCancel: () => void;
   isSaving: boolean;
 }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<ItemFormState>(initial);
+  const [tr, setTr] = useState<ItemTranslations>(initialTr);
+  const [activeLang, setActiveLang] = useState<SupportedLang>("de");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const set = (key: keyof ItemFormState, value: unknown) => {
@@ -67,8 +82,18 @@ function ItemForm({
     set("tags", curr.includes(tag) ? curr.filter((tg) => tg !== tag) : [...curr, tag]);
   };
 
+  const setTrField = (lang: SupportedLang, key: keyof ItemTranslations[SupportedLang], v: string) =>
+    setTr((p) => ({ ...p, [lang]: { ...p[lang], [key]: v } }));
+
   const handleSave = () => {
-    const parsed = menuItemSchema.safeParse(form);
+    // Use DE translation as canonical for the base record
+    const deTr = tr.de;
+    const merged: ItemFormState = {
+      ...form,
+      name: deTr.name || form.name,
+      description: deTr.description || form.description,
+    };
+    const parsed = menuItemSchema.safeParse(merged);
     if (!parsed.success) {
       const errors: Record<string, string> = {};
       parsed.error.issues.forEach((issue: ZodIssue) => {
@@ -78,7 +103,7 @@ function ItemForm({
       setFieldErrors(errors);
       return;
     }
-    onSave(parsed.data as ItemFormState);
+    onSave(parsed.data as ItemFormState, tr);
   };
 
   const TAG_LABELS: Record<MenuTag, string> = {
@@ -91,9 +116,12 @@ function ItemForm({
   const inputCls = (field: string) =>
     `w-full rounded-sm border bg-white px-3 py-2 text-sm focus:outline-none ${err(field) ? "border-red-400" : "border-warm-dark/20 focus:border-accent"}`;
 
+  const currentTr = tr[activeLang];
+
   return (
-    <div className="grid gap-3 rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 sm:grid-cols-2">
-      <div className="sm:col-span-2 grid grid-cols-2 gap-3">
+    <div className="rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 space-y-3">
+      {/* Category + price row */}
+      <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_category_label")}</label>
           <select
@@ -109,37 +137,55 @@ function ItemForm({
           {err("category_id") && <p className="mt-0.5 text-xs text-red-600">{err("category_id")}</p>}
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_name_label")}</label>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_price_label")}</label>
           <input
-            value={form.name}
-            onChange={(e) => set("name", e.target.value)}
-            placeholder={t("admin.menu_name_placeholder")}
-            className={inputCls("name")}
+            value={form.price}
+            onChange={(e) => set("price", e.target.value)}
+            placeholder={t("admin.menu_price_placeholder")}
+            className={inputCls("price")}
           />
-          {err("name") && <p className="mt-0.5 text-xs text-red-600">{err("name")}</p>}
+          {err("price") && <p className="mt-0.5 text-xs text-red-600">{err("price")}</p>}
         </div>
       </div>
 
-      <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_desc_label")}</label>
-        <input
-          value={form.description}
-          onChange={(e) => set("description", e.target.value)}
-          placeholder={t("admin.menu_desc_placeholder")}
-          className={inputCls("description")}
-        />
-        {err("description") && <p className="mt-0.5 text-xs text-red-600">{err("description")}</p>}
-      </div>
-
+      {/* Language tabs for name + description */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_price_label")}</label>
-        <input
-          value={form.price}
-          onChange={(e) => set("price", e.target.value)}
-          placeholder={t("admin.menu_price_placeholder")}
-          className={inputCls("price")}
-        />
-        {err("price") && <p className="mt-0.5 text-xs text-red-600">{err("price")}</p>}
+        <div className="flex gap-1 border-b border-warm-dark/10 pb-1 mb-3">
+          {SUPPORTED_LANGS.map((lng) => (
+            <button
+              key={lng}
+              type="button"
+              onClick={() => setActiveLang(lng)}
+              className={`px-3 py-1 text-xs font-medium rounded-t-sm transition-colors ${
+                activeLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
+              }`}
+            >
+              {t(`admin.lang_${lng}`)}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_name_label")}</label>
+            <input
+              value={currentTr.name}
+              onChange={(e) => setTrField(activeLang, "name", e.target.value)}
+              placeholder={t("admin.menu_name_placeholder")}
+              className={inputCls("name")}
+            />
+            {err("name") && <p className="mt-0.5 text-xs text-red-600">{err("name")}</p>}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_desc_label")}</label>
+            <input
+              value={currentTr.description}
+              onChange={(e) => setTrField(activeLang, "description", e.target.value)}
+              placeholder={t("admin.menu_desc_placeholder")}
+              className={inputCls("description")}
+            />
+            {err("description") && <p className="mt-0.5 text-xs text-red-600">{err("description")}</p>}
+          </div>
+        </div>
       </div>
 
       <div>
@@ -152,7 +198,7 @@ function ItemForm({
         />
       </div>
 
-      <div className="sm:col-span-2">
+      <div>
         <label className="mb-2 block text-xs font-medium text-warm-dark/70">{t("admin.menu_tags")}</label>
         <div className="flex gap-3">
           {(Object.entries(TAG_LABELS) as [MenuTag, string][]).map(([tag, label]) => {
@@ -184,7 +230,7 @@ function ItemForm({
         </div>
       </div>
 
-      <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
+      <div className="flex justify-end gap-2 pt-1">
         <button
           type="button"
           onClick={onCancel}
@@ -220,6 +266,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const [isSavingCat, setIsSavingCat] = useState(false);
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [editingCatLabel, setEditingCatLabel] = useState("");
+  const [itemTranslations, setItemTranslations] = useState<Record<string, ItemTranslations>>({});
+  const [catTranslations, setCatTranslations] = useState<Record<string, Record<SupportedLang, string>>>({});
 
   const load = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
@@ -231,9 +279,10 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     setIsLoading(true);
     setError(null);
 
-    const [catRes, itemRes] = await Promise.all([
+    const [catRes, itemRes, tr] = await Promise.all([
       (supabase as any).from("menu_categories").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
       (supabase as any).from("menu_items").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
+      loadTranslations(restaurantId),
     ]);
 
     setIsLoading(false);
@@ -247,13 +296,42 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
       return;
     }
 
-    setCategories(catRes.data ?? []);
-    setItems(itemRes.data ?? []);
+    const loadedCats: MenuCategoryRow[] = catRes.data ?? [];
+    const loadedItems: MenuItemRow[] = itemRes.data ?? [];
+    setCategories(loadedCats);
+    setItems(loadedItems);
+
+    // Build per-item translation map
+    const byItem: Record<string, ItemTranslations> = {};
+    for (const item of loadedItems) {
+      const it = emptyItemTr();
+      const itemId = `${item.category_id}:${item.name}`;
+      for (const lang of SUPPORTED_LANGS) {
+        for (const key of ITEM_TR_KEYS) {
+          const v = tr[lang][`menu_item:${itemId}:${key}`] ?? "";
+          (it[lang] as Record<string, string>)[key] = v || (item as Record<string, unknown>)[key] as string || "";
+        }
+      }
+      byItem[String(item.id)] = it;
+    }
+    setItemTranslations(byItem);
+
+    // Build per-category label translation map
+    const byCat: Record<string, Record<SupportedLang, string>> = {};
+    for (const cat of loadedCats) {
+      const labels: Record<SupportedLang, string> = { de: cat.label, en: "", fr: "", ar: "" };
+      for (const lang of SUPPORTED_LANGS) {
+        const v = tr[lang][`menu_category:${cat.id}:label`] ?? "";
+        labels[lang] = v || (lang === "de" ? cat.label : "");
+      }
+      byCat[cat.id] = labels;
+    }
+    setCatTranslations(byCat);
   }, [t, restaurantId]);
 
   useEffect(() => { void load(); }, [load]);
 
-  const saveItem = async (data: ItemFormState, id?: number) => {
+  const saveItem = async (data: ItemFormState, tr: ItemTranslations, id?: number) => {
     if (!supabase) return;
     setIsSaving(true);
     const payload = { ...data, tags: data.tags?.length ? data.tags : null, restaurant_id: restaurantId };
@@ -262,8 +340,19 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
       ? await (supabase as any).from("menu_items").update(payload).eq("id", id).eq("restaurant_id", restaurantId)
       : await (supabase as any).from("menu_items").insert([payload]);
 
+    if (res.error) { setIsSaving(false); setError(`Fehler: ${res.error.message}`); return; }
+
+    // item ref_id = category_id:name (matches MenuSection lookup key)
+    const refId = `${data.category_id}:${data.name}`;
+    const trRows: Parameters<typeof saveTranslations>[0] = [];
+    for (const lang of SUPPORTED_LANGS) {
+      for (const key of ITEM_TR_KEYS) {
+        trRows.push({ lang, section: "menu_item", ref_id: refId, key, value: (tr[lang] as Record<string, string>)[key] ?? "" });
+      }
+    }
+    await saveTranslations(trRows, restaurantId);
+
     setIsSaving(false);
-    if (res.error) { setError(`Fehler: ${res.error.message}`); return; }
     setEditingId(null);
     void load();
   };
@@ -271,7 +360,9 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const deleteItem = async (id: number) => {
     if (!supabase) return;
     if (!window.confirm(t("admin.menu_delete_dish_confirm"))) return;
+    const item = items.find((i) => i.id === id);
     await (supabase as any).from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
+    if (item) await deleteTranslations("menu_item", `${item.category_id}:${item.name}`, restaurantId);
     void load();
   };
 
@@ -281,6 +372,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     const maxOrder = categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
     const id = `${restaurantId}_${newCatLabel.trim().toLowerCase().replace(/\s+/g, "_")}`;
     await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1, restaurant_id: restaurantId }]);
+    // Save DE label as default translation
+    await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: newCatLabel.trim() }], restaurantId);
     setIsSavingCat(false);
     setNewCatLabel("");
     setIsAddingCat(false);
@@ -290,6 +383,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const renameCat = async (id: string) => {
     if (!supabase || !editingCatLabel.trim()) return;
     await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id).eq("restaurant_id", restaurantId);
+    // Update DE translation to match renamed label
+    await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: editingCatLabel.trim() }], restaurantId);
     setEditingCatId(null);
     setEditingCatLabel("");
     void load();
@@ -300,6 +395,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     if (!window.confirm(t("admin.menu_delete_cat_confirm"))) return;
     await (supabase as any).from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
     await (supabase as any).from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
+    await deleteTranslations("menu_category", id, restaurantId);
     void load();
   };
 
@@ -429,8 +525,9 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
           <div className="mb-4">
             <ItemForm
               initial={{ ...emptyItem(), category_id: filterCat !== "all" ? filterCat : "" }}
+              initialTr={emptyItemTr()}
               categories={categories}
-              onSave={(data) => void saveItem(data)}
+              onSave={(data, tr) => void saveItem(data, tr)}
               onCancel={() => setEditingId(null)}
               isSaving={isSaving}
             />
@@ -455,8 +552,9 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                         sort_order: item.sort_order,
                         active: item.active,
                       }}
+                      initialTr={itemTranslations[String(item.id)] ?? emptyItemTr()}
                       categories={categories}
-                      onSave={(data) => void saveItem(data, item.id)}
+                      onSave={(data, tr) => void saveItem(data, tr, item.id)}
                       onCancel={() => setEditingId(null)}
                       isSaving={isSaving}
                     />

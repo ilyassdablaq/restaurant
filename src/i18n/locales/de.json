@@ -322,7 +322,12 @@
     "ratings_list": "Alle Bewertungen",
     "ratings_empty": "Noch keine Bewertungen vorhanden.",
     "ratings_delete_confirm": "Bewertung wirklich löschen?",
-    "ratings_sql_missing": "Tabelle fehlt. Bitte SQL-Setup in Supabase ausführen."
+    "ratings_sql_missing": "Tabelle fehlt. Bitte SQL-Setup in Supabase ausführen.",
+    "lang_de": "Deutsch",
+    "lang_en": "Englisch",
+    "lang_fr": "Französisch",
+    "lang_ar": "Arabisch",
+    "translations_sql_missing": "Übersetzungs-Tabelle fehlt. Bitte SQL-Setup ausführen."
   },
   "rating": {
     "btn": "Bewertung abgeben",

@@ -2,11 +2,14 @@ import "./CareerSection.css";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useCareerJobs } from "@/hooks/useCareerJobs";
+import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 
 const CareerSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = useRestaurantSettings();
   const jobs = useCareerJobs();
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
   const activeJobs = jobs.filter((j) => j.active);
 
   return (
@@ -22,22 +25,28 @@ const CareerSection = () => {
           <p className="text-center text-muted-foreground py-8">{t("career.no_jobs")}</p>
         ) : (
           <div className="career__grid" role="list" aria-label={t("career.title")}>
-            {activeJobs.map((job) => (
+            {activeJobs.map((job) => {
+              const jobId = String(job.id);
+              const jobTitle = getTranslation(translations, "career_job", jobId, "title", lang) || job.title;
+              const jobDesc  = getTranslation(translations, "career_job", jobId, "description", lang) || job.description;
+              const jobArea  = getTranslation(translations, "career_job", jobId, "area", lang) || job.area;
+              const jobHours = getTranslation(translations, "career_job", jobId, "hours", lang) || job.hours;
+              return (
               <article key={job.id} className="career-card" role="listitem">
-                <h3 className="career-card__title">{job.title}</h3>
-                <p className="career-card__description">{job.description}</p>
-                <ul className="career-card__meta" aria-label={`Details ${job.title}`}>
+                <h3 className="career-card__title">{jobTitle}</h3>
+                <p className="career-card__description">{jobDesc}</p>
+                <ul className="career-card__meta" aria-label={`Details ${jobTitle}`}>
                   <li className="career-card__meta-item">
                     <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
                       <path d="M3 7a2 2 0 0 1 2-2h4v4H3V7Zm6-2h6a2 2 0 0 1 2 2v2H9V5Zm8 0h2a2 2 0 0 1 2 2v2h-4V5ZM3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8Z" />
                     </svg>
-                    <span>{t("career.area")}: {job.area}</span>
+                    <span>{t("career.area")}: {jobArea}</span>
                   </li>
                   <li className="career-card__meta-item">
                     <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
                       <path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.73-4-2.27V7Z" />
                     </svg>
-                    <span>{t("career.hours")}: {job.hours}</span>
+                    <span>{t("career.hours")}: {jobHours}</span>
                   </li>
                   <li className="career-card__meta-item">
                     <svg viewBox="0 0 24 24" className="career-card__icon" aria-hidden="true">
@@ -48,12 +57,13 @@ const CareerSection = () => {
                 </ul>
                 <a
                   className="career-card__button"
-                  href={`mailto:${s.email}?subject=${encodeURIComponent(t("career.subject") + " " + job.title)}`}
+                  href={`mailto:${s.email}?subject=${encodeURIComponent(t("career.subject") + " " + jobTitle)}`}
                 >
                   {t("career.apply")}
                 </a>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

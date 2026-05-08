@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Save, Plus, X } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { settingsSchema } from "@/lib/schemas";
+import {
+  loadTranslations, saveTranslations, SQL_TRANSLATIONS_SETUP,
+  SUPPORTED_LANGS, type SupportedLang,
+} from "@/hooks/useTranslations";
 
 const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
@@ -35,6 +39,23 @@ function Field({
   );
 }
 
+type AboutTranslations = Record<SupportedLang, {
+  eyebrow: string; title: string; description: string; quote: string; body: string;
+  feature1_title: string; feature1_desc: string;
+  feature2_title: string; feature2_desc: string;
+  feature3_title: string; feature3_desc: string;
+}>;
+
+const ABOUT_KEYS = ["eyebrow","title","description","quote","body","feature1_title","feature1_desc","feature2_title","feature2_desc","feature3_title","feature3_desc"] as const;
+
+function emptyAboutLang() {
+  return { eyebrow:"", title:"", description:"", quote:"", body:"", feature1_title:"", feature1_desc:"", feature2_title:"", feature2_desc:"", feature3_title:"", feature3_desc:"" };
+}
+
+function emptyAboutTranslations(): AboutTranslations {
+  return { de: emptyAboutLang(), en: emptyAboutLang(), fr: emptyAboutLang(), ar: emptyAboutLang() };
+}
+
 export function SettingsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
@@ -44,12 +65,25 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [sqlMissing, setSqlMissing] = useState(false);
+  const [aboutLang, setAboutLang] = useState<SupportedLang>("de");
+  const [aboutTr, setAboutTr] = useState<AboutTranslations>(emptyAboutTranslations());
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings(restaurantId).then((s) => {
+    Promise.all([
+      loadSettings(restaurantId),
+      loadTranslations(restaurantId),
+    ]).then(([s, tr]) => {
       setForm(s);
       setHours(parsedHours(s.hoursJson));
+      const filled = emptyAboutTranslations();
+      for (const lang of SUPPORTED_LANGS) {
+        for (const key of ABOUT_KEYS) {
+          const v = tr[lang][`about:about:${key}`] ?? "";
+          (filled[lang] as Record<string, string>)[key] = v;
+        }
+      }
+      setAboutTr(filled);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -79,14 +113,25 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
     setErrorMsg(null);
 
     const err = await saveSettings(merged, restaurantId);
+
+    // Save about translations
+    const trRows: Parameters<typeof saveTranslations>[0] = [];
+    for (const lang of SUPPORTED_LANGS) {
+      for (const key of ABOUT_KEYS) {
+        trRows.push({ lang, section: "about", ref_id: "about", key, value: (aboutTr[lang] as Record<string, string>)[key] ?? "" });
+      }
+    }
+    const trErr = await saveTranslations(trRows, restaurantId);
+
     setIsSaving(false);
 
-    if (err) {
-      if (err.includes("does not exist") || err.includes("relation")) {
+    const combinedErr = err || trErr;
+    if (combinedErr) {
+      if (combinedErr.includes("does not exist") || combinedErr.includes("relation")) {
         setSqlMissing(true);
         setErrorMsg(t("admin.settings_sql_missing"));
       } else {
-        setErrorMsg(`Fehler: ${err}`);
+        setErrorMsg(`Fehler: ${combinedErr}`);
       }
     } else {
       setSuccessMsg(t("admin.settings_saved"));
@@ -108,6 +153,7 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
             <details className="mt-3">
               <summary className="cursor-pointer font-semibold">SQL-Setup</summary>
               <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_SETTINGS_SETUP}</pre>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_TRANSLATIONS_SETUP}</pre>
             </details>
           )}
         </div>
@@ -209,36 +255,74 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_philosophy")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_philosophy_desc")}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("admin.settings_about_eyebrow")} value={form.aboutEyebrow} onChange={(v) => set("aboutEyebrow", v)} placeholder={t("admin.settings_about_eyebrow_placeholder")} />
-          <Field label={t("admin.settings_about_title")} value={form.aboutTitle} onChange={(v) => set("aboutTitle", v)} placeholder={t("admin.settings_about_title_placeholder")} />
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_description")}</label>
-            <textarea rows={2} value={form.aboutDescription} onChange={(e) => set("aboutDescription", e.target.value)} placeholder={t("admin.settings_about_description_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_quote")}</label>
-            <textarea rows={2} value={form.aboutQuote} onChange={(e) => set("aboutQuote", e.target.value)} placeholder={t("admin.settings_about_quote_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_body")}</label>
-            <textarea rows={3} value={form.aboutBody} onChange={(e) => set("aboutBody", e.target.value)} placeholder={t("admin.settings_about_body_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
-          </div>
-        </div>
-        <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
-        <div className="grid gap-5">
-          {([
-            { titleKey: "feature1Title" as const, descKey: "feature1Desc" as const, label: t("admin.settings_feature1") },
-            { titleKey: "feature2Title" as const, descKey: "feature2Desc" as const, label: t("admin.settings_feature2") },
-            { titleKey: "feature3Title" as const, descKey: "feature3Desc" as const, label: t("admin.settings_feature3") },
-          ]).map((f) => (
-            <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
-              <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
-              <Field label={t("admin.settings_feature_title")} value={form[f.titleKey]} onChange={(v) => set(f.titleKey, v)} placeholder="z.B. Pasta Fresca" />
-              <Field label={t("admin.settings_feature_desc")} value={form[f.descKey]} onChange={(v) => set(f.descKey, v)} placeholder="z.B. Täglich frisch zubereitet..." />
-            </div>
+
+        {/* Language tabs */}
+        <div className="mb-4 flex gap-1 border-b border-warm-dark/10 pb-1">
+          {SUPPORTED_LANGS.map((lng) => (
+            <button
+              key={lng}
+              type="button"
+              onClick={() => setAboutLang(lng)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-t-sm transition-colors ${
+                aboutLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
+              }`}
+            >
+              {t(`admin.lang_${lng}`)}
+            </button>
           ))}
         </div>
+
+        {SUPPORTED_LANGS.map((lng) => {
+          const at = aboutTr[lng];
+          const setAt = (key: keyof typeof at, v: string) =>
+            setAboutTr((prev) => ({ ...prev, [lng]: { ...prev[lng], [key]: v } }));
+          return (
+            <div key={lng} className={lng === aboutLang ? "" : "hidden"}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_eyebrow")}</label>
+                  <input value={at.eyebrow} onChange={(e) => setAt("eyebrow", e.target.value)} placeholder={t("admin.settings_about_eyebrow_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_title")}</label>
+                  <input value={at.title} onChange={(e) => setAt("title", e.target.value)} placeholder={t("admin.settings_about_title_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_description")}</label>
+                  <textarea rows={2} value={at.description} onChange={(e) => setAt("description", e.target.value)} placeholder={t("admin.settings_about_description_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_quote")}</label>
+                  <textarea rows={2} value={at.quote} onChange={(e) => setAt("quote", e.target.value)} placeholder={t("admin.settings_about_quote_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_body")}</label>
+                  <textarea rows={3} value={at.body} onChange={(e) => setAt("body", e.target.value)} placeholder={t("admin.settings_about_body_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
+                </div>
+              </div>
+              <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
+              <div className="grid gap-5">
+                {([
+                  { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: t("admin.settings_feature1") },
+                  { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: t("admin.settings_feature2") },
+                  { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: t("admin.settings_feature3") },
+                ]).map((f) => (
+                  <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                    <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_title")}</label>
+                      <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_desc")}</label>
+                      <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import pastaImgFallback from "@/assets/pasta-fresh.jpg";
 import pizzaImgFallback from "@/assets/pizza-oven.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -22,31 +23,35 @@ const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 };
 
 const AboutSection = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const s = useRestaurantSettings();
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
 
-  // DB values take priority; fall back to i18n translations
-  const eyebrow     = s.aboutEyebrow     || t("about.eyebrow");
-  const title       = s.aboutTitle       || t("about.tradition");
-  const description = s.aboutDescription || t("about.description");
-  const quote       = s.aboutQuote       || t("about.quote");
-  const body        = s.aboutBody        || t("about.body");
+  const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
+
+  // DB translations take priority, then old settings fallback, then i18n
+  const eyebrow     = tr("eyebrow")     || s.aboutEyebrow     || t("about.eyebrow");
+  const title       = tr("title")       || s.aboutTitle       || t("about.tradition");
+  const description = tr("description") || s.aboutDescription || t("about.description");
+  const quote       = tr("quote")       || s.aboutQuote       || t("about.quote");
+  const body        = tr("body")        || s.aboutBody        || t("about.body");
 
   const features = [
     {
       icon: Wheat,
-      title: s.feature1Title || t("about.feature1_title"),
-      desc:  s.feature1Desc  || t("about.feature1_desc"),
+      title: tr("feature1_title") || s.feature1Title || t("about.feature1_title"),
+      desc:  tr("feature1_desc")  || s.feature1Desc  || t("about.feature1_desc"),
     },
     {
       icon: Flame,
-      title: s.feature2Title || t("about.feature2_title"),
-      desc:  s.feature2Desc  || t("about.feature2_desc"),
+      title: tr("feature2_title") || s.feature2Title || t("about.feature2_title"),
+      desc:  tr("feature2_desc")  || s.feature2Desc  || t("about.feature2_desc"),
     },
     {
       icon: Heart,
-      title: s.feature3Title || t("about.feature3_title"),
-      desc:  s.feature3Desc  || t("about.feature3_desc"),
+      title: tr("feature3_title") || s.feature3Title || t("about.feature3_title"),
+      desc:  tr("feature3_desc")  || s.feature3Desc  || t("about.feature3_desc"),
     },
   ];
 

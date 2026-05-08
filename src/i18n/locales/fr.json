@@ -322,7 +322,12 @@
     "ratings_list": "Tous les avis",
     "ratings_empty": "Pas encore d'avis.",
     "ratings_delete_confirm": "Vraiment supprimer cet avis ?",
-    "ratings_sql_missing": "Table manquante. Veuillez exécuter la configuration SQL dans Supabase."
+    "ratings_sql_missing": "Table manquante. Veuillez exécuter la configuration SQL dans Supabase.",
+    "lang_de": "Allemand",
+    "lang_en": "Anglais",
+    "lang_fr": "Français",
+    "lang_ar": "Arabe",
+    "translations_sql_missing": "Table de traductions manquante. Veuillez exécuter la configuration SQL."
   },
   "rating": {
     "btn": "Laisser un avis",

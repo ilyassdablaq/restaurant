@@ -322,7 +322,12 @@
     "ratings_list": "All Reviews",
     "ratings_empty": "No reviews yet.",
     "ratings_delete_confirm": "Really delete this review?",
-    "ratings_sql_missing": "Table missing. Please run SQL setup in Supabase."
+    "ratings_sql_missing": "Table missing. Please run SQL setup in Supabase.",
+    "lang_de": "German",
+    "lang_en": "English",
+    "lang_fr": "French",
+    "lang_ar": "Arabic",
+    "translations_sql_missing": "Translations table missing. Please run SQL setup."
   },
   "rating": {
     "btn": "Leave a Review",

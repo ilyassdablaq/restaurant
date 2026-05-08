@@ -4,6 +4,7 @@ import { Leaf, Vegan, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { defaultMenuData, type MenuTag } from "@/config/restaurant";
+import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 
 type MenuItem = {
   name: string;
@@ -51,11 +52,13 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 }
 
 const MenuSection = ({ currency = "€" }: { currency?: string }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [menuData, setMenuData] = useState<MenuCategory[]>(defaultMenuData);
   const [active, setActive] = useState("pizza");
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
 
   const tagIcons = {
     v:     { icon: Leaf,  label: t("menu.vegetarian"), color: "text-accent" },
@@ -93,7 +96,9 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="flex justify-center gap-2 sm:gap-4 mb-12 flex-wrap"
         >
-          {menuData.map((cat) => (
+          {menuData.map((cat) => {
+            const catLabel = getTranslation(translations, "menu_category", cat.id, "label", lang) || cat.label;
+            return (
             <button
               key={cat.id}
               onClick={() => setActive(cat.id)}
@@ -103,9 +108,10 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
                   : "bg-transparent text-muted-foreground hover:text-foreground border border-border"
               }`}
             >
-              {cat.label}
+              {catLabel}
             </button>
-          ))}
+            );
+          })}
         </motion.div>
 
         <motion.div
@@ -115,7 +121,11 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
           transition={{ duration: 0.4 }}
           className="max-w-3xl mx-auto"
         >
-          {activeCategory?.items.map((item, i) => (
+          {activeCategory?.items.map((item, i) => {
+            const itemId = `${active}:${item.name}`;
+            const itemName = getTranslation(translations, "menu_item", itemId, "name", lang) || item.name;
+            const itemDesc = getTranslation(translations, "menu_item", itemId, "description", lang) || item.description;
+            return (
             <div
               key={item.name}
               className="menu-item-hover flex items-start justify-between py-5 px-4 border-b border-border/50 rounded-sm"
@@ -123,7 +133,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
             >
               <div className="flex-1 pr-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-serif text-lg font-semibold text-foreground">{item.name}</h3>
+                  <h3 className="font-serif text-lg font-semibold text-foreground">{itemName}</h3>
                   {item.tags?.map((tag) => {
                     const tg = tagIcons[tag];
                     if (!tg) return null;
@@ -134,11 +144,12 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
                     );
                   })}
                 </div>
-                <p className="text-muted-foreground text-sm font-light">{item.description}</p>
+                <p className="text-muted-foreground text-sm font-light">{itemDesc}</p>
               </div>
               <span className="font-serif text-lg font-semibold text-accent whitespace-nowrap">{item.price} {currency}</span>
             </div>
-          ))}
+            );
+          })}
         </motion.div>
 
         <div className="flex justify-center gap-6 mt-8 text-xs text-muted-foreground">
