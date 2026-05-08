@@ -124,12 +124,12 @@ const Header = () => {
         {/* Mobile toggle */}
         <button
           type="button"
-          className="md:hidden text-foreground"
+          className="md:hidden p-2 text-foreground"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-expanded={mobileOpen}
           aria-label="Toggle menu"
         >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
@@ -137,30 +137,33 @@ const Header = () => {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass-header overflow-hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden glass-header border-t border-border/20 overflow-hidden"
           >
-            <nav aria-label="Mobile Navigation" className="flex flex-col items-center gap-4 py-6">
+            <nav aria-label="Mobile Navigation" className="flex flex-col py-4 px-6">
               {navLinks.map((l) => (
                 <button
                   key={l.href}
                   type="button"
                   onClick={() => handleClick(l.href)}
-                  className="text-sm font-medium tracking-wide text-foreground/80 hover:text-accent transition-colors uppercase"
+                  className="py-3 text-left text-base font-medium tracking-wide text-foreground/80 hover:text-accent transition-colors border-b border-border/10 last:border-0"
                 >
                   {l.label}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => handleClick("#reservation")}
-                className="mt-2 px-6 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm"
-              >
-                {t("nav.reserve_btn")}
-              </button>
-              <LanguageSwitcher />
+              <div className="pt-4 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleClick("#reservation")}
+                  className="flex-1 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm text-center"
+                >
+                  {t("nav.reserve_btn")}
+                </button>
+                <LanguageSwitcher />
+              </div>
             </nav>
           </motion.div>
         )}
