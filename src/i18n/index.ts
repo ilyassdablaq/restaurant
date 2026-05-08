@@ -29,7 +29,8 @@ i18n
   });
 
 i18n.on("languageChanged", (lng) => {
-  document.documentElement.lang = lng;
+  // ar-u-nu-latn forces Western (Latin) digits even in Arabic locale
+  document.documentElement.lang = lng === "ar" ? "ar-u-nu-latn" : lng;
   document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
 });
 
