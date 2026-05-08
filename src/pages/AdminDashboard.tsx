@@ -25,8 +25,9 @@ const AdminDashboard = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
 
-  // restaurant_id des eingeloggten Admins
+  // restaurant_id + slug des eingeloggten Admins
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
+  const [restaurantSlug, setRestaurantSlug] = useState<string | null>(null);
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [noRestaurantError, setNoRestaurantError] = useState(false);
 
@@ -46,7 +47,7 @@ const AdminDashboard = () => {
 
     if (data) {
       setRestaurantId(data.id);
-      // Tenant-Cache setzen damit useRestaurantSettings sofort die richtige ID hat
+      setRestaurantSlug(data.slug);
       setTenantCache({ id: data.id, slug: data.slug, name: data.name });
     } else {
       setNoRestaurantError(true);
@@ -67,6 +68,7 @@ const AdminDashboard = () => {
         void loadRestaurantForUser(session.user.id);
       } else {
         setRestaurantId(null);
+        setRestaurantSlug(null);
       }
     });
     return () => listener.subscription.unsubscribe();
@@ -104,6 +106,7 @@ const AdminDashboard = () => {
     await supabase.auth.signOut();
     setIsAuthenticated(false);
     setRestaurantId(null);
+    setRestaurantSlug(null);
   };
 
   const TAB_LABELS: Record<Tab, string> = {
@@ -135,7 +138,7 @@ const AdminDashboard = () => {
             </div>
             <div className="flex items-center gap-2">
               <a
-                href={restaurantId ? `/?restaurant=${restaurantId}` : "/"}
+                href={restaurantSlug ? `/?r=${restaurantSlug}` : "/"}
                 className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
               >
                 {t("admin.to_website")}

@@ -15,10 +15,10 @@ const tenantListeners: Set<(t: Tenant | null) => void> = new Set();
 // cuccineta.de            → lookup via custom_domains
 // localhost / farina.app  → "default" (Entwicklung / Super-Admin-Domain)
 function getTenantLookup(): { type: "id"; value: string } | { type: "slug"; value: string } | { type: "domain"; value: string } | null {
-  // 1. Query-Parameter ?restaurant=<uuid> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
+  // 1. Query-Parameter ?r=<slug> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
   const params = new URLSearchParams(window.location.search);
-  const qRestaurant = params.get("restaurant");
-  if (qRestaurant) return { type: "id", value: qRestaurant };
+  const qSlug = params.get("r");
+  if (qSlug) return { type: "slug", value: qSlug };
 
   const host = window.location.hostname;
 
