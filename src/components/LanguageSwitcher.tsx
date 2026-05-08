@@ -4,6 +4,7 @@ const LANGS = [
   { code: "de", label: "DE" },
   { code: "en", label: "EN" },
   { code: "fr", label: "FR" },
+  { code: "ar", label: "ع" },
 ];
 
 const LanguageSwitcher = () => {

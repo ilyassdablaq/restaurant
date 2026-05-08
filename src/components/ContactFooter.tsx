@@ -215,7 +215,7 @@ const ContactFooter = () => {
           </div>
 
           <div className="mt-8 pt-6 border-t border-warm-cream/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-            <p>© {new Date().getFullYear()} Restaurant {s.name}. {t("contact.rights")}</p>
+            <p>© {new Date().getFullYear()} {s.name}. {t("contact.rights")}</p>
             <p className="text-warm-cream/40">{s.city}</p>
           </div>
         </div>

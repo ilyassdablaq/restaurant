@@ -5,6 +5,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
+import ar from "./locales/ar.json";
 
 i18n
   .use(LanguageDetector)
@@ -14,9 +15,10 @@ i18n
       de: { translation: de },
       en: { translation: en },
       fr: { translation: fr },
+      ar: { translation: ar },
     },
     fallbackLng: "de",
-    supportedLngs: ["de", "en", "fr"],
+    supportedLngs: ["de", "en", "fr", "ar"],
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],
@@ -25,5 +27,10 @@ i18n
       escapeValue: false,
     },
   });
+
+i18n.on("languageChanged", (lng) => {
+  document.documentElement.lang = lng;
+  document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
+});
 
 export default i18n;
