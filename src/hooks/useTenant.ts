@@ -11,9 +11,9 @@ let cachedTenant: Tenant | null = null;
 const tenantListeners: Set<(t: Tenant | null) => void> = new Set();
 
 // Ermittelt den Slug aus der aktuellen Domain:
-// cuccineta.farina.app    → "cuccineta"
-// cuccineta.de            → lookup via custom_domains
-// localhost / farina.app  → "default" (Entwicklung / Super-Admin-Domain)
+// cuccineta.deine-domain.app → "cuccineta"
+// cuccineta.de               → lookup via custom_domains
+// localhost                  → kein Tenant (Entwicklung)
 function getTenantLookup(): { type: "id"; value: string } | { type: "slug"; value: string } | { type: "domain"; value: string } | null {
   // 1. Query-Parameter ?r=<slug> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
   const params = new URLSearchParams(window.location.search);

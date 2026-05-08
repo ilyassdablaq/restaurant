@@ -7,10 +7,10 @@ export const SITE_URL =
   (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_SITE_URL) ||
   "https://restaurant-six-gules.vercel.app";
 
-export const SITE_NAME = "Farina Gelsenkirchen";
+export const SITE_NAME = "Restaurant";
 export const DEFAULT_LOCALE = "de_DE";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
-export const TWITTER_HANDLE = "@farina_restaurant";
+export const TWITTER_HANDLE = "@restaurant";
 
 export const SUPPORTED_LANGS = ["de", "en", "fr"] as const;
 export type Lang = (typeof SUPPORTED_LANGS)[number];

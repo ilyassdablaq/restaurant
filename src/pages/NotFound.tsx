@@ -13,7 +13,7 @@ const NotFound = () => {
     <>
       <Seo
         title="404 – Seite nicht gefunden"
-        description="Die angeforderte Seite konnte nicht gefunden werden. Zurück zur Startseite des Restaurants Farina Gelsenkirchen."
+        description="Die angeforderte Seite konnte nicht gefunden werden. Zurück zur Startseite."
         path={location.pathname}
         noindex
         hreflang={false}
