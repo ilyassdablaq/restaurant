@@ -176,7 +176,7 @@ const ContactFooter = () => {
             <div>
               <p
                 className="font-serif text-xl font-bold mb-2"
-                style={{ color: s.footerNameColor || "#f97316" }}
+                style={{ color: s.footerNameColor || "#4d7060" }}
               >
                 {s.name}
               </p>

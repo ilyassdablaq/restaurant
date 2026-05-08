@@ -14,7 +14,8 @@ async function uploadToSupabase(file: File, path: string): Promise<string> {
     .upload(path, file, { upsert: true, contentType: file.type });
   if (error) throw new Error(error.message);
   const { data } = (supabase as any).storage.from(STORAGE_BUCKET).getPublicUrl(path);
-  return data.publicUrl as string;
+  // Cache-buster so the browser fetches the new image even if the path is the same
+  return `${data.publicUrl as string}?t=${Date.now()}`;
 }
 
 async function deleteFromSupabase(path: string): Promise<void> {
@@ -24,8 +25,9 @@ async function deleteFromSupabase(path: string): Promise<void> {
 
 function storagePath(url: string): string {
   const marker = `/${STORAGE_BUCKET}/`;
-  const idx = url.indexOf(marker);
-  return idx === -1 ? url : url.slice(idx + marker.length);
+  const clean = url.split("?")[0]; // strip cache-buster query param
+  const idx = clean.indexOf(marker);
+  return idx === -1 ? clean : clean.slice(idx + marker.length);
 }
 
 type ImageSlot = {

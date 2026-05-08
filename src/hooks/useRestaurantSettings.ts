@@ -84,7 +84,7 @@ const DEFAULT: RestaurantSettings = {
   reviewsVisible: "true",
   currency: "€",
   footerSubtitle:    "Pizza · Pasta · Grill · Bar",
-  footerNameColor:   "#f97316",
+  footerNameColor:   "#4d7060",
   aboutEyebrow:      "",
   aboutTitle:        "",
   aboutDescription:  "",

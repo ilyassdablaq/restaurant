@@ -146,7 +146,7 @@ export function SettingsTab() {
             <div className="flex items-center gap-2">
               <input
                 type="color"
-                value={form.footerNameColor || "#f97316"}
+                value={form.footerNameColor || "#4d7060"}
                 onChange={(e) => set("footerNameColor", e.target.value)}
                 className="h-9 w-12 cursor-pointer rounded-sm border border-warm-dark/20 bg-white p-0.5"
               />
@@ -161,11 +161,12 @@ export function SettingsTab() {
             </div>
             <div className="mt-2 flex gap-1.5 flex-wrap">
               {[
+                { label: "Salbei", color: "#4d7060" },
                 { label: "Orange", color: "#f97316" },
-                { label: "Weiß", color: "#ffffff" },
-                { label: "Creme", color: "#fef3c7" },
+                { label: "Rot", color: "#dc2626" },
+                { label: "Blau", color: "#2563eb" },
                 { label: "Gold", color: "#d4a017" },
-                { label: "Grau", color: "#9ca3af" },
+                { label: "Lila", color: "#7c3aed" },
               ].map(({ label, color }) => (
                 <button
                   key={color}

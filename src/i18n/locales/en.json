@@ -211,7 +211,7 @@
     "settings_footer_subtitle_label": "Footer Subtitle (below restaurant name)",
     "settings_footer_subtitle_placeholder": "e.g. Pizza · Pasta · Grill · Bar",
     "settings_footer_subtitle_hint": "Leave empty to hide this line.",
-    "settings_footer_name_color_label": "Restaurant Name Color (Footer)",
+    "settings_footer_name_color_label": "Accent Color (buttons, links, highlights)",
     "career_jobs_title": "Open Positions",
     "career_new_job": "New Position",
     "career_no_jobs": "No positions available.",
