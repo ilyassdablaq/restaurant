@@ -181,6 +181,7 @@ const ReservationSection = () => {
               <select
                 value={time}
                 onChange={(e) => { setTime(e.target.value); setFieldErrors((p) => ({ ...p, time: undefined })); }}
+                dir="ltr"
                 className={`w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border rounded-sm text-warm-cream focus:outline-none transition-colors ${
                   getError(fieldErrors, "time") ? "border-red-400" : "border-warm-cream/30 focus:border-accent"
                 }`}
@@ -203,6 +204,7 @@ const ReservationSection = () => {
               <select
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
+                dir="ltr"
                 className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
               >
                 {[1,2,3,4,5,6,7,8].map((n) => (
