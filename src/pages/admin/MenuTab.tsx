@@ -5,6 +5,7 @@ import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { menuItemSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 type MenuTag = "v" | "vg" | "spicy";
 
@@ -206,6 +207,7 @@ function ItemForm({
 
 export function MenuTab() {
   const { t } = useTranslation();
+  const { currency } = useRestaurantSettings();
   const [categories, setCategories] = useState<MenuCategoryRow[]>([]);
   const [items, setItems] = useState<MenuItemRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -441,7 +443,7 @@ export function MenuTab() {
                         {!item.active ? ` · ${t("admin.menu_hidden")}` : ""}
                       </p>
                     </div>
-                    <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} €</span>
+                    <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} {currency}</span>
                     <button onClick={() => setEditingId(item.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
                     <button onClick={() => void deleteItem(item.id)} className="p-1.5 text-red-400 hover:text-red-600"><Trash2 size={15} /></button>
                   </div>

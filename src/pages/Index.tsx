@@ -24,6 +24,7 @@ const Index = () => {
   const { t } = useTranslation();
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
+  const reviewsVisible = s.reviewsVisible !== "false";
 
   const restaurantInfo = {
     name: `Restaurant ${s.name}`,
@@ -61,11 +62,11 @@ const Index = () => {
       <main id="main">
         <HeroSection />
         <AboutSection />
-        <MenuSection />
+        <MenuSection currency={s.currency} />
         <GallerySection />
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection />}
-        <ReviewsSection />
+        {reviewsVisible && <ReviewsSection />}
       </main>
       <ContactFooter />
       <RatingWidget />

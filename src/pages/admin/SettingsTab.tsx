@@ -118,6 +118,18 @@ export function SettingsTab() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("admin.settings_name_label")} value={form.name} onChange={(v) => set("name", v)} placeholder={t("admin.settings_name_placeholder")} />
           <Field label={t("admin.settings_tagline_label")} value={form.tagline} onChange={(v) => set("tagline", v)} placeholder={t("admin.settings_tagline_placeholder")} />
+          <div>
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_currency_label")}</label>
+            <input
+              type="text"
+              value={form.currency}
+              onChange={(e) => set("currency", e.target.value)}
+              placeholder="€"
+              maxLength={10}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_currency_hint")}</p>
+          </div>
         </div>
       </section>
 

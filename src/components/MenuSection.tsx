@@ -50,7 +50,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
   }));
 }
 
-const MenuSection = () => {
+const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const { t } = useTranslation();
   const [menuData, setMenuData] = useState<MenuCategory[]>(defaultMenuData);
   const [active, setActive] = useState("pizza");
@@ -136,7 +136,7 @@ const MenuSection = () => {
                 </div>
                 <p className="text-muted-foreground text-sm font-light">{item.description}</p>
               </div>
-              <span className="font-serif text-lg font-semibold text-accent whitespace-nowrap">{item.price} €</span>
+              <span className="font-serif text-lg font-semibold text-accent whitespace-nowrap">{item.price} {currency}</span>
             </div>
           ))}
         </motion.div>

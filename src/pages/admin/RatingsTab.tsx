@@ -53,6 +53,30 @@ export function RatingsTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sqlMissing, setSqlMissing] = useState(false);
+  const [reviewsVisible, setReviewsVisible] = useState(true);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+
+  useEffect(() => {
+    if (!hasSupabaseConfig || !supabase) return;
+    (supabase as any)
+      .from("restaurant_settings")
+      .select("value")
+      .eq("key", "reviewsVisible")
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data) setReviewsVisible(data.value !== "false");
+      });
+  }, []);
+
+  const toggleVisibility = async (visible: boolean) => {
+    if (!hasSupabaseConfig || !supabase) return;
+    setIsTogglingVisibility(true);
+    await (supabase as any)
+      .from("restaurant_settings")
+      .upsert([{ key: "reviewsVisible", value: String(visible) }], { onConflict: "key" });
+    setReviewsVisible(visible);
+    setIsTogglingVisibility(false);
+  };
 
   const load = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
@@ -99,6 +123,31 @@ export function RatingsTab() {
 
   return (
     <div className="space-y-6">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.reviews_section_title")}</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">{t("admin.reviews_section_desc")}</p>
+          </div>
+          <button
+            onClick={() => void toggleVisibility(!reviewsVisible)}
+            disabled={isTogglingVisibility}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+              reviewsVisible ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              reviewsVisible ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">
+          Status: <span className={reviewsVisible ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {reviewsVisible ? t("admin.reviews_visible") : t("admin.reviews_hidden")}
+          </span>
+        </p>
+      </section>
+
       {error && (
         <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
