@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -14,6 +14,7 @@ export default function LandingPage() {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -51,47 +52,73 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-warm-cream font-sans" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/90 backdrop-blur-sm border-b border-border/40">
-        <div className="container mx-auto flex items-center justify-between px-6 py-4">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/95 backdrop-blur-sm border-b border-border/40">
+        <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-2">
-            <ChefHat size={22} className="text-accent" />
-            <span className="font-serif text-lg font-semibold text-foreground tracking-wide">
+            <ChefHat size={20} className="text-accent" />
+            <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">
               RestaurantOS
             </span>
           </div>
-          <div className="flex items-center gap-4">
+
+          {/* Desktop nav */}
+          <div className="hidden sm:flex items-center gap-4">
             <LanguageSwitcher />
             <Link
               to="/admin"
-              className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+              className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
             >
               {t("landing.admin_login")}
-              <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
+              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
             </Link>
           </div>
+
+          {/* Mobile: hamburger */}
+          <button
+            className="sm:hidden p-2 text-foreground"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Menü"
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
+
+        {/* Mobile dropdown */}
+        {menuOpen && (
+          <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
+            <LanguageSwitcher />
+            <Link
+              to="/admin"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground"
+            >
+              {t("landing.admin_login")}
+              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
+            </Link>
+          </div>
+        )}
       </header>
 
       {/* Hero */}
-      <section className="pt-24 pb-16 px-6">
-        <div className="container mx-auto grid lg:grid-cols-2 gap-12 items-center">
+      <section className="pt-20 sm:pt-24 pb-16 px-4 sm:px-6">
+        <div className="container mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           {/* Text */}
           <div className="max-w-xl">
-            <p className="text-accent text-sm uppercase tracking-[0.2em] font-medium mb-4">
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.2em] font-medium mb-3 sm:mb-4">
               {t("landing.platform")}
             </p>
-            <h1 className="font-serif text-4xl md:text-5xl xl:text-6xl font-bold text-foreground leading-tight mb-6">
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold text-foreground leading-tight mb-4 sm:mb-6">
               {t("landing.headline1")}<br />
               <span className="italic text-accent">{t("landing.headline2")}</span>
             </h1>
-            <p className="text-muted-foreground text-lg font-light leading-relaxed mb-10">
+            <p className="text-muted-foreground text-base sm:text-lg font-light leading-relaxed mb-7 sm:mb-10">
               {t("landing.description")}
             </p>
 
-            <div className="flex flex-wrap gap-4">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
               <Link
                 to="/admin"
-                className="flex items-center gap-2 rounded-sm bg-foreground px-7 py-3.5 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
+                className="flex items-center justify-center gap-2 rounded-sm bg-foreground px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
               >
                 <ChefHat size={16} />
                 {t("landing.cta_dashboard")}
@@ -101,7 +128,7 @@ export default function LandingPage() {
                 <button
                   onClick={() => void handleInstall()}
                   disabled={installClicked}
-                  className="flex items-center gap-2 rounded-sm border border-border px-7 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
                 >
                   <Download size={16} />
                   {t("landing.cta_install")}
@@ -111,7 +138,7 @@ export default function LandingPage() {
               {!isInstalled && !deferredPrompt && (
                 <button
                   onClick={() => setInstallClicked(true)}
-                  className="flex items-center gap-2 rounded-sm border border-border px-7 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+                  className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
                 >
                   <Smartphone size={16} />
                   {t("landing.cta_open_app")}
@@ -119,7 +146,7 @@ export default function LandingPage() {
               )}
 
               {isInstalled && (
-                <span className="flex items-center gap-2 text-sm text-muted-foreground py-3.5">
+                <span className="flex items-center gap-2 text-sm text-muted-foreground py-3">
                   <Smartphone size={16} className="text-accent" />
                   {t("landing.cta_installed")}
                 </span>
@@ -135,8 +162,8 @@ export default function LandingPage() {
           </div>
 
           {/* Image */}
-          <div className="relative">
-            <div className="absolute -inset-4 bg-accent/10 rounded-sm -z-10" />
+          <div className="relative mt-8 lg:mt-0 mb-6 lg:mb-0">
+            <div className="absolute -inset-3 sm:-inset-4 bg-accent/10 rounded-sm -z-10" />
             <button
               onClick={() => navigate("/?demo=true")}
               className="block w-full group"
@@ -153,30 +180,30 @@ export default function LandingPage() {
                 </span>
               </div>
             </button>
-            <div className={`absolute -bottom-5 ${isRtl ? "-right-5" : "-left-5"} bg-warm-cream border border-border rounded-sm px-5 py-3 shadow-lg`}>
+            <div className={`absolute -bottom-4 ${isRtl ? "-right-3 sm:-right-5" : "-left-3 sm:-left-5"} bg-warm-cream border border-border rounded-sm px-3 sm:px-5 py-2 sm:py-3 shadow-lg`}>
               <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">{t("landing.your_website")}</p>
-              <p className="font-serif text-lg font-semibold text-foreground">restaurant.com</p>
+              <p className="font-serif text-base sm:text-lg font-semibold text-foreground">restaurant.com</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features */}
-      <section className="py-20 px-6 bg-secondary/30">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 bg-secondary/30">
         <div className="container mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-accent text-sm uppercase tracking-[0.2em] font-medium mb-3">
+          <div className="text-center mb-10 sm:mb-14">
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.2em] font-medium mb-3">
               {t("landing.features_eyebrow")}
             </p>
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
               {t("landing.features_title")}
             </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
             {features.map((f) => (
-              <div key={f.title} className="bg-warm-cream border border-border/50 rounded-sm p-6 hover:border-accent/30 transition-colors">
-                <h3 className="font-serif text-lg font-semibold text-foreground mb-2">{f.title}</h3>
+              <div key={f.title} className="bg-warm-cream border border-border/50 rounded-sm p-5 sm:p-6 hover:border-accent/30 transition-colors">
+                <h3 className="font-serif text-base sm:text-lg font-semibold text-foreground mb-2">{f.title}</h3>
                 <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
               </div>
             ))}
@@ -185,28 +212,28 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 px-6">
+      <section className="py-14 sm:py-20 px-4 sm:px-6">
         <div className="container mx-auto text-center max-w-xl">
-          <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
             {t("landing.cta_title")}
           </h2>
-          <p className="text-muted-foreground font-light mb-8">
+          <p className="text-muted-foreground font-light mb-6 sm:mb-8">
             {t("landing.cta_desc")}
           </p>
           <Link
             to="/admin"
-            className="inline-flex items-center gap-2 rounded-sm bg-accent px-8 py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+            className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
           >
             <ChefHat size={16} />
             {t("landing.admin_login")}
-            <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
+            <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
           </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8 px-6">
-        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+      <footer className="border-t border-border py-6 sm:py-8 px-4 sm:px-6">
+        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <ChefHat size={16} className="text-accent" />
             <span className="font-serif font-semibold text-foreground">RestaurantOS</span>
