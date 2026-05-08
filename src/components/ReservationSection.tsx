@@ -15,7 +15,7 @@ type FieldErrors = Partial<Record<string, string>>;
 
 const getError = (errors: FieldErrors, field: string) => errors[field];
 
-const ReservationSection = () => {
+const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
   const { t } = useTranslation();
   const s = useRestaurantSettings();
   const ref = useRef(null);
@@ -33,6 +33,8 @@ const ReservationSection = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (demo) return;
 
     const parsed = reservationSchema.safeParse({ name, email, date, time, guests, notes: notes || undefined });
 
@@ -232,6 +234,11 @@ const ReservationSection = () => {
           </div>
 
           <div className="md:col-span-2">
+            {demo && (
+              <p className="mb-3 rounded-sm border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-accent text-center">
+                Demo-Modus — Reservierungen sind deaktiviert
+              </p>
+            )}
             {submitError && (
               <p className="mb-3 rounded-sm border border-red-300/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
                 {submitError}
@@ -239,7 +246,7 @@ const ReservationSection = () => {
             )}
             <button
               type="submit"
-              disabled={submitted || isSubmitting}
+              disabled={demo || submitted || isSubmitting}
               className="w-full py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting

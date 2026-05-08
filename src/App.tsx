@@ -14,10 +14,11 @@ import { AccentColorProvider } from "@/components/AccentColorProvider";
 
 const queryClient = new QueryClient();
 
-// Show restaurant app when ?r=slug is present, otherwise show landing page
+// Show restaurant app when ?r=slug or ?demo=true is present, otherwise show landing page
 function RootRoute() {
   const [params] = useSearchParams();
-  return params.get("r") ? <Index /> : <LandingPage />;
+  const isDemo = params.get("demo") === "true";
+  return params.get("r") || isDemo ? <Index demo={isDemo} /> : <LandingPage />;
 }
 
 const App = () => (

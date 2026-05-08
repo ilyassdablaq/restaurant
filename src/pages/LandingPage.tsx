@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChefHat, Smartphone, ArrowRight, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
@@ -13,6 +13,7 @@ type BeforeInstallPromptEvent = Event & {
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
+  const navigate = useNavigate();
 
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -136,14 +137,25 @@ export default function LandingPage() {
           {/* Image */}
           <div className="relative">
             <div className="absolute -inset-4 bg-accent/10 rounded-sm -z-10" />
-            <img
-              src={restaurantImg}
-              alt="Restaurant Vorschau"
-              className="w-full rounded-sm shadow-2xl object-cover aspect-[4/3]"
-            />
+            <button
+              onClick={() => navigate("/?demo=true")}
+              className="block w-full group"
+              title={t("landing.demo_hint")}
+            >
+              <img
+                src={restaurantImg}
+                alt="Restaurant Vorschau"
+                className="w-full rounded-sm shadow-2xl object-cover aspect-[4/3] group-hover:brightness-90 transition-all duration-300"
+              />
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span className="bg-foreground/80 text-background text-sm font-medium px-4 py-2 rounded-sm backdrop-blur-sm">
+                  {t("landing.demo_hint")}
+                </span>
+              </div>
+            </button>
             <div className={`absolute -bottom-5 ${isRtl ? "-right-5" : "-left-5"} bg-warm-cream border border-border rounded-sm px-5 py-3 shadow-lg`}>
               <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">{t("landing.your_website")}</p>
-              <p className="font-serif text-lg font-semibold text-foreground">restaurant.de</p>
+              <p className="font-serif text-lg font-semibold text-foreground">restaurant.com</p>
             </div>
           </div>
         </div>

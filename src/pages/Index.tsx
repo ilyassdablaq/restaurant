@@ -19,7 +19,7 @@ import {
   absoluteUrl,
 } from "@/lib/seo";
 
-const Index = () => {
+const Index = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
   const careerVisible = s.careerVisible !== "false";
@@ -65,7 +65,7 @@ const Index = () => {
         <MenuSection currency={s.currency} />
         <GallerySection />
         {careerVisible && <CareerSection />}
-        {reservationVisible && <ReservationSection />}
+        {reservationVisible && <ReservationSection demo={demo} />}
         {reviewsVisible && <ReviewsSection />}
       </main>
       <ContactFooter />
