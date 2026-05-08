@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChefHat, Smartphone, ArrowRight, Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -9,6 +11,9 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 export default function LandingPage() {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === "ar";
+
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [installClicked, setInstallClicked] = useState(false);
@@ -19,11 +24,7 @@ export default function LandingPage() {
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", handler);
-
-    if (window.matchMedia("(display-mode: standalone)").matches) {
-      setIsInstalled(true);
-    }
-
+    if (window.matchMedia("(display-mode: standalone)").matches) setIsInstalled(true);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
@@ -37,8 +38,17 @@ export default function LandingPage() {
     setInstallClicked(false);
   };
 
+  const features = [
+    { title: t("landing.f1_title"), desc: t("landing.f1_desc") },
+    { title: t("landing.f2_title"), desc: t("landing.f2_desc") },
+    { title: t("landing.f3_title"), desc: t("landing.f3_desc") },
+    { title: t("landing.f4_title"), desc: t("landing.f4_desc") },
+    { title: t("landing.f5_title"), desc: t("landing.f5_desc") },
+    { title: t("landing.f6_title"), desc: t("landing.f6_desc") },
+  ];
+
   return (
-    <div className="min-h-screen bg-warm-cream font-sans">
+    <div className="min-h-screen bg-warm-cream font-sans" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/90 backdrop-blur-sm border-b border-border/40">
         <div className="container mx-auto flex items-center justify-between px-6 py-4">
@@ -48,13 +58,16 @@ export default function LandingPage() {
               RestaurantOS
             </span>
           </div>
-          <Link
-            to="/admin"
-            className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
-          >
-            Restaurant-Login
-            <ArrowRight size={15} />
-          </Link>
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <Link
+              to="/admin"
+              className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+            >
+              {t("landing.admin_login")}
+              <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -64,16 +77,14 @@ export default function LandingPage() {
           {/* Text */}
           <div className="max-w-xl">
             <p className="text-accent text-sm uppercase tracking-[0.2em] font-medium mb-4">
-              Die Plattform für Restaurants
+              {t("landing.platform")}
             </p>
             <h1 className="font-serif text-4xl md:text-5xl xl:text-6xl font-bold text-foreground leading-tight mb-6">
-              Dein Restaurant.<br />
-              <span className="italic text-accent">Online & professionell.</span>
+              {t("landing.headline1")}<br />
+              <span className="italic text-accent">{t("landing.headline2")}</span>
             </h1>
             <p className="text-muted-foreground text-lg font-light leading-relaxed mb-10">
-              Erstelle deine eigene Restaurant-Website in Minuten — mit Speisekarte,
-              Reservierungssystem, Karrierebereich und mehrsprachigen Inhalten.
-              Alles über ein einfaches Admin-Panel verwaltbar.
+              {t("landing.description")}
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -82,7 +93,7 @@ export default function LandingPage() {
                 className="flex items-center gap-2 rounded-sm bg-foreground px-7 py-3.5 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
               >
                 <ChefHat size={16} />
-                Zum Restaurant-Dashboard
+                {t("landing.cta_dashboard")}
               </Link>
 
               {!isInstalled && deferredPrompt && (
@@ -92,7 +103,7 @@ export default function LandingPage() {
                   className="flex items-center gap-2 rounded-sm border border-border px-7 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
                 >
                   <Download size={16} />
-                  App installieren
+                  {t("landing.cta_install")}
                 </button>
               )}
 
@@ -102,24 +113,22 @@ export default function LandingPage() {
                   className="flex items-center gap-2 rounded-sm border border-border px-7 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
                 >
                   <Smartphone size={16} />
-                  Als App öffnen
+                  {t("landing.cta_open_app")}
                 </button>
               )}
 
               {isInstalled && (
                 <span className="flex items-center gap-2 text-sm text-muted-foreground py-3.5">
                   <Smartphone size={16} className="text-accent" />
-                  App installiert
+                  {t("landing.cta_installed")}
                 </span>
               )}
             </div>
 
-            {/* PWA hint after click on iOS */}
             {installClicked && !deferredPrompt && (
               <div className="mt-4 rounded-sm border border-border bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
-                <strong className="text-foreground">Auf iPhone/iPad:</strong> Tippe auf{" "}
-                <span className="font-medium text-foreground">Teilen → Zum Home-Bildschirm</span>{" "}
-                um die App zu installieren.
+                <strong className="text-foreground">{t("landing.ios_hint_title")}</strong>{" "}
+                {t("landing.ios_hint_body")}
               </div>
             )}
           </div>
@@ -132,9 +141,8 @@ export default function LandingPage() {
               alt="Restaurant Vorschau"
               className="w-full rounded-sm shadow-2xl object-cover aspect-[4/3]"
             />
-            {/* Floating card */}
-            <div className="absolute -bottom-5 -left-5 bg-warm-cream border border-border rounded-sm px-5 py-3 shadow-lg">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">Ihre Website</p>
+            <div className={`absolute -bottom-5 ${isRtl ? "-right-5" : "-left-5"} bg-warm-cream border border-border rounded-sm px-5 py-3 shadow-lg`}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">{t("landing.your_website")}</p>
               <p className="font-serif text-lg font-semibold text-foreground">restaurant.de</p>
             </div>
           </div>
@@ -145,21 +153,16 @@ export default function LandingPage() {
       <section className="py-20 px-6 bg-secondary/30">
         <div className="container mx-auto">
           <div className="text-center mb-14">
-            <p className="text-accent text-sm uppercase tracking-[0.2em] font-medium mb-3">Features</p>
+            <p className="text-accent text-sm uppercase tracking-[0.2em] font-medium mb-3">
+              {t("landing.features_eyebrow")}
+            </p>
             <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground">
-              Alles was dein Restaurant braucht
+              {t("landing.features_title")}
             </h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[
-              { title: "Speisekarte", desc: "Gerichte, Kategorien und Preise einfach verwalten — mit Vegetarisch/Vegan/Scharf Markierungen." },
-              { title: "Reservierungen", desc: "Tischreservierungen direkt online entgegennehmen und im Dashboard verwalten." },
-              { title: "Mehrsprachig", desc: "Inhalte in Deutsch, Englisch, Französisch und Arabisch — automatisch je nach Sprache des Besuchers." },
-              { title: "Karriere", desc: "Offene Stellen veröffentlichen und Bewerbungen per E-Mail entgegennehmen." },
-              { title: "Galerie & Medien", desc: "Bilder hochladen für Hero, Galerie und Über-uns-Bereich." },
-              { title: "Custom Domain", desc: "Eigene Domain verbinden — dein Restaurant unter restaurant.de erreichbar." },
-            ].map((f) => (
+            {features.map((f) => (
               <div key={f.title} className="bg-warm-cream border border-border/50 rounded-sm p-6 hover:border-accent/30 transition-colors">
                 <h3 className="font-serif text-lg font-semibold text-foreground mb-2">{f.title}</h3>
                 <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
@@ -173,18 +176,18 @@ export default function LandingPage() {
       <section className="py-20 px-6">
         <div className="container mx-auto text-center max-w-xl">
           <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Bereit loszulegen?
+            {t("landing.cta_title")}
           </h2>
           <p className="text-muted-foreground font-light mb-8">
-            Melde dich in deinem Restaurant-Dashboard an und verwalte deine Website.
+            {t("landing.cta_desc")}
           </p>
           <Link
             to="/admin"
             className="inline-flex items-center gap-2 rounded-sm bg-accent px-8 py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
           >
             <ChefHat size={16} />
-            Restaurant-Login
-            <ArrowRight size={15} />
+            {t("landing.admin_login")}
+            <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
           </Link>
         </div>
       </section>
@@ -196,7 +199,7 @@ export default function LandingPage() {
             <ChefHat size={16} className="text-accent" />
             <span className="font-serif font-semibold text-foreground">RestaurantOS</span>
           </div>
-          <p>© {new Date().getFullYear()} RestaurantOS. Alle Rechte vorbehalten.</p>
+          <p>© {new Date().getFullYear()} RestaurantOS. {t("landing.footer_rights")}</p>
         </div>
       </footer>
     </div>
