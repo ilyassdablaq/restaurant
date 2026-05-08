@@ -35,14 +35,20 @@ type ImageSlot = {
 };
 
 const IMAGE_SLOTS: ImageSlot[] = [
-  { key: "heroImageUrl",  labelKey: "admin.media_hero",     storagePrefix: "hero" },
-  { key: "logoUrl",       labelKey: "admin.media_logo",     storagePrefix: "logo" },
-  { key: "gallery1Url",   labelKey: "admin.media_gallery1", storagePrefix: "gallery/1" },
-  { key: "gallery2Url",   labelKey: "admin.media_gallery2", storagePrefix: "gallery/2" },
-  { key: "gallery3Url",   labelKey: "admin.media_gallery3", storagePrefix: "gallery/3" },
-  { key: "gallery4Url",   labelKey: "admin.media_gallery4", storagePrefix: "gallery/4" },
-  { key: "about1Url",     labelKey: "admin.media_about1",   storagePrefix: "about/1" },
-  { key: "about2Url",     labelKey: "admin.media_about2",   storagePrefix: "about/2" },
+  { key: "heroImageUrl",  labelKey: "admin.media_hero",      storagePrefix: "hero" },
+  { key: "logoUrl",       labelKey: "admin.media_logo",      storagePrefix: "logo" },
+  { key: "gallery1Url",   labelKey: "admin.media_gallery1",  storagePrefix: "gallery/1" },
+  { key: "gallery2Url",   labelKey: "admin.media_gallery2",  storagePrefix: "gallery/2" },
+  { key: "gallery3Url",   labelKey: "admin.media_gallery3",  storagePrefix: "gallery/3" },
+  { key: "gallery4Url",   labelKey: "admin.media_gallery4",  storagePrefix: "gallery/4" },
+  { key: "gallery5Url",   labelKey: "admin.media_gallery5",  storagePrefix: "gallery/5" },
+  { key: "gallery6Url",   labelKey: "admin.media_gallery6",  storagePrefix: "gallery/6" },
+  { key: "gallery7Url",   labelKey: "admin.media_gallery7",  storagePrefix: "gallery/7" },
+  { key: "gallery8Url",   labelKey: "admin.media_gallery8",  storagePrefix: "gallery/8" },
+  { key: "gallery9Url",   labelKey: "admin.media_gallery9",  storagePrefix: "gallery/9" },
+  { key: "gallery10Url",  labelKey: "admin.media_gallery10", storagePrefix: "gallery/10" },
+  { key: "about1Url",     labelKey: "admin.media_about1",    storagePrefix: "about/1" },
+  { key: "about2Url",     labelKey: "admin.media_about2",    storagePrefix: "about/2" },
 ];
 
 function ImageCard({

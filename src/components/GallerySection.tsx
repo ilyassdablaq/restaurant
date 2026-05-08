@@ -13,12 +13,22 @@ const GallerySection = () => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
 
-  const images = [
-    { src: s.gallery1Url || restaurantImgFallback, alt: t("gallery.alt_restaurant") },
-    { src: s.gallery2Url || pizzaImgFallback,      alt: t("gallery.alt_pizza") },
-    { src: s.gallery3Url || pastaImgFallback,      alt: t("gallery.alt_pasta") },
-    { src: s.gallery4Url || tiramisuImgFallback,   alt: t("gallery.alt_tiramisu") },
+  const galleryUrls = [
+    s.gallery1Url, s.gallery2Url, s.gallery3Url, s.gallery4Url,
+    s.gallery5Url, s.gallery6Url, s.gallery7Url, s.gallery8Url,
+    s.gallery9Url, s.gallery10Url,
+  ].filter(Boolean);
+
+  const fallbackImages = [
+    { src: restaurantImgFallback, alt: t("gallery.alt_restaurant") },
+    { src: pizzaImgFallback,      alt: t("gallery.alt_pizza") },
+    { src: pastaImgFallback,      alt: t("gallery.alt_pasta") },
+    { src: tiramisuImgFallback,   alt: t("gallery.alt_tiramisu") },
   ];
+
+  const images = galleryUrls.length > 0
+    ? galleryUrls.map((src, i) => ({ src, alt: `${t("gallery.title")} ${i + 1}` }))
+    : fallbackImages;
 
   return (
     <section id="gallery" className="section-padding bg-background" ref={ref}>

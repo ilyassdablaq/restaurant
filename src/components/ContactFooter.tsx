@@ -46,23 +46,36 @@ const ContactFooter = () => {
               initial={{ opacity: 0, x: -30 }}
               animate={inView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="rounded-sm overflow-hidden h-80 md:h-full min-h-[320px] bg-muted"
+              className="flex flex-col gap-2"
             >
-              {mapsVisible ? (
-                <iframe
-                  src={`https://www.google.com/maps?output=embed&q=${s.mapsQuery}`}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={`Standort Restaurant ${s.name}, ${s.city}`}
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-                  Karte wird geladen…
-                </div>
+              <div className="rounded-sm overflow-hidden h-80 md:h-[360px] min-h-[280px] bg-muted">
+                {mapsVisible ? (
+                  <iframe
+                    src={`https://maps.google.com/maps?output=embed&q=${s.mapsQuery}`}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title={`Standort Restaurant ${s.name}, ${s.city}`}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+                    Karte wird geladen…
+                  </div>
+                )}
+              </div>
+              {s.mapsQuery && (
+                <a
+                  href={`https://maps.google.com/?q=${s.mapsQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 self-start rounded-sm border border-warm-dark/20 px-3 py-1.5 text-xs font-medium text-warm-dark/70 hover:bg-warm-dark hover:text-warm-cream transition-colors"
+                >
+                  <MapPin size={12} />
+                  In Google Maps öffnen
+                </a>
               )}
             </motion.div>
 

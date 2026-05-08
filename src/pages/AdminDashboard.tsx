@@ -167,12 +167,12 @@ const AdminDashboard = () => {
                 ))}
               </div>
 
-              {activeTab === "reservierungen" && <ReservationsTab />}
-              {activeTab === "speisekarte" && <MenuTab />}
-              {activeTab === "karriere" && <CareerTab />}
-              {activeTab === "bewertungen" && <RatingsTab />}
-              {activeTab === "medien" && <MediaTab />}
-              {activeTab === "einstellungen" && <SettingsTab />}
+              <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab /></div>
+              <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab /></div>
+              <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab /></div>
+              <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab /></div>
+              <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab /></div>
+              <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab /></div>
             </>
           )}
         </div>

@@ -46,6 +46,12 @@ export type RestaurantSettings = {
   gallery2Url: string;
   gallery3Url: string;
   gallery4Url: string;
+  gallery5Url: string;
+  gallery6Url: string;
+  gallery7Url: string;
+  gallery8Url: string;
+  gallery9Url: string;
+  gallery10Url: string;
   about1Url: string;
   about2Url: string;
 };
@@ -92,6 +98,12 @@ const DEFAULT: RestaurantSettings = {
   gallery2Url:       "",
   gallery3Url:       "",
   gallery4Url:       "",
+  gallery5Url:       "",
+  gallery6Url:       "",
+  gallery7Url:       "",
+  gallery8Url:       "",
+  gallery9Url:       "",
+  gallery10Url:      "",
   about1Url:         "",
   about2Url:         "",
 };
@@ -140,6 +152,12 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     gallery2Url:       map["gallery2Url"]       ?? DEFAULT.gallery2Url,
     gallery3Url:       map["gallery3Url"]       ?? DEFAULT.gallery3Url,
     gallery4Url:       map["gallery4Url"]       ?? DEFAULT.gallery4Url,
+    gallery5Url:       map["gallery5Url"]       ?? DEFAULT.gallery5Url,
+    gallery6Url:       map["gallery6Url"]       ?? DEFAULT.gallery6Url,
+    gallery7Url:       map["gallery7Url"]       ?? DEFAULT.gallery7Url,
+    gallery8Url:       map["gallery8Url"]       ?? DEFAULT.gallery8Url,
+    gallery9Url:       map["gallery9Url"]       ?? DEFAULT.gallery9Url,
+    gallery10Url:      map["gallery10Url"]      ?? DEFAULT.gallery10Url,
     about1Url:         map["about1Url"]         ?? DEFAULT.about1Url,
     about2Url:         map["about2Url"]         ?? DEFAULT.about2Url,
   };
