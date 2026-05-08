@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail } from "lucide-react";
 
 type Restaurant = {
   id: string;
@@ -9,6 +9,7 @@ type Restaurant = {
   active: boolean;
   created_at: string;
   owner_user_id: string | null;
+  owner_email?: string | null;
 };
 
 type CustomDomain = {
@@ -96,15 +97,45 @@ export default function SuperAdminDashboard() {
 
     const slug = newSlug.trim().toLowerCase().replace(/\s+/g, "-");
 
-    let ownerUserId: string | null = null;
+    // If email provided, use edge function to invite + create atomically
     if (newOwnerEmail.trim()) {
-      const { data: userData } = await (supabase as any).rpc("get_user_id_by_email", { email: newOwnerEmail.trim() });
-      ownerUserId = userData ?? null;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setCreateError("Sitzung abgelaufen. Bitte neu anmelden.");
+        setCreating(false);
+        return;
+      }
+
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/invite-customer`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+          body: JSON.stringify({ email: newOwnerEmail.trim(), restaurantName: newName.trim(), slug }),
+        }
+      );
+      const json = await res.json() as { success?: boolean; message?: string; error?: string };
+      setCreating(false);
+      if (!res.ok || json.error) {
+        setCreateError(json.error ?? "Fehler beim Erstellen.");
+        return;
+      }
+      setCreateSuccess(json.message ?? `Restaurant "${newName.trim()}" erstellt.`);
+      setNewSlug("");
+      setNewName("");
+      setNewOwnerEmail("");
+      void load();
+      return;
     }
 
+    // No email: create without owner
     const { error } = await (supabase as any)
       .from("restaurants")
-      .insert([{ slug, name: newName.trim(), owner_user_id: ownerUserId, active: true }]);
+      .insert([{ slug, name: newName.trim(), owner_user_id: null, active: true }]);
 
     setCreating(false);
     if (error) {
@@ -222,9 +253,10 @@ export default function SuperAdminDashboard() {
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail (optional)</label>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail — Einladung senden (optional)</label>
               <input value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} placeholder="admin@cuccineta.de" type="email"
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+              <p className="mt-0.5 text-xs text-warm-dark/40">Der Kunde erhält eine Einladungs-E-Mail zum Konto-Setup.</p>
             </div>
           </div>
           <button
@@ -260,6 +292,17 @@ export default function SuperAdminDashboard() {
                       </div>
                       <p className="text-xs text-warm-dark/50 mt-0.5">Slug: <code className="bg-warm-cream px-1 rounded">{r.slug}</code></p>
                       <p className="text-xs text-warm-dark/40 mt-0.5 font-mono truncate">ID: {r.id}</p>
+                      {r.owner_user_id ? (
+                        <p className="text-xs text-warm-dark/50 mt-0.5 flex items-center gap-1">
+                          <Mail size={10} className="text-green-600" />
+                          <span className="text-green-700">Inhaber verknüpft</span>
+                        </p>
+                      ) : (
+                        <p className="text-xs text-warm-dark/40 mt-0.5 flex items-center gap-1">
+                          <Mail size={10} />
+                          Kein Inhaber
+                        </p>
+                      )}
                       {restDomains.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {restDomains.map((d) => (
