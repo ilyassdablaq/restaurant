@@ -27,6 +27,8 @@ export type RestaurantSettings = {
   reservationVisible: string; // "true" | "false"
   reviewsVisible: string; // "true" | "false"
   currency: string; // e.g. "€", "MAD", "DH"
+  footerSubtitle: string; // e.g. "Pizza · Pasta · Grill · Bar", leer = versteckt
+  footerNameColor: string; // CSS color value, e.g. "#f97316", "white", ""
   // Philosophie / About-Section
   aboutEyebrow: string;
   aboutTitle: string;
@@ -81,6 +83,8 @@ const DEFAULT: RestaurantSettings = {
   reservationVisible: "true",
   reviewsVisible: "true",
   currency: "€",
+  footerSubtitle:    "Pizza · Pasta · Grill · Bar",
+  footerNameColor:   "#f97316",
   aboutEyebrow:      "",
   aboutTitle:        "",
   aboutDescription:  "",
@@ -135,6 +139,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     reviewsVisible: map["reviewsVisible"] ?? DEFAULT.reviewsVisible,
     currency: map["currency"] ?? DEFAULT.currency,
+    footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
+    footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,
     aboutEyebrow:      map["aboutEyebrow"]      ?? DEFAULT.aboutEyebrow,
     aboutTitle:        map["aboutTitle"]        ?? DEFAULT.aboutTitle,
     aboutDescription:  map["aboutDescription"]  ?? DEFAULT.aboutDescription,

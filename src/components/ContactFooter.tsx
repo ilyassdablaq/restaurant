@@ -174,8 +174,15 @@ const ContactFooter = () => {
         <div className="container mx-auto px-4 sm:px-6">
           <div className="grid gap-8 md:grid-cols-4 text-sm">
             <div>
-              <p className="font-serif text-orange-500 text-xl font-bold mb-2">{s.name}</p>
-              <p className="text-warm-cream/60">{t("hero.subtitle")}</p>
+              <p
+                className="font-serif text-xl font-bold mb-2"
+                style={{ color: s.footerNameColor || "#f97316" }}
+              >
+                {s.name}
+              </p>
+              {s.footerSubtitle && (
+                <p className="text-warm-cream/60">{s.footerSubtitle}</p>
+              )}
             </div>
 
             <nav aria-label="Footer Navigation">

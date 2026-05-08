@@ -130,6 +130,56 @@ export function SettingsTab() {
             />
             <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_currency_hint")}</p>
           </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_footer_subtitle_label")}</label>
+            <input
+              type="text"
+              value={form.footerSubtitle}
+              onChange={(e) => set("footerSubtitle", e.target.value)}
+              placeholder={t("admin.settings_footer_subtitle_placeholder")}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_footer_subtitle_hint")}</p>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_footer_name_color_label")}</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={form.footerNameColor || "#f97316"}
+                onChange={(e) => set("footerNameColor", e.target.value)}
+                className="h-9 w-12 cursor-pointer rounded-sm border border-warm-dark/20 bg-white p-0.5"
+              />
+              <input
+                type="text"
+                value={form.footerNameColor}
+                onChange={(e) => set("footerNameColor", e.target.value)}
+                placeholder="#f97316"
+                maxLength={20}
+                className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div className="mt-2 flex gap-1.5 flex-wrap">
+              {[
+                { label: "Orange", color: "#f97316" },
+                { label: "Weiß", color: "#ffffff" },
+                { label: "Creme", color: "#fef3c7" },
+                { label: "Gold", color: "#d4a017" },
+                { label: "Grau", color: "#9ca3af" },
+              ].map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("footerNameColor", color)}
+                  title={label}
+                  className="flex items-center gap-1 rounded-sm border border-warm-dark/15 px-2 py-1 text-xs hover:bg-warm-cream transition-colors"
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
