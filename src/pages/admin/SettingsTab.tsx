@@ -76,11 +76,27 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
     ]).then(([s, tr]) => {
       setForm(s);
       setHours(parsedHours(s.hoursJson));
+      // Mapping from translation key → old settings field (migration fallback for DE)
+      const legacyMap: Record<string, keyof typeof s> = {
+        eyebrow:       "aboutEyebrow",
+        title:         "aboutTitle",
+        description:   "aboutDescription",
+        quote:         "aboutQuote",
+        body:          "aboutBody",
+        feature1_title: "feature1Title",
+        feature1_desc:  "feature1Desc",
+        feature2_title: "feature2Title",
+        feature2_desc:  "feature2Desc",
+        feature3_title: "feature3Title",
+        feature3_desc:  "feature3Desc",
+      };
       const filled = emptyAboutTranslations();
       for (const lang of SUPPORTED_LANGS) {
         for (const key of ABOUT_KEYS) {
-          const v = tr[lang][`about:about:${key}`] ?? "";
-          (filled[lang] as Record<string, string>)[key] = v;
+          const v = tr[lang][`about:about:${key}`];
+          // If no translation yet, pre-fill DE with the old settings value
+          const fallback = lang === "de" ? (s[legacyMap[key]] as string ?? "") : "";
+          (filled[lang] as Record<string, string>)[key] = v || fallback;
         }
       }
       setAboutTr(filled);
