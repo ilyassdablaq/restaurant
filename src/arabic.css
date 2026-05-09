@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 
-/* Arabic template CSS — scoped under .arabic-template */
-.arabic-template {
+/* Arabic template — variables on :root so fixed/portal elements inherit them */
+:root {
   --ar-emerald:        #1a6b4a;
   --ar-emerald-light:  #2d8f63;
   --ar-emerald-dark:   #0f4530;
@@ -14,9 +14,16 @@
   --ar-sand:           #f0e8d5;
   --ar-sand-mid:       #e2d5bc;
   --ar-muted:          #6b7c73;
+}
 
+.arabic-template {
   font-family: 'Cabin', system-ui, sans-serif;
   color: var(--ar-dark);
+  background-color: var(--ar-cream);
+}
+
+/* Override body background when Arabic template is active */
+body:has(.arabic-template) {
   background-color: var(--ar-cream);
 }
 
@@ -25,6 +32,14 @@
 .arabic-template h3,
 .arabic-template h4 {
   font-family: 'Abril Fatface', Georgia, serif;
+}
+
+/* Font utility classes used in components */
+.ar-font-title {
+  font-family: 'Abril Fatface', Georgia, serif;
+}
+.ar-font-body {
+  font-family: 'Cabin', system-ui, sans-serif;
 }
 
 /* ── Hero ── */

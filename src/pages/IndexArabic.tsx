@@ -1,4 +1,5 @@
 import "@/arabic.css";
+import { useEffect } from "react";
 import ArabicHeader from "@/components/arabic/ArabicHeader";
 import ArabicHeroSection from "@/components/arabic/ArabicHeroSection";
 import ArabicAboutSection from "@/components/arabic/ArabicAboutSection";
@@ -26,6 +27,12 @@ const IndexArabic = ({ demo = false }: { demo?: boolean }) => {
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const reviewsVisible = s.reviewsVisible !== "false";
+
+  // Set body background to Arabic dark so no white flash or bleed-through
+  useEffect(() => {
+    document.body.style.backgroundColor = "#faf6ee";
+    return () => { document.body.style.backgroundColor = ""; };
+  }, []);
 
   const restaurantInfo = {
     name: `Restaurant ${s.name}`,
