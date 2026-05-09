@@ -272,10 +272,6 @@ export default function LandingPage() {
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {t("landing.footer_tagline")}
               </p>
-              <p className="text-xs text-muted-foreground mt-3">
-                RestaurantOS UG (haftungsbeschränkt)<br />
-                {t("landing.footer_ceo")}: Ilyass Dablaq
-              </p>
             </div>
 
             {/* Product */}
@@ -333,18 +329,20 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_contact")}</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <a href="mailto:ilyassjesuis@gmail.com" className="hover:text-foreground transition-colors">
-                    ilyassjesuis@gmail.com
+                  <a
+                    href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("landing.support_btn")}
                   </a>
                 </li>
-                <li className="text-xs">{t("landing.footer_response_time")}</li>
               </ul>
             </div>
           </div>
 
           {/* Bottom bar */}
           <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>© {new Date().getFullYear()} RestaurantOS UG (haftungsbeschränkt). {t("landing.footer_rights")}</p>
+            <p>© {new Date().getFullYear()} RestaurantOS. {t("landing.footer_rights")}</p>
             <div className="flex items-center gap-4">
               <Link to="/platform/impressum" className="hover:text-foreground transition-colors">{t("landing.footer_impressum")}</Link>
               <Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">{t("landing.footer_datenschutz")}</Link>
