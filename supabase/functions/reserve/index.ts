@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 Stunde
 const RATE_LIMIT_MAX = 3; // max. 3 Reservierungen pro IP pro Stunde
