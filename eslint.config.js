@@ -21,6 +21,12 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Supabase queries and dynamic DB results legitimately need `any`
+      "@typescript-eslint/no-explicit-any": "warn",
+      // shadcn/ui auto-generated components use empty interfaces as extension points
+      "@typescript-eslint/no-empty-object-type": "off",
+      // tailwind.config.ts uses require() — standard for PostCSS/Tailwind plugins
+      "@typescript-eslint/no-require-imports": "off",
     },
   },
 );

@@ -212,7 +212,7 @@ export async function loadSettings(restaurantId?: string | null): Promise<Restau
   const rid = restaurantId ?? getTenantId() ?? (await loadTenant())?.id ?? null;
   if (!rid) return DEFAULT;
 
-  let query = (supabase as any)
+  const query = (supabase as any)
     .from("restaurant_settings")
     .select("key, value")
     .eq("restaurant_id", rid);
