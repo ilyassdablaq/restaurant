@@ -92,12 +92,12 @@ jobs:
           deno-version: v2.x
 
       - name: Lint edge functions
-        run: deno lint supabase/functions/
+        run: deno lint --config supabase/functions/deno.json supabase/functions/
 
       - name: Type-check edge functions
         run: |
-          deno check supabase/functions/reserve/index.ts
-          deno check supabase/functions/invite-customer/index.ts
+          deno check --config supabase/functions/deno.json supabase/functions/reserve/index.ts
+          deno check --config supabase/functions/deno.json supabase/functions/invite-customer/index.ts
 
 # ══════════════════════════════════════════════════════════════
 # JOB 3 — Security Audit  (runs in parallel, non-blocking)
