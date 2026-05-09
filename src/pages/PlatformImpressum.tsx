@@ -30,36 +30,35 @@ export default function PlatformImpressum() {
         <div className="space-y-8 text-sm sm:text-base leading-7 text-muted-foreground">
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.provider_title")}</h2>
-            <p className="text-foreground font-medium">RestaurantOS UG (haftungsbeschränkt)</p>
+            <p className="text-foreground font-medium">RestaurantOS</p>
             <p>{t("platform_legal.provider_desc")}</p>
           </div>
 
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.address_title")}</h2>
-            <p>RestaurantOS UG (haftungsbeschränkt)</p>
             <p>[Straße und Hausnummer]</p>
             <p>[PLZ] [Stadt], Deutschland</p>
           </div>
 
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.contact_title")}</h2>
-            <p>E-Mail: <a href="mailto:ilyassjesuis@gmail.com" className="text-accent hover:underline">ilyassjesuis@gmail.com</a></p>
+            <p>E-Mail: [E-Mail-Adresse]</p>
           </div>
 
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.register_title")}</h2>
-            <p>{t("platform_legal.register_court")}: [Amtsgericht Stadt]</p>
-            <p>{t("platform_legal.register_number")}: HRB [Nummer]</p>
+            <p>{t("platform_legal.register_court")}: [Amtsgericht]</p>
+            <p>{t("platform_legal.register_number")}: [HRB-Nummer]</p>
           </div>
 
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.vat_title")}</h2>
-            <p>{t("platform_legal.vat_id")}: DE[Nummer]</p>
+            <p>{t("platform_legal.vat_id")}: [USt-IdNr.]</p>
           </div>
 
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.ceo_title")}</h2>
-            <p>Ilyass Dablaq</p>
+            <p>[Name]</p>
           </div>
 
           <div>

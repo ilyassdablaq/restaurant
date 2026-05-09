@@ -31,8 +31,8 @@ export default function PlatformDatenschutz() {
         <div className="space-y-8 text-sm sm:text-base leading-7 text-muted-foreground">
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.p_responsible_title")}</h2>
-            <p>RestaurantOS UG (haftungsbeschränkt)</p>
-            <p>E-Mail: <a href="mailto:ilyassjesuis@gmail.com" className="text-accent hover:underline">ilyassjesuis@gmail.com</a></p>
+            <p>RestaurantOS</p>
+            <p>E-Mail: [E-Mail-Adresse]</p>
           </div>
 
           <div>
@@ -72,8 +72,7 @@ export default function PlatformDatenschutz() {
               <li>{t("platform_legal.p_rights_5")}</li>
             </ul>
             <p className="mt-3">
-              {t("platform_legal.p_rights_contact")}{" "}
-              <a href="mailto:ilyassjesuis@gmail.com" className="text-accent hover:underline">ilyassjesuis@gmail.com</a>
+              {t("platform_legal.p_rights_contact")} [E-Mail-Adresse]
             </p>
           </div>
 
