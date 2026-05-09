@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
   let body: Record<string, unknown>;
   try {
     body = await req.json();
-  } catch {
+  } catch (_e) {
     return new Response(JSON.stringify({ error: "Invalid JSON" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
