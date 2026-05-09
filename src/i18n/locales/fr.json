@@ -359,7 +359,10 @@
     "cta_title": "Prêt à commencer ?",
     "cta_desc": "Connectez-vous à votre tableau de bord et gérez votre site.",
     "footer_rights": "Tous droits réservés.",
-    "admin_login": "Connexion restaurant"
+    "admin_login": "Connexion restaurant",
+    "support_btn": "Contacter le support",
+    "support_subject": "Demande concernant RestaurantOS",
+    "support_body": "Bonjour,\n\nJe suis intéressé(e) par RestaurantOS et j'ai la question suivante :\n\n"
   },
   "rating": {
     "btn": "Laisser un avis",

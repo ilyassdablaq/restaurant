@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -64,6 +64,13 @@ export default function LandingPage() {
           {/* Desktop nav */}
           <div className="hidden sm:flex items-center gap-4">
             <LanguageSwitcher />
+            <a
+              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            >
+              <MessageCircle size={14} />
+              {t("landing.support_btn")}
+            </a>
             <Link
               to="/admin"
               className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
@@ -87,6 +94,14 @@ export default function LandingPage() {
         {menuOpen && (
           <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
             <LanguageSwitcher />
+            <a
+              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground"
+            >
+              <MessageCircle size={14} />
+              {t("landing.support_btn")}
+            </a>
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
@@ -165,7 +180,10 @@ export default function LandingPage() {
           <div className="relative mt-8 lg:mt-0 mb-6 lg:mb-0">
             <div className="absolute -inset-3 sm:-inset-4 bg-accent/10 rounded-sm -z-10" />
             <button
-              onClick={() => navigate("/?demo=true")}
+              onClick={() => {
+                navigate("/?demo=true");
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }}
               className="block w-full group"
               title={t("landing.demo_hint")}
             >
@@ -220,14 +238,23 @@ export default function LandingPage() {
           <p className="text-muted-foreground font-light mb-6 sm:mb-8">
             {t("landing.cta_desc")}
           </p>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
-          >
-            <ChefHat size={16} />
-            {t("landing.admin_login")}
-            <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
-          </Link>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+            >
+              <ChefHat size={16} />
+              {t("landing.admin_login")}
+              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
+            </Link>
+            <a
+              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              className="inline-flex items-center gap-2 rounded-sm border border-border px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            >
+              <MessageCircle size={16} />
+              {t("landing.support_btn")}
+            </a>
+          </div>
         </div>
       </section>
 

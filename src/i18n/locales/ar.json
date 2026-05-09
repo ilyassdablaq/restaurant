@@ -359,7 +359,10 @@
     "cta_title": "مستعد للبدء؟",
     "cta_desc": "سجّل الدخول إلى لوحة تحكم مطعمك وأدر موقعك.",
     "footer_rights": "جميع الحقوق محفوظة.",
-    "admin_login": "دخول المطعم"
+    "admin_login": "دخول المطعم",
+    "support_btn": "تواصل مع الدعم",
+    "support_subject": "استفسار حول RestaurantOS",
+    "support_body": "مرحباً،\n\nأنا مهتم بـ RestaurantOS ولدي السؤال التالي:\n\n"
   },
   "rating": {
     "btn": "اترك تقييماً",

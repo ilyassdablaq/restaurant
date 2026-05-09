@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -11,6 +11,7 @@ const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const s = useRestaurantSettings();
   const { t } = useTranslation();
 
@@ -55,7 +56,12 @@ const Header = () => {
 
   const handleClick = (href: string) => {
     setMobileOpen(false);
-    navigate(`/${href}`);
+    const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
+    if (location.pathname === "/") {
+      scrollToSection(href);
+    } else {
+      navigate(`/${query}${href}`);
+    }
   };
 
   return (
@@ -78,7 +84,8 @@ const Header = () => {
           onClick={(e) => {
             e.preventDefault();
             setMobileOpen(false);
-            if (location.pathname !== "/") { navigate("/"); return; }
+            const query = searchParams.toString() ? `?${searchParams.toString()}` : "";
+            if (location.pathname !== "/") { navigate(`/${query}`); return; }
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           aria-label={`${s.name} – Startseite`}

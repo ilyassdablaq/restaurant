@@ -359,7 +359,10 @@
     "cta_title": "Bereit loszulegen?",
     "cta_desc": "Melde dich in deinem Restaurant-Dashboard an und verwalte deine Website.",
     "footer_rights": "Alle Rechte vorbehalten.",
-    "admin_login": "Restaurant-Login"
+    "admin_login": "Restaurant-Login",
+    "support_btn": "Support kontaktieren",
+    "support_subject": "Anfrage über RestaurantOS",
+    "support_body": "Hallo,\n\nich interessiere mich für RestaurantOS und habe folgende Frage:\n\n"
   },
   "rating": {
     "btn": "Bewertung abgeben",
