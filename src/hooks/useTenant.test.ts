@@ -1,0 +1,94 @@
+import { describe, it, expect } from "vitest";
+import { getTenantLookup } from "@/hooks/useTenant";
+
+describe("getTenantLookup", () => {
+  // ── Query-Parameter ?r= ────────────────────────────────────
+
+  it("returns slug type for ?r= query param", () => {
+    const result = getTenantLookup("localhost", "?r=cuccineta");
+    expect(result).toEqual({ type: "slug", value: "cuccineta" });
+  });
+
+  it("normalizes slug to lowercase", () => {
+    const result = getTenantLookup("localhost", "?r=Cuccineta");
+    expect(result).toEqual({ type: "slug", value: "cuccineta" });
+  });
+
+  it("rejects slug with special characters", () => {
+    expect(getTenantLookup("localhost", "?r=<script>")).toBeNull();
+    expect(getTenantLookup("localhost", "?r=../etc/passwd")).toBeNull();
+    expect(getTenantLookup("localhost", "?r=slug with spaces")).toBeNull();
+  });
+
+  it("rejects slug starting with hyphen", () => {
+    expect(getTenantLookup("localhost", "?r=-invalid")).toBeNull();
+  });
+
+  it("rejects slug ending with hyphen", () => {
+    expect(getTenantLookup("localhost", "?r=invalid-")).toBeNull();
+  });
+
+  it("accepts slug with hyphens in the middle", () => {
+    const result = getTenantLookup("localhost", "?r=my-restaurant");
+    expect(result).toEqual({ type: "slug", value: "my-restaurant" });
+  });
+
+  it("accepts single-char slug", () => {
+    const result = getTenantLookup("localhost", "?r=a");
+    expect(result).toEqual({ type: "slug", value: "a" });
+  });
+
+  it("rejects empty ?r= param", () => {
+    // Empty string fails SLUG_RE
+    expect(getTenantLookup("localhost", "?r=")).toBeNull();
+  });
+
+  // ── Localhost → no tenant ──────────────────────────────────
+
+  it("returns null for localhost without query param", () => {
+    expect(getTenantLookup("localhost", "")).toBeNull();
+  });
+
+  it("returns null for 127.0.0.1", () => {
+    expect(getTenantLookup("127.0.0.1", "")).toBeNull();
+  });
+
+  // ── Subdomain ──────────────────────────────────────────────
+
+  it("extracts slug from 3-part hostname", () => {
+    const result = getTenantLookup("cuccineta.farina.app", "");
+    expect(result).toEqual({ type: "slug", value: "cuccineta" });
+  });
+
+  it("extracts slug from 4-part hostname", () => {
+    const result = getTenantLookup("cuccineta.www.farina.app", "");
+    expect(result).toEqual({ type: "slug", value: "cuccineta" });
+  });
+
+  it("rejects subdomain with invalid slug characters", () => {
+    expect(getTenantLookup("bad_slug.farina.app", "")).toBeNull();
+    expect(getTenantLookup("-bad.farina.app", "")).toBeNull();
+  });
+
+  it("prefers ?r= query param over subdomain", () => {
+    const result = getTenantLookup("cuccineta.farina.app", "?r=overridden");
+    expect(result).toEqual({ type: "slug", value: "overridden" });
+  });
+
+  // ── Custom domain ──────────────────────────────────────────
+
+  it("returns domain type for 2-part hostname", () => {
+    const result = getTenantLookup("cuccineta.de", "");
+    expect(result).toEqual({ type: "domain", value: "cuccineta.de" });
+  });
+
+  it("returns domain type for restaurant TLD", () => {
+    const result = getTenantLookup("la-piazza.com", "");
+    expect(result).toEqual({ type: "domain", value: "la-piazza.com" });
+  });
+
+  it("prefers ?r= query param over custom domain", () => {
+    const result = getTenantLookup("cuccineta.de", "?r=override");
+    expect(result).toEqual({ type: "slug", value: "override" });
+  });
+});

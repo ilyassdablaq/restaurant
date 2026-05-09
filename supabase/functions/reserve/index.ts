@@ -8,6 +8,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
+const VALID_TIMES = new Set(["12:00","12:30","13:00","13:30","14:00","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"]);
+const VALID_GUESTS = new Set(["1","2","3","4","5","6","7","8","more"]);
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -72,10 +76,11 @@ Deno.serve(async (req: Request) => {
   // Grundlegende Servervalidierung
   if (
     typeof name !== "string" || name.trim().length < 2 || name.length > 100 ||
-    typeof email !== "string" || !email.includes("@") || email.length > 200 ||
+    typeof email !== "string" || !EMAIL_RE.test(email.trim()) ||
     typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-    typeof time !== "string" ||
-    typeof guests !== "string" && typeof guests !== "number"
+    typeof time !== "string" || !VALID_TIMES.has(time) ||
+    (typeof guests !== "string" && typeof guests !== "number") ||
+    !VALID_GUESTS.has(String(guests))
   ) {
     return new Response(JSON.stringify({ error: "Ungültige Eingaben" }), {
       status: 422,

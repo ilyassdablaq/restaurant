@@ -14,23 +14,34 @@ const tenantListeners: Set<(t: Tenant | null) => void> = new Set();
 // cuccineta.deine-domain.app → "cuccineta"
 // cuccineta.de               → lookup via custom_domains
 // localhost                  → kein Tenant (Entwicklung)
-function getTenantLookup(): { type: "id"; value: string } | { type: "slug"; value: string } | { type: "domain"; value: string } | null {
-  // 1. Query-Parameter ?r=<slug> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
-  const params = new URLSearchParams(window.location.search);
-  const qSlug = params.get("r");
-  if (qSlug) return { type: "slug", value: qSlug };
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
 
-  const host = window.location.hostname;
+export function getTenantLookup(
+  hostname = window.location.hostname,
+  search = window.location.search,
+): { type: "id"; value: string } | { type: "slug"; value: string } | { type: "domain"; value: string } | null {
+  // 1. Query-Parameter ?r=<slug> — gesetzt vom Admin-Dashboard "Zur Webseite" Link
+  const params = new URLSearchParams(search);
+  const qSlug = params.get("r");
+  if (qSlug) {
+    const normalized = qSlug.trim().toLowerCase();
+    if (SLUG_RE.test(normalized)) return { type: "slug", value: normalized };
+    return null;
+  }
 
   // 2. Localhost / direkte Plattform-Domain ohne Query-Param → kein Tenant
-  if (host === "localhost" || host === "127.0.0.1") return null;
+  if (hostname === "localhost" || hostname === "127.0.0.1") return null;
 
   // 3. Subdomain: cuccineta.farina.app → slug = "cuccineta"
-  const parts = host.split(".");
-  if (parts.length >= 3) return { type: "slug", value: parts[0] };
+  const parts = hostname.split(".");
+  if (parts.length >= 3) {
+    const sub = parts[0].toLowerCase();
+    if (SLUG_RE.test(sub)) return { type: "slug", value: sub };
+    return null;
+  }
 
   // 4. Custom domain: cuccineta.de → domain lookup
-  return { type: "domain", value: host };
+  return { type: "domain", value: hostname };
 }
 
 export async function loadTenant(): Promise<Tenant | null> {

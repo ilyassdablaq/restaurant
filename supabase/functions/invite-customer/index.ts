@@ -5,6 +5,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -65,7 +68,7 @@ Deno.serve(async (req: Request) => {
 
   const { email, restaurantName, slug, reassignRestaurantId } = body;
 
-  if (typeof email !== "string" || !email.includes("@")) {
+  if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
     return new Response(JSON.stringify({ error: "Valid email required" }), {
       status: 422,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -139,6 +142,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const cleanSlug = (slug as string).trim().toLowerCase().replace(/\s+/g, "-");
+
+  if (!SLUG_RE.test(cleanSlug)) {
+    return new Response(JSON.stringify({ error: "Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten" }), {
+      status: 422,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   const { data: existingRest } = await supabaseAdmin
     .from("restaurants")
