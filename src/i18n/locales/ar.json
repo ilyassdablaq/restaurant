@@ -327,7 +327,19 @@
     "lang_en": "الإنجليزية",
     "lang_fr": "الفرنسية",
     "lang_ar": "العربية",
-    "translations_sql_missing": "جدول الترجمات مفقود. يرجى تشغيل إعداد SQL."
+    "translations_sql_missing": "جدول الترجمات مفقود. يرجى تشغيل إعداد SQL.",
+    "settings_design": "التصميم والنمط",
+    "settings_design_desc": "تخصيص لون التمييز وشكل الأزرار والزخارف التزيينية.",
+    "settings_accent_color": "لون التمييز",
+    "settings_button_style": "شكل الأزرار",
+    "settings_btn_square": "مربع",
+    "settings_btn_rounded": "مدور",
+    "settings_btn_pill": "بيضاوي",
+    "settings_ornament_style": "الزخارف التزيينية",
+    "settings_ornament_none": "بدون",
+    "settings_ornament_lines": "خطوط",
+    "settings_ornament_oriental": "شرقي",
+    "settings_ornament_hint": "يظهر كفاصل بين النص التمهيدي والعنوان في كل قسم."
   },
   "landing": {
     "platform": "منصة المطاعم",

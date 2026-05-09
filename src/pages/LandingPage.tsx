@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle, PlayCircle } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -176,69 +176,31 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Templates preview */}
-          <div className="mt-8 lg:mt-0 mb-6 lg:mb-0 flex flex-col gap-4">
-            {/* Italian template */}
-            <div className="relative">
-              <div className="absolute -inset-2 bg-accent/10 rounded-sm -z-10" />
-              <button
-                onClick={() => {
-                  navigate("/?demo=true");
-                  window.scrollTo({ top: 0, behavior: "instant" });
-                }}
-                className="block w-full group"
-                title={t("landing.demo_hint")}
-              >
-                <img
-                  src={restaurantImg}
-                  alt="Italienisches Restaurant Template"
-                  className="w-full rounded-sm shadow-xl object-cover aspect-[16/7] group-hover:brightness-90 transition-all duration-300"
-                />
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="bg-foreground/80 text-background text-sm font-medium px-4 py-2 rounded-sm backdrop-blur-sm flex items-center gap-2">
-                    <PlayCircle size={16} /> {t("landing.demo_hint")} – Italiano
-                  </span>
-                </div>
-              </button>
-              <div className={`absolute -bottom-3 ${isRtl ? "-right-2" : "-left-2"} bg-warm-cream border border-border rounded-sm px-3 py-1.5 shadow-md`}>
-                <p className="text-xs font-medium text-foreground">🇮🇹 Italiano · Salbei & Terrakotta</p>
+          {/* Image */}
+          <div className="relative mt-8 lg:mt-0 mb-6 lg:mb-0">
+            <div className="absolute -inset-3 sm:-inset-4 bg-accent/10 rounded-sm -z-10" />
+            <button
+              onClick={() => {
+                navigate("/?demo=true");
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }}
+              className="block w-full group"
+              title={t("landing.demo_hint")}
+            >
+              <img
+                src={restaurantImg}
+                alt="Restaurant Vorschau"
+                className="w-full rounded-sm shadow-2xl object-cover aspect-[4/3] group-hover:brightness-90 transition-all duration-300"
+              />
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span className="bg-foreground/80 text-background text-sm font-medium px-4 py-2 rounded-sm backdrop-blur-sm">
+                  {t("landing.demo_hint")}
+                </span>
               </div>
-            </div>
-
-            {/* Arabic template */}
-            <div className="relative mt-4">
-              <div className="absolute -inset-2 rounded-sm -z-10" style={{ background: "rgba(201,168,76,0.12)" }} />
-              <button
-                onClick={() => {
-                  navigate("/?demo=true&template=arabic");
-                  window.scrollTo({ top: 0, behavior: "instant" });
-                }}
-                className="block w-full group"
-                title="Arabisches Template ansehen"
-              >
-                <div
-                  className="w-full rounded-sm shadow-xl aspect-[16/7] flex items-center justify-center overflow-hidden relative group-hover:brightness-90 transition-all duration-300"
-                  style={{ background: "linear-gradient(135deg, #0d1f15 0%, #162b1e 50%, #0f4530 100%)" }}
-                >
-                  <div className="text-center">
-                    <p className="font-['Georgia'] italic text-4xl mb-2" style={{ color: "#c9a84c" }}>مطعم</p>
-                    <p className="text-xs tracking-[0.3em] uppercase" style={{ color: "rgba(250,246,238,0.6)" }}>Oriental · Arabic</p>
-                    <div className="mt-3 flex items-center justify-center gap-3">
-                      <div className="h-px w-12" style={{ background: "rgba(201,168,76,0.5)" }} />
-                      <span style={{ color: "#c9a84c", fontSize: "1rem" }}>✦</span>
-                      <div className="h-px w-12" style={{ background: "rgba(201,168,76,0.5)" }} />
-                    </div>
-                  </div>
-                </div>
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="text-sm font-medium px-4 py-2 rounded-sm backdrop-blur-sm flex items-center gap-2" style={{ background: "rgba(13,31,21,0.85)", color: "#c9a84c" }}>
-                    <PlayCircle size={16} /> Demo ansehen – Arabic
-                  </span>
-                </div>
-              </button>
-              <div className={`absolute -bottom-3 ${isRtl ? "-right-2" : "-left-2"} bg-warm-cream border border-border rounded-sm px-3 py-1.5 shadow-md`}>
-                <p className="text-xs font-medium text-foreground">🌙 Arabic · Smaragd & Gold</p>
-              </div>
+            </button>
+            <div className={`absolute -bottom-4 ${isRtl ? "-right-3 sm:-right-5" : "-left-3 sm:-left-5"} bg-warm-cream border border-border rounded-sm px-3 sm:px-5 py-2 sm:py-3 shadow-lg`}>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">{t("landing.your_website")}</p>
+              <p className="font-serif text-base sm:text-lg font-semibold text-foreground">restaurant.com</p>
             </div>
           </div>
         </div>

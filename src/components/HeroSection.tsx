@@ -69,7 +69,7 @@ const HeroSection = () => {
             type="button"
             onClick={() => scrollTo("#reservation")}
             aria-label={t("hero.reserve")}
-            className="px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
+            className="btn-template px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
           >
             {t("hero.reserve")}
           </button>
@@ -77,7 +77,7 @@ const HeroSection = () => {
             type="button"
             onClick={() => scrollTo("#menu")}
             aria-label={t("hero.view_menu")}
-            className="px-8 py-3.5 border border-warm-cream/40 text-warm-cream font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-warm-cream/10 transition-all duration-300"
+            className="btn-template px-8 py-3.5 border border-warm-cream/40 text-warm-cream font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-warm-cream/10 transition-all duration-300"
           >
             {t("hero.view_menu")}
           </button>

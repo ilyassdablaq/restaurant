@@ -327,7 +327,19 @@
     "lang_en": "English",
     "lang_fr": "French",
     "lang_ar": "Arabic",
-    "translations_sql_missing": "Translations table missing. Please run SQL setup."
+    "translations_sql_missing": "Translations table missing. Please run SQL setup.",
+    "settings_design": "Design & Style",
+    "settings_design_desc": "Customize accent color, button shape, and decorative accents.",
+    "settings_accent_color": "Accent Color",
+    "settings_button_style": "Button Shape",
+    "settings_btn_square": "Square",
+    "settings_btn_rounded": "Rounded",
+    "settings_btn_pill": "Pill",
+    "settings_ornament_style": "Decorative Accents",
+    "settings_ornament_none": "None",
+    "settings_ornament_lines": "Lines",
+    "settings_ornament_oriental": "Oriental",
+    "settings_ornament_hint": "Appears as a divider between the eyebrow and heading in each section."
   },
   "landing": {
     "platform": "The Platform for Restaurants",

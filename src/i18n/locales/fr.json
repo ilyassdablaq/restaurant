@@ -327,7 +327,19 @@
     "lang_en": "Anglais",
     "lang_fr": "Français",
     "lang_ar": "Arabe",
-    "translations_sql_missing": "Table de traductions manquante. Veuillez exécuter la configuration SQL."
+    "translations_sql_missing": "Table de traductions manquante. Veuillez exécuter la configuration SQL.",
+    "settings_design": "Design & Style",
+    "settings_design_desc": "Personnalisez la couleur d'accent, la forme des boutons et les accents décoratifs.",
+    "settings_accent_color": "Couleur d'accent",
+    "settings_button_style": "Forme des boutons",
+    "settings_btn_square": "Carré",
+    "settings_btn_rounded": "Arrondi",
+    "settings_btn_pill": "Ovale",
+    "settings_ornament_style": "Accents décoratifs",
+    "settings_ornament_none": "Aucun",
+    "settings_ornament_lines": "Lignes",
+    "settings_ornament_oriental": "Oriental",
+    "settings_ornament_hint": "Apparaît comme séparateur entre le texte d'accroche et le titre dans chaque section."
   },
   "landing": {
     "platform": "La plateforme pour les restaurants",

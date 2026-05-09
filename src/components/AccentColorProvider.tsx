@@ -27,13 +27,30 @@ export function AccentColorProvider() {
   const s = useRestaurantSettings();
 
   useEffect(() => {
-    const color = s.footerNameColor?.trim();
-    if (!color) return;
-    const hsl = hexToHsl(color);
-    if (!hsl) return;
-    document.documentElement.style.setProperty("--accent", hsl);
-    document.documentElement.style.setProperty("--ring", hsl);
-  }, [s.footerNameColor]);
+    // Accent color: accentColor takes priority, falls back to footerNameColor
+    const color = (s.accentColor?.trim() || s.footerNameColor?.trim());
+    if (color) {
+      const hsl = hexToHsl(color);
+      if (hsl) {
+        document.documentElement.style.setProperty("--accent", hsl);
+        document.documentElement.style.setProperty("--ring", hsl);
+      }
+    }
+  }, [s.accentColor, s.footerNameColor]);
+
+  useEffect(() => {
+    // Button style: set data attribute on <html> for CSS targeting
+    const style = s.buttonStyle || "square";
+    document.documentElement.setAttribute("data-btn-style", style);
+    return () => document.documentElement.removeAttribute("data-btn-style");
+  }, [s.buttonStyle]);
+
+  useEffect(() => {
+    // Ornament style: set data attribute on <html>
+    const ornament = s.ornamentStyle || "none";
+    document.documentElement.setAttribute("data-ornament", ornament);
+    return () => document.documentElement.removeAttribute("data-ornament");
+  }, [s.ornamentStyle]);
 
   return null;
 }

@@ -276,6 +276,124 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
 
+      {/* ── Design & Stil ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_design")}</h3>
+        <p className="mb-5 text-xs text-warm-dark/50">{t("admin.settings_design_desc")}</p>
+
+        <div className="space-y-6">
+          {/* Accent color */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide">
+              {t("admin.settings_accent_color")}
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.accentColor || form.footerNameColor || "#4d7060"}
+                onChange={(e) => set("accentColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.accentColor}
+                onChange={(e) => set("accentColor", e.target.value)}
+                placeholder="#4d7060"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {[
+                { label: "Salbei",    color: "#4d7060" },
+                { label: "Smaragd",   color: "#1a6b4a" },
+                { label: "Gold",      color: "#c9a84c" },
+                { label: "Terrakotta",color: "#c0622b" },
+                { label: "Bordeaux",  color: "#8b1a2e" },
+                { label: "Indigo",    color: "#3730a3" },
+                { label: "Türkis",    color: "#0e7490" },
+                { label: "Lila",      color: "#7c3aed" },
+              ].map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("accentColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.accentColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Button style */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide">
+              {t("admin.settings_button_style")}
+            </label>
+            <div className="flex gap-3 flex-wrap">
+              {([
+                { value: "square",  label: t("admin.settings_btn_square"),  preview: "rounded-sm" },
+                { value: "rounded", label: t("admin.settings_btn_rounded"), preview: "rounded-lg" },
+                { value: "pill",    label: t("admin.settings_btn_pill"),    preview: "rounded-full" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => set("buttonStyle", opt.value)}
+                  className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors ${
+                    form.buttonStyle === opt.value
+                      ? "border-accent bg-accent/5 font-semibold text-accent"
+                      : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex items-center px-4 py-1.5 text-xs font-medium bg-accent text-accent-foreground ${opt.preview}`}
+                    style={{ minWidth: "5rem", justifyContent: "center" }}
+                  >
+                    {opt.label}
+                  </span>
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Ornament style */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide">
+              {t("admin.settings_ornament_style")}
+            </label>
+            <div className="flex gap-3 flex-wrap">
+              {([
+                { value: "none",     label: t("admin.settings_ornament_none"),     icon: "—" },
+                { value: "lines",    label: t("admin.settings_ornament_lines"),    icon: "── ── ──" },
+                { value: "oriental", label: t("admin.settings_ornament_oriental"), icon: "── ✦ ──" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => set("ornamentStyle", opt.value)}
+                  className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors min-w-[80px] ${
+                    form.ornamentStyle === opt.value
+                      ? "border-accent bg-accent/5 font-semibold text-accent"
+                      : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                  }`}
+                >
+                  <span className="font-mono text-sm tracking-widest text-warm-dark/50">{opt.icon}</span>
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_ornament_hint")}</p>
+          </div>
+        </div>
+      </section>
+
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_philosophy")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_philosophy_desc")}</p>

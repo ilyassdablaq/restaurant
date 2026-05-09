@@ -87,6 +87,8 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
           className="text-center max-w-2xl mx-auto mb-12"
         >
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("menu.eyebrow")}</p>
+          <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
+          <div className="section-accent-bar" />
           <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("menu.title")}</h2>
         </motion.div>
 
@@ -102,7 +104,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
             <button
               key={cat.id}
               onClick={() => setActive(cat.id)}
-              className={`px-4 sm:px-6 py-2.5 text-sm font-medium tracking-wide uppercase rounded-sm transition-all duration-300 ${
+              className={`btn-template px-4 sm:px-6 py-2.5 text-sm font-medium tracking-wide uppercase rounded-sm transition-all duration-300 ${
                 active === cat.id
                   ? "bg-accent text-accent-foreground"
                   : "bg-transparent text-muted-foreground hover:text-foreground border border-border"

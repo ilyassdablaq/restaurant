@@ -125,6 +125,8 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           className="text-center mb-12"
         >
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("reservation.eyebrow")}</p>
+          <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
+          <div className="section-accent-bar" />
           <h2 className="font-serif text-3xl md:text-5xl font-bold">{t("reservation.title")}</h2>
           <p className="text-warm-cream/60 mt-4 font-light">
             {t("reservation.call")}: <a href={`tel:${s.phone}`} className="text-accent hover:underline">{s.phoneDisplay}</a>
@@ -247,7 +249,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
             <button
               type="submit"
               disabled={demo || submitted || isSubmitting}
-              className="w-full py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
+              className="btn-template w-full py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting
                 ? t("reservation.submitting")

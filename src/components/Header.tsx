@@ -121,7 +121,7 @@ const Header = () => {
           <button
             type="button"
             onClick={() => handleClick("#reservation")}
-            className="px-5 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm hover:bg-accent/90 transition-colors"
+            className="btn-template px-5 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm hover:bg-accent/90 transition-colors"
           >
             {t("nav.reserve_btn")}
           </button>
@@ -165,7 +165,7 @@ const Header = () => {
                 <button
                   type="button"
                   onClick={() => handleClick("#reservation")}
-                  className="flex-1 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm text-center"
+                  className="btn-template flex-1 py-2.5 bg-accent text-accent-foreground text-sm font-medium tracking-wide rounded-sm text-center"
                 >
                   {t("nav.reserve_btn")}
                 </button>
