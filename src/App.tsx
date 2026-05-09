@@ -9,6 +9,9 @@ import Datenschutz from "./pages/Datenschutz.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import SuperAdminDashboard from "./pages/SuperAdminDashboard.tsx";
 import LandingPage from "./pages/LandingPage.tsx";
+import PlatformImpressum from "./pages/PlatformImpressum.tsx";
+import PlatformDatenschutz from "./pages/PlatformDatenschutz.tsx";
+import PlatformAgb from "./pages/PlatformAgb.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 
@@ -36,6 +39,9 @@ const App = () => (
           <Route path="/super-admin" element={<SuperAdminDashboard />} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
+          <Route path="/platform/impressum" element={<PlatformImpressum />} />
+          <Route path="/platform/datenschutz" element={<PlatformDatenschutz />} />
+          <Route path="/platform/agb" element={<PlatformAgb />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

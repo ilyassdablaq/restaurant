@@ -259,13 +259,98 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-6 sm:py-8 px-4 sm:px-6">
-        <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <ChefHat size={16} className="text-accent" />
-            <span className="font-serif font-semibold text-foreground">RestaurantOS</span>
+      <footer className="border-t border-border bg-warm-cream pt-12 pb-8 px-4 sm:px-6">
+        <div className="container mx-auto">
+          {/* Top row: brand + columns */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
+            {/* Brand */}
+            <div className="col-span-2 sm:col-span-1">
+              <div className="flex items-center gap-2 mb-3">
+                <ChefHat size={18} className="text-accent" />
+                <span className="font-serif font-semibold text-foreground text-base">RestaurantOS</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {t("landing.footer_tagline")}
+              </p>
+              <p className="text-xs text-muted-foreground mt-3">
+                RestaurantOS UG (haftungsbeschränkt)<br />
+                {t("landing.footer_ceo")}: Ilyass Dablaq
+              </p>
+            </div>
+
+            {/* Product */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_product")}</p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <button
+                    onClick={() => navigate("/?demo=true")}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("landing.demo_hint")}
+                  </button>
+                </li>
+                <li>
+                  <Link to="/admin" className="hover:text-foreground transition-colors">
+                    {t("landing.admin_login")}
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t("landing.support_btn")}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Legal */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_legal")}</p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <Link to="/platform/impressum" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_impressum")}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_datenschutz")}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/platform/agb" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_agb")}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_contact")}</p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <a href="mailto:ilyassjesuis@gmail.com" className="hover:text-foreground transition-colors">
+                    ilyassjesuis@gmail.com
+                  </a>
+                </li>
+                <li className="text-xs">{t("landing.footer_response_time")}</li>
+              </ul>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} RestaurantOS. {t("landing.footer_rights")}</p>
+
+          {/* Bottom bar */}
+          <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+            <p>© {new Date().getFullYear()} RestaurantOS UG (haftungsbeschränkt). {t("landing.footer_rights")}</p>
+            <div className="flex items-center gap-4">
+              <Link to="/platform/impressum" className="hover:text-foreground transition-colors">{t("landing.footer_impressum")}</Link>
+              <Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">{t("landing.footer_datenschutz")}</Link>
+              <Link to="/platform/agb" className="hover:text-foreground transition-colors">{t("landing.footer_agb")}</Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>
