@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+/* Arabic template CSS — scoped under .arabic-template */
+.arabic-template {
+  --ar-emerald:        #1a6b4a;
+  --ar-emerald-light:  #2d8f63;
+  --ar-emerald-dark:   #0f4530;
+  --ar-gold:           #c9a84c;
+  --ar-gold-light:     #e0c068;
+  --ar-gold-dark:      #a07c30;
+  --ar-cream:          #faf6ee;
+  --ar-dark:           #0d1f15;
+  --ar-dark-mid:       #162b1e;
+  --ar-sand:           #f0e8d5;
+  --ar-sand-mid:       #e2d5bc;
+  --ar-muted:          #6b7c73;
+
+  font-family: 'Cabin', system-ui, sans-serif;
+  color: var(--ar-dark);
+  background-color: var(--ar-cream);
+}
+
+.arabic-template h1,
+.arabic-template h2,
+.arabic-template h3,
+.arabic-template h4 {
+  font-family: 'Abril Fatface', Georgia, serif;
+}
+
+/* ── Hero ── */
+.ar-image-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(13, 31, 21, 0.90) 0%,
+    rgba(13, 31, 21, 0.45) 50%,
+    rgba(13, 31, 21, 0.15) 100%
+  );
+}
+
+/* ── Ornamental divider ── */
+.ar-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
+}
+.ar-ornament::before,
+.ar-ornament::after {
+  content: '';
+  flex: 1;
+  max-width: 80px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--ar-gold));
+}
+.ar-ornament::after {
+  background: linear-gradient(to left, transparent, var(--ar-gold));
+}
+
+/* ── Gold accent border ── */
+.ar-gold-border {
+  border: 1px solid rgba(201, 168, 76, 0.3);
+}
+.ar-gold-border:hover {
+  border-color: rgba(201, 168, 76, 0.7);
+}
+
+/* ── Section backgrounds ── */
+.ar-bg-cream   { background-color: var(--ar-cream); }
+.ar-bg-sand    { background-color: var(--ar-sand); }
+.ar-bg-dark    { background-color: var(--ar-dark); }
+.ar-bg-dark-mid { background-color: var(--ar-dark-mid); }
+
+/* ── Buttons ── */
+.ar-btn-gold {
+  background-color: var(--ar-gold);
+  color: var(--ar-dark);
+  font-family: 'Cabin', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  padding: 0.875rem 2rem;
+  border-radius: 2px;
+  transition: background-color 0.3s, transform 0.2s;
+}
+.ar-btn-gold:hover {
+  background-color: var(--ar-gold-light);
+}
+
+.ar-btn-outline {
+  border: 1px solid rgba(250, 246, 238, 0.4);
+  color: var(--ar-cream);
+  font-family: 'Cabin', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  padding: 0.875rem 2rem;
+  border-radius: 2px;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.ar-btn-outline:hover {
+  background-color: rgba(250, 246, 238, 0.1);
+  border-color: rgba(250, 246, 238, 0.7);
+}
+
+/* ── Glass header ── */
+.ar-glass-header {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background-color: rgba(13, 31, 21, 0.85);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+/* ── Menu item ── */
+.ar-menu-item {
+  transition: background-color 0.3s, transform 0.2s;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+  border-radius: 2px;
+}
+.ar-menu-item:hover {
+  background-color: rgba(201, 168, 76, 0.06);
+  transform: translateX(4px);
+}
+
+/* ── Feature card ── */
+.ar-feature-card {
+  border: 1px solid rgba(201, 168, 76, 0.2);
+  border-radius: 4px;
+  transition: border-color 0.3s, transform 0.3s;
+  background-color: var(--ar-cream);
+}
+.ar-feature-card:hover {
+  border-color: rgba(201, 168, 76, 0.6);
+  transform: translateY(-4px);
+}
+
+/* ── Geometric pattern accent ── */
+.ar-pattern-top {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(201, 168, 76, 0.06) 0px,
+    rgba(201, 168, 76, 0.06) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+/* ── Section padding ── */
+.ar-section {
+  padding: 5rem 1rem;
+}
+@media (min-width: 640px) {
+  .ar-section { padding: 5rem 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .ar-section { padding: 6rem 2rem; }
+}
+
+/* ── Eyebrow text ── */
+.ar-eyebrow {
+  font-family: 'Cabin', system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ar-gold);
+}
+
+/* ── Scroll indicator ── */
+.ar-scroll-dot {
+  width: 1.25rem;
+  height: 2rem;
+  border: 2px solid rgba(201, 168, 76, 0.5);
+  border-radius: 9999px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.25rem;
+}
+.ar-scroll-dot::after {
+  content: '';
+  width: 0.25rem;
+  height: 0.5rem;
+  background-color: rgba(201, 168, 76, 0.7);
+  border-radius: 9999px;
+}
