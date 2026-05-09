@@ -1,0 +1,211 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs on same branch (never cancels production deploys on main)
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Minimal default permissions — jobs opt in to what they need
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '20'
+
+# ══════════════════════════════════════════════════════════════
+# JOB 1 — Quality Gates  (every PR + every push to main)
+# ══════════════════════════════════════════════════════════════
+jobs:
+  quality:
+    name: Type-check · Lint · Test · Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      # ── Static analysis ──────────────────────────────────
+      - name: TypeScript — type-check
+        run: npx tsc --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      # ── Unit tests ───────────────────────────────────────
+      - name: Unit tests (Vitest)
+        run: npm run test
+
+      # ── Production build ─────────────────────────────────
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
+
+      # ── Bundle size check ────────────────────────────────
+      - name: Bundle size report
+        run: |
+          echo "### Bundle sizes" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          du -sh dist/assets/*.js 2>/dev/null | sort -h | tail -20 >> $GITHUB_STEP_SUMMARY || true
+          echo "Total dist:" >> $GITHUB_STEP_SUMMARY
+          du -sh dist/ >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      # ── Upload artifact for deploy jobs ─────────────────
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+          retention-days: 3
+
+# ══════════════════════════════════════════════════════════════
+# JOB 2 — Edge Function Lint  (Deno type-check & lint)
+# ══════════════════════════════════════════════════════════════
+  edge-functions:
+    name: Edge Functions (Deno lint + check)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Lint edge functions
+        run: deno lint supabase/functions/
+
+      - name: Type-check edge functions
+        run: |
+          deno check supabase/functions/reserve/index.ts
+          deno check supabase/functions/invite-customer/index.ts
+
+# ══════════════════════════════════════════════════════════════
+# JOB 3 — Security Audit  (runs in parallel, non-blocking)
+# ══════════════════════════════════════════════════════════════
+  audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - run: npm ci --prefer-offline
+
+      - name: npm audit (high severity and above)
+        # continue-on-error so transitive vulns don't block PRs,
+        # but the result is still visible in the summary
+        run: npm audit --audit-level=high --json | tee audit.json || true
+
+      - name: Audit summary
+        if: always()
+        run: |
+          echo "### npm audit" >> $GITHUB_STEP_SUMMARY
+          echo '```json' >> $GITHUB_STEP_SUMMARY
+          cat audit.json | python3 -c "
+          import sys, json
+          d = json.load(sys.stdin)
+          meta = d.get('metadata', {})
+          vulns = meta.get('vulnerabilities', {})
+          print(f\"critical: {vulns.get('critical',0)}\")
+          print(f\"high:     {vulns.get('high',0)}\")
+          print(f\"moderate: {vulns.get('moderate',0)}\")
+          print(f\"low:      {vulns.get('low',0)}\")
+          " >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo "audit summary unavailable" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+# ══════════════════════════════════════════════════════════════
+# JOB 4 — Deploy Preview  (PRs only → Netlify draft)
+# ══════════════════════════════════════════════════════════════
+  deploy-preview:
+    name: Deploy Preview → Netlify
+    runs-on: ubuntu-latest
+    needs: [quality]
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+
+      - name: Deploy draft to Netlify
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: dist
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "PR #${{ github.event.number }} — ${{ github.event.pull_request.title }}"
+          enable-pull-request-comment: true
+          overwrites-pull-request-comment: true
+          enable-commit-comment: false
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        timeout-minutes: 5
+
+# ══════════════════════════════════════════════════════════════
+# JOB 5 — Deploy Production  (push to main, after quality)
+# ══════════════════════════════════════════════════════════════
+  deploy-production:
+    name: Deploy Production → Netlify
+    runs-on: ubuntu-latest
+    needs: [quality, edge-functions]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Requires manual approval via GitHub Environment protection rules
+    environment:
+      name: production
+
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+
+      - name: Deploy to Netlify (production)
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: dist
+          production-deploy: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "${{ github.event.head_commit.message }} (${{ github.sha }})"
+          enable-pull-request-comment: false
+          enable-commit-comment: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        timeout-minutes: 5
+
+      - name: Deployment summary
+        run: |
+          echo "### Deployed to production" >> $GITHUB_STEP_SUMMARY
+          echo "Commit: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "Message: ${{ github.event.head_commit.message }}" >> $GITHUB_STEP_SUMMARY
