@@ -274,34 +274,6 @@ export default function LandingPage() {
               </p>
             </div>
 
-            {/* Product */}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_product")}</p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <button
-                    onClick={() => navigate("/?demo=true")}
-                    className="hover:text-foreground transition-colors"
-                  >
-                    {t("landing.demo_hint")}
-                  </button>
-                </li>
-                <li>
-                  <Link to="/admin" className="hover:text-foreground transition-colors">
-                    {t("landing.admin_login")}
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-                    className="hover:text-foreground transition-colors"
-                  >
-                    {t("landing.support_btn")}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
             {/* Legal */}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_legal")}</p>
@@ -324,10 +296,35 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            {/* Contact */}
+            {/* Unternehmen */}
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_contact")}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_company")}</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <a href="#" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_about")}
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_col_product")}
+                  </a>
+                </li>
+                <li>
+                  <a href="#pricing" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_price")}
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_faq")}
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="hover:text-foreground transition-colors">
+                    {t("landing.footer_jobs")}
+                  </a>
+                </li>
                 <li>
                   <a
                     href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}

@@ -1,13 +1,64 @@
 import { motion } from "framer-motion";
 import heroImgFallback from "@/assets/restaurant.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslation } from "react-i18next";
+import { useState, useEffect, useRef, useCallback } from "react";
+
+const SLIDE_INTERVAL = 5000;
 
 const HeroSection = () => {
   const s = useRestaurantSettings();
+  const { images: heroImages } = useHeroImages();
   const { t } = useTranslation();
-  const heroImg = s.heroImageUrl || heroImgFallback;
+
   const heroVideo = s.heroVideoUrl?.trim();
+
+  // Build slide list: DB images first, then fall back to single heroImageUrl or asset
+  const slides: string[] = heroImages.length > 0
+    ? heroImages.map((i) => i.url)
+    : s.heroImageUrl
+      ? [s.heroImageUrl]
+      : [heroImgFallback];
+
+  const multiSlide = slides.length > 1;
+
+  const [current, setCurrent] = useState(0);
+  const [hoverZone, setHoverZone] = useState<"left" | "right" | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const goTo = useCallback((idx: number) => {
+    setCurrent((idx + slides.length) % slides.length);
+  }, [slides.length]);
+
+  const next = useCallback(() => goTo(current + 1), [current, goTo]);
+  const prev = useCallback(() => goTo(current - 1), [current, goTo]);
+
+  // Auto-advance only when multiple slides and no hover
+  useEffect(() => {
+    if (!multiSlide || hoverZone) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      return;
+    }
+    timerRef.current = setInterval(next, SLIDE_INTERVAL);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [multiSlide, hoverZone, next]);
+
+  // Advance on hover over left/right zone
+  const hoverTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startHover = (zone: "left" | "right") => {
+    if (!multiSlide) return;
+    setHoverZone(zone);
+    hoverTimer.current = setInterval(() => {
+      zone === "right" ? next() : prev();
+    }, 600);
+  };
+
+  const stopHover = () => {
+    setHoverZone(null);
+    if (hoverTimer.current) { clearInterval(hoverTimer.current); hoverTimer.current = null; }
+  };
 
   const scrollTo = (id: string) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
@@ -20,7 +71,6 @@ const HeroSection = () => {
       className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden"
     >
       {heroVideo ? (
-        /* Hero video — autoplay, muted, loop, no controls */
         <video
           src={heroVideo}
           autoPlay
@@ -30,18 +80,57 @@ const HeroSection = () => {
           className="absolute inset-0 w-full h-full object-cover"
         />
       ) : (
-        /* LCP image — eager + fetchpriority high */
-        <img
-          src={heroImg}
-          alt={`Restaurant ${s.name} – ${s.tagline}`}
-          width="1920"
-          height="1080"
-          decoding="async"
-          fetchPriority="high"
-          loading="eager"
-          className="absolute inset-0 w-full h-full object-cover object-[center_25%] md:object-center"
-        />
+        <>
+          {slides.map((src, idx) => (
+            <img
+              key={src}
+              src={src}
+              alt={`Restaurant ${s.name} – ${s.tagline}`}
+              width="1920"
+              height="1080"
+              decoding="async"
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              loading={idx === 0 ? "eager" : "lazy"}
+              className={`absolute inset-0 w-full h-full object-cover object-[center_25%] md:object-center transition-opacity duration-1000 ${
+                idx === current ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+
+          {/* Hover zones for sliding — only rendered when multiple slides */}
+          {multiSlide && (
+            <>
+              <div
+                className="absolute inset-y-0 left-0 w-1/3 z-20 cursor-w-resize"
+                onMouseEnter={() => startHover("left")}
+                onMouseLeave={stopHover}
+                aria-hidden="true"
+              />
+              <div
+                className="absolute inset-y-0 right-0 w-1/3 z-20 cursor-e-resize"
+                onMouseEnter={() => startHover("right")}
+                onMouseLeave={stopHover}
+                aria-hidden="true"
+              />
+
+              {/* Dot indicators */}
+              <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 flex gap-2" aria-hidden="true">
+                {slides.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => goTo(idx)}
+                    className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+                      idx === current ? "bg-warm-cream w-4" : "bg-warm-cream/40"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </>
       )}
+
       <div className="image-overlay" />
 
       <div className="relative z-10 text-center px-4 max-w-4xl">
@@ -100,7 +189,7 @@ const HeroSection = () => {
       <motion.div
         animate={{ y: [0, 8, 0] }}
         transition={{ repeat: Infinity, duration: 2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
         aria-hidden="true"
       >
         <div className="w-5 h-8 border-2 border-warm-cream/40 rounded-full flex items-start justify-center p-1">

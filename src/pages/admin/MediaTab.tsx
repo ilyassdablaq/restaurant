@@ -7,6 +7,10 @@ import {
   loadGalleryImages, addGalleryImage, deleteGalleryImage,
   type GalleryImage, SQL_GALLERY_SETUP,
 } from "@/hooks/useGalleryImages";
+import {
+  loadHeroImages, addHeroImage, deleteHeroImage,
+  type HeroImage, SQL_HERO_IMAGES_SETUP,
+} from "@/hooks/useHeroImages";
 
 const STORAGE_BUCKET = "media";
 
@@ -296,6 +300,94 @@ function HeroMediaCard({
   );
 }
 
+// ── Hero image card (dynamic, multi-image) ────────────────────────────────────
+
+function HeroImageCard({
+  image, onDeleted,
+}: {
+  image: HeroImage; onDeleted: (id: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteHeroImage(image.id);
+      onDeleted(image.id);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="relative group rounded-sm overflow-hidden aspect-video bg-warm-cream/60 border border-warm-dark/10">
+      <img src={image.url} alt="" className="w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors" />
+      <button
+        type="button"
+        onClick={() => void handleDelete()}
+        disabled={deleting}
+        className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1.5 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 disabled:opacity-50"
+        aria-label={t("admin.media_delete")}
+      >
+        {deleting ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
+      </button>
+    </div>
+  );
+}
+
+function AddHeroImageCard({
+  restaurantId, sortOrder, onAdded, sqlMissing,
+}: {
+  restaurantId: string; sortOrder: number;
+  onAdded: (img: HeroImage | null) => void;
+  sqlMissing: boolean;
+}) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFile = async (file: File) => {
+    if (!file.type.startsWith("image/")) { setError(t("admin.media_invalid_type")); return; }
+    if (file.size > 10 * 1024 * 1024) { setError(t("admin.media_gallery_too_large")); return; }
+    setError(null); setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const path = `${restaurantId}/hero-slides/${Date.now()}.${ext}`;
+      const url = await uploadFile(file, path);
+      const img = await addHeroImage(restaurantId, url, sortOrder);
+      onAdded(img);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div
+      className="relative rounded-sm overflow-hidden aspect-video bg-warm-cream/60 border-2 border-dashed border-warm-dark/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-accent hover:bg-accent/5 transition-colors"
+      onClick={() => !uploading && !sqlMissing && inputRef.current?.click()}
+    >
+      {uploading ? (
+        <Loader2 size={24} className="animate-spin text-accent" />
+      ) : (
+        <>
+          <Plus size={24} className="text-warm-dark/30" />
+          <span className="text-xs text-warm-dark/40">{t("admin.media_hero_add_slide")}</span>
+        </>
+      )}
+      <input ref={inputRef} type="file" accept="image/*" className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ""; }} />
+      {error && (
+        <p className="absolute bottom-1 left-1 right-1 text-center text-xs text-red-600 bg-white/80 rounded px-1">{error}</p>
+      )}
+    </div>
+  );
+}
+
 // ── Gallery image card (dynamic) ──────────────────────────────────────────────
 
 function GalleryImageCard({
@@ -393,20 +485,24 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
+  const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [gallerySqlMissing, setGallerySqlMissing] = useState(false);
+  const [heroSqlMissing, setHeroSqlMissing] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
     Promise.all([
       loadSettings(restaurantId),
       loadGalleryImages(restaurantId),
-    ]).then(([s, imgs]) => {
+      loadHeroImages(restaurantId),
+    ]).then(([s, imgs, heroImgs]) => {
       setForm(s);
       setGalleryImages(imgs);
+      setHeroImages(heroImgs);
       setIsLoading(false);
     }).catch(() => setIsLoading(false));
   }, [restaurantId]);
@@ -450,6 +546,47 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
         onImageDeleted={() => set("heroImageUrl", "")}
         onVideoDeleted={() => set("heroVideoUrl", "")}
       />
+
+      {/* Hero slides — multiple images */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="font-serif text-xl font-semibold">{t("admin.media_hero_slides_title")}</h3>
+          <span className="text-xs text-warm-dark/40">{heroImages.length} {t("admin.media_hero_slides_count")}</span>
+        </div>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.media_hero_slides_desc")}</p>
+
+        {heroSqlMissing && (
+          <div className="mb-4 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {t("admin.media_hero_slides_sql_missing")}
+            <details className="mt-2">
+              <summary className="cursor-pointer font-semibold text-xs">SQL-Setup</summary>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_HERO_IMAGES_SETUP}</pre>
+            </details>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {heroImages.map((img) => (
+            <HeroImageCard
+              key={img.id}
+              image={img}
+              onDeleted={(id) => setHeroImages((prev) => prev.filter((i) => i.id !== id))}
+            />
+          ))}
+          <AddHeroImageCard
+            restaurantId={restaurantId}
+            sortOrder={heroImages.length}
+            sqlMissing={heroSqlMissing}
+            onAdded={(img) => {
+              if (img) {
+                setHeroImages((prev) => [...prev, img]);
+              } else {
+                setHeroSqlMissing(true);
+              }
+            }}
+          />
+        </div>
+      </section>
 
       {/* Fixed slots: Logo + About images */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
