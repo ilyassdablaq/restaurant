@@ -258,6 +258,8 @@
     "settings_social": "Social Media",
     "settings_instagram_label": "Instagram URL",
     "settings_facebook_label": "Facebook URL",
+    "settings_whatsapp_label": "WhatsApp Link",
+    "settings_whatsapp_hint": "e.g. https://wa.me/49123456789 (country code without +)",
     "settings_legal": "Imprint & Legal",
     "settings_legal_desc": "This data appears in the imprint and privacy policy.",
     "settings_company_label": "Company Name",

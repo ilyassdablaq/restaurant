@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
-import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Instagram, Facebook, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
@@ -165,6 +165,19 @@ const ContactFooter = () => {
                     <Facebook size={18} className="text-accent" aria-hidden="true" />
                   </a>
                 </li>
+                {s.whatsappUrl && (
+                  <li>
+                    <a
+                      href={s.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${s.name} auf WhatsApp`}
+                      className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors"
+                    >
+                      <MessageCircle size={18} className="text-accent" aria-hidden="true" />
+                    </a>
+                  </li>
+                )}
               </ul>
             </motion.address>
           </div>

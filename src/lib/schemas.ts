@@ -51,6 +51,7 @@ export const settingsSchema = z.object({
   mapsQuery: z.string().max(300).optional().default(""),
   instagramUrl: z.string().url("Ungültige URL").or(z.literal("")).optional().default(""),
   facebookUrl: z.string().url("Ungültige URL").or(z.literal("")).optional().default(""),
+  whatsappUrl: z.string().url("Ungültige URL").or(z.literal("")).optional().default(""),
   companyName: z.string().max(150).optional().default(""),
   geschaeftsfuehrer: z.string().max(100).optional().default(""),
   legalStreet: z.string().max(150).optional().default(""),

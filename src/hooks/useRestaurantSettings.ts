@@ -14,6 +14,7 @@ export type RestaurantSettings = {
   hoursJson: string; // JSON-String: [{day, time}]
   instagramUrl: string;
   facebookUrl: string;
+  whatsappUrl: string;
   mapsQuery: string;
   companyName: string;
   geschaeftsfuehrer: string;
@@ -78,6 +79,7 @@ const DEFAULT: RestaurantSettings = {
   hoursJson:         JSON.stringify(restaurantConfig.hours),
   instagramUrl:      restaurantConfig.social.instagram,
   facebookUrl:       restaurantConfig.social.facebook,
+  whatsappUrl:       "",
   mapsQuery:         restaurantConfig.maps.query,
   companyName:       restaurantConfig.legal.companyName,
   geschaeftsfuehrer: restaurantConfig.legal.geschaeftsfuehrer,
@@ -143,6 +145,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     hoursJson:         map["hoursJson"]         ?? DEFAULT.hoursJson,
     instagramUrl:      map["instagramUrl"]      ?? DEFAULT.instagramUrl,
     facebookUrl:       map["facebookUrl"]       ?? DEFAULT.facebookUrl,
+    whatsappUrl:       map["whatsappUrl"]       ?? DEFAULT.whatsappUrl,
     mapsQuery:         map["mapsQuery"]         ?? DEFAULT.mapsQuery,
     companyName:       map["companyName"]       ?? DEFAULT.companyName,
     geschaeftsfuehrer: map["geschaeftsfuehrer"] ?? DEFAULT.geschaeftsfuehrer,

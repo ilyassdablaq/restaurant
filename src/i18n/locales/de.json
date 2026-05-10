@@ -258,6 +258,8 @@
     "settings_social": "Social Media",
     "settings_instagram_label": "Instagram URL",
     "settings_facebook_label": "Facebook URL",
+    "settings_whatsapp_label": "WhatsApp Link",
+    "settings_whatsapp_hint": "z.B. https://wa.me/49123456789 (Ländervorwahl ohne +)",
     "settings_legal": "Impressum & Rechtliches",
     "settings_legal_desc": "Diese Daten erscheinen im Impressum und in der Datenschutzerklärung.",
     "settings_company_label": "Firmenname",

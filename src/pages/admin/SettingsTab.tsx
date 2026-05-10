@@ -565,6 +565,13 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("admin.settings_instagram_label")} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
           <Field label={t("admin.settings_facebook_label")} value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="https://facebook.com/..." />
+          <Field
+            label={t("admin.settings_whatsapp_label")}
+            value={form.whatsappUrl}
+            onChange={(v) => set("whatsappUrl", v)}
+            placeholder="https://wa.me/49123456789"
+            hint={t("admin.settings_whatsapp_hint")}
+          />
         </div>
       </section>
 
