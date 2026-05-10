@@ -25,6 +25,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const reviewsVisible = s.reviewsVisible !== "false";
+  const menuVisible = s.menuVisible !== "false";
 
   const restaurantInfo = {
     name: `Restaurant ${s.name}`,
@@ -62,7 +63,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
       <main id="main">
         <HeroSection />
         <AboutSection />
-        <MenuSection currency={s.currency} />
+        {menuVisible && <MenuSection currency={s.currency} />}
         <GallerySection />
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}

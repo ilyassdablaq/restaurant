@@ -27,6 +27,7 @@ export type RestaurantSettings = {
   careerVisible: string; // "true" | "false"
   reservationVisible: string; // "true" | "false"
   reviewsVisible: string; // "true" | "false"
+  menuVisible: string;    // "true" | "false"
   currency: string; // e.g. "€", "MAD", "DH"
   footerSubtitle: string;
   footerNameColor: string;
@@ -90,6 +91,7 @@ const DEFAULT: RestaurantSettings = {
   careerVisible:     "true",
   reservationVisible: "true",
   reviewsVisible: "true",
+  menuVisible:     "true",
   currency: "€",
   footerSubtitle:    "Pizza · Pasta · Grill · Bar",
   footerNameColor:   "#4d7060",
@@ -154,6 +156,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     careerVisible:     map["careerVisible"]     ?? DEFAULT.careerVisible,
     reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     reviewsVisible: map["reviewsVisible"] ?? DEFAULT.reviewsVisible,
+    menuVisible:    map["menuVisible"]    ?? DEFAULT.menuVisible,
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,

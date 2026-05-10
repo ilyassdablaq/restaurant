@@ -268,6 +268,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const [editingCatLabel, setEditingCatLabel] = useState("");
   const [itemTranslations, setItemTranslations] = useState<Record<string, ItemTranslations>>({});
   const [catTranslations, setCatTranslations] = useState<Record<string, Record<SupportedLang, string>>>({});
+  const [menuVisible, setMenuVisible] = useState(true);
+  const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
 
   const load = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
@@ -329,7 +331,33 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     setCatTranslations(byCat);
   }, [t, restaurantId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    if (hasSupabaseConfig && supabase) {
+      (supabase as any)
+        .from("restaurant_settings")
+        .select("value")
+        .eq("restaurant_id", restaurantId)
+        .eq("key", "menuVisible")
+        .maybeSingle()
+        .then(({ data }: any) => {
+          if (data) setMenuVisible(data.value !== "false");
+        });
+    }
+  }, [load, restaurantId]);
+
+  const toggleVisibility = async (visible: boolean) => {
+    if (!hasSupabaseConfig || !supabase) return;
+    setIsTogglingVisibility(true);
+    await (supabase as any)
+      .from("restaurant_settings")
+      .upsert(
+        [{ key: "menuVisible", value: String(visible), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
+    setMenuVisible(visible);
+    setIsTogglingVisibility(false);
+  };
 
   const saveItem = async (data: ItemFormState, tr: ItemTranslations, id?: number) => {
     if (!supabase) return;
@@ -431,6 +459,31 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
           ) : null}
         </div>
       )}
+
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.menu_section_title")}</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">{t("admin.menu_section_desc")}</p>
+          </div>
+          <button
+            onClick={() => void toggleVisibility(!menuVisible)}
+            disabled={isTogglingVisibility}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+              menuVisible ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              menuVisible ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">
+          Status: <span className={menuVisible ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {menuVisible ? t("admin.menu_visible") : t("admin.menu_hidden")}
+          </span>
+        </p>
+      </section>
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
