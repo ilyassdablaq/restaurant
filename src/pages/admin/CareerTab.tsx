@@ -29,7 +29,7 @@ const JOB_TR_KEYS = ["title", "description", "area", "hours"] as const;
 
 function emptyJobTr(): JobTranslations {
   const empty = { title: "", description: "", area: "", hours: "" };
-  return { de: { ...empty }, en: { ...empty }, fr: { ...empty }, ar: { ...empty } };
+  return { de: { ...empty }, en: { ...empty }, fr: { ...empty }, ar: { ...empty }, es: { ...empty }, it: { ...empty } };
 }
 
 const emptyJob = (): CareerJobDraft => ({
