@@ -6,6 +6,8 @@ const ALL_LANGS = [
   { code: "en", label: "EN" },
   { code: "fr", label: "FR" },
   { code: "ar", label: "ع" },
+  { code: "es", label: "ES" },
+  { code: "it", label: "IT" },
 ];
 
 const LanguageSwitcher = () => {
