@@ -160,22 +160,26 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
 
   const load = useCallback(async () => {
     setIsLoading(true);
-    const [data, tr] = await Promise.all([loadJobs(restaurantId), loadTranslations(restaurantId)]);
-    setJobs(data);
-    // Build per-job translation map from raw translation cache
-    const byJob: Record<string, JobTranslations> = {};
-    for (const job of data) {
-      const jt = emptyJobTr();
-      for (const lang of SUPPORTED_LANGS) {
-        for (const key of JOB_TR_KEYS) {
-          const v = tr[lang][`career_job:${job.id}:${key}`] ?? "";
-          (jt[lang] as Record<string, string>)[key] = v || (job as Record<string, unknown>)[key] as string || "";
+    try {
+      const [data, tr] = await Promise.all([loadJobs(restaurantId), loadTranslations(restaurantId)]);
+      setJobs(data);
+      const byJob: Record<string, JobTranslations> = {};
+      for (const job of data) {
+        const jt = emptyJobTr();
+        for (const lang of SUPPORTED_LANGS) {
+          for (const key of JOB_TR_KEYS) {
+            const v = tr[lang]?.[`career_job:${job.id}:${key}`] ?? "";
+            (jt[lang] as Record<string, string>)[key] = v || (job as Record<string, unknown>)[key] as string || "";
+          }
         }
+        byJob[String(job.id)] = jt;
       }
-      byJob[String(job.id)] = jt;
+      setJobTranslations(byJob);
+    } catch (e) {
+      setError(`Ladefehler: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setIsLoading(false);
     }
-    setJobTranslations(byJob);
-    setIsLoading(false);
   }, [restaurantId]);
 
   useEffect(() => {
@@ -243,7 +247,12 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
     void load();
   };
 
-  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">{t("admin.loading")}</p>;
+  if (isLoading) return (
+    <div className="py-10 text-center text-warm-dark/50">
+      <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent mb-3" />
+      <p className="text-sm">{t("admin.loading")}</p>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
