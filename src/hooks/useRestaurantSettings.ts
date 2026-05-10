@@ -44,6 +44,7 @@ export type RestaurantSettings = {
   feature3Title: string;
   feature3Desc: string;
   heroImageUrl: string;
+  heroVideoUrl: string;
   logoUrl: string;
   gallery1Url: string;
   gallery2Url: string;
@@ -106,6 +107,7 @@ const DEFAULT: RestaurantSettings = {
   feature3Title:     "",
   feature3Desc:      "",
   heroImageUrl:      "",
+  heroVideoUrl:      "",
   logoUrl:           "",
   gallery1Url:       "",
   gallery2Url:       "",
@@ -169,6 +171,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     feature3Title:     map["feature3Title"]     ?? DEFAULT.feature3Title,
     feature3Desc:      map["feature3Desc"]      ?? DEFAULT.feature3Desc,
     heroImageUrl:      map["heroImageUrl"]      ?? DEFAULT.heroImageUrl,
+    heroVideoUrl:      map["heroVideoUrl"]      ?? DEFAULT.heroVideoUrl,
     logoUrl:           map["logoUrl"]           ?? DEFAULT.logoUrl,
     gallery1Url:       map["gallery1Url"]       ?? DEFAULT.gallery1Url,
     gallery2Url:       map["gallery2Url"]       ?? DEFAULT.gallery2Url,

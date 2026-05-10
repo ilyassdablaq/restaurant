@@ -7,6 +7,7 @@ const HeroSection = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
   const heroImg = s.heroImageUrl || heroImgFallback;
+  const heroVideo = s.heroVideoUrl?.trim();
 
   const scrollTo = (id: string) => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
@@ -18,17 +19,29 @@ const HeroSection = () => {
       aria-label={t("hero.subtitle")}
       className="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden"
     >
-      {/* LCP image — eager + fetchpriority high. width/height prevent CLS. */}
-      <img
-        src={heroImg}
-        alt={`Restaurant ${s.name} – ${s.tagline}`}
-        width="1920"
-        height="1080"
-        decoding="async"
-        fetchPriority="high"
-        loading="eager"
-        className="absolute inset-0 w-full h-full object-cover object-[center_25%] md:object-center"
-      />
+      {heroVideo ? (
+        /* Hero video — autoplay, muted, loop, no controls */
+        <video
+          src={heroVideo}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+      ) : (
+        /* LCP image — eager + fetchpriority high */
+        <img
+          src={heroImg}
+          alt={`Restaurant ${s.name} – ${s.tagline}`}
+          width="1920"
+          height="1080"
+          decoding="async"
+          fetchPriority="high"
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover object-[center_25%] md:object-center"
+        />
+      )}
       <div className="image-overlay" />
 
       <div className="relative z-10 text-center px-4 max-w-4xl">

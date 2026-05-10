@@ -7,19 +7,15 @@ import pastaImgFallback from "@/assets/pasta-fresh.jpg";
 import pizzaImgFallback from "@/assets/pizza-oven.jpg";
 import tiramisuImgFallback from "@/assets/tiramisu.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useGalleryImages } from "@/hooks/useGalleryImages";
 
 const GallerySection = () => {
   const { t } = useTranslation();
   const s = useRestaurantSettings();
+  const { images: galleryRows } = useGalleryImages();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-
-  const galleryUrls = [
-    s.gallery1Url, s.gallery2Url, s.gallery3Url, s.gallery4Url,
-    s.gallery5Url, s.gallery6Url, s.gallery7Url, s.gallery8Url,
-    s.gallery9Url, s.gallery10Url,
-  ].filter(Boolean);
 
   const fallbackImages = [
     { src: restaurantImgFallback, alt: t("gallery.alt_restaurant") },
@@ -28,8 +24,8 @@ const GallerySection = () => {
     { src: tiramisuImgFallback,   alt: t("gallery.alt_tiramisu") },
   ];
 
-  const images = galleryUrls.length > 0
-    ? galleryUrls.map((src, i) => ({ src, alt: `${t("gallery.title")} ${i + 1}` }))
+  const images = galleryRows.length > 0
+    ? galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }))
     : fallbackImages;
 
   const prev = useCallback(() =>

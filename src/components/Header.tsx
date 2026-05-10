@@ -89,7 +89,7 @@ const Header = () => {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           aria-label={`${s.name} – Startseite`}
-          className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-orange-500"
+          className="font-serif text-2xl md:text-3xl font-bold tracking-wide text-accent"
         >
           {s.logoUrl ? (
             <img

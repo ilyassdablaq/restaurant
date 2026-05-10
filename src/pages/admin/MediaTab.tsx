@@ -1,64 +1,48 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Upload, Image, Loader2, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/client";
-import { hasSupabaseConfig } from "@/integrations/client";
+import { Save, Upload, Image, Loader2, Trash2, Plus, Video, X } from "lucide-react";
+import { supabase, hasSupabaseConfig } from "@/integrations/client";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import {
+  loadGalleryImages, addGalleryImage, deleteGalleryImage,
+  type GalleryImage, SQL_GALLERY_SETUP,
+} from "@/hooks/useGalleryImages";
 
 const STORAGE_BUCKET = "media";
 
-async function uploadToSupabase(file: File, path: string): Promise<string> {
+async function uploadFile(file: File, path: string): Promise<string> {
   if (!supabase) throw new Error("Supabase nicht konfiguriert.");
   const { error } = await (supabase as any).storage
     .from(STORAGE_BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type });
   if (error) throw new Error(error.message);
   const { data } = (supabase as any).storage.from(STORAGE_BUCKET).getPublicUrl(path);
-  // Cache-buster so the browser fetches the new image even if the path is the same
   return `${data.publicUrl as string}?t=${Date.now()}`;
 }
 
-async function deleteFromSupabase(path: string): Promise<void> {
-  if (!supabase) return;
+async function deleteFile(url: string): Promise<void> {
+  if (!supabase || !url) return;
+  const marker = `/${STORAGE_BUCKET}/`;
+  const clean = url.split("?")[0];
+  const idx = clean.indexOf(marker);
+  const path = idx === -1 ? clean : clean.slice(idx + marker.length);
   await (supabase as any).storage.from(STORAGE_BUCKET).remove([path]);
 }
 
-function storagePath(url: string): string {
-  const marker = `/${STORAGE_BUCKET}/`;
-  const clean = url.split("?")[0]; // strip cache-buster query param
-  const idx = clean.indexOf(marker);
-  return idx === -1 ? clean : clean.slice(idx + marker.length);
-}
+// ── Fixed slot card (image only) ──────────────────────────────────────────────
 
-type ImageSlot = {
-  key: keyof RestaurantSettings;
-  labelKey: string;
-  storagePrefix: string;
-};
+type FixedSlot = { key: keyof RestaurantSettings; labelKey: string; storagePrefix: string };
 
-const IMAGE_SLOTS: ImageSlot[] = [
-  { key: "heroImageUrl",  labelKey: "admin.media_hero",      storagePrefix: "hero" },
-  { key: "logoUrl",       labelKey: "admin.media_logo",      storagePrefix: "logo" },
-  { key: "gallery1Url",   labelKey: "admin.media_gallery1",  storagePrefix: "gallery/1" },
-  { key: "gallery2Url",   labelKey: "admin.media_gallery2",  storagePrefix: "gallery/2" },
-  { key: "gallery3Url",   labelKey: "admin.media_gallery3",  storagePrefix: "gallery/3" },
-  { key: "gallery4Url",   labelKey: "admin.media_gallery4",  storagePrefix: "gallery/4" },
-  { key: "gallery5Url",   labelKey: "admin.media_gallery5",  storagePrefix: "gallery/5" },
-  { key: "gallery6Url",   labelKey: "admin.media_gallery6",  storagePrefix: "gallery/6" },
-  { key: "gallery7Url",   labelKey: "admin.media_gallery7",  storagePrefix: "gallery/7" },
-  { key: "gallery8Url",   labelKey: "admin.media_gallery8",  storagePrefix: "gallery/8" },
-  { key: "gallery9Url",   labelKey: "admin.media_gallery9",  storagePrefix: "gallery/9" },
-  { key: "gallery10Url",  labelKey: "admin.media_gallery10", storagePrefix: "gallery/10" },
-  { key: "about1Url",     labelKey: "admin.media_about1",    storagePrefix: "about/1" },
-  { key: "about2Url",     labelKey: "admin.media_about2",    storagePrefix: "about/2" },
+const FIXED_SLOTS: FixedSlot[] = [
+  { key: "logoUrl",    labelKey: "admin.media_logo",   storagePrefix: "logo" },
+  { key: "about1Url",  labelKey: "admin.media_about1", storagePrefix: "about/1" },
+  { key: "about2Url",  labelKey: "admin.media_about2", storagePrefix: "about/2" },
 ];
 
-function ImageCard({
+function FixedImageCard({
   slot, currentUrl, restaurantId, onUploaded, onDeleted,
 }: {
-  slot: ImageSlot;
-  currentUrl: string;
-  restaurantId: string;
+  slot: FixedSlot; currentUrl: string; restaurantId: string;
   onUploaded: (key: keyof RestaurantSettings, url: string) => void;
   onDeleted: (key: keyof RestaurantSettings) => void;
 }) {
@@ -75,9 +59,7 @@ function ImageCard({
     setUploading(true);
     try {
       const ext = file.name.split(".").pop() ?? "jpg";
-      // Namespace storage path per restaurant to avoid collisions
-      const path = `${restaurantId}/${slot.storagePrefix}.${ext}`;
-      const url = await uploadToSupabase(file, path);
+      const url = await uploadFile(file, `${restaurantId}/${slot.storagePrefix}.${ext}`);
       onUploaded(slot.key, url);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
@@ -87,11 +69,9 @@ function ImageCard({
   };
 
   const handleDelete = async () => {
-    if (!currentUrl) return;
     setDeleting(true);
-    setError(null);
     try {
-      await deleteFromSupabase(storagePath(currentUrl));
+      await deleteFile(currentUrl);
       onDeleted(slot.key);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
@@ -111,49 +91,33 @@ function ImageCard({
           <>
             <img src={currentUrl} alt="" className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-              <Upload size={28} className="text-white" />
+              <Upload size={24} className="text-white" />
             </div>
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 text-warm-dark/30">
-            {uploading ? <Loader2 size={28} className="animate-spin text-accent" /> : <Image size={28} />}
+            {uploading ? <Loader2 size={24} className="animate-spin text-accent" /> : <Image size={24} />}
             <span className="text-xs">{t("admin.media_click_upload")}</span>
           </div>
         )}
         {uploading && (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-            <Loader2 size={28} className="animate-spin text-accent" />
+            <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         )}
       </div>
-
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ""; }}
-      />
-
+      <input ref={inputRef} type="file" accept="image/*" className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ""; }} />
       {error && <p className="text-xs text-red-600">{error}</p>}
-
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading || deleting}
-          className="flex-1 flex items-center justify-center gap-1 rounded-sm border border-warm-dark/20 px-2 py-2.5 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 transition-colors min-h-[44px]"
-        >
+        <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading || deleting}
+          className="flex-1 flex items-center justify-center gap-1 rounded-sm border border-warm-dark/20 px-2 py-2.5 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 transition-colors min-h-[44px]">
           {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
           <span className="hidden sm:inline">{t("admin.media_upload")}</span>
         </button>
         {currentUrl && (
-          <button
-            type="button"
-            onClick={() => void handleDelete()}
-            disabled={uploading || deleting}
-            className="flex items-center justify-center gap-1 rounded-sm border border-red-200 px-2 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors min-h-[44px]"
-          >
+          <button type="button" onClick={() => void handleDelete()} disabled={uploading || deleting}
+            className="flex items-center justify-center gap-1 rounded-sm border border-red-200 px-2 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors min-h-[44px]">
             {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
             <span className="hidden sm:inline">{t("admin.media_delete")}</span>
           </button>
@@ -163,40 +127,300 @@ function ImageCard({
   );
 }
 
+// ── Hero card (image OR video) ────────────────────────────────────────────────
+
+function HeroMediaCard({
+  imageUrl, videoUrl, restaurantId, onImageUploaded, onVideoUploaded, onImageDeleted, onVideoDeleted,
+}: {
+  imageUrl: string; videoUrl: string; restaurantId: string;
+  onImageUploaded: (url: string) => void; onVideoUploaded: (url: string) => void;
+  onImageDeleted: () => void; onVideoDeleted: () => void;
+}) {
+  const { t } = useTranslation();
+  const imgRef = useRef<HTMLInputElement>(null);
+  const vidRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState<"image" | "video" | null>(null);
+  const [deleting, setDeleting] = useState<"image" | "video" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"image" | "video">(videoUrl ? "video" : "image");
+
+  const handleImage = async (file: File) => {
+    if (!file.type.startsWith("image/")) { setError(t("admin.media_invalid_type")); return; }
+    if (file.size > 5 * 1024 * 1024) { setError(t("admin.media_too_large")); return; }
+    setError(null); setUploading("image");
+    try {
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const url = await uploadFile(file, `${restaurantId}/hero.${ext}`);
+      onImageUploaded(url);
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setUploading(null); }
+  };
+
+  const handleVideo = async (file: File) => {
+    if (!file.type.startsWith("video/")) { setError(t("admin.media_invalid_video_type")); return; }
+    if (file.size > 100 * 1024 * 1024) { setError(t("admin.media_video_too_large")); return; }
+    setError(null); setUploading("video");
+    try {
+      const ext = file.name.split(".").pop() ?? "mp4";
+      const url = await uploadFile(file, `${restaurantId}/hero-video.${ext}`);
+      onVideoUploaded(url);
+    } catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setUploading(null); }
+  };
+
+  const deleteImage = async () => {
+    setDeleting("image");
+    try { await deleteFile(imageUrl); onImageDeleted(); }
+    catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setDeleting(null); }
+  };
+
+  const deleteVideo = async () => {
+    setDeleting("video");
+    try { await deleteFile(videoUrl); onVideoDeleted(); }
+    catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    finally { setDeleting(null); }
+  };
+
+  const busy = !!uploading || !!deleting;
+
+  return (
+    <div className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm space-y-4 sm:p-5">
+      <div>
+        <p className="text-sm font-semibold text-warm-dark/80">{t("admin.media_hero")}</p>
+        <p className="text-xs text-warm-dark/40 mt-0.5">{t("admin.media_hero_hint")}</p>
+      </div>
+
+      {/* Tab switcher */}
+      <div className="flex gap-1 rounded-sm border border-warm-dark/15 p-1 w-fit">
+        <button type="button" onClick={() => setTab("image")}
+          className={`flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${tab === "image" ? "bg-warm-dark text-warm-cream" : "text-warm-dark/50 hover:text-warm-dark"}`}>
+          <Image size={13} /> {t("admin.media_hero_image")}
+        </button>
+        <button type="button" onClick={() => setTab("video")}
+          className={`flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${tab === "video" ? "bg-warm-dark text-warm-cream" : "text-warm-dark/50 hover:text-warm-dark"}`}>
+          <Video size={13} /> {t("admin.media_hero_video")}
+        </button>
+      </div>
+
+      {tab === "image" && (
+        <div className="space-y-3">
+          <div
+            className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer"
+            onClick={() => !busy && imgRef.current?.click()}
+          >
+            {imageUrl ? (
+              <>
+                <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Upload size={28} className="text-white" />
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-warm-dark/30">
+                {uploading === "image" ? <Loader2 size={28} className="animate-spin text-accent" /> : <Image size={28} />}
+                <span className="text-xs">{t("admin.media_click_upload")}</span>
+              </div>
+            )}
+            {uploading === "image" && (
+              <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+                <Loader2 size={28} className="animate-spin text-accent" />
+              </div>
+            )}
+          </div>
+          <input ref={imgRef} type="file" accept="image/*" className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImage(f); e.target.value = ""; }} />
+          <div className="flex gap-2">
+            <button type="button" onClick={() => imgRef.current?.click()} disabled={busy}
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 py-2.5 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 min-h-[44px]">
+              <Upload size={14} /> {t("admin.media_upload")}
+            </button>
+            {imageUrl && (
+              <button type="button" onClick={() => void deleteImage()} disabled={busy}
+                className="flex items-center justify-center gap-1.5 rounded-sm border border-red-200 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 min-h-[44px]">
+                <Trash2 size={14} /> {t("admin.media_delete")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === "video" && (
+        <div className="space-y-3">
+          <div className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer"
+            onClick={() => !busy && vidRef.current?.click()}>
+            {videoUrl ? (
+              <>
+                <video src={videoUrl} className="w-full h-full object-cover" muted loop />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Upload size={28} className="text-white" />
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-warm-dark/30">
+                {uploading === "video" ? <Loader2 size={28} className="animate-spin text-accent" /> : <Video size={28} />}
+                <span className="text-xs">{t("admin.media_video_click_upload")}</span>
+                <span className="text-xs text-warm-dark/25">{t("admin.media_video_max_size")}</span>
+              </div>
+            )}
+            {uploading === "video" && (
+              <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+                <Loader2 size={28} className="animate-spin text-accent" />
+              </div>
+            )}
+          </div>
+          <input ref={vidRef} type="file" accept="video/*" className="hidden"
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleVideo(f); e.target.value = ""; }} />
+          {videoUrl && (
+            <p className="text-xs text-warm-dark/40 flex items-center gap-1">
+              <Video size={12} /> {t("admin.media_video_active")}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button type="button" onClick={() => vidRef.current?.click()} disabled={busy}
+              className="flex-1 flex items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 py-2.5 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 min-h-[44px]">
+              <Upload size={14} /> {t("admin.media_upload")}
+            </button>
+            {videoUrl && (
+              <button type="button" onClick={() => void deleteVideo()} disabled={busy}
+                className="flex items-center justify-center gap-1.5 rounded-sm border border-red-200 px-3 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 min-h-[44px]">
+                <Trash2 size={14} /> {t("admin.media_delete")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+// ── Gallery image card (dynamic) ──────────────────────────────────────────────
+
+function GalleryImageCard({
+  image, onDeleted,
+}: {
+  image: GalleryImage; onDeleted: (id: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteFile(image.url);
+      await deleteGalleryImage(image.id);
+      onDeleted(image.id);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="relative group rounded-sm overflow-hidden aspect-[4/3] bg-warm-cream/60 border border-warm-dark/10">
+      <img src={image.url} alt="" className="w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors" />
+      <button
+        type="button"
+        onClick={() => void handleDelete()}
+        disabled={deleting}
+        className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1.5 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 disabled:opacity-50"
+        aria-label="Löschen"
+      >
+        {deleting ? <Loader2 size={14} className="animate-spin" /> : <X size={14} />}
+      </button>
+    </div>
+  );
+}
+
+// ── Add gallery image card ────────────────────────────────────────────────────
+
+function AddGalleryCard({
+  restaurantId, sortOrder, onAdded, sqlMissing,
+}: {
+  restaurantId: string; sortOrder: number;
+  onAdded: (img: GalleryImage) => void;
+  sqlMissing: boolean;
+}) {
+  const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleFile = async (file: File) => {
+    if (!file.type.startsWith("image/")) { setError(t("admin.media_invalid_type")); return; }
+    if (file.size > 10 * 1024 * 1024) { setError(t("admin.media_gallery_too_large")); return; }
+    setError(null); setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() ?? "jpg";
+      const path = `${restaurantId}/gallery/${Date.now()}.${ext}`;
+      const url = await uploadFile(file, path);
+      const img = await addGalleryImage(restaurantId, url, sortOrder);
+      if (img) onAdded(img);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div
+      className="relative rounded-sm overflow-hidden aspect-[4/3] bg-warm-cream/60 border-2 border-dashed border-warm-dark/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-accent hover:bg-accent/5 transition-colors"
+      onClick={() => !uploading && !sqlMissing && inputRef.current?.click()}
+    >
+      {uploading ? (
+        <Loader2 size={24} className="animate-spin text-accent" />
+      ) : (
+        <>
+          <Plus size={24} className="text-warm-dark/30" />
+          <span className="text-xs text-warm-dark/40">{t("admin.media_gallery_add")}</span>
+        </>
+      )}
+      <input ref={inputRef} type="file" accept="image/*" className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ""; }} />
+      {error && (
+        <p className="absolute bottom-1 left-1 right-1 text-center text-xs text-red-600 bg-white/80 rounded px-1">{error}</p>
+      )}
+    </div>
+  );
+}
+
+// ── Main MediaTab ─────────────────────────────────────────────────────────────
+
 export function MediaTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [gallerySqlMissing, setGallerySqlMissing] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings(restaurantId).then((s) => { setForm(s); setIsLoading(false); });
+    Promise.all([
+      loadSettings(restaurantId),
+      loadGalleryImages(restaurantId),
+    ]).then(([s, imgs]) => {
+      setForm(s);
+      setGalleryImages(imgs);
+      setIsLoading(false);
+    }).catch(() => setIsLoading(false));
   }, [restaurantId]);
 
-  const handleUploaded = (key: keyof RestaurantSettings, url: string) => {
-    setForm((prev) => prev ? { ...prev, [key]: url } : prev);
-  };
-
-  const handleDeleted = (key: keyof RestaurantSettings) => {
-    setForm((prev) => prev ? { ...prev, [key]: "" } : prev);
-  };
+  const set = (key: keyof RestaurantSettings, value: string) =>
+    setForm((prev) => prev ? { ...prev, [key]: value } : prev);
 
   const handleSave = async () => {
     if (!form) return;
-    setIsSaving(true);
-    setSuccessMsg(null);
-    setErrorMsg(null);
+    setIsSaving(true); setSuccessMsg(null); setErrorMsg(null);
     const err = await saveSettings(form, restaurantId);
     setIsSaving(false);
-    if (err) {
-      setErrorMsg(`Fehler: ${err}`);
-    } else {
-      setSuccessMsg(t("admin.media_saved"));
-      setTimeout(() => setSuccessMsg(null), 4000);
-    }
+    if (err) { setErrorMsg(`Fehler: ${err}`); }
+    else { setSuccessMsg(t("admin.media_saved")); setTimeout(() => setSuccessMsg(null), 4000); }
   };
 
   if (!hasSupabaseConfig) {
@@ -213,36 +437,82 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      {successMsg && (
-        <div className="rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{successMsg}</div>
-      )}
-      {errorMsg && (
-        <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>
-      )}
+      {successMsg && <div className="rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{successMsg}</div>}
+      {errorMsg && <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>}
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.media_title")}</h3>
-        <p className="mb-5 text-xs text-warm-dark/50">{t("admin.media_desc")}</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {IMAGE_SLOTS.map((slot) => (
-            <ImageCard
+      {/* Hero — image or video */}
+      <HeroMediaCard
+        imageUrl={form.heroImageUrl}
+        videoUrl={form.heroVideoUrl}
+        restaurantId={restaurantId}
+        onImageUploaded={(url) => set("heroImageUrl", url)}
+        onVideoUploaded={(url) => set("heroVideoUrl", url)}
+        onImageDeleted={() => set("heroImageUrl", "")}
+        onVideoDeleted={() => set("heroVideoUrl", "")}
+      />
+
+      {/* Fixed slots: Logo + About images */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.media_fixed_title")}</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.media_fixed_desc")}</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {FIXED_SLOTS.map((slot) => (
+            <FixedImageCard
               key={slot.key}
               slot={slot}
               currentUrl={(form[slot.key] as string) || ""}
               restaurantId={restaurantId}
-              onUploaded={handleUploaded}
-              onDeleted={handleDeleted}
+              onUploaded={(key, url) => set(key, url)}
+              onDeleted={(key) => set(key, "")}
             />
           ))}
         </div>
       </section>
 
+      {/* Gallery — unlimited */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="font-serif text-xl font-semibold">{t("admin.media_gallery_title")}</h3>
+          <span className="text-xs text-warm-dark/40">{galleryImages.length} {t("admin.media_gallery_count")}</span>
+        </div>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.media_gallery_desc")}</p>
+
+        {gallerySqlMissing && (
+          <div className="mb-4 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {t("admin.media_gallery_sql_missing")}
+            <details className="mt-2">
+              <summary className="cursor-pointer font-semibold text-xs">SQL-Setup</summary>
+              <pre className="mt-2 overflow-x-auto rounded bg-red-100 p-3 text-xs">{SQL_GALLERY_SETUP}</pre>
+            </details>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {galleryImages.map((img) => (
+            <GalleryImageCard
+              key={img.id}
+              image={img}
+              onDeleted={(id) => setGalleryImages((prev) => prev.filter((i) => i.id !== id))}
+            />
+          ))}
+          <AddGalleryCard
+            restaurantId={restaurantId}
+            sortOrder={galleryImages.length}
+            sqlMissing={gallerySqlMissing}
+            onAdded={(img) => {
+              if (img) {
+                setGalleryImages((prev) => [...prev, img]);
+              } else {
+                setGallerySqlMissing(true);
+              }
+            }}
+          />
+        </div>
+      </section>
+
       <div className="flex justify-end">
-        <button
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
+        <button onClick={() => void handleSave()} disabled={isSaving}
+          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50 min-h-[44px]">
           <Save size={16} />
           {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
         </button>
