@@ -349,6 +349,7 @@
     "settings_bg_color": "Couleur de fond",
     "settings_bg_reset": "Réinitialiser",
     "settings_bg_hint": "S'applique à tout l'arrière-plan de la page. Laisser vide pour la valeur par défaut.",
+    "media_button_style_desc": "Définit la forme de tous les boutons sur l'ensemble du site.",
     "settings_button_style": "Forme des boutons",
     "settings_btn_square": "Carré",
     "settings_btn_rounded": "Arrondi",

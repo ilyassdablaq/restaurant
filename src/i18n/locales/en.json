@@ -349,6 +349,7 @@
     "settings_bg_color": "Background Color",
     "settings_bg_reset": "Reset",
     "settings_bg_hint": "Applies to the entire page background. Leave empty for default.",
+    "media_button_style_desc": "Sets the shape of all buttons across the entire website.",
     "settings_button_style": "Button Shape",
     "settings_btn_square": "Square",
     "settings_btn_rounded": "Rounded",

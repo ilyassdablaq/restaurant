@@ -536,6 +536,14 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
       {successMsg && <div className="rounded-sm border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{successMsg}</div>}
       {errorMsg && <div className="rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMsg}</div>}
 
+      <div className="flex justify-end">
+        <button onClick={() => void handleSave()} disabled={isSaving}
+          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50 min-h-[44px]">
+          <Save size={16} />
+          {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
+        </button>
+      </div>
+
       {/* Hero — image or video */}
       <HeroMediaCard
         imageUrl={form.heroImageUrl}
@@ -644,6 +652,38 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
               }
             }}
           />
+        </div>
+      </section>
+
+      {/* Button style */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_button_style")}</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.media_button_style_desc")}</p>
+        <div className="flex gap-3 flex-wrap">
+          {([
+            { value: "square",  label: t("admin.settings_btn_square"),  preview: "rounded-sm" },
+            { value: "rounded", label: t("admin.settings_btn_rounded"), preview: "rounded-lg" },
+            { value: "pill",    label: t("admin.settings_btn_pill"),    preview: "rounded-full" },
+          ] as const).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => set("buttonStyle", opt.value)}
+              className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors ${
+                form.buttonStyle === opt.value
+                  ? "border-accent bg-accent/5 font-semibold text-accent"
+                  : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+              }`}
+            >
+              <span
+                className={`inline-flex items-center px-4 py-1.5 text-xs font-medium bg-accent text-accent-foreground ${opt.preview}`}
+                style={{ minWidth: "5rem", justifyContent: "center" }}
+              >
+                {opt.label}
+              </span>
+              <span>{opt.label}</span>
+            </button>
+          ))}
         </div>
       </section>
 

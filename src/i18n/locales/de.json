@@ -349,6 +349,7 @@
     "settings_bg_color": "Hintergrundfarbe",
     "settings_bg_reset": "Zurücksetzen",
     "settings_bg_hint": "Gilt für den gesamten Seitenhintergrund. Leer lassen für Standard.",
+    "media_button_style_desc": "Legt die Form aller Buttons auf der gesamten Website fest.",
     "settings_button_style": "Button-Form",
     "settings_btn_square": "Eckig",
     "settings_btn_rounded": "Abgerundet",
