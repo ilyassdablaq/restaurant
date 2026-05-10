@@ -59,8 +59,10 @@ export type RestaurantSettings = {
   about2Url: string;
   // Design customization
   accentColor: string;       // hex, e.g. "#4d7060"
+  bgColor: string;           // hex background color, e.g. "#fdf8f3"
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
+  enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
 };
 
 const DEFAULT: RestaurantSettings = {
@@ -118,8 +120,10 @@ const DEFAULT: RestaurantSettings = {
   about1Url:         "",
   about2Url:         "",
   accentColor:       "",
+  bgColor:           "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
+  enabledLanguages:  "de,en,fr,ar",
 };
 
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
@@ -179,8 +183,10 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     about1Url:         map["about1Url"]         ?? DEFAULT.about1Url,
     about2Url:         map["about2Url"]         ?? DEFAULT.about2Url,
     accentColor:       map["accentColor"]       ?? DEFAULT.accentColor,
+    bgColor:           map["bgColor"]           ?? DEFAULT.bgColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
+    enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,
   };
 }
 

@@ -331,6 +331,9 @@
     "settings_design": "Design & Style",
     "settings_design_desc": "Customize accent color, button shape, and decorative accents.",
     "settings_accent_color": "Accent Color",
+    "settings_bg_color": "Background Color",
+    "settings_bg_reset": "Reset",
+    "settings_bg_hint": "Applies to the entire page background. Leave empty for default.",
     "settings_button_style": "Button Shape",
     "settings_btn_square": "Square",
     "settings_btn_rounded": "Rounded",
@@ -339,7 +342,9 @@
     "settings_ornament_none": "None",
     "settings_ornament_lines": "Lines",
     "settings_ornament_oriental": "Oriental",
-    "settings_ornament_hint": "Appears as a divider between the eyebrow and heading in each section."
+    "settings_ornament_hint": "Appears as a divider between the eyebrow and heading in each section.",
+    "settings_enabled_languages": "Available Languages",
+    "settings_enabled_languages_hint": "Only the selected languages will appear in the language switcher on the website."
   },
   "landing": {
     "platform": "The Platform for Restaurants",

@@ -121,7 +121,7 @@ function ItemForm({
   return (
     <div className="rounded-lg border border-warm-dark/15 bg-warm-cream/50 p-4 space-y-3">
       {/* Category + price row */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_category_label")}</label>
           <select
@@ -156,7 +156,7 @@ function ItemForm({
               key={lng}
               type="button"
               onClick={() => setActiveLang(lng)}
-              className={`px-3 py-1 text-xs font-medium rounded-t-sm transition-colors ${
+              className={`px-3 py-2 text-xs font-medium rounded-t-sm transition-colors min-h-[40px] ${
                 activeLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
               }`}
             >
@@ -200,7 +200,7 @@ function ItemForm({
 
       <div>
         <label className="mb-2 block text-xs font-medium text-warm-dark/70">{t("admin.menu_tags")}</label>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {(Object.entries(TAG_LABELS) as [MenuTag, string][]).map(([tag, label]) => {
             const active = (form.tags ?? []).includes(tag);
             return (
@@ -208,7 +208,7 @@ function ItemForm({
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                className={`rounded-sm border px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-sm border px-4 py-2 text-xs font-medium transition-colors min-h-[40px] ${
                   active
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-warm-dark/20 text-warm-dark/60 hover:border-accent"
@@ -218,12 +218,12 @@ function ItemForm({
               </button>
             );
           })}
-          <label className="flex items-center gap-1.5 text-xs text-warm-dark/70 cursor-pointer ml-auto">
+          <label className="flex items-center gap-2 text-sm text-warm-dark/70 cursor-pointer ml-auto min-h-[40px]">
             <input
               type="checkbox"
               checked={form.active}
               onChange={(e) => set("active", e.target.checked)}
-              className="accent-accent"
+              className="accent-accent h-4 w-4"
             />
             {t("admin.menu_visible_label")}
           </label>
@@ -234,17 +234,17 @@ function ItemForm({
         <button
           type="button"
           onClick={onCancel}
-          className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5"
+          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-5 py-2.5 text-sm hover:bg-warm-dark/5 min-h-[44px]"
         >
-          <X size={14} /> {t("admin.cancel")}
+          <X size={15} /> {t("admin.cancel")}
         </button>
         <button
           type="button"
           disabled={isSaving}
           onClick={handleSave}
-          className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-sm bg-warm-dark px-5 py-2.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50 min-h-[44px]"
         >
-          <Check size={14} /> {isSaving ? t("admin.saving") : t("admin.save")}
+          <Check size={15} /> {isSaving ? t("admin.saving") : t("admin.save")}
         </button>
       </div>
     </div>
@@ -487,10 +487,10 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                   <>
                     <span className="flex-1 font-medium">{cat.label}</span>
                     <span className="text-xs text-warm-dark/40">{items.filter((i) => i.category_id === cat.id).length} {t("admin.menu_dishes_count")}</span>
-                    <button onClick={() => { setEditingCatId(cat.id); setEditingCatLabel(cat.label); }} className="p-1 text-warm-dark/40 hover:text-warm-dark"><Pencil size={14} /></button>
-                    <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronUp size={14} /></button>
-                    <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-1 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20"><ChevronDown size={14} /></button>
-                    <button onClick={() => void deleteCat(cat.id)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={14} /></button>
+                    <button onClick={() => { setEditingCatId(cat.id); setEditingCatLabel(cat.label); }} className="p-2 text-warm-dark/40 hover:text-warm-dark min-h-[40px] min-w-[40px] flex items-center justify-center"><Pencil size={15} /></button>
+                    <button onClick={() => void moveCat(cat.id, "up")} disabled={idx === 0} className="p-2 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20 min-h-[40px] min-w-[40px] flex items-center justify-center"><ChevronUp size={15} /></button>
+                    <button onClick={() => void moveCat(cat.id, "down")} disabled={idx === categories.length - 1} className="p-2 text-warm-dark/40 hover:text-warm-dark disabled:opacity-20 min-h-[40px] min-w-[40px] flex items-center justify-center"><ChevronDown size={15} /></button>
+                    <button onClick={() => void deleteCat(cat.id)} className="p-2 text-red-400 hover:text-red-600 min-h-[40px] min-w-[40px] flex items-center justify-center"><Trash2 size={15} /></button>
                   </>
                 )}
               </div>
@@ -502,11 +502,11 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-serif text-xl font-semibold">{t("admin.menu_dishes")}</h3>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <select
               value={filterCat}
               onChange={(e) => setFilterCat(e.target.value)}
-              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
+              className="flex-1 rounded-sm border border-warm-dark/20 px-3 py-2.5 text-sm focus:border-accent focus:outline-none min-h-[44px] sm:flex-none"
             >
               <option value="all">{t("admin.menu_all_categories")}</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -514,9 +514,9 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
             <button
               onClick={() => setEditingId("new")}
               disabled={categories.length === 0}
-              className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-sm bg-warm-dark px-4 py-2.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50 min-h-[44px] whitespace-nowrap"
             >
-              <Plus size={14} /> {t("admin.menu_new_dish")}
+              <Plus size={15} /> {t("admin.menu_new_dish")}
             </button>
           </div>
         </div>
@@ -570,8 +570,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                       </p>
                     </div>
                     <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} {currency}</span>
-                    <button onClick={() => setEditingId(item.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
-                    <button onClick={() => void deleteItem(item.id)} className="p-1.5 text-red-400 hover:text-red-600"><Trash2 size={15} /></button>
+                    <button onClick={() => setEditingId(item.id)} className="p-2.5 text-warm-dark/40 hover:text-warm-dark min-h-[44px] min-w-[44px] flex items-center justify-center"><Pencil size={16} /></button>
+                    <button onClick={() => void deleteItem(item.id)} className="p-2.5 text-red-400 hover:text-red-600 min-h-[44px] min-w-[44px] flex items-center justify-center"><Trash2 size={16} /></button>
                   </div>
                 )}
               </div>

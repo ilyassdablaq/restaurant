@@ -331,6 +331,9 @@
     "settings_design": "Design & Stil",
     "settings_design_desc": "Farbe, Button-Form und dekorative Akzente der Website anpassen.",
     "settings_accent_color": "Akzentfarbe",
+    "settings_bg_color": "Hintergrundfarbe",
+    "settings_bg_reset": "Zurücksetzen",
+    "settings_bg_hint": "Gilt für den gesamten Seitenhintergrund. Leer lassen für Standard.",
     "settings_button_style": "Button-Form",
     "settings_btn_square": "Eckig",
     "settings_btn_rounded": "Abgerundet",
@@ -339,7 +342,9 @@
     "settings_ornament_none": "Keine",
     "settings_ornament_lines": "Linien",
     "settings_ornament_oriental": "Orientalisch",
-    "settings_ornament_hint": "Erscheint als Trennlinie zwischen Eyebrow und Überschrift in jeder Sektion."
+    "settings_ornament_hint": "Erscheint als Trennlinie zwischen Eyebrow und Überschrift in jeder Sektion.",
+    "settings_enabled_languages": "Verfügbare Sprachen",
+    "settings_enabled_languages_hint": "Nur die ausgewählten Sprachen erscheinen im Sprachumschalter auf der Website."
   },
   "landing": {
     "platform": "Die Plattform für Restaurants",

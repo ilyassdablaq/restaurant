@@ -27,8 +27,7 @@ export function AccentColorProvider() {
   const s = useRestaurantSettings();
 
   useEffect(() => {
-    // Accent color: accentColor takes priority, falls back to footerNameColor
-    const color = (s.accentColor?.trim() || s.footerNameColor?.trim());
+    const color = s.accentColor?.trim() || s.footerNameColor?.trim();
     if (color) {
       const hsl = hexToHsl(color);
       if (hsl) {
@@ -37,6 +36,17 @@ export function AccentColorProvider() {
       }
     }
   }, [s.accentColor, s.footerNameColor]);
+
+  useEffect(() => {
+    const bg = s.bgColor?.trim();
+    if (bg) {
+      document.documentElement.style.setProperty("--page-bg", bg);
+      document.body.style.backgroundColor = bg;
+    } else {
+      document.documentElement.style.removeProperty("--page-bg");
+      document.body.style.backgroundColor = "";
+    }
+  }, [s.bgColor]);
 
   useEffect(() => {
     // Button style: set data attribute on <html> for CSS targeting

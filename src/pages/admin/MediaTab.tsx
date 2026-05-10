@@ -101,8 +101,8 @@ function ImageCard({
   };
 
   return (
-    <div className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm flex flex-col gap-3">
-      <p className="text-sm font-semibold text-warm-dark/80">{t(slot.labelKey)}</p>
+    <div className="rounded-lg border border-warm-dark/15 bg-white p-3 shadow-sm flex flex-col gap-2 sm:p-4 sm:gap-3">
+      <p className="text-xs font-semibold text-warm-dark/80 sm:text-sm">{t(slot.labelKey)}</p>
       <div
         className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer"
         onClick={() => !uploading && !deleting && inputRef.current?.click()}
@@ -142,20 +142,20 @@ function ImageCard({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading || deleting}
-          className="flex-1 flex items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 transition-colors"
+          className="flex-1 flex items-center justify-center gap-1 rounded-sm border border-warm-dark/20 px-2 py-2.5 text-xs font-medium hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 transition-colors min-h-[44px]"
         >
-          {uploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-          {t("admin.media_upload")}
+          {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+          <span className="hidden sm:inline">{t("admin.media_upload")}</span>
         </button>
         {currentUrl && (
           <button
             type="button"
             onClick={() => void handleDelete()}
             disabled={uploading || deleting}
-            className="flex items-center justify-center gap-1.5 rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors"
+            className="flex items-center justify-center gap-1 rounded-sm border border-red-200 px-2 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 transition-colors min-h-[44px]"
           >
-            {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-            {t("admin.media_delete")}
+            {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+            <span className="hidden sm:inline">{t("admin.media_delete")}</span>
           </button>
         )}
       </div>
@@ -223,7 +223,7 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.media_title")}</h3>
         <p className="mb-5 text-xs text-warm-dark/50">{t("admin.media_desc")}</p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {IMAGE_SLOTS.map((slot) => (
             <ImageCard
               key={slot.key}

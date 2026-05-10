@@ -135,6 +135,8 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
     ];
     const mergedCleared = { ...merged };
     for (const k of aboutFieldsToClear) mergedCleared[k] = "";
+    // Keep footerNameColor in sync with accentColor so Footer component stays consistent
+    if (mergedCleared.accentColor) mergedCleared.footerNameColor = mergedCleared.accentColor;
 
     const err = await saveSettings(mergedCleared, restaurantId);
 
@@ -233,46 +235,6 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
             />
             <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_footer_subtitle_hint")}</p>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_footer_name_color_label")}</label>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={form.footerNameColor || "#4d7060"}
-                onChange={(e) => set("footerNameColor", e.target.value)}
-                className="h-9 w-12 cursor-pointer rounded-sm border border-warm-dark/20 bg-white p-0.5"
-              />
-              <input
-                type="text"
-                value={form.footerNameColor}
-                onChange={(e) => set("footerNameColor", e.target.value)}
-                placeholder="#f97316"
-                maxLength={20}
-                className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-              />
-            </div>
-            <div className="mt-2 flex gap-1.5 flex-wrap">
-              {[
-                { label: "Salbei", color: "#4d7060" },
-                { label: "Orange", color: "#f97316" },
-                { label: "Rot", color: "#dc2626" },
-                { label: "Blau", color: "#2563eb" },
-                { label: "Gold", color: "#d4a017" },
-                { label: "Lila", color: "#7c3aed" },
-              ].map(({ label, color }) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => set("footerNameColor", color)}
-                  title={label}
-                  className="flex items-center gap-1 rounded-sm border border-warm-dark/15 px-2 py-1 text-xs hover:bg-warm-cream transition-colors"
-                >
-                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
@@ -328,6 +290,63 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Background color */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide">
+              {t("admin.settings_bg_color")}
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.bgColor || "#fdf8f3"}
+                onChange={(e) => set("bgColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.bgColor}
+                onChange={(e) => set("bgColor", e.target.value)}
+                placeholder="#fdf8f3"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+              {form.bgColor && (
+                <button
+                  type="button"
+                  onClick={() => set("bgColor", "")}
+                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
+                >
+                  {t("admin.settings_bg_reset")}
+                </button>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {[
+                { label: "Warm Creme",  color: "#fdf8f3" },
+                { label: "Weiß",        color: "#ffffff" },
+                { label: "Hellgrau",    color: "#f5f5f5" },
+                { label: "Sand",        color: "#f5ede0" },
+                { label: "Mintgrün",    color: "#f0f7f4" },
+                { label: "Lavendel",    color: "#f3f0f9" },
+                { label: "Dunkel",      color: "#1a1a1a" },
+              ].map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("bgColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.bgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_bg_hint")}</p>
           </div>
 
           {/* Button style */}
@@ -390,6 +409,47 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
               ))}
             </div>
             <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_ornament_hint")}</p>
+          </div>
+
+          {/* Language selection */}
+          <div>
+            <label className="mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide">
+              {t("admin.settings_enabled_languages")}
+            </label>
+            <div className="flex gap-3 flex-wrap">
+              {([
+                { code: "de", label: t("admin.lang_de") },
+                { code: "en", label: t("admin.lang_en") },
+                { code: "fr", label: t("admin.lang_fr") },
+                { code: "ar", label: t("admin.lang_ar") },
+              ]).map(({ code, label }) => {
+                const enabled = (form.enabledLanguages || "de,en,fr,ar").split(",").map((l) => l.trim());
+                const isOn = enabled.includes(code);
+                const toggle = () => {
+                  const next = isOn
+                    ? enabled.filter((l) => l !== code)
+                    : [...enabled, code];
+                  if (next.length === 0) return;
+                  set("enabledLanguages", next.join(","));
+                };
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={toggle}
+                    className={`flex items-center gap-2 rounded border px-4 py-2.5 text-xs transition-colors ${
+                      isOn
+                        ? "border-accent bg-accent/5 font-semibold text-accent"
+                        : "border-warm-dark/15 text-warm-dark/40 hover:border-warm-dark/30"
+                    }`}
+                  >
+                    <span className={`inline-block h-2 w-2 rounded-full ${isOn ? "bg-accent" : "bg-warm-dark/20"}`} />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_enabled_languages_hint")}</p>
           </div>
         </div>
       </section>

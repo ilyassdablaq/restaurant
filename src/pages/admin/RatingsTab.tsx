@@ -27,13 +27,13 @@ create policy "anon_insert_ratings" on public.ratings for insert to anon with ch
 create policy "public_read_ratings" on public.ratings for select to anon using (true);
 create policy "auth_delete_ratings" on public.ratings for delete to authenticated using (true);`;
 
-function Stars({ value }: { value: number }) {
+function Stars({ value, size = 12 }: { value: number; size?: number }) {
   return (
     <span className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
           key={s}
-          size={12}
+          size={size}
           className={s <= value ? "fill-accent text-accent" : "fill-none text-warm-dark/20"}
         />
       ))}
@@ -182,7 +182,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
               <div key={cat.key} className="flex flex-col items-center gap-1 rounded-lg bg-warm-cream/60 p-3">
                 <span className="text-xs text-warm-dark/60">{cat.label}</span>
                 <span className="font-serif text-2xl font-bold text-warm-dark">{avg(ratings, cat.key)}</span>
-                <Stars value={Math.round(Number(avg(ratings, cat.key)))} />
+                <Stars value={Math.round(Number(avg(ratings, cat.key)))} size={14} />
               </div>
             ))}
           </div>
@@ -197,7 +197,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
           <h3 className="font-serif text-xl font-semibold">{t("admin.ratings_list")}</h3>
           <button
             onClick={() => void load()}
-            className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream"
+            className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-4 py-2.5 text-sm hover:bg-warm-dark hover:text-warm-cream min-h-[44px]"
           >
             <RefreshCw size={13} /> {t("admin.refresh")}
           </button>
@@ -206,44 +206,82 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
         {ratings.length === 0 ? (
           <p className="py-6 text-center text-sm text-warm-dark/40">{t("admin.ratings_empty")}</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-warm-dark/15 text-warm-dark/60">
-                  <th className="px-2 py-3 font-medium">{t("admin.col_date")}</th>
-                  <th className="px-2 py-3 font-medium">{t("rating.overall")}</th>
-                  <th className="px-2 py-3 font-medium">{t("rating.food")}</th>
-                  <th className="px-2 py-3 font-medium">{t("rating.service")}</th>
-                  <th className="px-2 py-3 font-medium">{t("rating.atmosphere")}</th>
-                  <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
-                  <th className="px-2 py-3 font-medium"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {ratings.map((r) => (
-                  <tr key={r.id} className="border-b border-warm-dark/8 hover:bg-warm-cream/30 transition-colors">
-                    <td className="px-2 py-3 text-xs text-warm-dark/60 whitespace-nowrap">{formatDate(r.created_at)}</td>
-                    <td className="px-2 py-3"><Stars value={r.stars_overall} /></td>
-                    <td className="px-2 py-3"><Stars value={r.stars_food} /></td>
-                    <td className="px-2 py-3"><Stars value={r.stars_service} /></td>
-                    <td className="px-2 py-3"><Stars value={r.stars_atmosphere} /></td>
-                    <td className="px-2 py-3 max-w-[200px]">
-                      <p className="truncate text-xs text-warm-dark/70">{r.comment || "—"}</p>
-                    </td>
-                    <td className="px-2 py-3">
-                      <button
-                        onClick={() => void handleDelete(r.id)}
-                        className="p-1 text-red-400 hover:text-red-600 transition-colors"
-                        aria-label="Löschen"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </td>
+          <>
+            {/* Mobile cards */}
+            <div className="sm:hidden space-y-3">
+              {ratings.map((r) => (
+                <div key={r.id} className="rounded-lg border border-warm-dark/10 bg-warm-cream/40 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-warm-dark/50">{t("rating.overall")}</span>
+                        <Stars value={r.stars_overall} />
+                      </div>
+                      <div className="grid grid-cols-3 gap-x-3 gap-y-1">
+                        <span className="text-xs text-warm-dark/50">{t("rating.food")}</span>
+                        <span className="text-xs text-warm-dark/50">{t("rating.service")}</span>
+                        <span className="text-xs text-warm-dark/50">{t("rating.atmosphere")}</span>
+                        <Stars value={r.stars_food} />
+                        <Stars value={r.stars_service} />
+                        <Stars value={r.stars_atmosphere} />
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => void handleDelete(r.id)}
+                      className="shrink-0 p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-sm transition-colors"
+                      aria-label="Löschen"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                  {r.comment && (
+                    <p className="text-sm text-warm-dark/70 border-t border-warm-dark/10 pt-2">{r.comment}</p>
+                  )}
+                  <p className="text-xs text-warm-dark/35">{formatDate(r.created_at)}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="min-w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-warm-dark/15 text-warm-dark/60">
+                    <th className="px-2 py-3 font-medium">{t("admin.col_date")}</th>
+                    <th className="px-2 py-3 font-medium">{t("rating.overall")}</th>
+                    <th className="px-2 py-3 font-medium">{t("rating.food")}</th>
+                    <th className="px-2 py-3 font-medium">{t("rating.service")}</th>
+                    <th className="px-2 py-3 font-medium">{t("rating.atmosphere")}</th>
+                    <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
+                    <th className="px-2 py-3 font-medium"></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {ratings.map((r) => (
+                    <tr key={r.id} className="border-b border-warm-dark/8 hover:bg-warm-cream/30 transition-colors">
+                      <td className="px-2 py-3 text-xs text-warm-dark/60 whitespace-nowrap">{formatDate(r.created_at)}</td>
+                      <td className="px-2 py-3"><Stars value={r.stars_overall} /></td>
+                      <td className="px-2 py-3"><Stars value={r.stars_food} /></td>
+                      <td className="px-2 py-3"><Stars value={r.stars_service} /></td>
+                      <td className="px-2 py-3"><Stars value={r.stars_atmosphere} /></td>
+                      <td className="px-2 py-3 max-w-[200px]">
+                        <p className="truncate text-xs text-warm-dark/70">{r.comment || "—"}</p>
+                      </td>
+                      <td className="px-2 py-3">
+                        <button
+                          onClick={() => void handleDelete(r.id)}
+                          className="p-2 text-red-400 hover:text-red-600 transition-colors"
+                          aria-label="Löschen"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

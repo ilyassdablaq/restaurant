@@ -97,7 +97,7 @@ function JobForm({
             key={lng}
             type="button"
             onClick={() => setActiveLang(lng)}
-            className={`px-3 py-1 text-xs font-medium rounded-t-sm transition-colors ${
+            className={`px-3 py-2 text-xs font-medium rounded-t-sm transition-colors min-h-[40px] ${
               activeLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
             }`}
           >
@@ -127,17 +127,17 @@ function JobForm({
           <input value={currentTr.hours} onChange={(e) => setTrField(activeLang, "hours", e.target.value)} placeholder={t("admin.career_hours_placeholder")} className={inputCls("hours")} />
           {err("hours") && <p className="mt-0.5 text-xs text-red-600">{err("hours")}</p>}
         </div>
-        <div className="sm:col-span-2 flex items-center justify-between">
-          <label className="flex items-center gap-2 text-sm cursor-pointer">
-            <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} className="accent-accent" />
+        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm cursor-pointer min-h-[44px]">
+            <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} className="accent-accent h-4 w-4" />
             {t("admin.career_active_label")}
           </label>
-          <div className="flex gap-2">
-            <button type="button" onClick={onCancel} className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm hover:bg-warm-dark/5">
-              <X size={14} /> {t("admin.cancel")}
+          <div className="flex gap-2 w-full sm:w-auto">
+            <button type="button" onClick={onCancel} className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-5 py-2.5 text-sm hover:bg-warm-dark/5 min-h-[44px]">
+              <X size={15} /> {t("admin.cancel")}
             </button>
-            <button type="button" disabled={isSaving} onClick={handleSave} className="flex items-center gap-1 rounded-sm bg-warm-dark px-4 py-2 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50">
-              <Check size={14} /> {isSaving ? t("admin.saving") : t("admin.save")}
+            <button type="button" disabled={isSaving} onClick={handleSave} className="flex flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-sm bg-warm-dark px-5 py-2.5 text-sm text-warm-cream hover:bg-warm-dark/90 disabled:opacity-50 min-h-[44px]">
+              <Check size={15} /> {isSaving ? t("admin.saving") : t("admin.save")}
             </button>
           </div>
         </div>
@@ -289,9 +289,9 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
           <h3 className="font-serif text-xl font-semibold">{t("admin.career_jobs_title")}</h3>
           <button
             onClick={() => setEditingId("new")}
-            className="flex items-center gap-1 rounded-sm bg-warm-dark px-3 py-1.5 text-sm text-warm-cream hover:bg-warm-dark/90"
+            className="flex items-center gap-1.5 rounded-sm bg-warm-dark px-4 py-2.5 text-sm text-warm-cream hover:bg-warm-dark/90 min-h-[44px]"
           >
-            <Plus size={14} /> {t("admin.career_new_job")}
+            <Plus size={15} /> {t("admin.career_new_job")}
           </button>
         </div>
 
@@ -324,7 +324,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
                     />
                   </div>
                 ) : (
-                  <div className={`flex items-start gap-3 py-3 ${!job.active ? "opacity-40" : ""}`}>
+                  <div className={`flex items-start gap-2 py-3 ${!job.active ? "opacity-40" : ""}`}>
                     <div className="flex-1 min-w-0">
                       <p className="font-medium">{job.title}</p>
                       <p className="text-xs text-warm-dark/50 mt-0.5">
@@ -333,8 +333,8 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
                       </p>
                       <p className="truncate text-sm text-warm-dark/55 mt-1">{job.description}</p>
                     </div>
-                    <button onClick={() => setEditingId(job.id)} className="p-1.5 text-warm-dark/40 hover:text-warm-dark"><Pencil size={15} /></button>
-                    <button onClick={() => void handleDelete(job.id)} className="p-1.5 text-red-400 hover:text-red-600"><Trash2 size={15} /></button>
+                    <button onClick={() => setEditingId(job.id)} className="p-2.5 text-warm-dark/40 hover:text-warm-dark min-h-[44px] min-w-[44px] flex items-center justify-center"><Pencil size={16} /></button>
+                    <button onClick={() => void handleDelete(job.id)} className="p-2.5 text-red-400 hover:text-red-600 min-h-[44px] min-w-[44px] flex items-center justify-center"><Trash2 size={16} /></button>
                   </div>
                 )}
               </div>

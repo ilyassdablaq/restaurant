@@ -127,19 +127,19 @@ const AdminDashboard = () => {
         noindex
         hreflang={false}
       />
-      <main className="min-h-screen bg-warm-cream px-4 py-8 text-warm-dark sm:px-6 lg:px-10">
-        <div className="mx-auto w-full max-w-6xl">
+      <main className="min-h-screen bg-warm-cream text-warm-dark">
+        <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
           {/* Header */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-sm uppercase tracking-[0.2em] text-accent">{restaurantConfig.admin.title}</p>
-              <h1 className="font-serif text-3xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
-              <p className="mt-1 text-sm text-warm-dark/60">{t("admin.subtitle")}</p>
+          <div className="mb-5 flex items-center justify-between gap-3 sm:mb-8">
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
+              <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
+              <LanguageSwitcher />
               <a
                 href={restaurantSlug ? `/?r=${restaurantSlug}` : "/"}
-                className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream"
+                className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
               >
                 {t("admin.to_website")}
               </a>
@@ -147,13 +147,12 @@ const AdminDashboard = () => {
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className="rounded-sm border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50"
+                  className="rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
                 >
                   Logout
                 </button>
               )}
             </div>
-            <LanguageSwitcher />
           </div>
 
           {/* Login */}
@@ -212,28 +211,32 @@ const AdminDashboard = () => {
           ) : restaurantId ? (
             <>
               {/* Tabs */}
-              <div className="mb-6 flex gap-1 overflow-x-auto border-b border-warm-dark/15">
-                {(["reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "einstellungen"] as Tab[]).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`whitespace-nowrap px-5 py-3 text-sm font-medium transition-colors ${
-                      activeTab === tab
-                        ? "border-b-2 border-accent text-accent"
-                        : "text-warm-dark/50 hover:text-warm-dark"
-                    }`}
-                  >
-                    {TAB_LABELS[tab]}
-                  </button>
-                ))}
+              <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
+                <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
+                  {(["reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "einstellungen"] as Tab[]).map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveTab(tab)}
+                      className={`whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors min-h-[48px] sm:px-5 ${
+                        activeTab === tab
+                          ? "border-b-2 border-accent text-accent"
+                          : "text-warm-dark/50 hover:text-warm-dark"
+                      }`}
+                    >
+                      {TAB_LABELS[tab]}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
-              <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
-              <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
-              <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
-              <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
-              <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
+              <div className="pb-10">
+                <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
+              </div>
             </>
           ) : null}
         </div>

@@ -331,6 +331,9 @@
     "settings_design": "التصميم والنمط",
     "settings_design_desc": "تخصيص لون التمييز وشكل الأزرار والزخارف التزيينية.",
     "settings_accent_color": "لون التمييز",
+    "settings_bg_color": "لون الخلفية",
+    "settings_bg_reset": "إعادة تعيين",
+    "settings_bg_hint": "يُطبَّق على خلفية الصفحة بأكملها. اتركه فارغاً للوضع الافتراضي.",
     "settings_button_style": "شكل الأزرار",
     "settings_btn_square": "مربع",
     "settings_btn_rounded": "مدور",
@@ -339,7 +342,9 @@
     "settings_ornament_none": "بدون",
     "settings_ornament_lines": "خطوط",
     "settings_ornament_oriental": "شرقي",
-    "settings_ornament_hint": "يظهر كفاصل بين النص التمهيدي والعنوان في كل قسم."
+    "settings_ornament_hint": "يظهر كفاصل بين النص التمهيدي والعنوان في كل قسم.",
+    "settings_enabled_languages": "اللغات المتاحة",
+    "settings_enabled_languages_hint": "ستظهر اللغات المحددة فقط في محوّل اللغة على الموقع."
   },
   "landing": {
     "platform": "منصة المطاعم",

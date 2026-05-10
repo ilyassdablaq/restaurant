@@ -143,7 +143,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
         </p>
       </section>
 
-      <section className="mb-6 grid gap-4 sm:grid-cols-2">
+      <section className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-2">
         <article className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
           <p className="text-sm text-warm-dark/65">{t("admin.reservations_total")}</p>
           <p className="mt-1 font-serif text-4xl font-bold">{totals.reservationCount}</p>
@@ -161,7 +161,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
             onClick={() => void loadReservations()}
             type="button"
             disabled={isLoading}
-            className="rounded-sm border border-warm-dark/20 px-4 py-2 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-sm border border-warm-dark/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60 min-h-[44px]"
           >
             {isLoading ? t("admin.loading") : t("admin.refresh")}
           </button>
@@ -171,7 +171,32 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
           <p className="mb-4 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</p>
         )}
 
-        <div className="overflow-x-auto">
+        {/* Mobile cards */}
+        <div className="sm:hidden space-y-3">
+          {rows.length === 0 ? (
+            <p className="py-6 text-center text-sm text-warm-dark/55">{t("admin.no_reservations")}</p>
+          ) : rows.map((row) => (
+            <div key={row.id} className="rounded-lg border border-warm-dark/10 bg-warm-cream/40 p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold">{row.name || "-"}</span>
+                <span className="text-sm font-medium text-accent">{row.date || "-"} · {row.time || "-"}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                <span className="text-warm-dark/50">{t("admin.col_guests")}</span>
+                <span>{row.guests || "-"}</span>
+                <span className="text-warm-dark/50">{t("admin.col_email")}</span>
+                <span className="truncate">{row.email || "-"}</span>
+              </div>
+              {row.notes && (
+                <p className="text-sm text-warm-dark/60 border-t border-warm-dark/10 pt-2">{row.notes}</p>
+              )}
+              <p className="text-xs text-warm-dark/35">{formatCreatedAt(row.created_at)}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden sm:block overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-warm-dark/15 text-warm-dark/70">

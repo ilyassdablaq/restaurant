@@ -331,6 +331,9 @@
     "settings_design": "Design & Style",
     "settings_design_desc": "Personnalisez la couleur d'accent, la forme des boutons et les accents décoratifs.",
     "settings_accent_color": "Couleur d'accent",
+    "settings_bg_color": "Couleur de fond",
+    "settings_bg_reset": "Réinitialiser",
+    "settings_bg_hint": "S'applique à tout l'arrière-plan de la page. Laisser vide pour la valeur par défaut.",
     "settings_button_style": "Forme des boutons",
     "settings_btn_square": "Carré",
     "settings_btn_rounded": "Arrondi",
@@ -339,7 +342,9 @@
     "settings_ornament_none": "Aucun",
     "settings_ornament_lines": "Lignes",
     "settings_ornament_oriental": "Oriental",
-    "settings_ornament_hint": "Apparaît comme séparateur entre le texte d'accroche et le titre dans chaque section."
+    "settings_ornament_hint": "Apparaît comme séparateur entre le texte d'accroche et le titre dans chaque section.",
+    "settings_enabled_languages": "Langues disponibles",
+    "settings_enabled_languages_hint": "Seules les langues sélectionnées apparaîtront dans le sélecteur de langue sur le site."
   },
   "landing": {
     "platform": "La plateforme pour les restaurants",
