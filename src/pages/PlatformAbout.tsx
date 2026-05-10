@@ -54,10 +54,10 @@ export default function PlatformAbout() {
             <p>
               {t("platform_pages.about_contact_text")}{" "}
               <a
-                href={`mailto:ilyassjesuis@gmail.com`}
+                href={`mailto:ilyassdablaq@outlook.de`}
                 className="text-accent hover:underline"
               >
-                ilyassjesuis@gmail.com
+                ilyassdablaq@outlook.de
               </a>
             </p>
           </div>

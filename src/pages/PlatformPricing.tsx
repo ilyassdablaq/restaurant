@@ -51,7 +51,7 @@ export default function PlatformPricing() {
               ))}
             </ul>
             <a
-              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
               className="block text-center rounded-sm border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
             >
               {t("platform_pages.pricing_cta")}
@@ -79,7 +79,7 @@ export default function PlatformPricing() {
               ))}
             </ul>
             <a
-              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
               className="block text-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
             >
               {t("platform_pages.pricing_cta")}
@@ -91,7 +91,7 @@ export default function PlatformPricing() {
           <p className="font-semibold text-foreground mb-2">{t("platform_pages.pricing_custom_title")}</p>
           <p className="text-sm text-muted-foreground mb-4">{t("platform_pages.pricing_custom_text")}</p>
           <a
-            href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+            href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
             className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
           >
             <MessageCircle size={14} />

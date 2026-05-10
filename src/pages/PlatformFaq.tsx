@@ -60,10 +60,10 @@ export default function PlatformFaq() {
         <div className="mt-10 border border-border/50 rounded-sm p-5 sm:p-6 bg-secondary/30 text-sm text-muted-foreground">
           {t("platform_pages.faq_more_text")}{" "}
           <a
-            href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+            href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
             className="text-accent hover:underline"
           >
-            ilyassjesuis@gmail.com
+            ilyassdablaq@outlook.de
           </a>
         </div>
 

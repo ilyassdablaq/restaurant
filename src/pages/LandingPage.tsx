@@ -65,7 +65,7 @@ export default function LandingPage() {
           <div className="hidden sm:flex items-center gap-4">
             <LanguageSwitcher />
             <a
-              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
               className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
             >
               <MessageCircle size={14} />
@@ -95,7 +95,7 @@ export default function LandingPage() {
           <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
             <LanguageSwitcher />
             <a
-              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
               onClick={() => setMenuOpen(false)}
               className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground"
             >
@@ -248,7 +248,7 @@ export default function LandingPage() {
               <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
             </Link>
             <a
-              href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
               className="inline-flex items-center gap-2 rounded-sm border border-border px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
             >
               <MessageCircle size={16} />
@@ -327,7 +327,7 @@ export default function LandingPage() {
                 </li>
                 <li>
                   <a
-                    href={`mailto:ilyassjesuis@gmail.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+                    href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
                     className="hover:text-foreground transition-colors"
                   >
                     {t("landing.support_btn")}
