@@ -39,7 +39,7 @@ function Field({
   );
 }
 
-type AboutTranslations = Record<SupportedLang, {
+type AboutTranslations = Record<SupportedLang, {  // includes es, it via SupportedLang
   eyebrow: string; title: string; description: string; quote: string; body: string;
   feature1_title: string; feature1_desc: string;
   feature2_title: string; feature2_desc: string;
@@ -53,7 +53,7 @@ function emptyAboutLang() {
 }
 
 function emptyAboutTranslations(): AboutTranslations {
-  return { de: emptyAboutLang(), en: emptyAboutLang(), fr: emptyAboutLang(), ar: emptyAboutLang() };
+  return { de: emptyAboutLang(), en: emptyAboutLang(), fr: emptyAboutLang(), ar: emptyAboutLang(), es: emptyAboutLang(), it: emptyAboutLang() };
 }
 
 export function SettingsTab({ restaurantId }: { restaurantId: string }) {
