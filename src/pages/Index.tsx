@@ -79,7 +79,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
           className="fixed right-6 z-50 w-14 h-14 rounded-full shadow-lg hover:scale-105 transition-transform overflow-hidden"
           style={{ bottom: reviewsVisible ? "6rem" : "1.5rem" }}
         >
-          <img src="/whatsappicon.avif" alt="WhatsApp" className="w-full h-full object-cover" />
+          <img src="/whatsappicon.ico" alt="WhatsApp" className="w-full h-full object-cover" />
         </a>
       )}
       <RatingWidget />

@@ -174,7 +174,7 @@ const ContactFooter = () => {
                       aria-label={`${s.name} auf WhatsApp`}
                       className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center hover:bg-accent/20 transition-colors overflow-hidden"
                     >
-                      <img src="/whatsappicon.avif" alt="WhatsApp" className="w-6 h-6 object-cover rounded-full" />
+                      <img src="/whatsappicon.ico" alt="WhatsApp" className="w-6 h-6 object-cover rounded-full" />
                     </a>
                   </li>
                 )}
