@@ -66,6 +66,7 @@ export type RestaurantSettings = {
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
+  menuSectionTitle: string;  // custom label for menu section, e.g. "Unsere Leistungen"
 };
 
 const DEFAULT: RestaurantSettings = {
@@ -130,6 +131,7 @@ const DEFAULT: RestaurantSettings = {
   buttonStyle:       "square",
   ornamentStyle:     "none",
   enabledLanguages:  "de,en,fr,ar",
+  menuSectionTitle:  "",
 };
 
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
@@ -196,6 +198,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,
+    menuSectionTitle:  map["menuSectionTitle"]  ?? DEFAULT.menuSectionTitle,
   };
 }
 

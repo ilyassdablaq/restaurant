@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { defaultMenuData, type MenuTag } from "@/config/restaurant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 type MenuItem = {
   name: string;
@@ -53,6 +54,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 
 const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const { t, i18n } = useTranslation();
+  const { menuSectionTitle } = useRestaurantSettings();
   const [menuData, setMenuData] = useState<MenuCategory[]>(defaultMenuData);
   const [active, setActive] = useState("pizza");
   const ref = useRef(null);
@@ -89,7 +91,9 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("menu.eyebrow")}</p>
           <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
           <div className="section-accent-bar" />
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("menu.title")}</h2>
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">
+            {menuSectionTitle || t("menu.title")}
+          </h2>
         </motion.div>
 
         <motion.div

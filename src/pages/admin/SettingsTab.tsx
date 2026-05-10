@@ -214,6 +214,13 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
             <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_currency_hint")}</p>
           </div>
           <Field label={t("admin.settings_hero_subtitle_label")} value={form.heroSubtitle} onChange={(v) => set("heroSubtitle", v)} placeholder={t("admin.settings_hero_subtitle_placeholder")} />
+          <Field
+            label={t("admin.settings_menu_section_title_label")}
+            value={form.menuSectionTitle}
+            onChange={(v) => set("menuSectionTitle", v)}
+            placeholder={t("admin.settings_menu_section_title_placeholder")}
+            hint={t("admin.settings_menu_section_title_hint")}
+          />
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_hero_description_label")}</label>
             <textarea

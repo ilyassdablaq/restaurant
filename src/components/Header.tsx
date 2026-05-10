@@ -16,8 +16,8 @@ const Header = () => {
   const { t } = useTranslation();
 
   const navLinks = [
-    { label: t("nav.about"),       href: "#about" },
-    { label: t("nav.menu"),        href: "#menu" },
+    { label: t("nav.about"),                                    href: "#about" },
+    { label: s.menuSectionTitle || t("nav.menu"),               href: "#menu" },
     { label: t("nav.gallery"),     href: "#gallery" },
     { label: t("nav.career"),      href: "#karriere" },
     { label: t("nav.reservation"), href: "#reservation" },
