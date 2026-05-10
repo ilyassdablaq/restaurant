@@ -301,29 +301,29 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_company")}</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>
-                  <a href="#" className="hover:text-foreground transition-colors">
+                  <Link to="/platform/about" className="hover:text-foreground transition-colors">
                     {t("landing.footer_about")}
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-foreground transition-colors">
+                  <Link to="/platform/about" className="hover:text-foreground transition-colors">
                     {t("landing.footer_col_product")}
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#pricing" className="hover:text-foreground transition-colors">
+                  <Link to="/platform/pricing" className="hover:text-foreground transition-colors">
                     {t("landing.footer_price")}
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#faq" className="hover:text-foreground transition-colors">
+                  <Link to="/platform/faq" className="hover:text-foreground transition-colors">
                     {t("landing.footer_faq")}
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-foreground transition-colors">
+                  <Link to="/platform/jobs" className="hover:text-foreground transition-colors">
                     {t("landing.footer_jobs")}
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a

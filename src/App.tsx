@@ -12,6 +12,10 @@ import LandingPage from "./pages/LandingPage.tsx";
 import PlatformImpressum from "./pages/PlatformImpressum.tsx";
 import PlatformDatenschutz from "./pages/PlatformDatenschutz.tsx";
 import PlatformAgb from "./pages/PlatformAgb.tsx";
+import PlatformAbout from "./pages/PlatformAbout.tsx";
+import PlatformPricing from "./pages/PlatformPricing.tsx";
+import PlatformFaq from "./pages/PlatformFaq.tsx";
+import PlatformJobs from "./pages/PlatformJobs.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 
@@ -42,6 +46,10 @@ const App = () => (
           <Route path="/platform/impressum" element={<PlatformImpressum />} />
           <Route path="/platform/datenschutz" element={<PlatformDatenschutz />} />
           <Route path="/platform/agb" element={<PlatformAgb />} />
+          <Route path="/platform/about" element={<PlatformAbout />} />
+          <Route path="/platform/pricing" element={<PlatformPricing />} />
+          <Route path="/platform/faq" element={<PlatformFaq />} />
+          <Route path="/platform/jobs" element={<PlatformJobs />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
