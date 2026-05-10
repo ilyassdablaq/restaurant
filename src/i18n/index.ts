@@ -6,6 +6,8 @@ import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
 import ar from "./locales/ar.json";
+import es from "./locales/es.json";
+import it from "./locales/it.json";
 
 i18n
   .use(LanguageDetector)
@@ -16,9 +18,11 @@ i18n
       en: { translation: en },
       fr: { translation: fr },
       ar: { translation: ar },
+      es: { translation: es },
+      it: { translation: it },
     },
     fallbackLng: "de",
-    supportedLngs: ["de", "en", "fr", "ar"],
+    supportedLngs: ["de", "en", "fr", "ar", "es", "it"],
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],

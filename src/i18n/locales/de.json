@@ -342,6 +342,8 @@
     "lang_en": "Englisch",
     "lang_fr": "Französisch",
     "lang_ar": "Arabisch",
+    "lang_es": "Spanisch",
+    "lang_it": "Italienisch",
     "translations_sql_missing": "Übersetzungs-Tabelle fehlt. Bitte SQL-Setup ausführen.",
     "settings_design": "Design & Stil",
     "settings_design_desc": "Farbe, Button-Form und dekorative Akzente der Website anpassen.",

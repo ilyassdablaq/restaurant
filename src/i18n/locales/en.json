@@ -342,6 +342,8 @@
     "lang_en": "English",
     "lang_fr": "French",
     "lang_ar": "Arabic",
+    "lang_es": "Spanish",
+    "lang_it": "Italian",
     "translations_sql_missing": "Translations table missing. Please run SQL setup.",
     "settings_design": "Design & Style",
     "settings_design_desc": "Customize accent color, button shape, and decorative accents.",

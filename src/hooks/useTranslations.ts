@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId, loadTenant } from "./useTenant";
 
-export type SupportedLang = "de" | "en" | "fr" | "ar";
-export const SUPPORTED_LANGS: SupportedLang[] = ["de", "en", "fr", "ar"];
+export type SupportedLang = "de" | "en" | "fr" | "ar" | "es" | "it";
+export const SUPPORTED_LANGS: SupportedLang[] = ["de", "en", "fr", "ar", "es", "it"];
 
 export type TranslationSection = "about" | "career_job" | "menu_category" | "menu_item";
 
@@ -23,7 +23,7 @@ const cache = new Map<string, Record<SupportedLang, TranslationMap>>();
 const listeners = new Map<string, Set<() => void>>();
 
 function emptyLangMap(): Record<SupportedLang, TranslationMap> {
-  return { de: {}, en: {}, fr: {}, ar: {} };
+  return { de: {}, en: {}, fr: {}, ar: {}, es: {}, it: {} };
 }
 
 function rowKey(section: string, refId: string, key: string) {

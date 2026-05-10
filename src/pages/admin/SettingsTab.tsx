@@ -422,6 +422,8 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
                 { code: "en", label: t("admin.lang_en") },
                 { code: "fr", label: t("admin.lang_fr") },
                 { code: "ar", label: t("admin.lang_ar") },
+                { code: "es", label: t("admin.lang_es") },
+                { code: "it", label: t("admin.lang_it") },
               ]).map(({ code, label }) => {
                 const enabled = (form.enabledLanguages || "de,en,fr,ar").split(",").map((l) => l.trim());
                 const isOn = enabled.includes(code);
