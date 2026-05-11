@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
-import { ChefHat } from "lucide-react";
+import { ChefHat, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+const features = [
+  "product_f1", "product_f2", "product_f3", "product_f4", "product_f5", "product_f6",
+  "product_f7", "product_f8", "product_f9", "product_f10", "product_f11", "product_f12",
+  "product_f13", "product_f14", "product_f15", "product_f16", "product_f17", "product_f18",
+  "product_f19", "product_f20", "product_f21", "product_f22",
+];
 
 export default function PlatformAbout() {
   const { t } = useTranslation();
@@ -21,46 +28,37 @@ export default function PlatformAbout() {
 
       <main className="container mx-auto max-w-3xl px-4 sm:px-6 py-12 sm:py-16">
         <p className="text-accent text-xs uppercase tracking-[0.2em] font-medium mb-3">
-          {t("platform_pages.about_eyebrow")}
+          {t("platform_pages.product_eyebrow")}
         </p>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-4">
-          {t("platform_pages.about_title")}
+          {t("platform_pages.product_title")}
         </h1>
-        <p className="text-muted-foreground leading-7 mb-10">{t("platform_pages.about_intro")}</p>
+        <p className="text-muted-foreground leading-7 mb-10">
+          {t("platform_pages.product_intro")}
+        </p>
 
-        <div className="space-y-8 text-sm sm:text-base leading-7 text-muted-foreground">
-          <div>
-            <h2 className="text-foreground font-semibold mb-2">{t("platform_pages.about_mission_title")}</h2>
-            <p>{t("platform_pages.about_mission_text")}</p>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-12">
+          {features.map((key) => (
+            <div key={key} className="flex items-start gap-3 bg-white border border-border/50 rounded-sm px-4 py-3">
+              <Check size={15} className="text-accent mt-0.5 shrink-0" />
+              <span className="text-sm text-foreground leading-snug">{t(`platform_pages.${key}`)}</span>
+            </div>
+          ))}
+        </div>
 
-          <div>
-            <h2 className="text-foreground font-semibold mb-2">{t("platform_pages.about_story_title")}</h2>
-            <p>{t("platform_pages.about_story_text")}</p>
-          </div>
-
-          <div>
-            <h2 className="text-foreground font-semibold mb-2">{t("platform_pages.about_values_title")}</h2>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>{t("platform_pages.about_values_1")}</li>
-              <li>{t("platform_pages.about_values_2")}</li>
-              <li>{t("platform_pages.about_values_3")}</li>
-              <li>{t("platform_pages.about_values_4")}</li>
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="text-foreground font-semibold mb-2">{t("platform_pages.about_contact_title")}</h2>
-            <p>
-              {t("platform_pages.about_contact_text")}{" "}
-              <a
-                href={`mailto:ilyassdablaq@outlook.de`}
-                className="text-accent hover:underline"
-              >
-                ilyassdablaq@outlook.de
-              </a>
-            </p>
-          </div>
+        <div className="text-center border border-accent/30 rounded-sm p-8 bg-accent/5">
+          <h2 className="font-serif text-2xl font-bold text-foreground mb-3">
+            {t("platform_pages.product_cta_title")}
+          </h2>
+          <p className="text-muted-foreground text-sm mb-6">
+            {t("platform_pages.product_cta_desc")}
+          </p>
+          <Link
+            to="/register"
+            className="inline-flex items-center gap-2 rounded-sm bg-accent px-7 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+          >
+            {t("landing.register_btn")}
+          </Link>
         </div>
 
         <div className="mt-12 flex flex-wrap gap-4 text-sm">
