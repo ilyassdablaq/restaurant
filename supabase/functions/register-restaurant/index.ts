@@ -113,11 +113,11 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Create user with password via admin API (no email rate limit)
+    // Create user — email_confirm: false triggers a verification email
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: cleanEmail,
       password,
-      email_confirm: true,
+      email_confirm: false,
     });
 
     console.log("Create user:", { id: userData?.user?.id, error: createError?.message });

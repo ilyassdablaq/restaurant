@@ -134,13 +134,12 @@ export default function RegisterPage() {
               <p className="text-muted-foreground mb-6 leading-relaxed">
                 {t("register.success_desc", { email: email.trim() })}
               </p>
-              <button
-                onClick={() => navigate("/admin")}
-                className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
-              >
-                {t("landing.admin_login")}
-                <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
-              </button>
+              <p className="text-xs text-muted-foreground">
+                {t("register.login_hint")}{" "}
+                <Link to="/admin" className="text-accent hover:underline">
+                  {t("register.login_link")}
+                </Link>
+              </p>
             </div>
           ) : (
             <>
