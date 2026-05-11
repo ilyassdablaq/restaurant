@@ -86,12 +86,12 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
     } else {
       // Fallback: direkt Supabase (kein Rate Limiting)
       const result = await (supabase as any).from("Reservierung").insert([payload]);
-      const { error } = result;
-      if (error?.message?.toLowerCase().includes("does not exist")) {
+      let dbError = result.error;
+      if (dbError?.message?.toLowerCase().includes("does not exist")) {
         const retry = await (supabase as any).from("reservierung").insert([payload]);
-        error = retry.error;
+        dbError = retry.error;
       }
-      submitOk = !error;
+      submitOk = !dbError;
     }
 
     setIsSubmitting(false);
