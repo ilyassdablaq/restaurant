@@ -215,12 +215,12 @@ const AdminDashboard = () => {
           {/* Left branding panel */}
           <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
             <div>
-              <div className="flex items-center gap-3 mb-16">
+              <a href="https://restaurant-six-gules.vercel.app" className="flex items-center gap-3 mb-16 hover:opacity-80 transition-opacity">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
                   <ChefHat size={18} className="text-warm-cream" />
                 </div>
                 <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">RestaurantOS</span>
-              </div>
+              </a>
               <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">Admin-Dashboard</p>
               <h2 className="font-serif text-3xl xl:text-4xl font-bold text-warm-cream leading-tight mb-6">
                 Dein Restaurant.<br />Vollständig unter Kontrolle.
@@ -244,18 +244,18 @@ const AdminDashboard = () => {
                 ))}
               </div>
             </div>
-            <p className="text-xs text-warm-cream/25">© 2025 RestaurantOS</p>
+            <p className="text-xs text-warm-cream/25">© 2026 RestaurantOS</p>
           </div>
 
           {/* Right form panel */}
           <div className="flex flex-1 flex-col items-center justify-center bg-warm-cream px-6 py-12">
             {/* Mobile logo */}
-            <div className="mb-8 flex items-center gap-2 lg:hidden">
+            <a href="https://restaurant-six-gules.vercel.app" className="mb-8 flex items-center gap-2 lg:hidden hover:opacity-80 transition-opacity">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a2e20]">
                 <ChefHat size={16} className="text-warm-cream" />
               </div>
               <span className="font-serif text-base font-semibold text-warm-dark">RestaurantOS</span>
-            </div>
+            </a>
 
             <div className="w-full max-w-sm">
               {isInviteFlow ? (
