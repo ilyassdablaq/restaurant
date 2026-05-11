@@ -26,7 +26,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
+  const [activeTab, setActiveTab] = useState<Tab>("einstellungen");
 
   // Passwort-Setzen nach Invite / Recovery
   const [isInviteFlow, setIsInviteFlow] = useState(false);
@@ -194,12 +194,12 @@ const AdminDashboard = () => {
   };
 
   const TAB_LABELS: Record<Tab, string> = {
+    einstellungen: t("admin.tab_settings"),
     reservierungen: t("admin.tab_reservations"),
     speisekarte: t("admin.tab_menu"),
     karriere: t("admin.tab_career"),
     bewertungen: t("admin.tab_ratings"),
     medien: t("admin.tab_media"),
-    einstellungen: t("admin.tab_settings"),
   };
 
   const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
@@ -419,7 +419,7 @@ const AdminDashboard = () => {
               {/* Tabs */}
               <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "einstellungen"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
