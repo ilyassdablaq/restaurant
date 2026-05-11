@@ -75,13 +75,15 @@ export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
               <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">{t("account.plan_active")}</span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowCancelConfirm(true)}
-            className="text-sm text-warm-dark/50 border border-warm-dark/15 rounded-md px-4 py-2 hover:border-warm-dark/30 hover:text-warm-dark transition-colors"
-          >
-            {t("account.cancel_sub")}
-          </button>
+          {false /* show only for paid plans */ && (
+            <button
+              type="button"
+              onClick={() => setShowCancelConfirm(true)}
+              className="text-sm text-warm-dark/50 border border-warm-dark/15 rounded-md px-4 py-2 hover:border-warm-dark/30 hover:text-warm-dark transition-colors"
+            >
+              {t("account.cancel_sub")}
+            </button>
+          )}
         </div>
 
         {showCancelConfirm && (
