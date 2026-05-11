@@ -1,6 +1,6 @@
 import { FormEvent, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
+import { Loader2, ChefHat } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
@@ -202,6 +202,155 @@ const AdminDashboard = () => {
     einstellungen: t("admin.tab_settings"),
   };
 
+  const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
+  const labelCls = "block text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/50 mb-1.5";
+  const btnCls = "w-full rounded-md bg-[#1a2e20] px-4 py-3 text-sm font-semibold text-warm-cream tracking-wide transition-all hover:bg-[#243d2b] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+
+  // Full-screen unauthenticated layouts
+  if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
+    return (
+      <>
+        <Seo title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
+        <div className="min-h-screen flex">
+          {/* Left branding panel */}
+          <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
+            <div>
+              <div className="flex items-center gap-3 mb-16">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
+                  <ChefHat size={18} className="text-warm-cream" />
+                </div>
+                <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">RestaurantOS</span>
+              </div>
+              <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">Admin-Dashboard</p>
+              <h2 className="font-serif text-3xl xl:text-4xl font-bold text-warm-cream leading-tight mb-6">
+                Dein Restaurant.<br />Vollständig unter Kontrolle.
+              </h2>
+              <p className="text-warm-cream/60 text-sm leading-relaxed mb-10">
+                Verwalte Reservierungen, Speisekarte, Team und mehr — alles an einem Ort.
+              </p>
+              <div className="space-y-4">
+                {[
+                  "Reservierungen in Echtzeit",
+                  "Speisekarte einfach pflegen",
+                  "Medien & Bilder verwalten",
+                  "Einstellungen & Branding",
+                ].map((f) => (
+                  <div key={f} className="flex items-center gap-3">
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/30">
+                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#fff8f0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </div>
+                    <span className="text-sm text-warm-cream/70">{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <p className="text-xs text-warm-cream/25">© 2025 RestaurantOS</p>
+          </div>
+
+          {/* Right form panel */}
+          <div className="flex flex-1 flex-col items-center justify-center bg-warm-cream px-6 py-12">
+            {/* Mobile logo */}
+            <div className="mb-8 flex items-center gap-2 lg:hidden">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a2e20]">
+                <ChefHat size={16} className="text-warm-cream" />
+              </div>
+              <span className="font-serif text-base font-semibold text-warm-dark">RestaurantOS</span>
+            </div>
+
+            <div className="w-full max-w-sm">
+              {isInviteFlow ? (
+                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                  <div className="mb-6">
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Konto einrichten</p>
+                    <h1 className="font-serif text-2xl font-bold text-warm-dark">Passwort festlegen</h1>
+                    <p className="mt-2 text-sm text-warm-dark/50">Wähle ein sicheres Passwort für dein Konto.</p>
+                  </div>
+                  <form onSubmit={handleSetPassword} className="space-y-4" noValidate>
+                    <div>
+                      <label className={labelCls}>Neues Passwort</label>
+                      <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 8 Zeichen" className={inputCls} required autoComplete="new-password" minLength={8} />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Passwort bestätigen</label>
+                      <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Passwort wiederholen" className={inputCls} required autoComplete="new-password" />
+                    </div>
+                    {passwordError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>}
+                    <button type="submit" disabled={passwordLoading} className={btnCls}>
+                      {passwordLoading ? <Loader2 size={16} className="animate-spin" /> : "Passwort speichern & einloggen"}
+                    </button>
+                  </form>
+                </div>
+              ) : forgotMode ? (
+                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                  <div className="mb-6">
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Zugang wiederherstellen</p>
+                    <h1 className="font-serif text-2xl font-bold text-warm-dark">Passwort zurücksetzen</h1>
+                    <p className="mt-2 text-sm text-warm-dark/50">Wir schicken dir einen Reset-Link per E-Mail.</p>
+                  </div>
+                  {resetSent ? (
+                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
+                      <p className="font-medium">E-Mail gesendet!</p>
+                      <p className="mt-1 text-green-600">Bitte überprüfe dein Postfach und klicke auf den Link.</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleForgotPassword} className="space-y-4" noValidate>
+                      <div>
+                        <label className={labelCls}>E-Mail-Adresse</label>
+                        <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="deine@email.com" className={inputCls} required autoComplete="email" />
+                      </div>
+                      {resetError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{resetError}</p>}
+                      <button type="submit" disabled={resetLoading} className={btnCls}>
+                        {resetLoading ? <Loader2 size={16} className="animate-spin" /> : "Reset-Link senden"}
+                      </button>
+                    </form>
+                  )}
+                  <p className="mt-5 text-center text-sm text-warm-dark/50">
+                    <button type="button" onClick={() => { setForgotMode(false); setResetSent(false); setResetError(null); }} className="font-medium text-accent hover:underline">
+                      ← Zurück zum Login
+                    </button>
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                  <div className="mb-6">
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Willkommen zurück</p>
+                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.login_title")}</h1>
+                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.login_desc")}</p>
+                  </div>
+                  <form onSubmit={handleLogin} className="space-y-4" noValidate>
+                    <div>
+                      <label className={labelCls}>E-Mail-Adresse</label>
+                      <input type="email" value={inputEmail} onChange={(e) => setInputEmail(e.target.value)} placeholder="deine@email.com" className={inputCls} required autoComplete="email" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className={labelCls} style={{margin:0}}>Passwort</label>
+                        <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs text-accent hover:underline">
+                          Passwort vergessen?
+                        </button>
+                      </div>
+                      <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="••••••••" className={inputCls} required autoComplete="current-password" />
+                    </div>
+                    {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
+                    <button type="submit" disabled={isLoginLoading} className={btnCls}>
+                      {isLoginLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.login_btn")}
+                    </button>
+                  </form>
+                  <div className="mt-6 border-t border-warm-dark/8 pt-5 text-center">
+                    <p className="text-sm text-warm-dark/50">
+                      Noch kein Konto?{" "}
+                      <a href="/register" className="font-semibold text-accent hover:underline">Jetzt registrieren</a>
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Seo
@@ -248,137 +397,7 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Invite flow: set password */}
-          {isInviteFlow ? (
-            <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
-              <h2 className="font-serif text-2xl font-semibold">Passwort festlegen</h2>
-              <p className="mt-2 text-sm text-warm-dark/70">Wähle ein Passwort für dein Konto, um dich zukünftig einzuloggen.</p>
-              <form onSubmit={handleSetPassword} className="mt-5 space-y-3" noValidate>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Neues Passwort (min. 8 Zeichen)"
-                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  required
-                  autoComplete="new-password"
-                  minLength={8}
-                />
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Passwort bestätigen"
-                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  required
-                  autoComplete="new-password"
-                />
-                {passwordError && (
-                  <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{passwordError}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={passwordLoading}
-                  className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {passwordLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Passwort speichern & einloggen"}
-                </button>
-              </form>
-            </section>
-          ) : !isAuthenticated ? (
-            <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
-              {forgotMode ? (
-                <>
-                  <h2 className="font-serif text-2xl font-semibold">Passwort zurücksetzen</h2>
-                  <p className="mt-2 text-sm text-warm-dark/70">Gib deine E-Mail-Adresse ein — wir schicken dir einen Reset-Link.</p>
-                  {resetSent ? (
-                    <p className="mt-5 rounded-sm border border-green-200 bg-green-50 px-3 py-3 text-sm text-green-700">
-                      Reset-Link wurde gesendet. Bitte überprüfe dein Postfach.
-                    </p>
-                  ) : (
-                    <form onSubmit={handleForgotPassword} className="mt-5 space-y-3" noValidate>
-                      <input
-                        type="email"
-                        value={resetEmail}
-                        onChange={(e) => setResetEmail(e.target.value)}
-                        placeholder="E-Mail"
-                        className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                        required
-                        autoComplete="email"
-                      />
-                      {resetError && (
-                        <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{resetError}</p>
-                      )}
-                      <button
-                        type="submit"
-                        disabled={resetLoading}
-                        className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {resetLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Reset-Link senden"}
-                      </button>
-                    </form>
-                  )}
-                  <p className="mt-4 text-center text-sm text-warm-dark/60">
-                    <button type="button" onClick={() => { setForgotMode(false); setResetSent(false); setResetError(null); }} className="font-medium text-accent hover:underline">
-                      Zurück zum Login
-                    </button>
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
-                  <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
-                  <form onSubmit={handleLogin} className="mt-5 space-y-3" noValidate>
-                    <input
-                      type="email"
-                      value={inputEmail}
-                      onChange={(e) => setInputEmail(e.target.value)}
-                      placeholder="E-Mail"
-                      className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                      required
-                      autoComplete="email"
-                    />
-                    <div>
-                      <input
-                        type="password"
-                        value={inputPassword}
-                        onChange={(e) => setInputPassword(e.target.value)}
-                        placeholder={t("admin.password_placeholder")}
-                        className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                        required
-                        autoComplete="current-password"
-                      />
-                      <div className="mt-1 text-right">
-                        <button
-                          type="button"
-                          onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }}
-                          className="text-xs text-accent hover:underline"
-                        >
-                          Passwort vergessen?
-                        </button>
-                      </div>
-                    </div>
-                    {loginError && (
-                      <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={isLoginLoading}
-                      className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {isLoginLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t("admin.login_btn")}
-                    </button>
-                  </form>
-                  <p className="mt-4 text-center text-sm text-warm-dark/60">
-                    Kein Konto?{" "}
-                    <a href="/register" className="font-medium text-accent hover:underline">
-                      Jetzt registrieren
-                    </a>
-                  </p>
-                </>
-              )}
-            </section>
-          ) : loadingRestaurant ? (
+          {loadingRestaurant ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="animate-spin text-accent" size={32} />
             </div>
