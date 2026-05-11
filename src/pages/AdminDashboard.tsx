@@ -13,8 +13,9 @@ import { CareerTab } from "./admin/CareerTab";
 import { MediaTab } from "./admin/MediaTab";
 import { SettingsTab } from "./admin/SettingsTab";
 import { RatingsTab } from "./admin/RatingsTab";
+import { AccountTab } from "./admin/AccountTab";
 
-type Tab = "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "einstellungen";
+type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto";
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -47,6 +48,10 @@ const AdminDashboard = () => {
   const [restaurantSlug, setRestaurantSlug] = useState<string | null>(null);
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [noRestaurantError, setNoRestaurantError] = useState(false);
+
+  // User account data
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userCreatedAt, setUserCreatedAt] = useState<string | null>(null);
 
   const loadRestaurantForUser = async (userId: string) => {
     if (!supabase) return;
@@ -85,6 +90,8 @@ const AdminDashboard = () => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         setIsAuthenticated(true);
+        setUserEmail(data.session.user.email ?? null);
+        setUserCreatedAt(data.session.user.created_at ?? null);
         void loadRestaurantForUser(data.session.user.id);
       }
       setSessionChecked(true);
@@ -98,6 +105,8 @@ const AdminDashboard = () => {
       if (event === "SIGNED_IN" && session) {
         setIsAuthenticated(true);
         setSessionChecked(true);
+        setUserEmail(session.user.email ?? null);
+        setUserCreatedAt(session.user.created_at ?? null);
         window.history.replaceState(null, "", "/admin");
         void loadRestaurantForUser(session.user.id);
         return;
@@ -200,6 +209,7 @@ const AdminDashboard = () => {
     karriere: t("admin.tab_career"),
     bewertungen: t("admin.tab_ratings"),
     medien: t("admin.tab_media"),
+    konto: t("admin.tab_account"),
   };
 
   const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
@@ -419,7 +429,7 @@ const AdminDashboard = () => {
               {/* Tabs */}
               <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -442,6 +452,7 @@ const AdminDashboard = () => {
                 <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>
             </>
           ) : null}

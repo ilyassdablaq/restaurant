@@ -99,6 +99,7 @@ jobs:
           deno check --config supabase/functions/deno.json supabase/functions/reserve/index.ts
           deno check --config supabase/functions/deno.json supabase/functions/invite-customer/index.ts
           deno check --config supabase/functions/deno.json supabase/functions/register-restaurant/index.ts
+          deno check --config supabase/functions/deno.json supabase/functions/delete-account/index.ts
 
 # ══════════════════════════════════════════════════════════════
 # JOB 3 — Security Audit  (runs in parallel, non-blocking)
