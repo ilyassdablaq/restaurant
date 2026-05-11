@@ -23,6 +23,7 @@ const AdminDashboard = () => {
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
@@ -79,6 +80,7 @@ const AdminDashboard = () => {
         setIsAuthenticated(true);
         void loadRestaurantForUser(data.session.user.id);
       }
+      setSessionChecked(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
@@ -188,7 +190,7 @@ const AdminDashboard = () => {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <LanguageSwitcher />
-              {isAuthenticated && restaurantSlug ? (
+              {sessionChecked && (isAuthenticated && restaurantSlug ? (
                 <a
                   href={`/?r=${restaurantSlug}`}
                   className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
@@ -204,7 +206,7 @@ const AdminDashboard = () => {
                 >
                   Homepage
                 </a>
-              )}
+              ))}
               {isAuthenticated && (
                 <button
                   type="button"
