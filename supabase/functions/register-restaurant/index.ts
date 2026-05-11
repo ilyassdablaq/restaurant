@@ -24,10 +24,9 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-    console.log("ENV check:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey });
-
     if (!supabaseUrl || !serviceRoleKey) {
-      return new Response(JSON.stringify({ error: "Server misconfiguration: missing env vars" }), {
+      console.error("Missing env vars:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey });
+      return new Response(JSON.stringify({ error: "Server misconfiguration" }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -45,12 +44,17 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    console.log("Body received:", JSON.stringify(body));
-
-    const { email, restaurantName, slug } = body;
+    const { email, password, restaurantName, slug } = body;
 
     if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
       return new Response(JSON.stringify({ error: "valid_email_required" }), {
+        status: 422,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8) {
+      return new Response(JSON.stringify({ error: "valid_password_required" }), {
         status: 422,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -85,14 +89,12 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Check if slug already exists
-    const { data: existingRest, error: slugCheckError } = await supabaseAdmin
+    // Check slug
+    const { data: existingRest } = await supabaseAdmin
       .from("restaurants")
       .select("id")
       .eq("slug", cleanSlug)
       .maybeSingle();
-
-    console.log("Slug check:", { existingRest, slugCheckError: slugCheckError?.message });
 
     if (existingRest) {
       return new Response(JSON.stringify({ error: "slug_taken" }), {
@@ -101,11 +103,9 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Check if email already registered
-    const { data: listData, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-    console.log("List users error:", listError?.message);
+    // Check email
+    const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = listData?.users.find((u) => u.email === cleanEmail);
-
     if (existingUser) {
       return new Response(JSON.stringify({ error: "email_taken" }), {
         status: 409,
@@ -113,32 +113,33 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Invite the new user
-    const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(
-      cleanEmail,
-      { data: { restaurant_name: cleanName, restaurant_slug: cleanSlug } },
-    );
+    // Create user with password via admin API (no email rate limit)
+    const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
+      email: cleanEmail,
+      password,
+      email_confirm: true,
+    });
 
-    console.log("Invite result:", { userId: inviteData?.user?.id, error: inviteError?.message });
+    console.log("Create user:", { id: userData?.user?.id, error: createError?.message });
 
-    if (inviteError || !inviteData?.user) {
+    if (createError || !userData?.user) {
       return new Response(
-        JSON.stringify({ error: inviteError?.message ?? "invite_failed" }),
+        JSON.stringify({ error: createError?.message ?? "create_user_failed" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
-    // Create the restaurant
+    // Create restaurant
     const { data: restaurant, error: restError } = await supabaseAdmin
       .from("restaurants")
-      .insert([{ slug: cleanSlug, name: cleanName, owner_user_id: inviteData.user.id, active: true }])
+      .insert([{ slug: cleanSlug, name: cleanName, owner_user_id: userData.user.id, active: true }])
       .select()
       .single();
 
     console.log("Restaurant insert:", { id: restaurant?.id, error: restError?.message });
 
     if (restError) {
-      await supabaseAdmin.auth.admin.deleteUser(inviteData.user.id);
+      await supabaseAdmin.auth.admin.deleteUser(userData.user.id);
       return new Response(JSON.stringify({ error: restError.message }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

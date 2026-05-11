@@ -22,6 +22,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [restaurantName, setRestaurantName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -56,10 +57,15 @@ export default function RegisterPage() {
       return;
     }
 
+    if (password.length < 8) {
+      setError(t("register.error_password_short"));
+      return;
+    }
+
     setLoading(true);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("register-restaurant", {
-        body: { email: email.trim(), restaurantName: restaurantName.trim(), slug: cleanSlug },
+        body: { email: email.trim(), password, restaurantName: restaurantName.trim(), slug: cleanSlug },
       });
 
       if (fnError) {
@@ -164,6 +170,24 @@ export default function RegisterPage() {
                     placeholder={t("register.email_placeholder")}
                     className="w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors"
                   />
+                </div>
+
+                {/* Passwort */}
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
+                    {t("register.password_label")}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t("register.password_placeholder")}
+                    minLength={8}
+                    autoComplete="new-password"
+                    className="w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors"
+                  />
+                  <p className="mt-1.5 text-xs text-muted-foreground">{t("register.password_hint")}</p>
                 </div>
 
                 {/* Restaurant-Name */}
