@@ -1,6 +1,7 @@
 import { FormEvent, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { setTenantCache } from "@/hooks/useTenant";
@@ -17,6 +18,7 @@ type Tab = "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medi
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
@@ -24,6 +26,13 @@ const AdminDashboard = () => {
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
+
+  // Passwort-Setzen nach Invite
+  const [isInviteFlow, setIsInviteFlow] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
   // restaurant_id + slug des eingeloggten Admins
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
@@ -56,13 +65,26 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     if (!supabase) return;
+
+    // Detect invite token in URL hash (#access_token=...&type=invite)
+    const hash = window.location.hash;
+    if (hash.includes("type=invite") || hash.includes("type=signup")) {
+      setIsInviteFlow(true);
+      // Let Supabase process the token from the hash automatically
+      return;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) {
         setIsAuthenticated(true);
         void loadRestaurantForUser(data.session.user.id);
       }
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setIsInviteFlow(true);
+        return;
+      }
       setIsAuthenticated(!!session);
       if (session) {
         void loadRestaurantForUser(session.user.id);
@@ -97,6 +119,35 @@ const AdminDashboard = () => {
 
     setIsAuthenticated(true);
     if (data.session) {
+      void loadRestaurantForUser(data.session.user.id);
+    }
+  };
+
+  const handleSetPassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setPasswordError(null);
+    if (newPassword.length < 8) {
+      setPasswordError("Das Passwort muss mindestens 8 Zeichen lang sein.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("Die Passwörter stimmen nicht überein.");
+      return;
+    }
+    if (!supabase) return;
+    setPasswordLoading(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setPasswordLoading(false);
+    if (error) {
+      setPasswordError(error.message);
+      return;
+    }
+    // Password set — now get session and load restaurant
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      setIsInviteFlow(false);
+      setIsAuthenticated(true);
+      window.history.replaceState(null, "", "/admin");
       void loadRestaurantForUser(data.session.user.id);
     }
   };
@@ -155,8 +206,44 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-          {/* Login */}
-          {!isAuthenticated ? (
+          {/* Invite flow: set password */}
+          {isInviteFlow ? (
+            <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
+              <h2 className="font-serif text-2xl font-semibold">Passwort festlegen</h2>
+              <p className="mt-2 text-sm text-warm-dark/70">Wähle ein Passwort für dein Konto, um dich zukünftig einzuloggen.</p>
+              <form onSubmit={handleSetPassword} className="mt-5 space-y-3" noValidate>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Neues Passwort (min. 8 Zeichen)"
+                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                  required
+                  autoComplete="new-password"
+                  minLength={8}
+                />
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Passwort bestätigen"
+                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                  required
+                  autoComplete="new-password"
+                />
+                {passwordError && (
+                  <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{passwordError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={passwordLoading}
+                  className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {passwordLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Passwort speichern & einloggen"}
+                </button>
+              </form>
+            </section>
+          ) : !isAuthenticated ? (
             <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
               <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
               <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
