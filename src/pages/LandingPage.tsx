@@ -64,13 +64,6 @@ export default function LandingPage() {
           {/* Desktop nav */}
           <div className="hidden sm:flex items-center gap-4">
             <LanguageSwitcher />
-            <a
-              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-              className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-            >
-              <MessageCircle size={14} />
-              {t("landing.support_btn")}
-            </a>
             <Link
               to="/admin"
               className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
@@ -100,14 +93,6 @@ export default function LandingPage() {
         {menuOpen && (
           <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
             <LanguageSwitcher />
-            <a
-              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground"
-            >
-              <MessageCircle size={14} />
-              {t("landing.support_btn")}
-            </a>
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
