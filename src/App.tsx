@@ -16,6 +16,7 @@ import PlatformAbout from "./pages/PlatformAbout.tsx";
 import PlatformPricing from "./pages/PlatformPricing.tsx";
 import PlatformFaq from "./pages/PlatformFaq.tsx";
 import PlatformJobs from "./pages/PlatformJobs.tsx";
+import RegisterPage from "./pages/RegisterPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 
@@ -50,6 +51,7 @@ const App = () => (
           <Route path="/platform/pricing" element={<PlatformPricing />} />
           <Route path="/platform/faq" element={<PlatformFaq />} />
           <Route path="/platform/jobs" element={<PlatformJobs />} />
+          <Route path="/register" element={<RegisterPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

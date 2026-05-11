@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -73,10 +73,16 @@ export default function LandingPage() {
             </a>
             <Link
               to="/admin"
-              className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+              className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
             >
               {t("landing.admin_login")}
-              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
+            </Link>
+            <Link
+              to="/register"
+              className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
+            >
+              <UserPlus size={14} />
+              {t("landing.register_btn")}
             </Link>
           </div>
 
@@ -105,9 +111,17 @@ export default function LandingPage() {
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground"
+              className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground"
             >
               {t("landing.admin_login")}
+            </Link>
+            <Link
+              to="/register"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground"
+            >
+              <UserPlus size={14} />
+              {t("landing.register_btn")}
               <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
             </Link>
           </div>
@@ -132,8 +146,15 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
               <Link
-                to="/admin"
+                to="/register"
                 className="flex items-center justify-center gap-2 rounded-sm bg-foreground px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
+              >
+                <UserPlus size={16} />
+                {t("landing.register_btn")}
+              </Link>
+              <Link
+                to="/admin"
+                className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
               >
                 <ChefHat size={16} />
                 {t("landing.cta_dashboard")}
@@ -240,11 +261,11 @@ export default function LandingPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to="/admin"
+              to="/register"
               className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
             >
-              <ChefHat size={16} />
-              {t("landing.admin_login")}
+              <UserPlus size={16} />
+              {t("landing.register_btn")}
               <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
             </Link>
             <a
