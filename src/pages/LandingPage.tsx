@@ -1,9 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, MessageCircle, UserPlus } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, UserPlus, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+
+const LANGS = [
+  { code: "de", label: "Deutsch" },
+  { code: "en", label: "English" },
+  { code: "fr", label: "Français" },
+  { code: "ar", label: "العربية" },
+  { code: "es", label: "Español" },
+  { code: "it", label: "Italiano" },
+];
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -15,6 +23,19 @@ export default function LandingPage() {
   const isRtl = i18n.language === "ar";
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const langRef = useRef<HTMLDivElement>(null);
+  const currentLang = LANGS.find((l) => l.code === i18n.language?.slice(0, 2)) ?? LANGS[0];
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
+        setLangOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -63,7 +84,31 @@ export default function LandingPage() {
 
           {/* Desktop nav */}
           <div className="hidden sm:flex items-center gap-4">
-            <LanguageSwitcher />
+            {/* Language dropdown */}
+            <div className="relative" ref={langRef}>
+              <button
+                onClick={() => setLangOpen(!langOpen)}
+                className="flex items-center gap-1.5 rounded-sm border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+              >
+                <Globe size={14} />
+                {currentLang.label}
+              </button>
+              {langOpen && (
+                <div className="absolute top-full mt-1 right-0 z-50 bg-warm-cream border border-border rounded-sm shadow-lg py-1 min-w-[140px]">
+                  {LANGS.map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
+                      className={`w-full text-left px-4 py-2 text-sm transition-colors hover:bg-secondary ${
+                        currentLang.code === lang.code ? "text-accent font-semibold" : "text-foreground"
+                      }`}
+                    >
+                      {lang.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <Link
               to="/admin"
               className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
@@ -92,7 +137,22 @@ export default function LandingPage() {
         {/* Mobile dropdown */}
         {menuOpen && (
           <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
-            <LanguageSwitcher />
+            {/* Language grid mobile */}
+            <div className="grid grid-cols-3 gap-1.5">
+              {LANGS.map((lang) => (
+                <button
+                  key={lang.code}
+                  onClick={() => { i18n.changeLanguage(lang.code); }}
+                  className={`rounded-sm border px-2 py-2 text-xs font-medium transition-colors ${
+                    currentLang.code === lang.code
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-border text-foreground hover:bg-secondary"
+                  }`}
+                >
+                  {lang.label}
+                </button>
+              ))}
+            </div>
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
