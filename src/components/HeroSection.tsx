@@ -51,7 +51,7 @@ const HeroSection = () => {
     if (!multiSlide) return;
     setHoverZone(zone);
     hoverTimer.current = setInterval(() => {
-      zone === "right" ? next() : prev();
+      if (zone === "right") { next(); } else { prev(); }
     }, 600);
   };
 
