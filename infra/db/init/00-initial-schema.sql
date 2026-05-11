@@ -1,0 +1,5 @@
+-- Dieser Ordner ist für DB-Initialisierungsskripte.
+-- Supabase führt diese beim ersten Start automatisch aus.
+-- Das vollständige Setup ist in supabase-setup.sql —
+-- dieses muss manuell im Studio ausgeführt werden nachdem
+-- der Stack läuft.

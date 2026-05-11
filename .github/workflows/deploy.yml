@@ -1,0 +1,33 @@
+# ============================================================
+# CI/CD Pipeline — Deploy zu Coolify bei Push auf main
+#
+# Secrets in GitHub eintragen (Settings → Secrets → Actions):
+#   COOLIFY_WEBHOOK_URL   → Coolify Webhook URL (aus Coolify UI)
+#   COOLIFY_WEBHOOK_TOKEN → Coolify Webhook Token
+# ============================================================
+
+name: Deploy to Coolify
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Trigger Coolify Deployment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Trigger Coolify Webhook
+        run: |
+          curl --silent --show-error --fail \
+            -X GET \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_WEBHOOK_TOKEN }}" \
+            "${{ secrets.COOLIFY_WEBHOOK_URL }}"
+
+      - name: Deployment triggered
+        run: echo "✅ Coolify deployment triggered successfully"
