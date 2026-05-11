@@ -28,12 +28,19 @@ const AdminDashboard = () => {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("reservierungen");
 
-  // Passwort-Setzen nach Invite
+  // Passwort-Setzen nach Invite / Recovery
   const [isInviteFlow, setIsInviteFlow] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordLoading, setPasswordLoading] = useState(false);
+
+  // Passwort vergessen
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   // restaurant_id + slug des eingeloggten Admins
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
@@ -162,6 +169,22 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleForgotPassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setResetError(null);
+    setResetLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail.trim(), {
+      redirectTo: `${window.location.origin}/admin`,
+    });
+    setResetLoading(false);
+    if (error) {
+      setResetError(error.message);
+      return;
+    }
+    setResetSent(true);
+  };
+
   const handleLogout = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
@@ -264,44 +287,96 @@ const AdminDashboard = () => {
             </section>
           ) : !isAuthenticated ? (
             <section className="mx-auto max-w-md rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
-              <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
-              <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
-              <form onSubmit={handleLogin} className="mt-5 space-y-3" noValidate>
-                <input
-                  type="email"
-                  value={inputEmail}
-                  onChange={(e) => setInputEmail(e.target.value)}
-                  placeholder="E-Mail"
-                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  required
-                  autoComplete="email"
-                />
-                <input
-                  type="password"
-                  value={inputPassword}
-                  onChange={(e) => setInputPassword(e.target.value)}
-                  placeholder={t("admin.password_placeholder")}
-                  className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  required
-                  autoComplete="current-password"
-                />
-                {loginError && (
-                  <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={isLoginLoading}
-                  className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isLoginLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t("admin.login_btn")}
-                </button>
-              </form>
-              <p className="mt-4 text-center text-sm text-warm-dark/60">
-                Kein Konto?{" "}
-                <a href="/register" className="font-medium text-accent hover:underline">
-                  Jetzt registrieren
-                </a>
-              </p>
+              {forgotMode ? (
+                <>
+                  <h2 className="font-serif text-2xl font-semibold">Passwort zurücksetzen</h2>
+                  <p className="mt-2 text-sm text-warm-dark/70">Gib deine E-Mail-Adresse ein — wir schicken dir einen Reset-Link.</p>
+                  {resetSent ? (
+                    <p className="mt-5 rounded-sm border border-green-200 bg-green-50 px-3 py-3 text-sm text-green-700">
+                      Reset-Link wurde gesendet. Bitte überprüfe dein Postfach.
+                    </p>
+                  ) : (
+                    <form onSubmit={handleForgotPassword} className="mt-5 space-y-3" noValidate>
+                      <input
+                        type="email"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        placeholder="E-Mail"
+                        className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                        required
+                        autoComplete="email"
+                      />
+                      {resetError && (
+                        <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{resetError}</p>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={resetLoading}
+                        className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {resetLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : "Reset-Link senden"}
+                      </button>
+                    </form>
+                  )}
+                  <p className="mt-4 text-center text-sm text-warm-dark/60">
+                    <button type="button" onClick={() => { setForgotMode(false); setResetSent(false); setResetError(null); }} className="font-medium text-accent hover:underline">
+                      Zurück zum Login
+                    </button>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-serif text-2xl font-semibold">{t("admin.login_title")}</h2>
+                  <p className="mt-2 text-sm text-warm-dark/70">{t("admin.login_desc")}</p>
+                  <form onSubmit={handleLogin} className="mt-5 space-y-3" noValidate>
+                    <input
+                      type="email"
+                      value={inputEmail}
+                      onChange={(e) => setInputEmail(e.target.value)}
+                      placeholder="E-Mail"
+                      className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                      required
+                      autoComplete="email"
+                    />
+                    <div>
+                      <input
+                        type="password"
+                        value={inputPassword}
+                        onChange={(e) => setInputPassword(e.target.value)}
+                        placeholder={t("admin.password_placeholder")}
+                        className="w-full rounded-sm border border-warm-dark/20 bg-warm-cream px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
+                        required
+                        autoComplete="current-password"
+                      />
+                      <div className="mt-1 text-right">
+                        <button
+                          type="button"
+                          onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }}
+                          className="text-xs text-accent hover:underline"
+                        >
+                          Passwort vergessen?
+                        </button>
+                      </div>
+                    </div>
+                    {loginError && (
+                      <p className="rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loginError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isLoginLoading}
+                      className="w-full rounded-sm bg-warm-dark px-4 py-2.5 text-sm font-medium text-warm-cream transition-colors hover:bg-warm-dark/90 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                      {isLoginLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t("admin.login_btn")}
+                    </button>
+                  </form>
+                  <p className="mt-4 text-center text-sm text-warm-dark/60">
+                    Kein Konto?{" "}
+                    <a href="/register" className="font-medium text-accent hover:underline">
+                      Jetzt registrieren
+                    </a>
+                  </p>
+                </>
+              )}
             </section>
           ) : loadingRestaurant ? (
             <div className="flex items-center justify-center py-20">
