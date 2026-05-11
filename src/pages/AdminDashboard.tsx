@@ -188,14 +188,23 @@ const AdminDashboard = () => {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <LanguageSwitcher />
-              <a
-                href="https://restaurant-six-gules.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
-              >
-                Homepage
-              </a>
+              {isAuthenticated && restaurantSlug ? (
+                <a
+                  href={`/?r=${restaurantSlug}`}
+                  className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
+                >
+                  {t("admin.to_website")}
+                </a>
+              ) : (
+                <a
+                  href="https://restaurant-six-gules.vercel.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
+                >
+                  Homepage
+                </a>
+              )}
               {isAuthenticated && (
                 <button
                   type="button"
