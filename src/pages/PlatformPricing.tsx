@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChefHat, Check, MessageCircle } from "lucide-react";
+import { ChefHat, Check, X, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export default function PlatformPricing() {
@@ -33,7 +33,7 @@ export default function PlatformPricing() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-14">
-          {/* Starter */}
+          {/* Free */}
           <div className="border border-border rounded-sm p-6 sm:p-8 bg-warm-cream">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
               {t("platform_pages.pricing_plan1_name")}
@@ -42,20 +42,28 @@ export default function PlatformPricing() {
               {t("platform_pages.pricing_plan1_price")}
             </p>
             <p className="text-sm text-muted-foreground mb-6">{t("platform_pages.pricing_per_month")}</p>
-            <ul className="space-y-2 text-sm text-muted-foreground mb-8">
+            <ul className="space-y-2 text-sm mb-8">
               {(["1", "2", "3", "4"] as const).map((n) => (
-                <li key={n} className="flex items-start gap-2">
+                <li key={n} className="flex items-start gap-2 text-muted-foreground">
                   <Check size={14} className="text-accent mt-0.5 shrink-0" />
                   {t(`platform_pages.pricing_plan1_f${n}`)}
                 </li>
               ))}
+              <li className="flex items-start gap-2 text-muted-foreground/60">
+                <X size={14} className="text-destructive mt-0.5 shrink-0" />
+                {t("platform_pages.pricing_plan1_no_domain")}
+              </li>
+              <li className="flex items-start gap-2 text-muted-foreground/60">
+                <X size={14} className="text-destructive mt-0.5 shrink-0" />
+                {t("platform_pages.pricing_plan1_trial")}
+              </li>
             </ul>
-            <a
-              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+            <Link
+              to="/register"
               className="block text-center rounded-sm border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
             >
-              {t("platform_pages.pricing_cta")}
-            </a>
+              {t("platform_pages.pricing_free_cta")}
+            </Link>
           </div>
 
           {/* Pro */}
