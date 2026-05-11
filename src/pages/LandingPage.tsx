@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, UserPlus, Globe } from "lucide-react";
+import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, UserPlus, Globe, MessageCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 
