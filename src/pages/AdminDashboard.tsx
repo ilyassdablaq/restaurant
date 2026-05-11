@@ -189,10 +189,12 @@ const AdminDashboard = () => {
             <div className="flex shrink-0 items-center gap-2">
               <LanguageSwitcher />
               <a
-                href={restaurantSlug ? `/?r=${restaurantSlug}` : "/"}
+                href="https://restaurant-six-gules.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
               >
-                {t("admin.to_website")}
+                Homepage
               </a>
               {isAuthenticated && (
                 <button
@@ -277,6 +279,12 @@ const AdminDashboard = () => {
                   {isLoginLoading ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t("admin.login_btn")}
                 </button>
               </form>
+              <p className="mt-4 text-center text-sm text-warm-dark/60">
+                Kein Konto?{" "}
+                <a href="/register" className="font-medium text-accent hover:underline">
+                  Jetzt registrieren
+                </a>
+              </p>
             </section>
           ) : loadingRestaurant ? (
             <div className="flex items-center justify-center py-20">
