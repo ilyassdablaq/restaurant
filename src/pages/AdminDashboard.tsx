@@ -221,19 +221,21 @@ const AdminDashboard = () => {
                 </div>
                 <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">RestaurantOS</span>
               </a>
-              <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">Admin-Dashboard</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">{t("admin.brand_eyebrow")}</p>
               <h2 className="font-serif text-3xl xl:text-4xl font-bold text-warm-cream leading-tight mb-6">
-                Dein Restaurant.<br />Vollständig unter Kontrolle.
+                {t("admin.brand_headline").split("\n").map((line, i) => (
+                  <span key={i}>{line}{i === 0 && <br />}</span>
+                ))}
               </h2>
               <p className="text-warm-cream/60 text-sm leading-relaxed mb-10">
-                Verwalte Reservierungen, Speisekarte, Team und mehr — alles an einem Ort.
+                {t("admin.brand_desc")}
               </p>
               <div className="space-y-4">
                 {[
-                  "Reservierungen in Echtzeit",
-                  "Speisekarte einfach pflegen",
-                  "Medien & Bilder verwalten",
-                  "Einstellungen & Branding",
+                  t("admin.brand_f1"),
+                  t("admin.brand_f2"),
+                  t("admin.brand_f3"),
+                  t("admin.brand_f4"),
                 ].map((f) => (
                   <div key={f} className="flex items-center gap-3">
                     <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/30">
@@ -261,72 +263,72 @@ const AdminDashboard = () => {
               {isInviteFlow ? (
                 <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Konto einrichten</p>
-                    <h1 className="font-serif text-2xl font-bold text-warm-dark">Passwort festlegen</h1>
-                    <p className="mt-2 text-sm text-warm-dark/50">Wähle ein sicheres Passwort für dein Konto.</p>
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.invite_eyebrow")}</p>
+                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.invite_title")}</h1>
+                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.invite_desc")}</p>
                   </div>
                   <form onSubmit={handleSetPassword} className="space-y-4" noValidate>
                     <div>
-                      <label className={labelCls}>Neues Passwort</label>
-                      <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Min. 8 Zeichen" className={inputCls} required autoComplete="new-password" minLength={8} />
+                      <label className={labelCls}>{t("admin.invite_new_label")}</label>
+                      <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={t("admin.invite_new_placeholder")} className={inputCls} required autoComplete="new-password" minLength={8} />
                     </div>
                     <div>
-                      <label className={labelCls}>Passwort bestätigen</label>
-                      <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Passwort wiederholen" className={inputCls} required autoComplete="new-password" />
+                      <label className={labelCls}>{t("admin.invite_confirm_label")}</label>
+                      <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("admin.invite_confirm_placeholder")} className={inputCls} required autoComplete="new-password" />
                     </div>
                     {passwordError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>}
                     <button type="submit" disabled={passwordLoading} className={btnCls}>
-                      {passwordLoading ? <Loader2 size={16} className="animate-spin" /> : "Passwort speichern & einloggen"}
+                      {passwordLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.invite_submit")}
                     </button>
                   </form>
                 </div>
               ) : forgotMode ? (
                 <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Zugang wiederherstellen</p>
-                    <h1 className="font-serif text-2xl font-bold text-warm-dark">Passwort zurücksetzen</h1>
-                    <p className="mt-2 text-sm text-warm-dark/50">Wir schicken dir einen Reset-Link per E-Mail.</p>
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.forgot_eyebrow")}</p>
+                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.forgot_title")}</h1>
+                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.forgot_desc")}</p>
                   </div>
                   {resetSent ? (
                     <div className="rounded-md border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
-                      <p className="font-medium">E-Mail gesendet!</p>
-                      <p className="mt-1 text-green-600">Bitte überprüfe dein Postfach und klicke auf den Link.</p>
+                      <p className="font-medium">{t("admin.forgot_sent_title")}</p>
+                      <p className="mt-1 text-green-600">{t("admin.forgot_sent_desc")}</p>
                     </div>
                   ) : (
                     <form onSubmit={handleForgotPassword} className="space-y-4" noValidate>
                       <div>
-                        <label className={labelCls}>E-Mail-Adresse</label>
-                        <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder="deine@email.com" className={inputCls} required autoComplete="email" />
+                        <label className={labelCls}>{t("admin.forgot_email_label")}</label>
+                        <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                       </div>
                       {resetError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{resetError}</p>}
                       <button type="submit" disabled={resetLoading} className={btnCls}>
-                        {resetLoading ? <Loader2 size={16} className="animate-spin" /> : "Reset-Link senden"}
+                        {resetLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.forgot_submit")}
                       </button>
                     </form>
                   )}
                   <p className="mt-5 text-center text-sm text-warm-dark/50">
                     <button type="button" onClick={() => { setForgotMode(false); setResetSent(false); setResetError(null); }} className="font-medium text-accent hover:underline">
-                      ← Zurück zum Login
+                      {t("admin.forgot_back")}
                     </button>
                   </p>
                 </div>
               ) : (
                 <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">Willkommen zurück</p>
+                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.login_eyebrow")}</p>
                     <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.login_title")}</h1>
                     <p className="mt-2 text-sm text-warm-dark/50">{t("admin.login_desc")}</p>
                   </div>
                   <form onSubmit={handleLogin} className="space-y-4" noValidate>
                     <div>
-                      <label className={labelCls}>E-Mail-Adresse</label>
-                      <input type="email" value={inputEmail} onChange={(e) => setInputEmail(e.target.value)} placeholder="deine@email.com" className={inputCls} required autoComplete="email" />
+                      <label className={labelCls}>{t("admin.login_email_label")}</label>
+                      <input type="email" value={inputEmail} onChange={(e) => setInputEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className={labelCls} style={{margin:0}}>Passwort</label>
+                        <label className={labelCls} style={{margin:0}}>{t("admin.login_password_label")}</label>
                         <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs text-accent hover:underline">
-                          Passwort vergessen?
+                          {t("admin.login_forgot")}
                         </button>
                       </div>
                       <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="••••••••" className={inputCls} required autoComplete="current-password" />
@@ -338,8 +340,8 @@ const AdminDashboard = () => {
                   </form>
                   <div className="mt-6 border-t border-warm-dark/8 pt-5 text-center">
                     <p className="text-sm text-warm-dark/50">
-                      Noch kein Konto?{" "}
-                      <a href="/register" className="font-semibold text-accent hover:underline">Jetzt registrieren</a>
+                      {t("admin.login_no_account")}{" "}
+                      <a href="/register" className="font-semibold text-accent hover:underline">{t("admin.login_register_link")}</a>
                     </p>
                   </div>
                 </div>
@@ -391,7 +393,7 @@ const AdminDashboard = () => {
                   onClick={() => void handleLogout()}
                   className="rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
                 >
-                  Logout
+                  {t("admin.sign_out")}
                 </button>
               )}
             </div>
@@ -403,15 +405,13 @@ const AdminDashboard = () => {
             </div>
           ) : noRestaurantError ? (
             <section className="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-6 text-center">
-              <p className="font-medium text-red-700">Kein Restaurant gefunden.</p>
-              <p className="mt-2 text-sm text-red-600">
-                Diesem Account ist kein Restaurant zugeordnet. Bitte kontaktiere den Super-Admin.
-              </p>
+              <p className="font-medium text-red-700">{t("admin.no_restaurant_title")}</p>
+              <p className="mt-2 text-sm text-red-600">{t("admin.no_restaurant_desc")}</p>
               <button
                 onClick={() => void handleLogout()}
                 className="mt-4 text-sm text-red-600 underline"
               >
-                Abmelden
+                {t("admin.sign_out")}
               </button>
             </section>
           ) : restaurantId ? (
