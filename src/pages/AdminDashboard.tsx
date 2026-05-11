@@ -67,11 +67,11 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (!supabase) return;
 
-    // Detect invite token in URL hash (#access_token=...&type=invite)
+    // Detect invite token in URL hash — only type=invite needs password setup
     const hash = window.location.hash;
-    if (hash.includes("type=invite") || hash.includes("type=signup")) {
+    if (hash.includes("type=invite")) {
       setIsInviteFlow(true);
-      // Let Supabase process the token from the hash automatically
+      setSessionChecked(true);
       return;
     }
 
@@ -85,6 +85,14 @@ const AdminDashboard = () => {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         setIsInviteFlow(true);
+        return;
+      }
+      // type=signup confirmation link: Supabase signs the user in automatically
+      if (event === "SIGNED_IN" && session) {
+        setIsAuthenticated(true);
+        setSessionChecked(true);
+        window.history.replaceState(null, "", "/admin");
+        void loadRestaurantForUser(session.user.id);
         return;
       }
       setIsAuthenticated(!!session);
