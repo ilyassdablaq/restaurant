@@ -109,6 +109,10 @@ export default function LandingPage() {
   const currentLang = LANGS.find((l) => l.code === i18n.language?.slice(0, 2)) ?? LANGS[0];
 
   useEffect(() => {
+    document.title = "RestaurantOS – Restaurant-Website erstellen";
+  }, []);
+
+  useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
     };

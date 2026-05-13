@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChefHat, ArrowRight, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,10 @@ export default function RegisterPage() {
   const isRtl = i18n.language === "ar";
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    document.title = "RestaurantOS – Restaurant registrieren";
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

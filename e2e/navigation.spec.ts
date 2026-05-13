@@ -1,0 +1,85 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("Navigation", () => {
+  test("landing → /register via header CTA", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .locator("header")
+      .getByRole("link", { name: /Kostenlos starten/ })
+      .click();
+    await expect(page).toHaveURL("/register");
+  });
+
+  test("landing → /register via hero CTA", async ({ page }) => {
+    await page.goto("/");
+    // Hero primary button (first on page)
+    await page.getByRole("link", { name: /Kostenlos starten/ }).first().click();
+    await expect(page).toHaveURL("/register");
+  });
+
+  test("landing → /admin via header login link", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .locator("header")
+      .getByRole("link", { name: /Restaurant-Login/ })
+      .click();
+    await expect(page).toHaveURL("/admin");
+  });
+
+  test("register → / via logo click", async ({ page }) => {
+    await page.goto("/register");
+    await page.locator("header").getByText("RestaurantOS").click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("register → /admin via login hint link", async ({ page }) => {
+    await page.goto("/register");
+    await page.getByRole("link", { name: /Einloggen/ }).first().click();
+    await expect(page).toHaveURL("/admin");
+  });
+
+  test("footer legal links are present on landing page", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const footer = page.locator("footer");
+    await expect(
+      footer.getByRole("link", { name: "Impressum" }).first()
+    ).toBeVisible();
+    await expect(
+      footer.getByRole("link", { name: "Datenschutz" }).first()
+    ).toBeVisible();
+    await expect(
+      footer.getByRole("link", { name: "AGB" }).first()
+    ).toBeVisible();
+  });
+
+  test("footer company links are present", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const footer = page.locator("footer");
+    await expect(
+      footer.getByRole("link", { name: /Über uns/ })
+    ).toBeVisible();
+    await expect(footer.getByRole("link", { name: /Preis/ })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "FAQ" })).toBeVisible();
+  });
+
+  test("/platform/impressum page loads", async ({ page }) => {
+    await page.goto("/platform/impressum");
+    await expect(page.getByRole("heading", { name: /Impressum/ })).toBeVisible();
+  });
+
+  test("/platform/datenschutz page loads", async ({ page }) => {
+    await page.goto("/platform/datenschutz");
+    await expect(
+      page.getByRole("heading", { name: /Datenschutz/ })
+    ).toBeVisible();
+  });
+
+  test("/platform/agb page loads", async ({ page }) => {
+    await page.goto("/platform/agb");
+    await expect(
+      page.getByRole("heading", { name: /Allgemeine Geschäftsbedingungen/ })
+    ).toBeVisible();
+  });
+});
