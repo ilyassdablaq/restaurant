@@ -52,6 +52,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       .then(({ data }: any) => {
         if (data) setReservationVisible(data.value !== "false");
       });
+    void loadReservations();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId]);
 
   const toggleVisibility = async (visible: boolean) => {
