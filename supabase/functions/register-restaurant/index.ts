@@ -16,6 +16,69 @@ function buildCorsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
+async function sendConfirmationEmail(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  email: string,
+  password: string,
+): Promise<void> {
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const fromEmail = Deno.env.get("RESEND_FROM") ?? "RestaurantOS <noreply@restaurantos.app>";
+
+  if (!resendKey) {
+    console.warn("RESEND_API_KEY not set — skipping confirmation email");
+    return;
+  }
+
+  const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+    type: "signup",
+    email,
+    password,
+  });
+
+  if (linkErr || !linkData?.properties?.action_link) {
+    console.warn("generateLink failed:", linkErr?.message);
+    return;
+  }
+
+  const confirmUrl = linkData.properties.action_link;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${resendKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromEmail,
+      to: [email],
+      subject: "RestaurantOS – E-Mail-Adresse bestätigen",
+      html: `
+        <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fff">
+          <h2 style="color:#4d7060;margin-top:0">RestaurantOS</h2>
+          <p style="color:#333;font-size:15px;line-height:1.5">
+            Herzlich willkommen! Bitte bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren.
+          </p>
+          <a href="${confirmUrl}"
+             style="display:inline-block;background:#4d7060;color:#fff;padding:13px 28px;border-radius:4px;text-decoration:none;font-weight:600;font-size:15px;margin:8px 0 24px">
+            E-Mail-Adresse bestätigen
+          </a>
+          <p style="color:#888;font-size:12px;line-height:1.5">
+            Dieser Link ist 24 Stunden gültig.<br>
+            Falls du kein Konto erstellt hast, kannst du diese E-Mail ignorieren.
+          </p>
+        </div>
+      `,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    console.warn("Resend API error:", res.status, body);
+  } else {
+    console.log("Confirmation email sent via Resend to", email);
+  }
+}
+
 Deno.serve(async (req: Request) => {
   const cors = buildCorsHeaders(req.headers.get("origin"));
 
@@ -113,7 +176,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // User erstellen — Email-Duplikat wird direkt durch createUser erkannt
+    // User erstellen
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: cleanEmail,
       password,
@@ -124,22 +187,11 @@ Deno.serve(async (req: Request) => {
 
     if (createError) {
       const msg = createError.message?.toLowerCase() ?? "";
-      // Supabase returns "User already registered" or similar for duplicate emails
       if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
-        // Account may be unconfirmed from a previous attempt — resend confirmation email.
-        // generateLink fails for already-confirmed accounts, so we use that to distinguish.
-        const { error: resendErr } = await supabaseAdmin.auth.admin.generateLink({
-          type: "signup",
-          email: cleanEmail,
-          password,
-        });
-        if (!resendErr) {
-          return new Response(JSON.stringify({ success: true }), {
-            status: 200,
-            headers: { ...cors, "Content-Type": "application/json" },
-          });
-        }
-        return new Response(JSON.stringify({ error: "email_taken" }), {
+        // Account exists but may be unconfirmed — resend confirmation email via Resend.
+        // sendConfirmationEmail calls generateLink which only succeeds for unconfirmed accounts.
+        await sendConfirmationEmail(supabaseAdmin, cleanEmail, password).catch(() => {});
+        return new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { ...cors, "Content-Type": "application/json" },
         });
@@ -174,23 +226,12 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Send confirmation email via GoTrue (admin createUser does not send it automatically)
-    // generateLink dispatches the email through the configured SMTP (Resend)
-    try {
-      const { error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-        type: "signup",
-        email: cleanEmail,
-        password,
-      });
-      if (linkErr) {
-        console.warn("generateLink (confirmation email) failed (non-fatal):", linkErr.message);
-      }
-    } catch (linkEx) {
-      console.warn("generateLink exception (non-fatal):", linkEx);
-    }
+    // Bestätigungs-E-Mail über Resend senden
+    await sendConfirmationEmail(supabaseAdmin, cleanEmail, password).catch((ex) => {
+      console.warn("sendConfirmationEmail exception (non-fatal):", ex);
+    });
 
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
-    // Non-fatal: if consent_log table doesn't exist yet, registration still succeeds
     try {
       const version = typeof consentVersion === "string" ? consentVersion : "2026-05-01";
       const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
