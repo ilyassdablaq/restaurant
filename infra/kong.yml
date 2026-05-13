@@ -142,3 +142,54 @@ services:
           hide_groups_header: true
           allow:
             - admin
+
+  # ── Edge Functions ────────────────────────────────────────────
+  - name: fn-register-restaurant
+    url: http://fn-register-restaurant:9001/
+    routes:
+      - name: fn-register-restaurant-route
+        strip_path: true
+        paths:
+          - /functions/v1/register-restaurant
+    plugins:
+      - name: cors
+
+  - name: fn-reserve
+    url: http://fn-reserve:9002/
+    routes:
+      - name: fn-reserve-route
+        strip_path: true
+        paths:
+          - /functions/v1/reserve
+    plugins:
+      - name: cors
+
+  - name: fn-delete-account
+    url: http://fn-delete-account:9003/
+    routes:
+      - name: fn-delete-account-route
+        strip_path: true
+        paths:
+          - /functions/v1/delete-account
+    plugins:
+      - name: cors
+
+  - name: fn-invite-customer
+    url: http://fn-invite-customer:9004/
+    routes:
+      - name: fn-invite-customer-route
+        strip_path: true
+        paths:
+          - /functions/v1/invite-customer
+    plugins:
+      - name: cors
+
+  - name: fn-export-data
+    url: http://fn-export-data:9005/
+    routes:
+      - name: fn-export-data-route
+        strip_path: true
+        paths:
+          - /functions/v1/export-data
+    plugins:
+      - name: cors
