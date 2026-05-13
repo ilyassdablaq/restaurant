@@ -150,9 +150,6 @@ export default function RegisterPage() {
                 <h1 className="font-serif text-3xl font-bold text-foreground mb-2">
                   {t("register.title")}
                 </h1>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {t("register.subtitle")}
-                </p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-5">

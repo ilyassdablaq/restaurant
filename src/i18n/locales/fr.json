@@ -142,7 +142,7 @@
     "subtitle": "Gestion des réservations, de la carte et des paramètres",
     "to_website": "Vers le site",
     "login_title": "Accès",
-    "login_desc": "Veuillez saisir le mot de passe administrateur.",
+    "login_desc": "",
     "password_placeholder": "Mot de passe admin",
     "login_btn": "Se connecter",
     "login_error_no_pw": "VITE_ADMIN_DASHBOARD_PASSWORD manquant dans le fichier .env.",
@@ -479,7 +479,7 @@
   "register": {
     "eyebrow": "Inscription",
     "title": "Créer votre restaurant",
-    "subtitle": "Configurez votre tableau de bord en moins de 2 minutes. Vous recevrez un e-mail avec vos identifiants.",
+    "subtitle": "",
     "email_label": "Adresse e-mail",
     "email_placeholder": "votre@email.fr",
     "name_label": "Nom du restaurant",

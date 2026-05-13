@@ -142,7 +142,7 @@
     "subtitle": "Manage reservations, menu and settings",
     "to_website": "To Website",
     "login_title": "Access",
-    "login_desc": "Please enter the admin password.",
+    "login_desc": "",
     "password_placeholder": "Admin Password",
     "login_btn": "Log In",
     "login_error_no_pw": "VITE_ADMIN_DASHBOARD_PASSWORD is missing in the .env file.",
@@ -484,7 +484,7 @@
   "register": {
     "eyebrow": "Registration",
     "title": "Create your restaurant",
-    "subtitle": "Set up your restaurant dashboard in under 2 minutes. You'll receive an email with your login details.",
+    "subtitle": "",
     "email_label": "Email address",
     "email_placeholder": "your@email.com",
     "name_label": "Restaurant name",

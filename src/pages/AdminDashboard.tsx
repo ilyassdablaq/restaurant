@@ -327,7 +327,6 @@ const AdminDashboard = () => {
                   <div className="mb-6">
                     <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.login_eyebrow")}</p>
                     <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.login_title")}</h1>
-                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.login_desc")}</p>
                   </div>
                   <form onSubmit={handleLogin} className="space-y-4" noValidate>
                     <div>

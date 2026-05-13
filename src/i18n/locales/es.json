@@ -142,7 +142,7 @@
     "subtitle": "Gestión de reservas, carta y ajustes",
     "to_website": "Ir al sitio web",
     "login_title": "Acceso",
-    "login_desc": "Por favor introduzca la contraseña de administrador.",
+    "login_desc": "",
     "password_placeholder": "Contraseña de administrador",
     "login_btn": "Iniciar sesión",
     "login_error_no_pw": "Falta VITE_ADMIN_DASHBOARD_PASSWORD en el archivo .env.",
@@ -480,7 +480,7 @@
   "register": {
     "eyebrow": "Registro",
     "title": "Crear tu restaurante",
-    "subtitle": "Configura tu panel de restaurante en menos de 2 minutos. Recibirás un correo con tus datos de acceso.",
+    "subtitle": "",
     "email_label": "Dirección de correo electrónico",
     "email_placeholder": "tu@correo.es",
     "name_label": "Nombre del restaurante",

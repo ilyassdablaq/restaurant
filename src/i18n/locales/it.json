@@ -142,7 +142,7 @@
     "subtitle": "Gestione di prenotazioni, menu e impostazioni",
     "to_website": "Vai al sito web",
     "login_title": "Accesso",
-    "login_desc": "Inserisci la password di amministratore.",
+    "login_desc": "",
     "password_placeholder": "Password amministratore",
     "login_btn": "Accedi",
     "login_error_no_pw": "Manca VITE_ADMIN_DASHBOARD_PASSWORD nel file .env.",
@@ -480,7 +480,7 @@
   "register": {
     "eyebrow": "Registrazione",
     "title": "Crea il tuo ristorante",
-    "subtitle": "Configura la tua dashboard in meno di 2 minuti. Riceverai una email con i tuoi dati di accesso.",
+    "subtitle": "",
     "email_label": "Indirizzo email",
     "email_placeholder": "tua@email.it",
     "name_label": "Nome del ristorante",

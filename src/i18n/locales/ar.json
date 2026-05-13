@@ -142,7 +142,7 @@
     "subtitle": "إدارة الحجوزات والقائمة والإعدادات",
     "to_website": "إلى الموقع",
     "login_title": "الدخول",
-    "login_desc": "يرجى إدخال كلمة مرور المسؤول.",
+    "login_desc": "",
     "password_placeholder": "كلمة مرور المسؤول",
     "login_btn": "تسجيل الدخول",
     "login_error_no_pw": "VITE_ADMIN_DASHBOARD_PASSWORD مفقود في ملف .env.",
@@ -479,7 +479,7 @@
   "register": {
     "eyebrow": "التسجيل",
     "title": "إنشاء مطعمك",
-    "subtitle": "أعدّ لوحة تحكم مطعمك في أقل من دقيقتين. ستصلك رسالة بيانات تسجيل الدخول.",
+    "subtitle": "",
     "email_label": "البريد الإلكتروني",
     "email_placeholder": "بريدك@الإلكتروني.com",
     "name_label": "اسم المطعم",

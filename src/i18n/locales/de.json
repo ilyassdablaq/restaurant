@@ -142,7 +142,7 @@
     "subtitle": "Verwaltung von Reservierungen, Speisekarte und Einstellungen",
     "to_website": "Zur Website",
     "login_title": "Zugang",
-    "login_desc": "Bitte Admin-Passwort eingeben.",
+    "login_desc": "",
     "password_placeholder": "Admin Passwort",
     "login_btn": "Einloggen",
     "login_error_no_pw": "VITE_ADMIN_DASHBOARD_PASSWORD fehlt in der .env Datei.",
@@ -485,7 +485,7 @@
   "register": {
     "eyebrow": "Registrierung",
     "title": "Restaurant erstellen",
-    "subtitle": "Richte dein Restaurant-Dashboard in unter 2 Minuten ein. Du erhältst eine E-Mail mit deinen Zugangsdaten.",
+    "subtitle": "",
     "email_label": "E-Mail-Adresse",
     "email_placeholder": "deine@email.de",
     "name_label": "Name des Restaurants",
