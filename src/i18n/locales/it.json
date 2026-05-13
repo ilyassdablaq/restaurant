@@ -416,7 +416,13 @@
     "delete_confirm_type": "Digita per confermare:",
     "delete_confirm_btn": "Elimina account definitivamente",
     "delete_abort": "Annulla",
-    "delete_error": "Errore durante l'eliminazione. Riprova o contatta il supporto."
+    "delete_error": "Errore durante l'eliminazione. Riprova o contatta il supporto.",
+    "export_title": "I miei dati",
+    "export_desc": "Scarica tutti i tuoi dati salvati (Art. 20 GDPR — Diritto alla portabilità dei dati).",
+    "export_btn": "Esporta dati (JSON)",
+    "export_loading": "Esportazione in corso…",
+    "export_success": "Esportazione completata. Il download è iniziato.",
+    "export_error": "Errore durante l'esportazione. Riprova."
   },
   "landing": {
     "platform": "La piattaforma per ristoranti",
@@ -496,7 +502,12 @@
     "error_slug_taken": "Questo indirizzo web è già in uso. Scegline un altro.",
     "error_email_taken": "Questo indirizzo email è già registrato. Effettua il login.",
     "error_password_short": "La password deve contenere almeno 8 caratteri.",
-    "error_generic": "Si è verificato un errore. Riprova o contatta il supporto."
+    "error_generic": "Si è verificato un errore. Riprova o contatta il supporto.",
+    "consent_pre": "Registrandoti accetti i",
+    "consent_agb": "Termini di servizio",
+    "consent_mid": "e prendi nota dell'",
+    "consent_privacy": "Informativa sulla privacy",
+    "consent_post": "."
   },
   "platform_pages": {
     "about_eyebrow": "Azienda",
@@ -608,6 +619,11 @@
     "privacy_link": "Informativa privacy",
     "agb_title": "Termini e condizioni",
     "agb_link": "Termini e condizioni"
+  },
+  "cookie_banner": {
+    "text": "Questo sito utilizza solo cookie tecnicamente necessari. Maggiori informazioni nella nostra",
+    "link": "Informativa sulla privacy",
+    "btn": "Capito"
   },
   "rating": {
     "btn": "Lascia una recensione",

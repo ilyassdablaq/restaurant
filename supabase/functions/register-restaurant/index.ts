@@ -1,23 +1,32 @@
 // deno-lint-ignore no-import-prefix
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
 
+function buildCorsHeaders(origin: string | null): Record<string, string> {
+  const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
+  const o = allowed.length === 0 || (origin !== null && allowed.includes(origin))
+    ? (origin ?? "*")
+    : allowed[0];
+  return {
+    "Access-Control-Allow-Origin": o,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+  };
+}
+
 Deno.serve(async (req: Request) => {
+  const cors = buildCorsHeaders(req.headers.get("origin"));
+
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors });
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -29,7 +38,7 @@ Deno.serve(async (req: Request) => {
       console.error("Missing env vars:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey });
       return new Response(JSON.stringify({ error: "Server misconfiguration" }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
@@ -41,23 +50,23 @@ Deno.serve(async (req: Request) => {
     } catch (_e) {
       return new Response(JSON.stringify({ error: "Invalid JSON" }), {
         status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    const { email, password, restaurantName, slug } = body;
+    const { email, password, restaurantName, slug, consentVersion } = body;
 
     if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
       return new Response(JSON.stringify({ error: "valid_email_required" }), {
         status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     if (typeof password !== "string" || password.length < 8) {
       return new Response(JSON.stringify({ error: "valid_password_required" }), {
         status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
@@ -68,14 +77,14 @@ Deno.serve(async (req: Request) => {
     ) {
       return new Response(JSON.stringify({ error: "valid_restaurant_name_required" }), {
         status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     if (typeof slug !== "string" || slug.trim().length < 1) {
       return new Response(JSON.stringify({ error: "valid_slug_required" }), {
         status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
@@ -86,11 +95,11 @@ Deno.serve(async (req: Request) => {
     if (!SLUG_RE.test(cleanSlug)) {
       return new Response(JSON.stringify({ error: "invalid_slug_format" }), {
         status: 422,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    // Check slug
+    // Slug prüfen
     const { data: existingRest } = await supabaseAdmin
       .from("restaurants")
       .select("id")
@@ -100,21 +109,21 @@ Deno.serve(async (req: Request) => {
     if (existingRest) {
       return new Response(JSON.stringify({ error: "slug_taken" }), {
         status: 409,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    // Check email
+    // E-Mail prüfen
     const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = listData?.users.find((u) => u.email === cleanEmail);
     if (existingUser) {
       return new Response(JSON.stringify({ error: "email_taken" }), {
         status: 409,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    // Create user — email_confirm: false triggers a verification email
+    // User erstellen
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: cleanEmail,
       password,
@@ -126,11 +135,11 @@ Deno.serve(async (req: Request) => {
     if (createError || !userData?.user) {
       return new Response(
         JSON.stringify({ error: createError?.message ?? "create_user_failed" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
       );
     }
 
-    // Create restaurant
+    // Restaurant erstellen
     const { data: restaurant, error: restError } = await supabaseAdmin
       .from("restaurants")
       .insert([{ slug: cleanSlug, name: cleanName, owner_user_id: userData.user.id, active: true }])
@@ -143,20 +152,33 @@ Deno.serve(async (req: Request) => {
       await supabaseAdmin.auth.admin.deleteUser(userData.user.id);
       return new Response(JSON.stringify({ error: restError.message }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
+    // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
+    const version = typeof consentVersion === "string" ? consentVersion : "2026-05-01";
+    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+    const userAgent = req.headers.get("user-agent") ?? null;
+
+    await supabaseAdmin.from("consent_log").insert([{
+      user_id: userData.user.id,
+      consent_type: "registration_agb_privacy",
+      version,
+      ip_address: clientIp,
+      user_agent: userAgent,
+    }]);
+
     return new Response(
       JSON.stringify({ success: true, restaurant }),
-      { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { status: 201, headers: { ...cors, "Content-Type": "application/json" } },
     );
 
   } catch (err) {
     console.error("Unhandled error:", err);
     return new Response(
       JSON.stringify({ error: "Internal server error", detail: String(err) }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
     );
   }
 });

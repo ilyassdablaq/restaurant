@@ -423,7 +423,13 @@
     "delete_confirm_type": "Type to confirm:",
     "delete_confirm_btn": "Permanently delete account",
     "delete_abort": "Cancel",
-    "delete_error": "Error deleting account. Please try again or contact support."
+    "delete_error": "Error deleting account. Please try again or contact support.",
+    "export_title": "My Data",
+    "export_desc": "Download all your stored data (Art. 20 GDPR — Right to data portability).",
+    "export_btn": "Export data (JSON)",
+    "export_loading": "Exporting data…",
+    "export_success": "Export complete. Download has started.",
+    "export_error": "Export failed. Please try again."
   },
   "landing": {
     "platform": "The Platform for Restaurants",
@@ -502,7 +508,12 @@
     "error_slug_taken": "This website address is already taken. Please choose another one.",
     "error_email_taken": "This email address is already registered. Please log in.",
     "error_password_short": "The password must be at least 8 characters long.",
-    "error_generic": "An error occurred. Please try again or contact support."
+    "error_generic": "An error occurred. Please try again or contact support.",
+    "consent_pre": "By registering you accept the",
+    "consent_agb": "Terms of Service",
+    "consent_mid": "and acknowledge the",
+    "consent_privacy": "Privacy Policy",
+    "consent_post": "."
   },
   "platform_pages": {
     "about_eyebrow": "Company",
@@ -679,6 +690,11 @@
     "agb_s9_text": "The contract may be terminated by either party with 30 days' notice to the end of the month. The right to extraordinary termination for good cause remains unaffected.",
     "agb_s10_title": "Applicable Law",
     "agb_s10_text": "The law of the Federal Republic of Germany applies. The place of jurisdiction is the registered office of RestaurantOS UG (haftungsbeschränkt), to the extent permitted by law."
+  },
+  "cookie_banner": {
+    "text": "This website uses only technically necessary cookies. More info in our",
+    "link": "Privacy Policy",
+    "btn": "Got it"
   },
   "rating": {
     "btn": "Leave a Review",

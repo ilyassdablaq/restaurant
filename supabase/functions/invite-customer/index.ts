@@ -1,22 +1,31 @@
 import { createClient } from "@supabase/supabase-js";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
 
+function buildCorsHeaders(origin: string | null): Record<string, string> {
+  const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
+  const o = allowed.length === 0 || (origin !== null && allowed.includes(origin))
+    ? (origin ?? "*")
+    : allowed[0];
+  return {
+    "Access-Control-Allow-Origin": o,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+  };
+}
+
 Deno.serve(async (req: Request) => {
+  const cors = buildCorsHeaders(req.headers.get("origin"));
+
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: cors });
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -24,7 +33,7 @@ Deno.serve(async (req: Request) => {
   if (!authHeader) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -33,13 +42,13 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  // Verify caller is super admin
+  // Caller als Super-Admin verifizieren
   const token = authHeader.replace("Bearer ", "");
   const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
   if (authError || !user) {
     return new Response(JSON.stringify({ error: "Invalid token" }), {
       status: 401,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -52,7 +61,7 @@ Deno.serve(async (req: Request) => {
   if (!saRow) {
     return new Response(JSON.stringify({ error: "Forbidden: not a super admin" }), {
       status: 403,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -62,7 +71,7 @@ Deno.serve(async (req: Request) => {
   } catch (_e) {
     return new Response(JSON.stringify({ error: "Invalid JSON" }), {
       status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -71,19 +80,18 @@ Deno.serve(async (req: Request) => {
   if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
     return new Response(JSON.stringify({ error: "Valid email required" }), {
       status: 422,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
   const cleanEmail = email.trim().toLowerCase();
 
-  // Invite user or find existing
   const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(cleanEmail);
 
   if (inviteError && !inviteError.message.toLowerCase().includes("already")) {
     return new Response(JSON.stringify({ error: inviteError.message }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -91,7 +99,6 @@ Deno.serve(async (req: Request) => {
   const wasInvited = !!inviteData?.user;
 
   if (!ownerUserId) {
-    // User already exists — find them
     const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
     const existingUser = listData?.users.find((u) => u.email === cleanEmail);
     ownerUserId = existingUser?.id ?? null;
@@ -100,11 +107,11 @@ Deno.serve(async (req: Request) => {
   if (!ownerUserId) {
     return new Response(JSON.stringify({ error: "Could not resolve user ID" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
-  // REASSIGN MODE: update existing restaurant's owner
+  // REASSIGN MODE: bestehendes Restaurant einem anderen User zuweisen
   if (typeof reassignRestaurantId === "string" && reassignRestaurantId.length > 0) {
     const { error: updateError } = await supabaseAdmin
       .from("restaurants")
@@ -114,7 +121,7 @@ Deno.serve(async (req: Request) => {
     if (updateError) {
       return new Response(JSON.stringify({ error: updateError.message }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
@@ -126,18 +133,18 @@ Deno.serve(async (req: Request) => {
         : `Restaurant wurde ${cleanEmail} zugeordnet.`,
     }), {
       status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
-  // CREATE MODE: validate and create new restaurant
+  // CREATE MODE: neues Restaurant anlegen
   if (
     typeof restaurantName !== "string" || restaurantName.trim().length < 1 ||
     typeof slug !== "string" || slug.trim().length < 1
   ) {
     return new Response(JSON.stringify({ error: "Missing required fields: restaurantName, slug" }), {
       status: 422,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -146,7 +153,7 @@ Deno.serve(async (req: Request) => {
   if (!SLUG_RE.test(cleanSlug)) {
     return new Response(JSON.stringify({ error: "Slug darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten" }), {
       status: 422,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -159,7 +166,7 @@ Deno.serve(async (req: Request) => {
   if (existingRest) {
     return new Response(JSON.stringify({ error: `Slug "${cleanSlug}" already exists` }), {
       status: 409,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -177,7 +184,7 @@ Deno.serve(async (req: Request) => {
   if (restError) {
     return new Response(JSON.stringify({ error: restError.message }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 
@@ -190,6 +197,6 @@ Deno.serve(async (req: Request) => {
       : `Benutzer ${cleanEmail} existiert bereits. Restaurant "${(restaurantName as string).trim()}" wurde verknüpft.`,
   }), {
     status: 201,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...cors, "Content-Type": "application/json" },
   });
 });

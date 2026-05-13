@@ -4,6 +4,7 @@ import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { getTenantId } from "@/hooks/useTenant";
 import { reservationSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
 
@@ -57,8 +58,15 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
     setSubmitError(null);
     setIsSubmitting(true);
 
+    const restaurantId = getTenantId();
+    if (!restaurantId) {
+      setSubmitError(t("reservation.error_save"));
+      setIsSubmitting(false);
+      return;
+    }
+
     const { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes } = parsed.data;
-    const payload = { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes ?? null };
+    const payload = { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes ?? null, restaurantId };
 
     let submitOk = false;
 
@@ -85,7 +93,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
       submitOk = res.ok;
     } else {
       // Fallback: direkt Supabase (kein Rate Limiting)
-      const result = await (supabase as any).from("Reservierung").insert([payload]);
+      const result = await (supabase as any).from("Reservierung").insert([{ ...payload, restaurant_id: restaurantId, restaurantId: undefined }]);
       let dbError = result.error;
       if (dbError?.message?.toLowerCase().includes("does not exist")) {
         const retry = await (supabase as any).from("reservierung").insert([payload]);

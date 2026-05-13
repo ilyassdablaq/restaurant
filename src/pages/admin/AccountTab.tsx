@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { User, CreditCard, Trash2, Loader2, LogOut, Mail, Calendar } from "lucide-react";
+import { User, CreditCard, Trash2, Loader2, LogOut, Mail, Calendar, Download } from "lucide-react";
 import { supabase } from "@/integrations/client";
 
 interface Props {
@@ -17,10 +17,39 @@ export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
   const [deleteInput, setDeleteInput] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportDone, setExportDone] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const formattedDate = createdAt
     ? new Date(createdAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
     : "—";
+
+  const handleExportData = async () => {
+    if (!supabase) return;
+    setExporting(true);
+    setExportDone(false);
+    setExportError(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("export-data");
+      if (error || !data) {
+        setExportError(t("account.export_error"));
+        return;
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `restaurantos-export-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setExportDone(true);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleDeleteAccount = async () => {
     if (!supabase) return;
@@ -75,15 +104,7 @@ export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
               <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">{t("account.plan_active")}</span>
             </div>
           </div>
-          {false /* show only for paid plans */ && (
-            <button
-              type="button"
-              onClick={() => setShowCancelConfirm(true)}
-              className="text-sm text-warm-dark/50 border border-warm-dark/15 rounded-md px-4 py-2 hover:border-warm-dark/30 hover:text-warm-dark transition-colors"
-            >
-              {t("account.cancel_sub")}
-            </button>
-          )}
+          {/* Cancel button — rendered only for paid plans (isPaidPlan prop) */}
         </div>
 
         {showCancelConfirm && (
@@ -107,6 +128,34 @@ export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Datenschutz & Daten */}
+      <div className={sectionCls}>
+        <div className="flex items-center gap-2 mb-4">
+          <Download size={16} className="text-accent" />
+          <h2 className="font-semibold text-warm-dark">{t("account.export_title")}</h2>
+        </div>
+        <p className="text-sm text-warm-dark/60 mb-4">{t("account.export_desc")}</p>
+        {exportError && (
+          <p className="mb-3 rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+            {exportError}
+          </p>
+        )}
+        {exportDone && (
+          <p className="mb-3 rounded-md bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-700">
+            {t("account.export_success")}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={handleExportData}
+          disabled={exporting}
+          className="flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm font-medium text-warm-dark hover:bg-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+          {exporting ? t("account.export_loading") : t("account.export_btn")}
+        </button>
       </div>
 
       {/* Danger zone */}

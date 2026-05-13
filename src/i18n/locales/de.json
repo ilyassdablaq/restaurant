@@ -423,7 +423,13 @@
     "delete_confirm_type": "Tippe zur Bestätigung:",
     "delete_confirm_btn": "Konto unwiderruflich löschen",
     "delete_abort": "Abbrechen",
-    "delete_error": "Fehler beim Löschen. Bitte versuche es erneut oder kontaktiere den Support."
+    "delete_error": "Fehler beim Löschen. Bitte versuche es erneut oder kontaktiere den Support.",
+    "export_title": "Meine Daten",
+    "export_desc": "Lade alle deine gespeicherten Daten herunter (Art. 20 DSGVO — Recht auf Datenübertragbarkeit).",
+    "export_btn": "Daten exportieren (JSON)",
+    "export_loading": "Exportiere Daten…",
+    "export_success": "Export abgeschlossen. Download wurde gestartet.",
+    "export_error": "Fehler beim Export. Bitte versuche es erneut."
   },
   "landing": {
     "platform": "Die Plattform für Restaurants",
@@ -503,7 +509,12 @@
     "error_slug_taken": "Diese Website-Adresse ist bereits vergeben. Bitte wähle eine andere.",
     "error_email_taken": "Diese E-Mail-Adresse ist bereits registriert. Bitte einloggen.",
     "error_password_short": "Das Passwort muss mindestens 8 Zeichen lang sein.",
-    "error_generic": "Ein Fehler ist aufgetreten. Bitte versuche es erneut oder kontaktiere den Support."
+    "error_generic": "Ein Fehler ist aufgetreten. Bitte versuche es erneut oder kontaktiere den Support.",
+    "consent_pre": "Mit der Registrierung akzeptieren Sie die",
+    "consent_agb": "AGB",
+    "consent_mid": "und nehmen die",
+    "consent_privacy": "Datenschutzerklärung",
+    "consent_post": "zur Kenntnis."
   },
   "platform_pages": {
     "about_eyebrow": "Unternehmen",
@@ -680,6 +691,11 @@
     "agb_s9_text": "Der Vertrag kann von beiden Seiten mit einer Frist von 30 Tagen zum Monatsende gekündigt werden. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.",
     "agb_s10_title": "Anwendbares Recht",
     "agb_s10_text": "Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand ist der Sitz von RestaurantOS UG (haftungsbeschränkt), soweit gesetzlich zulässig."
+  },
+  "cookie_banner": {
+    "text": "Diese Website verwendet ausschließlich technisch notwendige Cookies. Mehr Infos in unserer",
+    "link": "Datenschutzerklärung",
+    "btn": "Verstanden"
   },
   "rating": {
     "btn": "Bewertung abgeben",

@@ -235,6 +235,28 @@ export default function RegisterPage() {
                   </div>
                 )}
 
+                <p className="text-center text-xs text-muted-foreground leading-relaxed">
+                  {t("register.consent_pre")}{" "}
+                  <Link
+                    to="/platform/agb"
+                    className="text-accent hover:underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("register.consent_agb")}
+                  </Link>{" "}
+                  {t("register.consent_mid")}{" "}
+                  <Link
+                    to="/platform/datenschutz"
+                    className="text-accent hover:underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t("register.consent_privacy")}
+                  </Link>{" "}
+                  {t("register.consent_post")}
+                </p>
+
                 <button
                   type="submit"
                   disabled={loading}

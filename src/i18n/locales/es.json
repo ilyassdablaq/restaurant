@@ -416,7 +416,13 @@
     "delete_confirm_type": "Escribe para confirmar:",
     "delete_confirm_btn": "Eliminar cuenta permanentemente",
     "delete_abort": "Cancelar",
-    "delete_error": "Error al eliminar. Por favor inténtalo de nuevo o contacta al soporte."
+    "delete_error": "Error al eliminar. Por favor inténtalo de nuevo o contacta al soporte.",
+    "export_title": "Mis datos",
+    "export_desc": "Descarga todos tus datos almacenados (Art. 20 RGPD — Derecho a la portabilidad).",
+    "export_btn": "Exportar datos (JSON)",
+    "export_loading": "Exportando datos…",
+    "export_success": "Exportación completada. La descarga ha comenzado.",
+    "export_error": "Error al exportar. Por favor, inténtalo de nuevo."
   },
   "landing": {
     "platform": "La plataforma para restaurantes",
@@ -496,7 +502,12 @@
     "error_slug_taken": "Esta dirección web ya está en uso. Por favor, elige otra.",
     "error_email_taken": "Este correo electrónico ya está registrado. Por favor, inicia sesión.",
     "error_password_short": "La contraseña debe tener al menos 8 caracteres.",
-    "error_generic": "Se ha producido un error. Por favor, inténtalo de nuevo o contacta con soporte."
+    "error_generic": "Se ha producido un error. Por favor, inténtalo de nuevo o contacta con soporte.",
+    "consent_pre": "Al registrarte aceptas los",
+    "consent_agb": "Términos de servicio",
+    "consent_mid": "y tomas nota de la",
+    "consent_privacy": "Política de privacidad",
+    "consent_post": "."
   },
   "platform_pages": {
     "about_eyebrow": "Empresa",
@@ -608,6 +619,11 @@
     "privacy_link": "Política de privacidad",
     "agb_title": "Condiciones generales",
     "agb_link": "Condiciones generales"
+  },
+  "cookie_banner": {
+    "text": "Este sitio web utiliza únicamente cookies técnicamente necesarias. Más información en nuestra",
+    "link": "Política de privacidad",
+    "btn": "Entendido"
   },
   "rating": {
     "btn": "Dejar valoración",

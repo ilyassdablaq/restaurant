@@ -19,6 +19,7 @@ import PlatformJobs from "./pages/PlatformJobs.tsx";
 import RegisterPage from "./pages/RegisterPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
+import { CookieBanner } from "@/components/CookieBanner";
 
 const queryClient = new QueryClient();
 
@@ -38,6 +39,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <CookieBanner />
         <Routes>
           <Route path="/" element={<RootRoute />} />
           <Route path="/admin" element={<AdminDashboard />} />
