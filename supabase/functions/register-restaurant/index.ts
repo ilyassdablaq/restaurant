@@ -113,17 +113,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // E-Mail prüfen
-    const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
-    const existingUser = listData?.users.find((u) => u.email === cleanEmail);
-    if (existingUser) {
-      return new Response(JSON.stringify({ error: "email_taken" }), {
-        status: 409,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
-
-    // User erstellen
+    // User erstellen — Email-Duplikat wird direkt durch createUser erkannt
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email: cleanEmail,
       password,
@@ -132,9 +122,24 @@ Deno.serve(async (req: Request) => {
 
     console.log("Create user:", { id: userData?.user?.id, error: createError?.message });
 
-    if (createError || !userData?.user) {
+    if (createError) {
+      const msg = createError.message?.toLowerCase() ?? "";
+      // Supabase returns "User already registered" or similar for duplicate emails
+      if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
+        return new Response(JSON.stringify({ error: "email_taken" }), {
+          status: 409,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
       return new Response(
-        JSON.stringify({ error: createError?.message ?? "create_user_failed" }),
+        JSON.stringify({ error: createError.message ?? "create_user_failed" }),
+        { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
+      );
+    }
+
+    if (!userData?.user) {
+      return new Response(
+        JSON.stringify({ error: "create_user_failed" }),
         { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
       );
     }
@@ -157,17 +162,26 @@ Deno.serve(async (req: Request) => {
     }
 
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
-    const version = typeof consentVersion === "string" ? consentVersion : "2026-05-01";
-    const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-    const userAgent = req.headers.get("user-agent") ?? null;
+    // Non-fatal: if consent_log table doesn't exist yet, registration still succeeds
+    try {
+      const version = typeof consentVersion === "string" ? consentVersion : "2026-05-01";
+      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      const userAgent = req.headers.get("user-agent") ?? null;
 
-    await supabaseAdmin.from("consent_log").insert([{
-      user_id: userData.user.id,
-      consent_type: "registration_agb_privacy",
-      version,
-      ip_address: clientIp,
-      user_agent: userAgent,
-    }]);
+      const { error: consentErr } = await supabaseAdmin.from("consent_log").insert([{
+        user_id: userData.user.id,
+        consent_type: "registration_agb_privacy",
+        version,
+        ip_address: clientIp,
+        user_agent: userAgent,
+      }]);
+
+      if (consentErr) {
+        console.warn("consent_log insert failed (non-fatal):", consentErr.message);
+      }
+    } catch (consentEx) {
+      console.warn("consent_log exception (non-fatal):", consentEx);
+    }
 
     return new Response(
       JSON.stringify({ success: true, restaurant }),
