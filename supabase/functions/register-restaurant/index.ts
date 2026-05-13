@@ -161,6 +161,21 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Send confirmation email via GoTrue (admin createUser does not send it automatically)
+    // generateLink dispatches the email through the configured SMTP (Resend)
+    try {
+      const { error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+        type: "signup",
+        email: cleanEmail,
+        password,
+      });
+      if (linkErr) {
+        console.warn("generateLink (confirmation email) failed (non-fatal):", linkErr.message);
+      }
+    } catch (linkEx) {
+      console.warn("generateLink exception (non-fatal):", linkEx);
+    }
+
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
     // Non-fatal: if consent_log table doesn't exist yet, registration still succeeds
     try {
