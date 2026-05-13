@@ -6,9 +6,9 @@ const STORAGE_KEY = "cookie_notice_v1";
 
 export function CookieBanner() {
   const { t } = useTranslation();
-  const [dismissed, setDismissed] = useState(
-    () => localStorage.getItem(STORAGE_KEY) === "dismissed",
-  );
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem(STORAGE_KEY) === "dismissed"; } catch { return true; }
+  });
 
   if (dismissed) return null;
 
@@ -25,7 +25,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={() => {
-            localStorage.setItem(STORAGE_KEY, "dismissed");
+            try { localStorage.setItem(STORAGE_KEY, "dismissed"); } catch { /* ignore */ }
             setDismissed(true);
           }}
           className="shrink-0 rounded-sm border border-border px-4 py-1.5 text-xs font-medium text-foreground hover:bg-secondary transition-colors"
