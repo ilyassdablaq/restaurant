@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
   UserPlus, Globe, MessageCircle, UtensilsCrossed, CalendarDays,
-  Languages, Briefcase, Images, Star, ShieldCheck, Zap,
+  Languages, Briefcase, Images, Star, ShieldCheck, Zap, Plus,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -45,6 +45,38 @@ function FadeUp({
     >
       {children}
     </motion.div>
+  );
+}
+
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border border-border/60 rounded-sm overflow-hidden bg-warm-cream">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-secondary/40 transition-colors"
+      >
+        <span className="font-medium text-foreground text-sm sm:text-base leading-snug">{question}</span>
+        <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.2 }} className="shrink-0">
+          <Plus size={16} className="text-accent" />
+        </motion.div>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <p className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed border-t border-border/40 pt-3">
+              {answer}
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -412,6 +444,44 @@ export default function LandingPage() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ─────────────────────────────────────────────────── */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6 bg-secondary/20 border-y border-border/40">
+        <div className="container mx-auto max-w-3xl">
+          <FadeUp className="text-center mb-12">
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.22em] font-semibold mb-3">
+              {t("platform_pages.faq_eyebrow")}
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-foreground">
+              {t("platform_pages.faq_title")}
+            </h2>
+          </FadeUp>
+
+          <FadeUp delay={0.05}>
+            <div className="space-y-2">
+              {([1, 2, 3, 4, 5, 6, 7] as const).map((n) => (
+                <FaqItem
+                  key={n}
+                  question={t(`platform_pages.faq_q${n}` as never)}
+                  answer={t(`platform_pages.faq_a${n}` as never)}
+                />
+              ))}
+            </div>
+          </FadeUp>
+
+          <FadeUp delay={0.1} className="text-center mt-10">
+            <p className="text-sm text-muted-foreground">
+              {t("platform_pages.faq_more_text")}{" "}
+              <a
+                href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+                className="text-accent hover:underline"
+              >
+                ilyassdablaq@outlook.de
+              </a>
+            </p>
+          </FadeUp>
         </div>
       </section>
 
