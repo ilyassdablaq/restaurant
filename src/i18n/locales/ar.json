@@ -474,7 +474,11 @@
     "footer_datenschutz": "سياسة الخصوصية",
     "footer_agb": "الشروط والأحكام",
     "footer_response_time": "رد خلال 24 ساعة عادةً",
-    "register_btn": "ابدأ مجاناً"
+    "register_btn": "ابدأ مجاناً",
+    "stat_free": "بداية مجانية",
+    "stat_langs": "لغات",
+    "stat_setup": "دقيقة إعداد",
+    "stat_dsgvo": "متوافق مع DSGVO"
   },
   "register": {
     "eyebrow": "التسجيل",

@@ -475,7 +475,11 @@
     "footer_datenschutz": "Política de privacidad",
     "footer_agb": "Condiciones generales",
     "footer_response_time": "Respuesta generalmente en 24h",
-    "register_btn": "Empezar gratis"
+    "register_btn": "Empezar gratis",
+    "stat_free": "Inicio gratuito",
+    "stat_langs": "Idiomas",
+    "stat_setup": "Min. Setup",
+    "stat_dsgvo": "Cumple RGPD"
   },
   "register": {
     "eyebrow": "Registro",

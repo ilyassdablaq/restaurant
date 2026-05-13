@@ -480,7 +480,11 @@
     "footer_datenschutz": "Datenschutz",
     "footer_agb": "AGB",
     "footer_response_time": "Antwort i.d.R. innerhalb 24h",
-    "register_btn": "Kostenlos starten"
+    "register_btn": "Kostenlos starten",
+    "stat_free": "Kostenloser Start",
+    "stat_langs": "Sprachen",
+    "stat_setup": "Min. Setup",
+    "stat_dsgvo": "DSGVO-konform"
   },
   "register": {
     "eyebrow": "Registrierung",

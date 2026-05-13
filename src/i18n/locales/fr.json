@@ -474,7 +474,11 @@
     "footer_datenschutz": "Politique de confidentialité",
     "footer_agb": "CGU",
     "footer_response_time": "Réponse généralement sous 24h",
-    "register_btn": "Commencer gratuitement"
+    "register_btn": "Commencer gratuitement",
+    "stat_free": "Démarrage gratuit",
+    "stat_langs": "Langues",
+    "stat_setup": "Min. Setup",
+    "stat_dsgvo": "Conforme RGPD"
   },
   "register": {
     "eyebrow": "Inscription",

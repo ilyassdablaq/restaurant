@@ -479,7 +479,11 @@
     "footer_datenschutz": "Privacy Policy",
     "footer_agb": "Terms of Service",
     "footer_response_time": "Response usually within 24h",
-    "register_btn": "Get started free"
+    "register_btn": "Get started free",
+    "stat_free": "Free to Start",
+    "stat_langs": "Languages",
+    "stat_setup": "Min. Setup",
+    "stat_dsgvo": "GDPR Compliant"
   },
   "register": {
     "eyebrow": "Registration",

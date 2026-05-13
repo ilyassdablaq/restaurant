@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChefHat, Smartphone, ArrowRight, Download, Menu, X, UserPlus, Globe, MessageCircle } from "lucide-react";
+import {
+  ChefHat, Smartphone, ArrowRight, Download, Menu, X,
+  UserPlus, Globe, MessageCircle, UtensilsCrossed, CalendarDays,
+  Languages, Briefcase, Images, Star, ShieldCheck, Zap,
+} from "lucide-react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import restaurantImg from "@/assets/restaurant.jpg";
 
@@ -18,6 +23,40 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+/* ── Reusable scroll-triggered fade-up wrapper ─────────────────────── */
+function FadeUp({
+  children,
+  delay = 0,
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-72px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 28 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+const FEATURE_ICONS = [
+  UtensilsCrossed,
+  CalendarDays,
+  Languages,
+  Briefcase,
+  Images,
+  Star,
+];
+
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
@@ -29,9 +68,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
-        setLangOpen(false);
-      }
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
@@ -42,10 +79,7 @@ export default function LandingPage() {
   const [installClicked, setInstallClicked] = useState(false);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
+    const handler = (e: Event) => { e.preventDefault(); setDeferredPrompt(e as BeforeInstallPromptEvent); };
     window.addEventListener("beforeinstallprompt", handler);
     if (window.matchMedia("(display-mode: standalone)").matches) setIsInstalled(true);
     return () => window.removeEventListener("beforeinstallprompt", handler);
@@ -70,332 +104,379 @@ export default function LandingPage() {
     { title: t("landing.f6_title"), desc: t("landing.f6_desc") },
   ];
 
+  const stats = [
+    { num: "0 €", label: t("landing.stat_free"), icon: Zap },
+    { num: "6", label: t("landing.stat_langs"), icon: Globe },
+    { num: "<10", label: t("landing.stat_setup"), icon: Smartphone },
+    { num: "100%", label: t("landing.stat_dsgvo"), icon: ShieldCheck },
+  ];
+
   return (
     <div className="min-h-screen bg-warm-cream font-sans" dir={isRtl ? "rtl" : "ltr"}>
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/95 backdrop-blur-sm border-b border-border/40">
+
+      {/* ── Header ──────────────────────────────────────────────── */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/90 backdrop-blur-md border-b border-border/50">
         <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-2">
-            <ChefHat size={20} className="text-accent" />
-            <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">
-              RestaurantOS
-            </span>
+            <ChefHat size={19} className="text-accent" />
+            <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">RestaurantOS</span>
           </div>
 
           {/* Desktop nav */}
-          <div className="hidden sm:flex items-center gap-4">
-            {/* Language dropdown */}
+          <div className="hidden sm:flex items-center gap-3">
             <div className="relative" ref={langRef}>
               <button
                 onClick={() => setLangOpen(!langOpen)}
                 className="flex items-center gap-1.5 rounded-sm border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
               >
-                <Globe size={14} />
+                <Globe size={13} />
                 {currentLang.label}
               </button>
-              {langOpen && (
-                <div className="absolute top-full mt-1 right-0 z-50 bg-warm-cream border border-border rounded-sm shadow-lg py-1 min-w-[140px]">
+              <AnimatePresence>
+                {langOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-1 right-0 z-50 bg-warm-cream border border-border rounded-sm shadow-xl py-1 min-w-[140px]"
+                  >
+                    {LANGS.map((lang) => (
+                      <button
+                        key={lang.code}
+                        onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
+                        className={`w-full text-left px-4 py-2 text-sm transition-colors hover:bg-secondary ${
+                          currentLang.code === lang.code ? "text-accent font-semibold" : "text-foreground"
+                        }`}
+                      >
+                        {lang.label}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            <Link to="/admin" className="flex items-center gap-1.5 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors">
+              {t("landing.admin_login")}
+            </Link>
+            <Link to="/register" className="flex items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent/90 transition-colors">
+              <UserPlus size={14} />
+              {t("landing.register_btn")}
+            </Link>
+          </div>
+
+          {/* Mobile hamburger */}
+          <button className="sm:hidden p-2 text-foreground" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menü">
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+
+        {/* Mobile menu */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="sm:hidden overflow-hidden border-t border-border/20 bg-warm-cream/95"
+            >
+              <div className="px-4 py-4 flex flex-col gap-3">
+                <div className="grid grid-cols-3 gap-1.5">
                   {LANGS.map((lang) => (
                     <button
                       key={lang.code}
-                      onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
-                      className={`w-full text-left px-4 py-2 text-sm transition-colors hover:bg-secondary ${
-                        currentLang.code === lang.code ? "text-accent font-semibold" : "text-foreground"
+                      onClick={() => { i18n.changeLanguage(lang.code); }}
+                      className={`rounded-sm border px-2 py-2 text-xs font-medium transition-colors ${
+                        currentLang.code === lang.code ? "border-accent bg-accent/10 text-accent" : "border-border text-foreground hover:bg-secondary"
                       }`}
                     >
                       {lang.label}
                     </button>
                   ))}
                 </div>
-              )}
-            </div>
-            <Link
-              to="/admin"
-              className="flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-            >
-              {t("landing.admin_login")}
-            </Link>
-            <Link
-              to="/register"
-              className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
-            >
-              <UserPlus size={14} />
-              {t("landing.register_btn")}
-            </Link>
-          </div>
-
-          {/* Mobile: hamburger */}
-          <button
-            className="sm:hidden p-2 text-foreground"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Menü"
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-
-        {/* Mobile dropdown */}
-        {menuOpen && (
-          <div className="sm:hidden border-t border-border/20 bg-warm-cream/95 px-4 py-4 flex flex-col gap-3">
-            {/* Language grid mobile */}
-            <div className="grid grid-cols-3 gap-1.5">
-              {LANGS.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => { i18n.changeLanguage(lang.code); }}
-                  className={`rounded-sm border px-2 py-2 text-xs font-medium transition-colors ${
-                    currentLang.code === lang.code
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-border text-foreground hover:bg-secondary"
-                  }`}
-                >
-                  {lang.label}
-                </button>
-              ))}
-            </div>
-            <Link
-              to="/admin"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground"
-            >
-              {t("landing.admin_login")}
-            </Link>
-            <Link
-              to="/register"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground"
-            >
-              <UserPlus size={14} />
-              {t("landing.register_btn")}
-              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
-            </Link>
-          </div>
-        )}
+                <Link to="/admin" onClick={() => setMenuOpen(false)} className="flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground">
+                  {t("landing.admin_login")}
+                </Link>
+                <Link to="/register" onClick={() => setMenuOpen(false)} className="flex items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground">
+                  <UserPlus size={14} />
+                  {t("landing.register_btn")}
+                </Link>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* Hero */}
-      <section className="pt-20 sm:pt-24 pb-16 px-4 sm:px-6">
-        <div className="container mx-auto grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-          {/* Text */}
+      {/* ── Hero ────────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden pt-24 sm:pt-28 pb-16 sm:pb-24 px-4 sm:px-6">
+        {/* Background decoration */}
+        <div className="absolute inset-0 -z-10 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full bg-accent/6 blur-[120px]" />
+          <div className="absolute top-32 right-0 w-[400px] h-[400px] rounded-full bg-accent/4 blur-[80px]" />
+        </div>
+
+        <div className="container mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left: Text */}
           <div className="max-w-xl">
-            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.2em] font-medium mb-3 sm:mb-4">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/8 px-3.5 py-1.5 text-xs font-semibold text-accent uppercase tracking-[0.18em] mb-5"
+            >
+              <ChefHat size={12} />
               {t("landing.platform")}
-            </p>
-            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl xl:text-6xl font-bold text-foreground leading-tight mb-4 sm:mb-6">
+            </motion.p>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="font-serif text-4xl sm:text-5xl xl:text-6xl font-bold text-foreground leading-[1.08] tracking-tight mb-5 sm:mb-7"
+            >
               {t("landing.headline1")}<br />
               <span className="italic text-accent">{t("landing.headline2")}</span>
-            </h1>
-            <p className="text-muted-foreground text-base sm:text-lg font-light leading-relaxed mb-7 sm:mb-10">
-              {t("landing.description")}
-            </p>
+            </motion.h1>
 
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.32 }}
+              className="text-muted-foreground text-base sm:text-lg font-light leading-relaxed mb-8 sm:mb-10 max-w-lg"
+            >
+              {t("landing.description")}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.44 }}
+              className="flex flex-col sm:flex-row flex-wrap gap-3"
+            >
               <Link
                 to="/register"
-                className="flex items-center justify-center gap-2 rounded-sm bg-foreground px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-background hover:bg-foreground/90 transition-colors"
+                className="group inline-flex items-center justify-center gap-2 rounded-sm bg-foreground px-6 py-3.5 text-sm font-semibold text-background hover:bg-foreground/85 transition-all duration-200 shadow-sm hover:shadow-md"
               >
-                <UserPlus size={16} />
+                <UserPlus size={15} />
                 {t("landing.register_btn")}
+                <ArrowRight size={14} className={`transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`} />
               </Link>
-              <Link
-                to="/admin"
-                className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+
+              <button
+                onClick={() => { navigate("/?demo=true"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+                className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200"
               >
-                <ChefHat size={16} />
-                {t("landing.cta_dashboard")}
-              </Link>
+                <ChefHat size={15} />
+                {t("landing.demo_hint")}
+              </button>
 
               {!isInstalled && deferredPrompt && (
                 <button
                   onClick={() => void handleInstall()}
                   disabled={installClicked}
-                  className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
                 >
-                  <Download size={16} />
+                  <Download size={15} />
                   {t("landing.cta_install")}
                 </button>
               )}
-
-              {!isInstalled && !deferredPrompt && (
-                <button
-                  onClick={() => setInstallClicked(true)}
-                  className="flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3 sm:px-7 sm:py-3.5 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-                >
-                  <Smartphone size={16} />
-                  {t("landing.cta_open_app")}
-                </button>
-              )}
-
               {isInstalled && (
-                <span className="flex items-center gap-2 text-sm text-muted-foreground py-3">
-                  <Smartphone size={16} className="text-accent" />
+                <span className="inline-flex items-center gap-2 text-sm text-muted-foreground py-3">
+                  <Smartphone size={15} className="text-accent" />
                   {t("landing.cta_installed")}
                 </span>
               )}
-            </div>
+            </motion.div>
 
             {installClicked && !deferredPrompt && (
-              <div className="mt-4 rounded-sm border border-border bg-secondary/50 px-4 py-3 text-sm text-muted-foreground">
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-4 rounded-sm border border-border bg-secondary/60 px-4 py-3 text-sm text-muted-foreground"
+              >
                 <strong className="text-foreground">{t("landing.ios_hint_title")}</strong>{" "}
                 {t("landing.ios_hint_body")}
-              </div>
+              </motion.div>
             )}
           </div>
 
-          {/* Image */}
-          <div className="relative mt-8 lg:mt-0 mb-6 lg:mb-0">
-            <div className="absolute -inset-3 sm:-inset-4 bg-accent/10 rounded-sm -z-10" />
+          {/* Right: Image */}
+          <motion.div
+            initial={{ opacity: 0, x: 32, scale: 0.97 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="relative mt-4 lg:mt-0"
+          >
+            {/* Glow */}
+            <div className="absolute -inset-4 bg-accent/10 rounded-sm blur-2xl -z-10" />
             <button
-              onClick={() => {
-                navigate("/?demo=true");
-                window.scrollTo({ top: 0, behavior: "instant" });
-              }}
-              className="block w-full group"
+              onClick={() => { navigate("/?demo=true"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+              className="block w-full group rounded-sm overflow-hidden shadow-2xl ring-1 ring-border/40 hover:ring-accent/30 transition-all duration-300"
               title={t("landing.demo_hint")}
             >
               <img
                 src={restaurantImg}
-                alt="Restaurant Vorschau"
-                className="w-full rounded-sm shadow-2xl object-cover aspect-[4/3] group-hover:brightness-90 transition-all duration-300"
+                alt="Restaurant Website Vorschau"
+                className="w-full object-cover aspect-[4/3] group-hover:scale-[1.02] transition-transform duration-500"
               />
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <span className="bg-foreground/80 text-background text-sm font-medium px-4 py-2 rounded-sm backdrop-blur-sm">
-                  {t("landing.demo_hint")}
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/20 backdrop-blur-[2px]">
+                <span className="bg-foreground/90 text-background text-sm font-semibold px-5 py-2.5 rounded-sm shadow-lg">
+                  {t("landing.demo_hint")} →
                 </span>
               </div>
             </button>
-            <div className={`absolute -bottom-4 ${isRtl ? "-right-3 sm:-right-5" : "-left-3 sm:-left-5"} bg-warm-cream border border-border rounded-sm px-3 sm:px-5 py-2 sm:py-3 shadow-lg`}>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">{t("landing.your_website")}</p>
-              <p className="font-serif text-base sm:text-lg font-semibold text-foreground">restaurant.com</p>
-            </div>
-          </div>
+
+            {/* Floating badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7, duration: 0.4 }}
+              className={`absolute -bottom-4 ${isRtl ? "-right-2 sm:-right-4" : "-left-2 sm:-left-4"} bg-warm-cream border border-border rounded-sm px-4 py-2.5 shadow-xl ring-1 ring-border/20`}
+            >
+              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-0.5">{t("landing.your_website")}</p>
+              <p className="font-serif text-sm font-bold text-foreground">restaurant.com</p>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6 bg-secondary/30">
+      {/* ── Stats bar ───────────────────────────────────────────── */}
+      <FadeUp>
+        <section className="border-y border-border/60 bg-secondary/20 py-6 px-4 sm:px-6">
+          <div className="container mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-4 max-w-3xl mx-auto">
+              {stats.map(({ num, label, icon: Icon }, i) => (
+                <motion.div
+                  key={num + label}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08, duration: 0.4 }}
+                  className="flex flex-col items-center text-center gap-1"
+                >
+                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/12 mb-1">
+                    <Icon size={15} className="text-accent" />
+                  </div>
+                  <p className="font-serif text-2xl sm:text-3xl font-bold text-foreground leading-none">{num}</p>
+                  <p className="text-xs text-muted-foreground font-medium">{label}</p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </FadeUp>
+
+      {/* ── Features ────────────────────────────────────────────── */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6">
         <div className="container mx-auto">
-          <div className="text-center mb-10 sm:mb-14">
-            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.2em] font-medium mb-3">
+          <FadeUp className="text-center mb-12 sm:mb-16">
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.22em] font-semibold mb-3">
               {t("landing.features_eyebrow")}
             </p>
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
               {t("landing.features_title")}
             </h2>
-          </div>
+          </FadeUp>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
-            {features.map((f) => (
-              <div key={f.title} className="bg-warm-cream border border-border/50 rounded-sm p-5 sm:p-6 hover:border-accent/30 transition-colors">
-                <h3 className="font-serif text-base sm:text-lg font-semibold text-foreground mb-2">{f.title}</h3>
-                <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6">
-        <div className="container mx-auto text-center max-w-xl">
-          <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4">
-            {t("landing.cta_title")}
-          </h2>
-          <p className="text-muted-foreground font-light mb-6 sm:mb-8">
-            {t("landing.cta_desc")}
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              to="/register"
-              className="inline-flex items-center gap-2 rounded-sm bg-accent px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
-            >
-              <UserPlus size={16} />
-              {t("landing.register_btn")}
-              <ArrowRight size={14} className={isRtl ? "rotate-180" : ""} />
-            </Link>
-            <a
-              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-              className="inline-flex items-center gap-2 rounded-sm border border-border px-6 sm:px-8 py-3.5 sm:py-4 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-            >
-              <MessageCircle size={16} />
-              {t("landing.support_btn")}
-            </a>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto">
+            {features.map((f, i) => {
+              const Icon = FEATURE_ICONS[i];
+              return (
+                <motion.div
+                  key={f.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ delay: (i % 3) * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="group relative bg-warm-cream border border-border/60 rounded-sm p-6 hover:border-accent/40 hover:shadow-lg transition-all duration-300"
+                >
+                  {/* Subtle hover glow */}
+                  <div className="absolute inset-0 rounded-sm bg-accent/0 group-hover:bg-accent/3 transition-colors duration-300 pointer-events-none" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent/10 mb-4 group-hover:bg-accent/18 transition-colors duration-300">
+                    <Icon size={17} className="text-accent" />
+                  </div>
+                  <h3 className="font-serif text-base sm:text-lg font-semibold text-foreground mb-2 leading-snug">{f.title}</h3>
+                  <p className="text-muted-foreground text-sm font-light leading-relaxed">{f.desc}</p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-warm-cream pt-12 pb-8 px-4 sm:px-6">
-        <div className="container mx-auto">
-          {/* Top row: brand + columns */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
-            {/* Brand */}
-            <div className="col-span-2 sm:col-span-1">
-              <div className="flex items-center gap-2 mb-3">
-                <ChefHat size={18} className="text-accent" />
-                <span className="font-serif font-semibold text-foreground text-base">RestaurantOS</span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t("landing.footer_tagline")}
-              </p>
+      {/* ── CTA ─────────────────────────────────────────────────── */}
+      <FadeUp>
+        <section className="mx-4 sm:mx-6 mb-16 sm:mb-24 rounded-sm overflow-hidden">
+          <div className="relative bg-foreground px-8 sm:px-16 py-14 sm:py-20 text-center overflow-hidden">
+            {/* Background decorations */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-accent/20 blur-[60px]" />
+              <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-accent/15 blur-[50px]" />
             </div>
 
-            {/* Legal */}
+            <div className="relative z-10 max-w-xl mx-auto">
+              <p className="text-accent text-xs uppercase tracking-[0.22em] font-semibold mb-4">
+                {t("landing.features_eyebrow")}
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-background leading-tight mb-5">
+                {t("landing.cta_title")}
+              </h2>
+              <p className="text-background/60 font-light mb-8 sm:mb-10 text-base leading-relaxed">
+                {t("landing.cta_desc")}
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link
+                  to="/register"
+                  className="group inline-flex items-center gap-2 rounded-sm bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90 transition-all duration-200 shadow-lg hover:shadow-xl"
+                >
+                  <UserPlus size={15} />
+                  {t("landing.register_btn")}
+                  <ArrowRight size={13} className={`transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`} />
+                </Link>
+                <a
+                  href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
+                  className="inline-flex items-center gap-2 rounded-sm border border-background/20 px-7 py-3.5 text-sm font-medium text-background/80 hover:border-background/40 hover:text-background transition-colors"
+                >
+                  <MessageCircle size={15} />
+                  {t("landing.support_btn")}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </FadeUp>
+
+      {/* ── Footer ──────────────────────────────────────────────── */}
+      <footer className="border-t border-border bg-warm-cream pt-12 pb-8 px-4 sm:px-6">
+        <div className="container mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-10">
+            <div className="col-span-2 sm:col-span-1">
+              <div className="flex items-center gap-2 mb-3">
+                <ChefHat size={17} className="text-accent" />
+                <span className="font-serif font-semibold text-foreground text-base">RestaurantOS</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">{t("landing.footer_tagline")}</p>
+            </div>
+
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_legal")}</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link to="/platform/impressum" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_impressum")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_datenschutz")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/agb" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_agb")}
-                  </Link>
-                </li>
+                <li><Link to="/platform/impressum" className="hover:text-foreground transition-colors">{t("landing.footer_impressum")}</Link></li>
+                <li><Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">{t("landing.footer_datenschutz")}</Link></li>
+                <li><Link to="/platform/agb" className="hover:text-foreground transition-colors">{t("landing.footer_agb")}</Link></li>
               </ul>
             </div>
 
-            {/* Unternehmen */}
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">{t("landing.footer_col_company")}</p>
               <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><Link to="/platform/about" className="hover:text-foreground transition-colors">{t("landing.footer_about")}</Link></li>
+                <li><Link to="/platform/pricing" className="hover:text-foreground transition-colors">{t("landing.footer_price")}</Link></li>
+                <li><Link to="/platform/faq" className="hover:text-foreground transition-colors">{t("landing.footer_faq")}</Link></li>
+                <li><Link to="/platform/jobs" className="hover:text-foreground transition-colors">{t("landing.footer_jobs")}</Link></li>
                 <li>
-                  <Link to="/platform/about" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_about")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/about" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_col_product")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/pricing" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_price")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/faq" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_faq")}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/platform/jobs" className="hover:text-foreground transition-colors">
-                    {t("landing.footer_jobs")}
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-                    className="hover:text-foreground transition-colors"
-                  >
+                  <a href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`} className="hover:text-foreground transition-colors">
                     {t("landing.support_btn")}
                   </a>
                 </li>
@@ -403,7 +484,6 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Bottom bar */}
           <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
             <p>© {new Date().getFullYear()} RestaurantOS. {t("landing.footer_rights")}</p>
             <div className="flex items-center gap-4">
