@@ -58,14 +58,14 @@ Deno.serve(async (req: Request) => {
 
     if (typeof email !== "string" || !EMAIL_RE.test(email.trim())) {
       return new Response(JSON.stringify({ error: "valid_email_required" }), {
-        status: 422,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     if (typeof password !== "string" || password.length < 8) {
       return new Response(JSON.stringify({ error: "valid_password_required" }), {
-        status: 422,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
@@ -76,14 +76,14 @@ Deno.serve(async (req: Request) => {
       restaurantName.trim().length > 100
     ) {
       return new Response(JSON.stringify({ error: "valid_restaurant_name_required" }), {
-        status: 422,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     if (typeof slug !== "string" || slug.trim().length < 1) {
       return new Response(JSON.stringify({ error: "valid_slug_required" }), {
-        status: 422,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
 
     if (!SLUG_RE.test(cleanSlug)) {
       return new Response(JSON.stringify({ error: "invalid_slug_format" }), {
-        status: 422,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
 
     if (existingRest) {
       return new Response(JSON.stringify({ error: "slug_taken" }), {
-        status: 409,
+        status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
@@ -127,7 +127,7 @@ Deno.serve(async (req: Request) => {
       // Supabase returns "User already registered" or similar for duplicate emails
       if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
         return new Response(JSON.stringify({ error: "email_taken" }), {
-          status: 409,
+          status: 200,
           headers: { ...cors, "Content-Type": "application/json" },
         });
       }
