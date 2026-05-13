@@ -21,9 +21,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run dev",
+    // CI: serve the pre-built dist/ (downloaded from quality job artifact).
+    // Local: start the Vite dev server as usual.
+    command: process.env.CI ? "npm run preview -- --port 5173" : "npm run dev",
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: process.env.CI ? 30_000 : 120_000,
   },
 });
