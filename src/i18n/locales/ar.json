@@ -196,8 +196,6 @@
     "menu_sql_missing": "الجداول مفقودة. يرجى تشغيل إعداد SQL في Supabase.",
     "menu_section_title": "قسم قائمة الطعام",
     "menu_section_desc": "إظهار أو إخفاء قسم قائمة الطعام بالكامل على الموقع.",
-    "menu_visible": "مرئي",
-    "menu_hidden": "مخفي",
     "career_section_title": "قسم الوظائف",
     "career_section_desc": "إظهار أو إخفاء قسم الوظائف بالكامل على الموقع.",
     "career_visible": "مرئي",
@@ -396,7 +394,9 @@
     "tab_account": "الإعدادات",
     "no_restaurant_title": "لم يتم العثور على مطعم.",
     "no_restaurant_desc": "لا يوجد مطعم مرتبط بهذا الحساب. يرجى التواصل مع الدعم.",
-    "sign_out": "تسجيل الخروج"
+    "sign_out": "تسجيل الخروج",
+    "reservation_delete_confirm": "حذف نهائياً؟",
+    "reservation_auto_delete_hint": "يتم حذف الحجوزات تلقائياً بعد 30 يوماً."
   },
   "account": {
     "info_title": "معلومات الحساب",

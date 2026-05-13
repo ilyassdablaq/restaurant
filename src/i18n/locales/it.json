@@ -394,7 +394,9 @@
     "tab_account": "Impostazioni",
     "no_restaurant_title": "Nessun ristorante trovato.",
     "no_restaurant_desc": "Nessun ristorante è collegato a questo account. Contatta il supporto.",
-    "sign_out": "Esci"
+    "sign_out": "Esci",
+    "reservation_delete_confirm": "Eliminare definitivamente?",
+    "reservation_auto_delete_hint": "Le prenotazioni vengono eliminate automaticamente dopo 30 giorni."
   },
   "account": {
     "info_title": "Informazioni account",

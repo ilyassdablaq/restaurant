@@ -394,7 +394,9 @@
     "tab_account": "Configuración",
     "no_restaurant_title": "No se encontró ningún restaurante.",
     "no_restaurant_desc": "No hay ningún restaurante vinculado a esta cuenta. Por favor contacta al soporte.",
-    "sign_out": "Cerrar sesión"
+    "sign_out": "Cerrar sesión",
+    "reservation_delete_confirm": "¿Eliminar definitivamente?",
+    "reservation_auto_delete_hint": "Las reservas se eliminan automáticamente después de 30 días."
   },
   "account": {
     "info_title": "Información de la cuenta",

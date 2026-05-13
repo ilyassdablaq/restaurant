@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Trash2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 
 type ReservationRow = {
@@ -33,6 +34,13 @@ const sortByDateAndTime = (rows: ReservationRow[]) =>
     return new Date(dateA).getTime() - new Date(dateB).getTime();
   });
 
+// Date string "YYYY-MM-DD" that was 30 days ago
+function getCutoffDate(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 30);
+  return d.toISOString().split("T")[0];
+}
+
 export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<ReservationRow[]>([]);
@@ -40,6 +48,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reservationVisible, setReservationVisible] = useState(true);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | string | null>(null);
+  const [deletingId, setDeletingId] = useState<number | string | null>(null);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
@@ -86,6 +96,14 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     setLoadError(null);
     setIsLoading(true);
 
+    // Auto-delete: silently remove reservations whose date is older than 30 days
+    const cutoff = getCutoffDate();
+    await (supabase as any)
+      .from("Reservierung")
+      .delete()
+      .eq("restaurant_id", restaurantId)
+      .lt("date", cutoff);
+
     const columns = "id, created_at, name, email, date, time, guests, notes";
     let response = await (supabase as any)
       .from("Reservierung")
@@ -116,6 +134,54 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     }
 
     setRows(sortByDateAndTime((data ?? []) as ReservationRow[]));
+  };
+
+  const deleteReservation = async (id: number | string) => {
+    if (!hasSupabaseConfig || !supabase) return;
+    setDeletingId(id);
+    await (supabase as any)
+      .from("Reservierung")
+      .delete()
+      .eq("id", id)
+      .eq("restaurant_id", restaurantId);
+    setRows(prev => prev.filter(r => r.id !== id));
+    setConfirmDeleteId(null);
+    setDeletingId(null);
+  };
+
+  const DeleteCell = ({ row }: { row: ReservationRow }) => {
+    if (confirmDeleteId === row.id) {
+      return (
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <span className="text-xs text-warm-dark/60">{t("admin.reservation_delete_confirm")}</span>
+          <button
+            type="button"
+            onClick={() => void deleteReservation(row.id)}
+            disabled={deletingId === row.id}
+            className="rounded px-2 py-1 text-xs font-semibold bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
+          >
+            {t("admin.delete")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteId(null)}
+            className="rounded px-2 py-1 text-xs font-medium border border-warm-dark/20 text-warm-dark/60 hover:bg-secondary transition-colors"
+          >
+            {t("admin.cancel")}
+          </button>
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirmDeleteId(row.id)}
+        className="rounded p-1.5 text-warm-dark/30 hover:text-red-600 hover:bg-red-50 transition-colors"
+        aria-label={t("admin.delete")}
+      >
+        <Trash2 size={15} />
+      </button>
+    );
   };
 
   return (
@@ -158,7 +224,10 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-2xl font-semibold">{t("admin.reservations_title")}</h2>
+          <div>
+            <h2 className="font-serif text-2xl font-semibold">{t("admin.reservations_title")}</h2>
+            <p className="mt-0.5 text-xs text-warm-dark/40">{t("admin.reservation_auto_delete_hint")}</p>
+          </div>
           <button
             onClick={() => void loadReservations()}
             type="button"
@@ -179,9 +248,12 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
             <p className="py-6 text-center text-sm text-warm-dark/55">{t("admin.no_reservations")}</p>
           ) : rows.map((row) => (
             <div key={row.id} className="rounded-lg border border-warm-dark/10 bg-warm-cream/40 p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">{row.name || "-"}</span>
-                <span className="text-sm font-medium text-accent">{row.date || "-"} · {row.time || "-"}</span>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="font-semibold">{row.name || "-"}</span>
+                  <div className="text-sm font-medium text-accent">{row.date || "-"} · {row.time || "-"}</div>
+                </div>
+                <DeleteCell row={row} />
               </div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                 <span className="text-warm-dark/50">{t("admin.col_guests")}</span>
@@ -209,12 +281,13 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
                 <th className="px-2 py-3 font-medium">{t("admin.col_guests")}</th>
                 <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
                 <th className="px-2 py-3 font-medium">{t("admin.col_received")}</th>
+                <th className="px-2 py-3 font-medium sr-only">{t("admin.delete")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-2 py-6 text-center text-warm-dark/55">
+                  <td colSpan={8} className="px-2 py-6 text-center text-warm-dark/55">
                     {t("admin.no_reservations")}
                   </td>
                 </tr>
@@ -228,6 +301,9 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
                     <td className="px-2 py-3">{row.guests || "-"}</td>
                     <td className="px-2 py-3">{row.notes || "-"}</td>
                     <td className="px-2 py-3">{formatCreatedAt(row.created_at)}</td>
+                    <td className="px-2 py-3">
+                      <DeleteCell row={row} />
+                    </td>
                   </tr>
                 ))
               )}

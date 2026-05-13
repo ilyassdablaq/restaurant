@@ -175,7 +175,7 @@
     "menu_no_dishes": "Aucun plat disponible.",
     "menu_no_categories": "Pas encore de catégories.",
     "menu_dishes_count": "Plats",
-    "menu_hidden": "masqué",
+    "menu_hidden": "Masqué",
     "menu_visible": "Visible",
     "menu_category_label": "Catégorie *",
     "menu_category_select": "– Choisir –",
@@ -196,8 +196,6 @@
     "menu_sql_missing": "Tables manquantes. Veuillez exécuter la configuration SQL dans Supabase.",
     "menu_section_title": "Section Menu",
     "menu_section_desc": "Afficher ou masquer toute la section menu sur le site web.",
-    "menu_visible": "Visible",
-    "menu_hidden": "Masqué",
     "career_section_title": "Section Carrière",
     "career_section_desc": "Afficher ou masquer toute la section carrière sur le site web.",
     "career_visible": "Visible",
@@ -396,7 +394,9 @@
     "tab_account": "Paramètres",
     "no_restaurant_title": "Aucun restaurant trouvé.",
     "no_restaurant_desc": "Aucun restaurant n'est lié à ce compte. Veuillez contacter le support.",
-    "sign_out": "Se déconnecter"
+    "sign_out": "Se déconnecter",
+    "reservation_delete_confirm": "Vraiment supprimer ?",
+    "reservation_auto_delete_hint": "Les réservations sont automatiquement supprimées après 30 jours."
   },
   "account": {
     "info_title": "Informations du compte",
