@@ -16,69 +16,6 @@ function buildCorsHeaders(origin: string | null): Record<string, string> {
   };
 }
 
-async function sendConfirmationEmail(
-  supabaseAdmin: ReturnType<typeof createClient>,
-  email: string,
-  password: string,
-): Promise<void> {
-  const resendKey = Deno.env.get("RESEND_API_KEY");
-  const fromEmail = Deno.env.get("RESEND_FROM") ?? "RestaurantOS <noreply@restaurantos.app>";
-
-  if (!resendKey) {
-    console.warn("RESEND_API_KEY not set — skipping confirmation email");
-    return;
-  }
-
-  const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-    type: "signup",
-    email,
-    password,
-  });
-
-  if (linkErr || !linkData?.properties?.action_link) {
-    console.warn("generateLink failed:", linkErr?.message);
-    return;
-  }
-
-  const confirmUrl = linkData.properties.action_link;
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${resendKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: [email],
-      subject: "RestaurantOS – E-Mail-Adresse bestätigen",
-      html: `
-        <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fff">
-          <h2 style="color:#4d7060;margin-top:0">RestaurantOS</h2>
-          <p style="color:#333;font-size:15px;line-height:1.5">
-            Herzlich willkommen! Bitte bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren.
-          </p>
-          <a href="${confirmUrl}"
-             style="display:inline-block;background:#4d7060;color:#fff;padding:13px 28px;border-radius:4px;text-decoration:none;font-weight:600;font-size:15px;margin:8px 0 24px">
-            E-Mail-Adresse bestätigen
-          </a>
-          <p style="color:#888;font-size:12px;line-height:1.5">
-            Dieser Link ist 24 Stunden gültig.<br>
-            Falls du kein Konto erstellt hast, kannst du diese E-Mail ignorieren.
-          </p>
-        </div>
-      `,
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    console.warn("Resend API error:", res.status, body);
-  } else {
-    console.log("Confirmation email sent via Resend to", email);
-  }
-}
-
 Deno.serve(async (req: Request) => {
   const cors = buildCorsHeaders(req.headers.get("origin"));
 
@@ -96,6 +33,8 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    // SUPABASE_ANON_KEY is auto-injected by Supabase cloud; also set in docker-compose
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
 
     if (!supabaseUrl || !serviceRoleKey) {
       console.error("Missing env vars:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey });
@@ -106,6 +45,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+    // Anon client uses GoTrue's normal email flow (SMTP/Resend) — same as dashboard "Send confirmation email"
+    const supabaseAnon = anonKey ? createClient(supabaseUrl, anonKey) : null;
 
     let body: Record<string, unknown>;
     try {
@@ -188,9 +129,22 @@ Deno.serve(async (req: Request) => {
     if (createError) {
       const msg = createError.message?.toLowerCase() ?? "";
       if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
-        // Account exists but may be unconfirmed — resend confirmation email via Resend.
-        // sendConfirmationEmail calls generateLink which only succeeds for unconfirmed accounts.
-        await sendConfirmationEmail(supabaseAdmin, cleanEmail, password).catch(() => {});
+        // Account exists but unconfirmed — resend via GoTrue's SMTP (same path as dashboard button)
+        if (supabaseAnon) {
+          const { error: resendErr } = await supabaseAnon.auth.resend({
+            type: "signup",
+            email: cleanEmail,
+            options: { emailRedirectTo: `${Deno.env.get("SITE_URL") ?? ""}/admin` },
+          });
+          if (resendErr) {
+            console.warn("resend failed:", resendErr.message);
+            // If resend fails, account may already be confirmed
+            return new Response(JSON.stringify({ error: "email_taken" }), {
+              status: 200,
+              headers: { ...cors, "Content-Type": "application/json" },
+            });
+          }
+        }
         return new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { ...cors, "Content-Type": "application/json" },
@@ -226,10 +180,22 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Bestätigungs-E-Mail über Resend senden
-    await sendConfirmationEmail(supabaseAdmin, cleanEmail, password).catch((ex) => {
-      console.warn("sendConfirmationEmail exception (non-fatal):", ex);
-    });
+    // Bestätigungs-E-Mail über GoTrue senden (nutzt konfigurierten SMTP / Resend)
+    // — exakt derselbe Pfad wie der Dashboard-Button "Send confirmation email"
+    if (supabaseAnon) {
+      const { error: resendErr } = await supabaseAnon.auth.resend({
+        type: "signup",
+        email: cleanEmail,
+        options: { emailRedirectTo: `${Deno.env.get("SITE_URL") ?? ""}/admin` },
+      });
+      if (resendErr) {
+        console.warn("Confirmation email send failed (non-fatal):", resendErr.message);
+      } else {
+        console.log("Confirmation email sent via GoTrue SMTP to", cleanEmail);
+      }
+    } else {
+      console.warn("SUPABASE_ANON_KEY not set — confirmation email not sent");
+    }
 
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
     try {
