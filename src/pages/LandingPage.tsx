@@ -343,9 +343,9 @@ export default function LandingPage() {
 
       {/* ── Stats bar ───────────────────────────────────────────── */}
       <FadeUp>
-        <section className="border-y border-border/60 bg-secondary/20 py-6 px-4 sm:px-6">
+        <section className="border-y border-border/60 bg-secondary/20 py-12 sm:py-16 px-4 sm:px-6">
           <div className="container mx-auto">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-4 max-w-3xl mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-10 sm:gap-8 max-w-4xl mx-auto">
               {stats.map(({ num, label, icon: Icon }, i) => (
                 <motion.div
                   key={num + label}
@@ -353,13 +353,13 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08, duration: 0.4 }}
-                  className="flex flex-col items-center text-center gap-1"
+                  className="flex flex-col items-center text-center gap-2"
                 >
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-accent/12 mb-1">
-                    <Icon size={15} className="text-accent" />
+                  <div className="flex items-center justify-center w-12 h-12 rounded-full bg-accent/12 mb-1">
+                    <Icon size={22} className="text-accent" />
                   </div>
-                  <p className="font-serif text-2xl sm:text-3xl font-bold text-foreground leading-none">{num}</p>
-                  <p className="text-xs text-muted-foreground font-medium">{label}</p>
+                  <p className="font-serif text-3xl sm:text-4xl font-bold text-foreground leading-none">{num}</p>
+                  <p className="text-sm text-muted-foreground font-medium">{label}</p>
                 </motion.div>
               ))}
             </div>
