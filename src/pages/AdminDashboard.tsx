@@ -382,38 +382,48 @@ const AdminDashboard = () => {
       <main className="min-h-screen bg-warm-cream text-warm-dark">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
           {/* Header */}
-          <div className="mb-5 flex items-center justify-between gap-3 sm:mb-8">
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
-              <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+          <div className="mb-5 sm:mb-8">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
+                <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {/* Theme + language: only in main row on desktop */}
+                <div className="hidden sm:flex items-center gap-2">
+                  <ThemeToggle />
+                  <LanguageSwitcher />
+                </div>
+                {sessionChecked && (isAuthenticated && restaurantSlug ? (
+                  <Link
+                    to={`/?r=${restaurantSlug}`}
+                    className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
+                  >
+                    {t("admin.to_website")}
+                  </Link>
+                ) : (
+                  <a
+                    href="https://restaurant-six-gules.vercel.app"
+                    className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
+                  >
+                    Homepage
+                  </a>
+                ))}
+                {isAuthenticated && (
+                  <button
+                    type="button"
+                    onClick={() => void handleLogout()}
+                    className="rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
+                  >
+                    {t("admin.sign_out")}
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            {/* Mobile: theme toggle + language switcher on a second row */}
+            <div className="mt-2 flex items-center gap-2 sm:hidden">
               <ThemeToggle />
               <LanguageSwitcher />
-              {sessionChecked && (isAuthenticated && restaurantSlug ? (
-                <Link
-                  to={`/?r=${restaurantSlug}`}
-                  className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
-                >
-                  {t("admin.to_website")}
-                </Link>
-              ) : (
-                <a
-                  href="https://restaurant-six-gules.vercel.app"
-                  className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
-                >
-                  Homepage
-                </a>
-              ))}
-              {isAuthenticated && (
-                <button
-                  type="button"
-                  onClick={() => void handleLogout()}
-                  className="rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
-                >
-                  {t("admin.sign_out")}
-                </button>
-              )}
             </div>
           </div>
 
