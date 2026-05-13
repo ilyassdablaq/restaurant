@@ -71,7 +71,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const { data, error: fnError } = await supabase.functions.invoke("register-restaurant", {
-        body: { email: email.trim(), password, restaurantName: restaurantName.trim(), slug: cleanSlug },
+        body: { email: email.trim(), password, restaurantName: restaurantName.trim(), slug: cleanSlug, consentVersion: "2026-05-01" },
       });
 
       if (fnError) {
