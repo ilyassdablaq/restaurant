@@ -34,11 +34,11 @@ Deno.serve(async (req: Request) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    // SUPABASE_ANON_KEY is auto-injected by Supabase cloud; also set in docker-compose
+    // Auto-injected on Supabase cloud; also set in docker-compose
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
 
-    if (!supabaseUrl || !serviceRoleKey) {
-      console.error("Missing env vars:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey });
+    if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+      console.error("Missing env vars:", { hasUrl: !!supabaseUrl, hasKey: !!serviceRoleKey, hasAnon: !!anonKey });
       return new Response(JSON.stringify({ error: "Server misconfiguration" }), {
         status: 500,
         headers: { ...cors, "Content-Type": "application/json" },
@@ -46,8 +46,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-    // Anon client uses GoTrue's normal email flow (SMTP/Resend) — same as dashboard "Send confirmation email"
-    const supabaseAnon = anonKey ? createClient(supabaseUrl, anonKey) : null;
+    // Anon client → auth.signUp() goes through GoTrue's normal signup flow,
+    // which sends the confirmation email via the configured SMTP (Resend).
+    // This is the same path as the dashboard "Send confirmation email" button.
+    const supabaseAnon = createClient(supabaseUrl, anonKey);
 
     let body: Record<string, unknown>;
     try {
@@ -104,112 +106,107 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Name prüfen (case-insensitive)
-    const { data: existingName } = await supabaseAdmin
+    // Slug uniqueness — also detects same unconfirmed user trying to resend
+    const { data: existingSlug } = await supabaseAdmin
       .from("restaurants")
-      .select("id")
-      .ilike("name", cleanName)
-      .maybeSingle();
-
-    if (existingName) {
-      return new Response(JSON.stringify({ error: "name_taken" }), {
-        status: 200,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
-
-    // Slug prüfen
-    const { data: existingRest } = await supabaseAdmin
-      .from("restaurants")
-      .select("id")
+      .select("id, owner_user_id")
       .eq("slug", cleanSlug)
       .maybeSingle();
 
-    if (existingRest) {
+    if (existingSlug) {
+      // If this slug belongs to an unconfirmed account with the same email → resend
+      const { data: ownerData } = await supabaseAdmin.auth.admin.getUserById(existingSlug.owner_user_id);
+      const owner = ownerData?.user;
+      if (owner?.email === cleanEmail && !owner?.email_confirmed_at) {
+        await supabaseAnon.auth.signUp({ email: cleanEmail, password });
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
       return new Response(JSON.stringify({ error: "slug_taken" }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
-    // User erstellen
-    const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: cleanEmail,
-      password,
-      email_confirm: false,
-    });
+    // Name uniqueness (case-insensitive) — same resend detection
+    const { data: existingName } = await supabaseAdmin
+      .from("restaurants")
+      .select("id, owner_user_id")
+      .ilike("name", cleanName)
+      .maybeSingle();
 
-    console.log("Create user:", { id: userData?.user?.id, error: createError?.message });
-
-    if (createError) {
-      const msg = createError.message?.toLowerCase() ?? "";
-      if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
-        // Account exists but unconfirmed — resend via GoTrue's SMTP (same path as dashboard button)
-        if (supabaseAnon) {
-          const { error: resendErr } = await supabaseAnon.auth.resend({
-            type: "signup",
-            email: cleanEmail,
-            options: { emailRedirectTo: `${Deno.env.get("SITE_URL") ?? ""}/admin` },
-          });
-          if (resendErr) {
-            console.warn("resend failed:", resendErr.message);
-            // If resend fails, account may already be confirmed
-            return new Response(JSON.stringify({ error: "email_taken" }), {
-              status: 200,
-              headers: { ...cors, "Content-Type": "application/json" },
-            });
-          }
-        }
+    if (existingName) {
+      const { data: ownerData } = await supabaseAdmin.auth.admin.getUserById(existingName.owner_user_id);
+      const owner = ownerData?.user;
+      if (owner?.email === cleanEmail && !owner?.email_confirmed_at) {
+        await supabaseAnon.auth.signUp({ email: cleanEmail, password });
         return new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { ...cors, "Content-Type": "application/json" },
         });
       }
+      return new Response(JSON.stringify({ error: "name_taken" }), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    // Create user via signUp — GoTrue sends confirmation email via configured SMTP (Resend)
+    const { data: signUpData, error: signUpError } = await supabaseAnon.auth.signUp({
+      email: cleanEmail,
+      password,
+    });
+
+    console.log("signUp:", { userId: signUpData?.user?.id, error: signUpError?.message });
+
+    if (signUpError) {
       return new Response(
-        JSON.stringify({ error: createError.message ?? "create_user_failed" }),
+        JSON.stringify({ error: signUpError.message ?? "create_user_failed" }),
         { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
       );
     }
 
-    if (!userData?.user) {
-      return new Response(
-        JSON.stringify({ error: "create_user_failed" }),
-        { status: 500, headers: { ...cors, "Content-Type": "application/json" } },
-      );
+    // GoTrue email enumeration protection: identities empty = email already confirmed
+    if (!signUpData?.user || (signUpData.user.identities?.length ?? 0) === 0) {
+      return new Response(JSON.stringify({ error: "email_taken" }), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
     }
 
-    // Restaurant erstellen
+    const userId = signUpData.user.id;
+
+    // Safety check: restaurant already exists for this user (shouldn't happen, but guard it)
+    const { data: existingUserRest } = await supabaseAdmin
+      .from("restaurants")
+      .select("id")
+      .eq("owner_user_id", userId)
+      .maybeSingle();
+
+    if (existingUserRest) {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    // Create restaurant
     const { data: restaurant, error: restError } = await supabaseAdmin
       .from("restaurants")
-      .insert([{ slug: cleanSlug, name: cleanName, owner_user_id: userData.user.id, active: true }])
+      .insert([{ slug: cleanSlug, name: cleanName, owner_user_id: userId, active: true }])
       .select()
       .single();
 
     console.log("Restaurant insert:", { id: restaurant?.id, error: restError?.message });
 
     if (restError) {
-      await supabaseAdmin.auth.admin.deleteUser(userData.user.id);
+      await supabaseAdmin.auth.admin.deleteUser(userId);
       return new Response(JSON.stringify({ error: restError.message }), {
         status: 500,
         headers: { ...cors, "Content-Type": "application/json" },
       });
-    }
-
-    // Bestätigungs-E-Mail über GoTrue senden (nutzt konfigurierten SMTP / Resend)
-    // — exakt derselbe Pfad wie der Dashboard-Button "Send confirmation email"
-    if (supabaseAnon) {
-      const { error: resendErr } = await supabaseAnon.auth.resend({
-        type: "signup",
-        email: cleanEmail,
-        options: { emailRedirectTo: `${Deno.env.get("SITE_URL") ?? ""}/admin` },
-      });
-      if (resendErr) {
-        console.warn("Confirmation email send failed (non-fatal):", resendErr.message);
-      } else {
-        console.log("Confirmation email sent via GoTrue SMTP to", cleanEmail);
-      }
-    } else {
-      console.warn("SUPABASE_ANON_KEY not set — confirmation email not sent");
     }
 
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
@@ -219,7 +216,7 @@ Deno.serve(async (req: Request) => {
       const userAgent = req.headers.get("user-agent") ?? null;
 
       const { error: consentErr } = await supabaseAdmin.from("consent_log").insert([{
-        user_id: userData.user.id,
+        user_id: userId,
         consent_type: "registration_agb_privacy",
         version,
         ip_address: clientIp,
