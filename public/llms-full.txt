@@ -1,0 +1,132 @@
+# RestaurantOS
+
+> RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
+
+RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
+
+Website: https://restaurant-six-gules.vercel.app
+Kontakt: support@restaurantos.app
+
+---
+
+## Features
+
+### Speisekarte
+
+Gerichte, Kategorien und Preise einfach verwalten — mit Vegetarisch/Vegan/Scharf-Markierungen.
+
+### Reservierungen
+
+Tischreservierungen direkt online entgegennehmen und im Dashboard verwalten. Rate-Limiting: max. 3 Reservierungen pro Stunde pro IP-Adresse.
+
+### Mehrsprachig
+
+Inhalte in Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch — automatisch je nach Sprache des Besuchers.
+
+### Karriere
+
+Offene Stellen veröffentlichen und Bewerbungen per E-Mail entgegennehmen.
+
+### Galerie & Medien
+
+Bilder hochladen für Hero, Galerie und Über-uns-Bereich.
+
+### Bewertungssystem
+
+Gäste hinterlassen Bewertungen direkt auf deiner Website — du siehst und verwaltest sie im Dashboard.
+
+### PWA (Progressive Web App)
+
+Die Restaurant-Website ist als App installierbar auf iOS und Android.
+
+### DSGVO-Konformität
+
+- Datenexport nach Art. 20 DSGVO (Recht auf Datenübertragbarkeit)
+- Kontolöschung nach Art. 17 DSGVO (Recht auf Vergessenwerden)
+- Consent-Logging bei Registrierung
+- Cookie-Banner
+- Europäisches Hosting (Supabase)
+
+---
+
+## Pläne und Preise
+
+### Free – 0 €/Monat
+
+- Professionelle Restaurant-Website
+- Speisekarte verwalten
+- Online-Reservierungen
+- E-Mail-Support
+- Keine eigene Domain möglich
+- 7 Tage kostenlos testen
+
+### Pro – Preis auf Anfrage
+
+- Alles aus Free
+- Custom Domain (z. B. meinrestaurant.de)
+- Mehrsprachige Inhalte
+- Karriereseite
+- Prioritäts-Support
+
+---
+
+## Über uns
+
+RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten.
+
+**Mission**: Jedes Restaurant – unabhängig von Größe oder Budget – verdient eine professionelle Online-Präsenz. Unsere Plattform macht das möglich: ohne Programmierkenntnisse, ohne hohen Aufwand.
+
+**Werte**:
+- Einfachheit – intuitive Bedienung für alle
+- Zuverlässigkeit – stabile und sichere Infrastruktur
+- Transparenz – klare Preise, keine versteckten Kosten
+- Nähe – persönlicher Support, der wirklich hilft
+
+---
+
+## FAQ
+
+**Was ist RestaurantOS?**
+RestaurantOS ist eine SaaS-Plattform, mit der Restaurantbetreiber ihre eigene professionelle Website erstellen und verwalten können – inkl. Speisekarte, Reservierungen, Galerie und mehr.
+
+**Brauche ich technische Kenntnisse?**
+Nein. Die Plattform ist so gestaltet, dass sie ohne Programmierkenntnisse bedient werden kann.
+
+**Kann ich meine eigene Domain verwenden?**
+Ja, mit dem Pro-Plan kannst du deine eigene Domain verbinden (z. B. meinrestaurant.de).
+
+**In welchen Sprachen ist die Website verfügbar?**
+Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
+
+**Wie funktionieren Online-Reservierungen?**
+Gäste reservieren direkt über die Website. Alle Anfragen erscheinen im Dashboard.
+
+**Wie kann ich kündigen?**
+Jederzeit mit 30 Tagen Frist zum Monatsende per E-Mail.
+
+**Wo werden meine Daten gespeichert?**
+Auf europäischen Servern via Supabase, DSGVO-konform.
+
+---
+
+## Technische Details
+
+- Frontend: React + TypeScript + Tailwind CSS (Vite)
+- Backend: Supabase (PostgreSQL + Auth + Storage + Edge Functions)
+- Hosting: Vercel (Frontend) + Supabase Managed (Backend)
+- Edge Functions: Deno (reserve, register-restaurant, delete-account, invite-customer, export-data)
+- PWA: vite-plugin-pwa mit Workbox
+- i18n: i18next (de, en, fr, ar, es, it)
+- CI/CD: GitHub Actions → Vercel + Supabase Functions auto-deploy
+
+---
+
+## Rechtliches
+
+**Datenschutz**: Alle Daten auf europäischen Servern, DSGVO-konform, Consent-Logging, Datenexport und -löschung jederzeit möglich.
+
+**Cookies**: Nur technisch notwendige Cookies (Session). Kein Tracking, keine Drittanbieter-Werbecookies.
+
+Vollständige Datenschutzerklärung: https://restaurant-six-gules.vercel.app/platform/datenschutz
+AGB: https://restaurant-six-gules.vercel.app/platform/agb
+Impressum: https://restaurant-six-gules.vercel.app/platform/impressum

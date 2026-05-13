@@ -23,11 +23,44 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-# Block AI scrapers (optional – remove if you want them indexed)
+# AI / LLM crawlers — allow platform docs, block admin + restaurant templates
 User-agent: GPTBot
-Disallow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /platform/
+Disallow: /admin
+Disallow: /super-admin
+Disallow: /register
+
 User-agent: CCBot
-Disallow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /platform/
+Disallow: /admin
+Disallow: /super-admin
+
+User-agent: Claude-Web
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /platform/
+Disallow: /admin
+Disallow: /super-admin
+
+User-agent: anthropic-ai
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /platform/
+Disallow: /admin
+Disallow: /super-admin
+
+User-agent: PerplexityBot
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /platform/
+Disallow: /admin
+Disallow: /super-admin
 
 Sitemap: https://restaurant-six-gules.vercel.app/sitemap.xml
+# LLMs.txt — structured content for AI assistants
+LLMS: https://restaurant-six-gules.vercel.app/llms.txt
 Host: https://restaurant-six-gules.vercel.app

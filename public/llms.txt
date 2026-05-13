@@ -1,0 +1,36 @@
+# RestaurantOS
+
+> RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
+
+RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
+
+## Features
+
+- Speisekarte mit Kategorien, Preisen und Allergenkennzeichnung
+- Online-Tischreservierungen mit Dashboard-Verwaltung
+- Galerie und Medien-Upload für Hero, Galerie und Über-uns
+- Karriereseite für offene Stellen (Pro-Plan)
+- Bewertungssystem: Gäste bewerten direkt auf der Website
+- Mehrsprachige Inhalte (6 Sprachen)
+- DSGVO-konform (Datenexport Art. 20, Löschung Art. 17)
+- SSL-Zertifikat und Hosting inklusive
+- Responsive Design für alle Endgeräte
+- Progressive Web App (PWA) – installierbar auf Smartphones
+
+## Plans
+
+- **Free**: 0 €/Monat — Professionelle Website, Speisekarte, Reservierungen, E-Mail-Support
+- **Pro**: Auf Anfrage — Custom Domain, Mehrsprachigkeit, Karriereseite, Prioritäts-Support
+
+## Docs
+
+- [Über uns](/platform/about.md): Über RestaurantOS, Mission und Werte
+- [Preise](/platform/pricing.md): Pläne und Features im Vergleich
+- [FAQ](/platform/faq.md): Häufige Fragen
+- [Datenschutz](/platform/datenschutz.md): Datenschutzerklärung (DSGVO)
+- [AGB](/platform/agb.md): Allgemeine Geschäftsbedingungen
+- [Impressum](/platform/impressum.md): Pflichtangaben nach § 5 TMG
+
+## Optional
+
+- [llms-full.txt](/llms-full.txt): Vollständige Inhalte aller Seiten ohne externe Links
