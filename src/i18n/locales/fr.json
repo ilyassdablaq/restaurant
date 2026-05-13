@@ -484,7 +484,7 @@
     "domain_desc": "Réservez votre URL de restaurant personnelle maintenant et démarrez gratuitement.",
     "domain_placeholder": "mon-restaurant",
     "domain_cta": "Rechercher",
-    "domain_hint": "Enregistrement de domaine simplifié : lors de la création de votre compte, votre URL de restaurant personnelle est disponible immédiatement – gratuitement et sans carte de crédit."
+    "domain_hint": "Votre URL de restaurant personnelle (restaurantos.app/votre-nom) est incluse gratuitement dès l'inscription. Un domaine personnalisé (ex. monrestaurant.fr) peut être connecté via le tableau de bord admin."
   },
   "register": {
     "eyebrow": "Inscription",
