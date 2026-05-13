@@ -479,7 +479,13 @@
     "stat_free": "Inicio gratuito",
     "stat_langs": "Idiomas",
     "stat_setup": "Min. Setup",
-    "stat_dsgvo": "Cumple RGPD"
+    "stat_dsgvo": "Cumple RGPD",
+    "domain_eyebrow": "Tu presencia en línea",
+    "domain_title": "Sitio web con tu propia dirección – para una presencia profesional",
+    "domain_desc": "Reserva tu URL de restaurante personal ahora y empieza gratis.",
+    "domain_placeholder": "mi-restaurante",
+    "domain_cta": "Buscar",
+    "domain_hint": "Registro de dominio fácil: al crear tu cuenta, tu URL de restaurante personal estará disponible de inmediato – gratis y sin tarjeta de crédito."
   },
   "register": {
     "eyebrow": "Registro",

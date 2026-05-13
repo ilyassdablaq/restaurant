@@ -484,7 +484,13 @@
     "stat_free": "Kostenloser Start",
     "stat_langs": "Sprachen",
     "stat_setup": "Min. Setup",
-    "stat_dsgvo": "DSGVO-konform"
+    "stat_dsgvo": "DSGVO-konform",
+    "domain_eyebrow": "Dein Online-Auftritt",
+    "domain_title": "Website mit eigener Adresse – für einen professionellen Auftritt",
+    "domain_desc": "Sichere dir jetzt deine persönliche Restaurant-URL und starte kostenlos durch.",
+    "domain_placeholder": "mein-restaurant",
+    "domain_cta": "Suchen",
+    "domain_hint": "Domain-Registrierung leicht gemacht: Beim Erstellen deines Accounts erhältst du sofort deine persönliche Restaurant-URL – kostenlos und ohne Kreditkarte."
   },
   "register": {
     "eyebrow": "Registrierung",

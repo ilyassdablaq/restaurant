@@ -483,7 +483,13 @@
     "stat_free": "Free to Start",
     "stat_langs": "Languages",
     "stat_setup": "Min. Setup",
-    "stat_dsgvo": "GDPR Compliant"
+    "stat_dsgvo": "GDPR Compliant",
+    "domain_eyebrow": "Your Online Presence",
+    "domain_title": "Website with your own address – for a professional appearance",
+    "domain_desc": "Claim your personal restaurant URL now and get started for free.",
+    "domain_placeholder": "my-restaurant",
+    "domain_cta": "Search",
+    "domain_hint": "Easy domain registration: When you create your account, your personal restaurant URL is available immediately – free and without a credit card."
   },
   "register": {
     "eyebrow": "Registration",

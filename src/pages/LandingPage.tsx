@@ -48,6 +48,15 @@ function FadeUp({
   );
 }
 
+function toSlug(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 const FEATURE_ICONS = [
   UtensilsCrossed,
   CalendarDays,
@@ -62,6 +71,7 @@ export default function LandingPage() {
   const isRtl = i18n.language === "ar";
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [slugQuery, setSlugQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false);
   const langRef = useRef<HTMLDivElement>(null);
   const currentLang = LANGS.find((l) => l.code === i18n.language?.slice(0, 2)) ?? LANGS[0];
@@ -405,7 +415,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── CTA ─────────────────────────────────────────────────── */}
+      {/* ── Domain / Slug Finder ────────────────────────────────── */}
       <FadeUp>
         <section className="mx-4 sm:mx-6 mb-16 sm:mb-24 rounded-sm overflow-hidden">
           <div className="relative bg-foreground px-8 sm:px-16 py-14 sm:py-20 text-center overflow-hidden">
@@ -415,33 +425,47 @@ export default function LandingPage() {
               <div className="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-accent/15 blur-[50px]" />
             </div>
 
-            <div className="relative z-10 max-w-xl mx-auto">
+            <div className="relative z-10 max-w-2xl mx-auto">
               <p className="text-accent text-xs uppercase tracking-[0.22em] font-semibold mb-4">
-                {t("landing.features_eyebrow")}
+                {t("landing.domain_eyebrow")}
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-background leading-tight mb-5">
-                {t("landing.cta_title")}
+              <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-background leading-tight mb-4">
+                {t("landing.domain_title")}
               </h2>
-              <p className="text-background/60 font-light mb-8 sm:mb-10 text-base leading-relaxed">
-                {t("landing.cta_desc")}
+              <p className="text-background/60 font-light mb-8 text-base leading-relaxed">
+                {t("landing.domain_desc")}
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link
-                  to="/register"
-                  className="group inline-flex items-center gap-2 rounded-sm bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground hover:bg-accent/90 transition-all duration-200 shadow-lg hover:shadow-xl"
+
+              {/* Slug search bar */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  navigate(`/register${slugQuery ? `?slug=${encodeURIComponent(slugQuery)}` : ""}`);
+                }}
+                className="flex items-stretch rounded-sm overflow-hidden shadow-2xl mb-5 text-left"
+              >
+                <span className="hidden sm:flex items-center px-4 text-sm text-muted-foreground border-r border-border bg-secondary/60 select-none shrink-0 font-mono">
+                  restaurantos.app/
+                </span>
+                <input
+                  type="text"
+                  value={slugQuery}
+                  onChange={(e) => setSlugQuery(toSlug(e.target.value))}
+                  placeholder={t("landing.domain_placeholder")}
+                  className="flex-1 px-4 py-4 text-sm text-foreground bg-background focus:outline-none placeholder:text-muted-foreground min-w-0"
+                />
+                <button
+                  type="submit"
+                  className="px-6 py-4 bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition-colors shrink-0 flex items-center gap-2 whitespace-nowrap"
                 >
-                  <UserPlus size={15} />
-                  {t("landing.register_btn")}
-                  <ArrowRight size={13} className={`transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`} />
-                </Link>
-                <a
-                  href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`}
-                  className="inline-flex items-center gap-2 rounded-sm border border-background/20 px-7 py-3.5 text-sm font-medium text-background/80 hover:border-background/40 hover:text-background transition-colors"
-                >
-                  <MessageCircle size={15} />
-                  {t("landing.support_btn")}
-                </a>
-              </div>
+                  <ArrowRight size={15} className={isRtl ? "rotate-180" : ""} />
+                  {t("landing.domain_cta")}
+                </button>
+              </form>
+
+              <p className="text-background/50 text-xs leading-relaxed">
+                {t("landing.domain_hint")}
+              </p>
             </div>
           </div>
         </section>
