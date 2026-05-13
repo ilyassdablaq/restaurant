@@ -126,6 +126,19 @@ Deno.serve(async (req: Request) => {
       const msg = createError.message?.toLowerCase() ?? "";
       // Supabase returns "User already registered" or similar for duplicate emails
       if (msg.includes("already registered") || msg.includes("already exists") || msg.includes("unique")) {
+        // Account may be unconfirmed from a previous attempt — resend confirmation email.
+        // generateLink fails for already-confirmed accounts, so we use that to distinguish.
+        const { error: resendErr } = await supabaseAdmin.auth.admin.generateLink({
+          type: "signup",
+          email: cleanEmail,
+          password,
+        });
+        if (!resendErr) {
+          return new Response(JSON.stringify({ success: true }), {
+            status: 200,
+            headers: { ...cors, "Content-Type": "application/json" },
+          });
+        }
         return new Response(JSON.stringify({ error: "email_taken" }), {
           status: 200,
           headers: { ...cors, "Content-Type": "application/json" },
