@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
+// At least 8 chars, one uppercase, one lowercase, one digit
+const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -67,7 +69,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    if (typeof password !== "string" || password.length < 8) {
+    if (typeof password !== "string" || !PASSWORD_RE.test(password)) {
       return new Response(JSON.stringify({ error: "valid_password_required" }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
@@ -98,6 +100,20 @@ Deno.serve(async (req: Request) => {
 
     if (!SLUG_RE.test(cleanSlug)) {
       return new Response(JSON.stringify({ error: "invalid_slug_format" }), {
+        status: 200,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    // Name prüfen (case-insensitive)
+    const { data: existingName } = await supabaseAdmin
+      .from("restaurants")
+      .select("id")
+      .ilike("name", cleanName)
+      .maybeSingle();
+
+    if (existingName) {
+      return new Response(JSON.stringify({ error: "name_taken" }), {
         status: 200,
         headers: { ...cors, "Content-Type": "application/json" },
       });

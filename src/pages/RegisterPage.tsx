@@ -6,6 +6,7 @@ import { supabase, hasSupabaseConfig } from "@/integrations/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
+const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function toSlug(value: string) {
   return value
@@ -63,8 +64,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError(t("register.error_password_short"));
+    if (!PASSWORD_RE.test(password)) {
+      setError(t("register.error_password_weak"));
       return;
     }
 
@@ -86,7 +87,9 @@ export default function RegisterPage() {
           valid_slug_required: t("register.error_invalid_slug"),
           invalid_slug_format: t("register.error_invalid_slug"),
           slug_taken: t("register.error_slug_taken"),
+          name_taken: t("register.error_name_taken"),
           email_taken: t("register.error_email_taken"),
+          valid_password_required: t("register.error_password_weak"),
         };
         setError(errMap[data.error] ?? t("register.error_generic"));
         return;
@@ -189,7 +192,7 @@ export default function RegisterPage() {
                     autoComplete="new-password"
                     className="w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors"
                   />
-                  <p className="mt-1.5 text-xs text-muted-foreground">{t("register.password_hint")}</p>
+                  <p className="mt-1.5 text-xs text-muted-foreground">{t("register.password_hint")} {t("register.password_hint_strength")}</p>
                 </div>
 
                 {/* Restaurant-Name */}
