@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+infra/kong.local.yml
 
 # Claude Code — local-only settings (personal machine paths)
 .claude/settings.local.json
