@@ -10,6 +10,8 @@ import {
   loadTranslations, saveTranslations, deleteTranslations,
   SUPPORTED_LANGS, type SupportedLang,
 } from "@/hooks/useTranslations";
+import { toast } from "@/components/ui/sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type MenuTag = "v" | "vg" | "spicy";
 
@@ -368,7 +370,12 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
       ? await (supabase as any).from("menu_items").update(payload).eq("id", id).eq("restaurant_id", restaurantId)
       : await (supabase as any).from("menu_items").insert([payload]);
 
-    if (res.error) { setIsSaving(false); setError(`Fehler: ${res.error.message}`); return; }
+    if (res.error) {
+      setIsSaving(false);
+      setError(`Fehler: ${res.error.message}`);
+      toast.error(t("admin.menu_save_error", { defaultValue: "Fehler beim Speichern des Gerichts." }));
+      return;
+    }
 
     // item ref_id = category_id:name (matches MenuSection lookup key)
     const refId = `${data.category_id}:${data.name}`;
@@ -382,6 +389,10 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
 
     setIsSaving(false);
     setEditingId(null);
+    toast.success(id != null
+      ? t("admin.menu_item_updated", { defaultValue: "Gericht aktualisiert." })
+      : t("admin.menu_item_created", { defaultValue: "Gericht hinzugefügt." })
+    );
     void load();
   };
 
@@ -391,6 +402,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     const item = items.find((i) => i.id === id);
     await (supabase as any).from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
     if (item) await deleteTranslations("menu_item", `${item.category_id}:${item.name}`, restaurantId);
+    toast.success(t("admin.menu_item_deleted", { defaultValue: "Gericht gelöscht." }));
     void load();
   };
 
@@ -405,6 +417,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     setIsSavingCat(false);
     setNewCatLabel("");
     setIsAddingCat(false);
+    toast.success(t("admin.menu_cat_created", { defaultValue: "Kategorie angelegt." }));
     void load();
   };
 
@@ -415,6 +428,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: editingCatLabel.trim() }], restaurantId);
     setEditingCatId(null);
     setEditingCatLabel("");
+    toast.success(t("admin.menu_cat_renamed", { defaultValue: "Kategorie umbenannt." }));
     void load();
   };
 
@@ -424,6 +438,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     await (supabase as any).from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
     await (supabase as any).from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
     await deleteTranslations("menu_category", id, restaurantId);
+    toast.success(t("admin.menu_cat_deleted", { defaultValue: "Kategorie gelöscht." }));
     void load();
   };
 
@@ -444,7 +459,28 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const visibleItems = filterCat === "all" ? items : items.filter((i) => i.category_id === filterCat);
   const getCatLabel = (id: string) => categories.find((c) => c.id === id)?.label ?? id;
 
-  if (isLoading) return <p className="py-10 text-center text-warm-dark/50">{t("admin.loading")}</p>;
+  if (isLoading) return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-9 w-32" />
+      </div>
+      {[...Array(3)].map((_, i) => (
+        <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-5 space-y-3">
+          <Skeleton className="h-5 w-32" />
+          <div className="space-y-2">
+            {[...Array(3)].map((__, j) => (
+              <div key={j} className="flex items-center justify-between gap-3">
+                <Skeleton className="h-10 flex-1" />
+                <Skeleton className="h-10 w-24" />
+                <Skeleton className="h-10 w-8" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="space-y-6">

@@ -7,6 +7,8 @@ import {
   loadTranslations, saveTranslations, SQL_TRANSLATIONS_SETUP,
   SUPPORTED_LANGS, type SupportedLang,
 } from "@/hooks/useTranslations";
+import { toast } from "@/components/ui/sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
@@ -156,16 +158,33 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
       if (combinedErr.includes("does not exist") || combinedErr.includes("relation")) {
         setSqlMissing(true);
         setErrorMsg(t("admin.settings_sql_missing"));
+        toast.error(t("admin.settings_sql_missing"));
       } else {
         setErrorMsg(`Fehler: ${combinedErr}`);
+        toast.error(`Fehler: ${combinedErr}`);
       }
     } else {
       setSuccessMsg(t("admin.settings_saved"));
+      toast.success(t("admin.settings_saved"));
       setTimeout(() => setSuccessMsg(null), 4000);
     }
   };
 
-  if (isLoading || !form) return <p className="py-10 text-center text-warm-dark/50">{t("admin.settings_loading")}</p>;
+  if (isLoading || !form) return (
+    <div className="space-y-6">
+      {[...Array(4)].map((_, i) => (
+        <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-6 shadow-sm space-y-4">
+          <Skeleton className="h-5 w-40" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="space-y-6">

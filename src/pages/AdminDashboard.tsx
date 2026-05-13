@@ -14,6 +14,8 @@ import { MediaTab } from "./admin/MediaTab";
 import { SettingsTab } from "./admin/SettingsTab";
 import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto";
 
@@ -53,6 +55,9 @@ const AdminDashboard = () => {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userCreatedAt, setUserCreatedAt] = useState<string | null>(null);
 
+  // Onboarding
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
   const loadRestaurantForUser = async (userId: string) => {
     if (!supabase) return;
     setLoadingRestaurant(true);
@@ -71,6 +76,9 @@ const AdminDashboard = () => {
       setRestaurantId(data.id);
       setRestaurantSlug(data.slug);
       setTenantCache({ id: data.id, slug: data.slug, name: data.name });
+      if (!localStorage.getItem(`ros_onboarding_${data.id}`)) {
+        setShowOnboarding(true);
+      }
     } else {
       setNoRestaurantError(true);
     }
@@ -380,6 +388,7 @@ const AdminDashboard = () => {
               <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
               {sessionChecked && (isAuthenticated && restaurantSlug ? (
                 <Link
@@ -407,6 +416,14 @@ const AdminDashboard = () => {
               )}
             </div>
           </div>
+
+          {showOnboarding && restaurantId && (
+            <OnboardingWizard
+              restaurantId={restaurantId}
+              restaurantSlug={restaurantSlug}
+              onComplete={() => setShowOnboarding(false)}
+            />
+          )}
 
           {loadingRestaurant ? (
             <div className="flex items-center justify-center py-20">

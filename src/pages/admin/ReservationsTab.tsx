@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { toast } from "@/components/ui/sonner";
 
 type ReservationRow = {
   id: number | string;
@@ -147,6 +148,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     setRows(prev => prev.filter(r => r.id !== id));
     setConfirmDeleteId(null);
     setDeletingId(null);
+    toast.success(t("admin.reservation_deleted", { defaultValue: "Reservierung gelöscht." }));
   };
 
   const DeleteCell = ({ row }: { row: ReservationRow }) => {

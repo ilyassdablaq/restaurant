@@ -84,8 +84,25 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    /* warm-* vars flipped for dark mode */
+    --warm-dark: 40 25% 88%;
+    --warm-cream: 0 0% 12%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
   }
 }
+
+/* Dark mode: override hardcoded bg-white in admin cards */
+.dark .bg-white {
+  background-color: hsl(0 0% 16%);
+  color: hsl(40 25% 88%);
+}
+.dark .bg-red-50 { background-color: hsl(0 40% 14%); }
+.dark .bg-green-50 { background-color: hsl(140 30% 12%); }
+.dark .text-red-700 { color: hsl(0 72% 68%); }
+.dark .text-green-700 { color: hsl(140 50% 60%); }
+.dark .border-red-200 { border-color: hsl(0 50% 30%); }
+.dark .border-green-200 { border-color: hsl(140 40% 28%); }
 
 @layer base {
   * {
