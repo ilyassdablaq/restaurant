@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import { Leaf, Vegan, Flame, UtensilsCrossed, Coffee } from "lucide-react";
+import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { type MenuTag } from "@/config/restaurant";
@@ -86,7 +87,10 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
 
   return (
-    <section id="menu" className="section-padding bg-secondary/30" ref={ref}>
+    <section id="menu" className="section-padding bg-secondary/30 relative overflow-hidden" ref={ref}>
+      {isCafe && (
+        <CoffeeBeans className="absolute top-0 right-0 w-64 h-64 text-accent" count={5} size={20} opacity={0.12} />
+      )}
       <div className="container mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

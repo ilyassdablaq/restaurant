@@ -7,7 +7,16 @@ export type Tenant = {
   name: string;
 };
 
-let cachedTenant: Tenant | null = null;
+const LS_TENANT_KEY = "rs:tenant";
+
+function readLocalTenant(): Tenant | null {
+  try { const r = localStorage.getItem(LS_TENANT_KEY); return r ? JSON.parse(r) : null; } catch { return null; }
+}
+function writeLocalTenant(t: Tenant) {
+  try { localStorage.setItem(LS_TENANT_KEY, JSON.stringify(t)); } catch { /* quota */ }
+}
+
+let cachedTenant: Tenant | null = readLocalTenant();
 const tenantListeners: Set<(t: Tenant | null) => void> = new Set();
 
 // Ermittelt den Slug aus der aktuellen Domain:
@@ -59,6 +68,7 @@ export async function loadTenant(): Promise<Tenant | null> {
       .maybeSingle();
     if (data) {
       cachedTenant = data as Tenant;
+      writeLocalTenant(cachedTenant);
       tenantListeners.forEach((fn) => fn(cachedTenant));
       return cachedTenant;
     }
@@ -74,6 +84,7 @@ export async function loadTenant(): Promise<Tenant | null> {
       .maybeSingle();
     if (data) {
       cachedTenant = data as Tenant;
+      writeLocalTenant(cachedTenant);
       tenantListeners.forEach((fn) => fn(cachedTenant));
       return cachedTenant;
     }
@@ -90,6 +101,7 @@ export async function loadTenant(): Promise<Tenant | null> {
 
   if (byDomain?.restaurants) {
     cachedTenant = byDomain.restaurants as Tenant;
+    writeLocalTenant(cachedTenant);
     tenantListeners.forEach((fn) => fn(cachedTenant));
     return cachedTenant;
   }
@@ -113,6 +125,7 @@ export function useTenant(): Tenant | null {
 
 export function setTenantCache(t: Tenant) {
   cachedTenant = t;
+  writeLocalTenant(t);
   tenantListeners.forEach((fn) => fn(t));
 }
 

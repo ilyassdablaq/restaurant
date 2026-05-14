@@ -3,6 +3,7 @@ import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { CoffeeBeans } from "@/components/CoffeeBeans";
 
 const SLIDE_INTERVAL = 5000;
 
@@ -138,6 +139,13 @@ const HeroSection = () => {
       )}
 
       <div className="image-overlay" />
+
+      {isCafe && (
+        <>
+          <CoffeeBeans className="absolute top-0 left-0 w-52 h-52 text-accent/60" count={4} size={16} opacity={0.35} />
+          <CoffeeBeans className="absolute bottom-12 right-0 w-52 h-52 text-accent/60 rotate-180" count={4} size={16} opacity={0.28} />
+        </>
+      )}
 
       <div className="relative z-10 text-center px-4 max-w-4xl">
         <motion.p

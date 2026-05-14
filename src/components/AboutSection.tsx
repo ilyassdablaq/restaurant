@@ -1,6 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Flame, Wheat, Heart, Coffee, Cake, Leaf } from "lucide-react";
+import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
@@ -52,7 +53,10 @@ const AboutSection = () => {
   const features = isCafe ? cafeFeatures : restaurantFeatures;
 
   return (
-    <section id="about" className="section-padding bg-background">
+    <section id="about" className="section-padding bg-background relative overflow-hidden">
+      {isCafe && (
+        <CoffeeBeans className="absolute bottom-0 left-0 w-72 h-72 text-accent" count={5} size={22} opacity={0.1} />
+      )}
       <div className="container mx-auto">
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">
