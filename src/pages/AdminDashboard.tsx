@@ -16,6 +16,7 @@ import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/context/ThemeContext";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten";
@@ -23,6 +24,7 @@ type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "be
 const AdminDashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { setTheme } = useTheme();
 
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
@@ -209,6 +211,8 @@ const AdminDashboard = () => {
     setIsAuthenticated(false);
     setRestaurantId(null);
     setRestaurantSlug(null);
+    setTheme("light");
+    navigate("/");
   };
 
   const TAB_LABELS: Record<Tab, string> = {
