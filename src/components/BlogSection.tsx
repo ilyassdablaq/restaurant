@@ -188,11 +188,22 @@ const CAFE_LABELS: Record<string, { eyebrow: string; title: string; cta: string 
 
 const BlogSection = () => {
   const { i18n } = useTranslation();
-  const { template } = useRestaurantSettings();
+  const { template, newsPostsJson } = useRestaurantSettings();
   const isCafe = template === "cafe";
   const lang = (i18n.language?.slice(0, 2) || "de") as string;
-  const posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
   const labels = isCafe ? (CAFE_LABELS[lang] ?? CAFE_LABELS.de) : (LABELS[lang] ?? LABELS.de);
+
+  let posts: Post[];
+  try {
+    const parsed = newsPostsJson ? JSON.parse(newsPostsJson) : null;
+    posts = Array.isArray(parsed) && parsed.length > 0
+      ? parsed
+      : isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+  } catch {
+    posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+  }
+
+  if (posts.length === 0) return null;
 
   return (
     <section id="blog" className="section-padding bg-muted/30">
