@@ -229,17 +229,6 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
         </div>
       )}
 
-      <div className="flex justify-end">
-        <button
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
-          <Save size={16} />
-          {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
-        </button>
-      </div>
-
       {/* ── Template-Auswahl ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">Vorlage</h3>
