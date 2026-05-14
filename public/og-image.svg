@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a0a00"/>
+      <stop offset="100%" style="stop-color:#3d1a00"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#c8922a"/>
+      <stop offset="100%" style="stop-color:#e8b84b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <!-- Subtle texture lines -->
+  <line x1="0" y1="0" x2="1200" y2="630" stroke="#ffffff" stroke-opacity="0.03" stroke-width="80"/>
+  <line x1="200" y1="0" x2="1200" y2="430" stroke="#ffffff" stroke-opacity="0.03" stroke-width="80"/>
+
+  <!-- Gold accent bar top -->
+  <rect x="0" y="0" width="1200" height="6" fill="url(#accent)"/>
+  <!-- Gold accent bar bottom -->
+  <rect x="0" y="624" width="1200" height="6" fill="url(#accent)"/>
+
+  <!-- Left decorative line -->
+  <rect x="80" y="80" width="3" height="470" fill="url(#accent)" opacity="0.6"/>
+
+  <!-- Fork & knife icon (simplified) -->
+  <g transform="translate(140, 180)" opacity="0.25">
+    <line x1="0" y1="0" x2="0" y2="100" stroke="#c8922a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="-12" y2="40" stroke="#c8922a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="12" y2="40" stroke="#c8922a" stroke-width="4" stroke-linecap="round"/>
+    <line x1="30" y1="0" x2="30" y2="100" stroke="#c8922a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 20 30 Q 30 50 40 30" stroke="#c8922a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Restaurant name placeholder -->
+  <text x="200" y="240" font-family="Georgia, serif" font-size="82" font-weight="bold" fill="#ffffff" letter-spacing="2">Ihr Restaurant</text>
+
+  <!-- Gold divider line -->
+  <rect x="200" y="275" width="460" height="3" fill="url(#accent)"/>
+
+  <!-- Tagline -->
+  <text x="200" y="330" font-family="Georgia, serif" font-size="36" fill="#c8922a" letter-spacing="4" font-style="italic">La Dolce Vita</text>
+
+  <!-- Descriptor -->
+  <text x="200" y="395" font-family="Arial, sans-serif" font-size="24" fill="#ffffff" opacity="0.75" letter-spacing="1">Authentische Küche · Herzliche Atmosphäre</text>
+
+  <!-- Bottom info bar -->
+  <rect x="0" y="530" width="1200" height="94" fill="#000000" opacity="0.4"/>
+  <text x="200" y="583" font-family="Arial, sans-serif" font-size="22" fill="#c8922a" letter-spacing="2">JETZT TISCH RESERVIEREN</text>
+  <text x="200" y="612" font-family="Arial, sans-serif" font-size="18" fill="#ffffff" opacity="0.6">restaurant.de</text>
+
+  <!-- Right decorative circle -->
+  <circle cx="950" cy="315" r="220" stroke="#c8922a" stroke-width="1.5" fill="none" opacity="0.15"/>
+  <circle cx="950" cy="315" r="190" stroke="#c8922a" stroke-width="0.5" fill="none" opacity="0.1"/>
+
+  <!-- Plate icon (simplified) -->
+  <circle cx="950" cy="315" r="130" stroke="#c8922a" stroke-width="2" fill="none" opacity="0.3"/>
+  <circle cx="950" cy="315" r="90" stroke="#c8922a" stroke-width="1" fill="none" opacity="0.2"/>
+  <circle cx="950" cy="315" r="40" fill="#c8922a" opacity="0.15"/>
+</svg>

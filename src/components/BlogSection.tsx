@@ -1,0 +1,174 @@
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import { Calendar, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-80px" });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+type Post = {
+  date: string;
+  category: string;
+  title: string;
+  excerpt: string;
+};
+
+const POSTS_DE: Post[] = [
+  {
+    date: "Mai 2025",
+    category: "Saison",
+    title: "Unser Sommermenü 2025 ist da",
+    excerpt:
+      "Frische mediterrane Highlights direkt vom Markt – leichte Antipasti, gegrillter Fisch und hausgemachte Gelati warten auf Sie.",
+  },
+  {
+    date: "April 2025",
+    category: "Angebot",
+    title: "Familiensonntag: Kinder essen gratis",
+    excerpt:
+      "Jeden Sonntag essen Kinder bis 12 Jahre bei uns kostenlos – ein Kinderteller aus unserer Speisekarte nach Wahl.",
+  },
+  {
+    date: "März 2025",
+    category: "Neuigkeiten",
+    title: "Verlängerte Öffnungszeiten ab April",
+    excerpt:
+      "Ab April öffnen wir freitags und samstags bis 24:00 Uhr. Reservierungen sind telefonisch oder direkt hier möglich.",
+  },
+];
+
+const POSTS_EN: Post[] = [
+  {
+    date: "May 2025",
+    category: "Season",
+    title: "Our Summer Menu 2025 Is Here",
+    excerpt:
+      "Fresh Mediterranean highlights straight from the market – light antipasti, grilled fish and homemade gelato await you.",
+  },
+  {
+    date: "April 2025",
+    category: "Offer",
+    title: "Family Sunday: Kids Eat Free",
+    excerpt:
+      "Every Sunday, children up to 12 eat for free – one children's dish of their choice from our menu.",
+  },
+  {
+    date: "March 2025",
+    category: "News",
+    title: "Extended Hours From April",
+    excerpt:
+      "From April we are open until midnight on Fridays and Saturdays. Reservations available by phone or online.",
+  },
+];
+
+const POSTS_FR: Post[] = [
+  {
+    date: "Mai 2025",
+    category: "Saison",
+    title: "Notre Menu d'Été 2025 est Arrivé",
+    excerpt:
+      "Des saveurs méditerranéennes fraîches du marché – antipasti légers, poisson grillé et gelato maison vous attendent.",
+  },
+  {
+    date: "Avril 2025",
+    category: "Offre",
+    title: "Dimanche en Famille : Enfants Gratuits",
+    excerpt:
+      "Chaque dimanche, les enfants jusqu'à 12 ans mangent gratuitement – un plat enfant au choix dans notre carte.",
+  },
+  {
+    date: "Mars 2025",
+    category: "Actualités",
+    title: "Horaires Élargis Dès Avril",
+    excerpt:
+      "À partir d'avril, nous sommes ouverts jusqu'à minuit les vendredis et samedis. Réservations par téléphone ou en ligne.",
+  },
+];
+
+const POSTS: Record<string, Post[]> = { de: POSTS_DE, en: POSTS_EN, fr: POSTS_FR };
+
+const LABELS: Record<string, { eyebrow: string; title: string; cta: string }> = {
+  de: { eyebrow: "Aktuelles", title: "Neuigkeiten & Aktionen", cta: "Tisch reservieren" },
+  en: { eyebrow: "What's New", title: "News & Promotions", cta: "Reserve a table" },
+  fr: { eyebrow: "Actualités", title: "Nouvelles & Promotions", cta: "Réserver une table" },
+};
+
+const BlogSection = () => {
+  const { i18n } = useTranslation();
+  const lang = (i18n.language?.slice(0, 2) || "de") as string;
+  const posts = POSTS[lang] ?? POSTS_DE;
+  const labels = LABELS[lang] ?? LABELS.de;
+
+  return (
+    <section id="blog" className="section-padding bg-muted/30">
+      <div className="container mx-auto">
+        <FadeIn>
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">
+              {labels.eyebrow}
+            </p>
+            <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
+            <div className="section-accent-bar" />
+            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">
+              {labels.title}
+            </h2>
+          </div>
+        </FadeIn>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          {posts.map((post, i) => (
+            <FadeIn key={post.title} delay={i * 0.12}>
+              <article
+                className="bg-background rounded-sm border border-border/50 overflow-hidden group hover:border-accent/30 transition-all duration-300 flex flex-col h-full"
+                aria-label={post.title}
+              >
+                <div className="p-6 flex flex-col flex-1">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-xs font-medium uppercase tracking-widest text-accent border border-accent/30 px-2 py-0.5 rounded-sm">
+                      {post.category}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Calendar size={12} />
+                      {post.date}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif text-xl font-semibold text-foreground mb-3 group-hover:text-accent transition-colors">
+                    {post.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm font-light leading-relaxed flex-1">
+                    {post.excerpt}
+                  </p>
+
+                  <div className="mt-6 pt-4 border-t border-border/40">
+                    <a
+                      href="#reservation"
+                      className="inline-flex items-center gap-2 text-sm text-accent hover:gap-3 transition-all duration-200 font-medium"
+                    >
+                      {labels.cta}
+                      <ArrowRight size={14} />
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default BlogSection;

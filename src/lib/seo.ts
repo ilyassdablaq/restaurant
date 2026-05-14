@@ -9,7 +9,7 @@ export const SITE_URL =
 
 export const SITE_NAME = "Restaurant";
 export const DEFAULT_LOCALE = "de_DE";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.svg`;
 export const TWITTER_HANDLE = "@restaurant";
 
 export const SUPPORTED_LANGS = ["de", "en", "fr"] as const;
@@ -124,7 +124,7 @@ export function restaurantJsonLd(info: RestaurantInfo) {
     "@id": `${SITE_URL}/#restaurant`,
     name: info.name,
     url: SITE_URL,
-    image: info.image || DEFAULT_OG_IMAGE,
+    image: info.image,
     telephone: info.phone,
     email: info.email,
     description: info.description,

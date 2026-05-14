@@ -42,6 +42,7 @@ Eine `.env` Datei im Projektroot erstellen:
 ```dotenv
 VITE_SUPABASE_PROJECT_ID="vwbuexsshqvreakmcebj"
 VITE_SUPABASE_PUBLISHABLE_KEY="DEIN_PUBLISHABLE_KEY"
+VITE_SUPABASE_ANON_KEY="DEIN_ANON_KEY"
 VITE_SUPABASE_URL="https://vwbuexsshqvreakmcebj.supabase.co"
 VITE_ADMIN_DASHBOARD_PASSWORD="DEIN_ADMIN_PASSWORT"
 ```
@@ -108,6 +109,72 @@ using (true);
 Wenn auf Vercel deployed wird, muessen die `VITE_...` Variablen auch dort als Environment Variables gesetzt sein. Sonst kann das Reservierungsformular nicht mit Supabase verbinden.
 
 Hinweis: Dieses Passwort liegt als Vite-Variable im Frontend-Bundle und ist deshalb kein vollwertiger Sicherheitsmechanismus. Fuer echte Sicherheit sollte ein eigenes Backend mit Server-Auth genutzt werden.
+
+## SEO & Structured Data
+
+Die Website beinhaltet vollstaendiges Schema.org-Markup (JSON-LD), das bei jedem Seitenaufruf dynamisch in den `<head>` injiziert wird:
+
+| Schema-Typ | Funktion | Inhalt |
+|---|---|---|
+| `Restaurant` | `restaurantJsonLd()` | Name, Adresse, Telefon, Oeffnungszeiten, Kueche, Preisklasse |
+| `Organization` | `organizationJsonLd()` | Logo, Kontakt, Social-Links (sameAs) |
+| `Menu` | `menuJsonLd()` | Speisekategorien & Einzelgerichte mit Preisen |
+| `WebSite` | `websiteJsonLd()` | SearchAction fuer Google Sitelinks-Suchbox |
+| `BreadcrumbList` | `breadcrumbJsonLd()` | Navigation-Pfad fuer Rich Results |
+
+Das OG-Image (`public/og-image.svg`) wird als Fallback fuer alle Social-Media-Previews genutzt. Fuer maximale Kompatibilitaet auf Facebook/WhatsApp sollte es in der Produktion durch eine 1200x630 JPEG-Datei ersetzt werden (z.B. mit `sharp` oder Figma-Export):
+
+```bash
+npx sharp-cli input=public/og-image.svg output=public/og-image.jpg width=1200 height=630
+```
+
+## Backlink-Strategie
+
+Hochwertige Backlinks sind einer der wichtigsten Rankingfaktoren fuer lokale Restaurants. Folgende Massnahmen werden empfohlen (Prioritaet absteigend):
+
+### 1. Lokale Branchenverzeichnisse (kostenlos, hohe Autoritaet)
+
+Eintrag anlegen und auf die Website verlinken:
+
+- **Google Business Profile** – `business.google.com` (Pflicht, beeinflusst Maps-Ranking direkt)
+- **TripAdvisor** – Restaurantprofil mit Website-Link
+- **Yelp** – `yelp.de` Profil vollstaendig ausfuellen
+- **TheFork / LaFourchette** – Reservierungsplattform mit Profil
+- **OpenTable** – Groesste Restaurant-Buchungsplattform
+- **Gelbe Seiten / Das Oertliche** – Lokale DE-Verzeichnisse
+- **Branchenbuch.de / Cylex.de** – Weitere regionale Verzeichnisse
+
+### 2. Lokale Presse & Stadtportale
+
+- Pressemitteilung bei Eroeffnung / Jubilaeum / neuer Speisekarte an lokale Zeitung schicken
+- Anfrage bei lokalen Food-Bloggern fuer ein Testessen/Review mit Website-Link
+- Eintrag auf Stadtportal (z.B. `gelsenkirchen.de`, `lokalkompass.de`)
+
+### 3. Partnerschaften & Co-Marketing
+
+- Verlinkung durch Lieferanten (Weingut, Metzgerei, Getraenkehaendler)
+- Hotels in der Naehe: Empfehlung mit Link auf deren Website ("Gastronomie-Tipps")
+- Veranstaltungsportale: Wenn Events stattfinden, auf `eventbrite.de`, `meetup.com` eintragen
+
+### 4. Content-Marketing (BlogSection)
+
+Die neue **Neuigkeiten & Aktionen**-Sektion (`BlogSection`) schafft regelmaessig frischen Inhalt:
+
+- Saisonale Menues ankuendigen (Sommermenue, Weihnachtsmenue)
+- Aktionen dokumentieren (Familiensonntag, Wein-Abende)
+- Longtail-Keywords natuerlich einbetten ("Pizza Gelsenkirchen", "Italiener Innenstadt")
+- Beitraege in Social Media teilen → Social Signals steigen → indirekte SEO-Wirkung
+
+### 5. Monitoring
+
+Tools zur Backlink-Ueberwachung:
+
+```
+Google Search Console → Links-Bericht (kostenlos)
+ahrefs.com / semrush.com → tiefere Analyse (kostenpflichtig)
+```
+
+Ziel: Mindestens **10–15 hochwertige Backlinks** von DA > 30 in den ersten 6 Monaten aufbauen.
 
 ## Lizenz
 

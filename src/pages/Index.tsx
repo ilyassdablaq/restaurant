@@ -6,6 +6,7 @@ import GallerySection from "@/components/GallerySection";
 import CareerSection from "@/components/CareerSection";
 import ReservationSection from "@/components/ReservationSection";
 import ReviewsSection from "@/components/ReviewsSection";
+import BlogSection from "@/components/BlogSection";
 import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
 import Seo from "@/components/Seo";
@@ -15,6 +16,7 @@ import {
   restaurantJsonLd,
   organizationJsonLd,
   websiteJsonLd,
+  menuJsonLd,
   breadcrumbJsonLd,
   absoluteUrl,
 } from "@/lib/seo";
@@ -46,14 +48,15 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
     restaurantJsonLd(restaurantInfo),
     organizationJsonLd(restaurantInfo),
     websiteJsonLd(),
+    menuJsonLd([]),
     breadcrumbJsonLd([{ name: t("nav.about"), path: "/" }]),
   ];
 
   return (
     <div className="min-h-screen">
       <Seo
-        title={`${s.name} Gelsenkirchen – Italienisches Restaurant | Pizza, Pasta, Grill & Bar`}
-        description={`Restaurant ${s.name} in Gelsenkirchen: authentische italienische Küche mit Steinofen-Pizza, frischer Pasta, Grill und Bar. ${t("hero.description")} Jetzt Tisch reservieren.`}
+        title={`${s.name} – Deine professionelle Website | Schnell & einfach erstellt`}
+        description={`${s.name}: Professionelle Website mit modernem Design und vollständiger Funktionalität. Erstellt mit unserer Website-Builder-Plattform. ${t("hero.description")} Jetzt kennenlernen.`}
         path="/"
         type="restaurant.menu"
         image={s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined}
@@ -65,6 +68,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
         <AboutSection />
         {menuVisible && <MenuSection currency={s.currency} />}
         <GallerySection />
+        <BlogSection />
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}
         {reviewsVisible && <ReviewsSection />}
