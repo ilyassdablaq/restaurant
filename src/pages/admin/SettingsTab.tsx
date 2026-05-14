@@ -15,8 +15,8 @@ type TemplateKey = "restaurant" | "cafe";
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<import("@/hooks/useRestaurantSettings").RestaurantSettings>> = {
   restaurant: {
     template: "restaurant",
-    accentColor: "#c8922a",
-    bgColor: "#fdf8f3",
+    accentColor: "#7a9e7e",
+    bgColor: "#f5f7f5",
     buttonStyle: "square",
     ornamentStyle: "none",
     heroSubtitle: "Pizza · Pasta · Grill · Bar",
@@ -276,7 +276,7 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
                 </div>
                 <div className="flex gap-1.5 flex-wrap mt-1">
                   {(isRestaurant
-                    ? ["#c8922a", "#fdf8f3", "Eckig"]
+                    ? ["#7a9e7e", "#f5f7f5", "Eckig"]
                     : ["#6b4226", "#faf3eb", "Rund"]
                   ).map((preview, i) =>
                     i < 2 ? (
@@ -333,6 +333,13 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
             onChange={(v) => set("menuSectionTitle", v)}
             placeholder={t("admin.settings_menu_section_title_placeholder")}
             hint={t("admin.settings_menu_section_title_hint")}
+          />
+          <Field
+            label="Speisekarten-Eyebrow"
+            value={form.menuEyebrow}
+            onChange={(v) => set("menuEyebrow", v)}
+            placeholder="z.B. Unsere Küche, La Nostra Cucina …"
+            hint="Kleiner Text über dem Speisekarten-Titel (leer = kein Text)"
           />
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_hero_description_label")}</label>

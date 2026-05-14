@@ -67,6 +67,7 @@ export type RestaurantSettings = {
   ornamentStyle: string;     // "none" | "lines" | "oriental"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
   menuSectionTitle: string;  // custom label for menu section, e.g. "Unsere Leistungen"
+  menuEyebrow: string;       // small eyebrow text above menu title
   template: string;          // "restaurant" | "cafe"
   newsPostsJson: string;     // JSON array of {date,category,title,excerpt}
 };
@@ -134,6 +135,7 @@ const DEFAULT: RestaurantSettings = {
   ornamentStyle:     "none",
   enabledLanguages:  "de,en,fr,ar",
   menuSectionTitle:  "",
+  menuEyebrow:       "",
   template:          "restaurant",
   newsPostsJson:     "",
 };
@@ -203,6 +205,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,
     menuSectionTitle:  map["menuSectionTitle"]  ?? DEFAULT.menuSectionTitle,
+    menuEyebrow:       map["menuEyebrow"]       ?? DEFAULT.menuEyebrow,
     template:          map["template"]          ?? DEFAULT.template,
     newsPostsJson:     map["newsPostsJson"]     ?? DEFAULT.newsPostsJson,
   };
@@ -221,6 +224,19 @@ export function parsedHours(hoursJson: string): { day: string; time: string }[] 
 // Per-tenant cache: restaurant_id → settings
 const settingsCache = new Map<string, RestaurantSettings>();
 const settingsListeners = new Map<string, Set<(s: RestaurantSettings) => void>>();
+
+function lsKey(rid: string) { return `rs:${rid}`; }
+
+function readLocalSettings(rid: string): RestaurantSettings | null {
+  try {
+    const raw = localStorage.getItem(lsKey(rid));
+    return raw ? (JSON.parse(raw) as RestaurantSettings) : null;
+  } catch { return null; }
+}
+
+function writeLocalSettings(rid: string, s: RestaurantSettings) {
+  try { localStorage.setItem(lsKey(rid), JSON.stringify(s)); } catch { /* quota */ }
+}
 
 function getListeners(restaurantId: string) {
   if (!settingsListeners.has(restaurantId)) {
@@ -247,6 +263,7 @@ export async function loadSettings(restaurantId?: string | null): Promise<Restau
 
   const settings = rowsToSettings(data);
   settingsCache.set(rid, settings);
+  writeLocalSettings(rid, settings);
   getListeners(rid).forEach((fn) => fn(settings));
   return settings;
 }
@@ -279,6 +296,7 @@ export async function saveSettings(settings: RestaurantSettings, restaurantId?: 
   }
 
   settingsCache.set(rid, settings);
+  writeLocalSettings(rid, settings);
   getListeners(rid).forEach((fn) => fn(settings));
   return null;
 }
@@ -286,7 +304,9 @@ export async function saveSettings(settings: RestaurantSettings, restaurantId?: 
 export function useRestaurantSettings(restaurantId?: string | null): RestaurantSettings {
   // Wenn keine ID übergeben: Tenant aus Domain nehmen
   const effectiveId = restaurantId ?? getTenantId();
-  const cached = effectiveId ? settingsCache.get(effectiveId) : null;
+  const cached = effectiveId
+    ? (settingsCache.get(effectiveId) ?? readLocalSettings(effectiveId))
+    : null;
   const [settings, setSettings] = useState<RestaurantSettings>(cached ?? DEFAULT);
 
   useEffect(() => {
