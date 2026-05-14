@@ -208,10 +208,13 @@ const AdminDashboard = () => {
   const handleLogout = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
+    // Reset theme synchronously before navigation so public pages never flash dark
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("ros_theme", "light");
+    setTheme("light");
     setIsAuthenticated(false);
     setRestaurantId(null);
     setRestaurantSlug(null);
-    setTheme("light");
     navigate("/");
   };
 
