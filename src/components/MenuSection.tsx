@@ -3,7 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { Leaf, Vegan, Flame } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { defaultMenuData, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, defaultCafeMenuData, type MenuTag } from "@/config/restaurant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
@@ -54,8 +54,9 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 
 const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const { t, i18n } = useTranslation();
-  const { menuSectionTitle } = useRestaurantSettings();
-  const [menuData, setMenuData] = useState<MenuCategory[]>(defaultMenuData);
+  const { menuSectionTitle, template } = useRestaurantSettings();
+  const fallbackMenu = template === "cafe" ? defaultCafeMenuData : defaultMenuData;
+  const [menuData, setMenuData] = useState<MenuCategory[]>(fallbackMenu);
   const [active, setActive] = useState("pizza");
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -67,6 +68,11 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
     vg:    { icon: Vegan, label: t("menu.vegan"),       color: "text-accent" },
     spicy: { icon: Flame, label: t("menu.spicy"),       color: "text-terracotta" },
   };
+
+  useEffect(() => {
+    setMenuData(fallbackMenu);
+    setActive(fallbackMenu[0]?.id ?? "");
+  }, [template]); // reset when template changes
 
   useEffect(() => {
     fetchMenuFromSupabase().then((data) => {

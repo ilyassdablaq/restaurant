@@ -124,3 +124,51 @@ export const defaultMenuData: MenuCategoryConfig[] = [
     ],
   },
 ];
+
+export const defaultCafeMenuData: MenuCategoryConfig[] = [
+  {
+    id: "kaffee",
+    label: "Kaffee & Espresso",
+    items: [
+      { name: "Espresso",           description: "Kräftiger Einzelshot, hausgeröstet",                         price: "2,20",  tags: ["v", "vg"] },
+      { name: "Doppelter Espresso", description: "Zwei Shots für den extra Kick",                              price: "3,00",  tags: ["v", "vg"] },
+      { name: "Cappuccino",         description: "Espresso mit aufgeschäumter Vollmilch, cremig & fein",       price: "3,50",  tags: ["v"] },
+      { name: "Latte Macchiato",    description: "Warme Milch mit Espresso-Shot, leicht & mild",               price: "4,00",  tags: ["v"] },
+      { name: "Flat White",         description: "Doppelter Ristretto mit Mikroschaum-Milch",                  price: "3,90",  tags: ["v"] },
+      { name: "Cold Brew",          description: "12 Stunden kalt gebrühter Kaffee, pur oder mit Milch",       price: "4,50",  tags: ["v", "vg"] },
+    ],
+  },
+  {
+    id: "tee",
+    label: "Tee & Heiße Getränke",
+    items: [
+      { name: "Schwarztee",         description: "Bio-Schwarztee, Kanne 0,4l",                                 price: "3,50",  tags: ["v", "vg"] },
+      { name: "Kräutertee",         description: "Saisonale Kräutermischung, Kanne 0,4l",                      price: "3,50",  tags: ["v", "vg"] },
+      { name: "Chai Latte",         description: "Indischer Gewürztee mit aufgeschäumter Hafermilch",           price: "4,20",  tags: ["v"] },
+      { name: "Heiße Schokolade",   description: "Hausgemachte Trinkschokolade mit Vollmilch",                 price: "3,80",  tags: ["v"] },
+      { name: "Matcha Latte",       description: "Japanischer Ceremonial-Matcha mit Hafermilch",               price: "4,50",  tags: ["v"] },
+    ],
+  },
+  {
+    id: "kuchen",
+    label: "Kuchen & Backwaren",
+    items: [
+      { name: "Croissant",          description: "Butteriges Croissant, frisch gebacken – pur oder mit Aufschnitt",  price: "2,80",  tags: ["v"] },
+      { name: "Zimtschnecke",       description: "Hausgemachte Schnecke mit Zimt & Zuckerguss",               price: "3,20",  tags: ["v"] },
+      { name: "Käsekuchen",         description: "Cremiger New-York-Style Cheesecake mit Beeren-Topping",      price: "4,50",  tags: ["v"] },
+      { name: "Schokoladenmuffin",  description: "Saftig & vollmundig, mit Schokoladenstückchen",              price: "2,90",  tags: ["v"] },
+      { name: "Banana Bread",       description: "Hausgemachtes Bananenbrot mit Walnüssen, vegan",             price: "3,50",  tags: ["v", "vg"] },
+      { name: "Carrot Cake",        description: "Karottenkuchen mit Frischkäse-Frosting",                     price: "4,20",  tags: ["v"] },
+    ],
+  },
+  {
+    id: "fruehstueck",
+    label: "Frühstück",
+    items: [
+      { name: "Avocado Toast",      description: "Sauerteigbrot, Avocado, Limette, Chili-Flocken",             price: "8,50",  tags: ["v", "vg"] },
+      { name: "Granola Bowl",       description: "Hausgemachtes Granola, Joghurt, Saisonfrüchte, Honig",       price: "7,90",  tags: ["v"] },
+      { name: "Frühstücksbrettl",   description: "Käse, Aufschnitt, Ei, Butter, Marmelade, Brot",             price: "10,50" },
+      { name: "Pancakes",           description: "Drei fluffige Pancakes mit Ahornsirup & frischen Früchten",  price: "8,90",  tags: ["v"] },
+    ],
+  },
+];

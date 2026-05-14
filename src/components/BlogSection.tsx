@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Calendar, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -105,11 +106,93 @@ const LABELS: Record<string, { eyebrow: string; title: string; cta: string }> = 
   fr: { eyebrow: "Actualités", title: "Nouvelles & Promotions", cta: "Réserver une table" },
 };
 
+const CAFE_POSTS_DE: Post[] = [
+  {
+    date: "Mai 2025",
+    category: "Saison",
+    title: "Unser Sommer-Kaltgetränk: Cold Brew Tonic",
+    excerpt:
+      "Frisch gezapfter Cold Brew über Tonic Water – erfrischend, leicht bitter und perfekt für heiße Tage. Jetzt im Ausschank.",
+  },
+  {
+    date: "April 2025",
+    category: "Neuigkeiten",
+    title: "Neue Backwaren: Zimt-Cardamom-Rolle",
+    excerpt:
+      "Unsere neue hausgemachte Zimtschnecke mit Cardamom-Zuckerguss ist da – morgens frisch gebacken, solange der Vorrat reicht.",
+  },
+  {
+    date: "März 2025",
+    category: "Frühstück",
+    title: "Frühstück jetzt bis 13 Uhr",
+    excerpt:
+      "Ab sofort servieren wir unser Frühstücksangebot bis 13 Uhr – für alle Langschläfer und entspannten Wochenend-Brunch-Genießer.",
+  },
+];
+
+const CAFE_POSTS_EN: Post[] = [
+  {
+    date: "May 2025",
+    category: "Season",
+    title: "Summer Special: Cold Brew Tonic",
+    excerpt:
+      "Freshly brewed cold brew over tonic water – refreshing, slightly bitter, and perfect for hot days. Now available.",
+  },
+  {
+    date: "April 2025",
+    category: "New",
+    title: "New Pastry: Cinnamon Cardamom Roll",
+    excerpt:
+      "Our new homemade cinnamon roll with cardamom icing is here – freshly baked every morning while supplies last.",
+  },
+  {
+    date: "March 2025",
+    category: "Breakfast",
+    title: "Breakfast Now Until 1 PM",
+    excerpt:
+      "We now serve breakfast until 1 PM – perfect for late risers and relaxed weekend brunchers.",
+  },
+];
+
+const CAFE_POSTS_FR: Post[] = [
+  {
+    date: "Mai 2025",
+    category: "Saison",
+    title: "Spécial Été : Cold Brew Tonic",
+    excerpt:
+      "Notre cold brew versé sur du tonic – rafraîchissant, légèrement amer, parfait pour les journées chaudes. Disponible maintenant.",
+  },
+  {
+    date: "Avril 2025",
+    category: "Nouveauté",
+    title: "Nouvelle Viennoiserie : Roulé Cannelle-Cardamome",
+    excerpt:
+      "Notre nouveau roulé maison au glaçage cardamome est arrivé – cuit frais chaque matin dans la limite des stocks.",
+  },
+  {
+    date: "Mars 2025",
+    category: "Petit-Déjeuner",
+    title: "Petit-Déjeuner Jusqu'à 13h",
+    excerpt:
+      "Nous servons désormais le petit-déjeuner jusqu'à 13h – idéal pour les lève-tard et les brunchs du week-end.",
+  },
+];
+
+const CAFE_POSTS: Record<string, Post[]> = { de: CAFE_POSTS_DE, en: CAFE_POSTS_EN, fr: CAFE_POSTS_FR };
+
+const CAFE_LABELS: Record<string, { eyebrow: string; title: string; cta: string }> = {
+  de: { eyebrow: "Aus dem Café", title: "Neuigkeiten & Angebote", cta: "Mehr erfahren" },
+  en: { eyebrow: "From the Café", title: "News & Offers", cta: "Learn more" },
+  fr: { eyebrow: "Du Café", title: "Actualités & Offres", cta: "En savoir plus" },
+};
+
 const BlogSection = () => {
   const { i18n } = useTranslation();
+  const { template } = useRestaurantSettings();
+  const isCafe = template === "cafe";
   const lang = (i18n.language?.slice(0, 2) || "de") as string;
-  const posts = POSTS[lang] ?? POSTS_DE;
-  const labels = LABELS[lang] ?? LABELS.de;
+  const posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+  const labels = isCafe ? (CAFE_LABELS[lang] ?? CAFE_LABELS.de) : (LABELS[lang] ?? LABELS.de);
 
   return (
     <section id="blog" className="section-padding bg-muted/30">

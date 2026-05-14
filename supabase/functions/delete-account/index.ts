@@ -3,7 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
-  const o = allowed.length === 0 || (origin !== null && allowed.includes(origin))
+  const isLocalhost = origin !== null && /^https?:\/\/localhost(:\d+)?$/.test(origin);
+  const o = allowed.length === 0 || isLocalhost || (origin !== null && allowed.includes(origin))
     ? (origin ?? "*")
     : allowed[0];
   return {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X } from "lucide-react";
+import { Save, Plus, X, UtensilsCrossed, Coffee, Check } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { settingsSchema } from "@/lib/schemas";
 import {
@@ -9,6 +9,31 @@ import {
 } from "@/hooks/useTranslations";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+
+type TemplateKey = "restaurant" | "cafe";
+
+const TEMPLATE_PRESETS: Record<TemplateKey, Partial<import("@/hooks/useRestaurantSettings").RestaurantSettings>> = {
+  restaurant: {
+    template: "restaurant",
+    accentColor: "#c8922a",
+    bgColor: "#fdf8f3",
+    buttonStyle: "square",
+    ornamentStyle: "none",
+    heroSubtitle: "Pizza · Pasta · Grill · Bar",
+    footerSubtitle: "Pizza · Pasta · Grill · Bar",
+    menuSectionTitle: "",
+  },
+  cafe: {
+    template: "cafe",
+    accentColor: "#6b4226",
+    bgColor: "#faf3eb",
+    buttonStyle: "rounded",
+    ornamentStyle: "none",
+    heroSubtitle: "Espresso · Cappuccino · Kuchen",
+    footerSubtitle: "Kaffee · Tee · Gebäck · Frühstück",
+    menuSectionTitle: "Getränke & Snacks",
+  },
+};
 
 const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
@@ -214,6 +239,76 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
           {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
         </button>
       </div>
+
+      {/* ── Template-Auswahl ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <h3 className="font-serif text-xl font-semibold mb-1">Vorlage</h3>
+        <p className="mb-5 text-xs text-warm-dark/50">
+          Wähle eine Vorlage, um Farben, Texte und Stile passend vorzubefüllen. Alle Felder bleiben danach bearbeitbar.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          {(["restaurant", "cafe"] as TemplateKey[]).map((tpl) => {
+            const active = (form.template || "restaurant") === tpl;
+            const isRestaurant = tpl === "restaurant";
+            return (
+              <button
+                key={tpl}
+                type="button"
+                onClick={() => {
+                  const preset = TEMPLATE_PRESETS[tpl];
+                  setForm((prev) => prev ? { ...prev, ...preset } : prev);
+                  toast.success(`Vorlage „${isRestaurant ? "Restaurant" : "Café"}" angewendet – bitte speichern.`);
+                }}
+                className={`relative flex flex-col items-start gap-3 rounded-lg border-2 p-5 text-left transition-all ${
+                  active
+                    ? "border-accent bg-accent/5"
+                    : "border-warm-dark/15 hover:border-warm-dark/30 hover:bg-warm-cream/30"
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Check size={13} strokeWidth={3} />
+                  </span>
+                )}
+                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${active ? "bg-accent/15" : "bg-warm-dark/8"}`}>
+                  {isRestaurant
+                    ? <UtensilsCrossed size={24} className={active ? "text-accent" : "text-warm-dark/50"} />
+                    : <Coffee size={24} className={active ? "text-accent" : "text-warm-dark/50"} />}
+                </div>
+                <div>
+                  <p className={`font-semibold text-base ${active ? "text-accent" : "text-warm-dark"}`}>
+                    {isRestaurant ? "Restaurant" : "Café"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-warm-dark/55 leading-relaxed">
+                    {isRestaurant
+                      ? "Speisekarte · Reservierung · Galerie · Karriere"
+                      : "Getränkekarte · Öffnungszeiten · Kuchen · Atmosphäre"}
+                  </p>
+                </div>
+                <div className="flex gap-1.5 flex-wrap mt-1">
+                  {(isRestaurant
+                    ? ["#c8922a", "#fdf8f3", "Eckig"]
+                    : ["#6b4226", "#faf3eb", "Rund"]
+                  ).map((preview, i) =>
+                    i < 2 ? (
+                      <span
+                        key={preview}
+                        className="inline-block h-4 w-4 rounded-full border border-warm-dark/20"
+                        style={{ background: preview }}
+                        title={preview}
+                      />
+                    ) : (
+                      <span key={preview} className="text-xs text-warm-dark/40 border border-warm-dark/15 rounded px-1.5 py-0.5">
+                        {preview}
+                      </span>
+                    )
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_restaurant")}</h3>

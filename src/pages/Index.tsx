@@ -29,8 +29,9 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
   const reviewsVisible = s.reviewsVisible !== "false";
   const menuVisible = s.menuVisible !== "false";
 
+  const isCafe = s.template === "cafe";
   const restaurantInfo = {
-    name: `Restaurant ${s.name}`,
+    name: `${isCafe ? "Café" : "Restaurant"} ${s.name}`,
     street: s.street,
     city: s.city,
     phone: s.phone,
@@ -41,7 +42,9 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
     description: t("hero.description"),
     image: s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined,
     priceRange: "€€",
-    servesCuisine: ["Italienisch", "Pizza", "Pasta", "Grill"],
+    servesCuisine: isCafe
+      ? ["Kaffee", "Kuchen", "Frühstück", "Café"]
+      : ["Italienisch", "Pizza", "Pasta", "Grill"],
   };
 
   const jsonLd = [

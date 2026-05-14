@@ -7,7 +7,8 @@ const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
-  const o = allowed.length === 0 || (origin !== null && allowed.includes(origin))
+  const isLocalhost = origin !== null && /^https?:\/\/localhost(:\d+)?$/.test(origin);
+  const o = allowed.length === 0 || isLocalhost || (origin !== null && allowed.includes(origin))
     ? (origin ?? "*")
     : allowed[0];
   return {
@@ -153,10 +154,13 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Create user via signUp — GoTrue sends confirmation email via configured SMTP (Resend)
+    // Create user via signUp — GoTrue sends confirmation email via configured SMTP (Resend).
+    // emailRedirectTo uses the request origin so localhost links go to localhost, not production.
+    const clientOrigin = req.headers.get("origin") ?? Deno.env.get("SITE_URL") ?? "";
     const { data: signUpData, error: signUpError } = await supabaseAnon.auth.signUp({
       email: cleanEmail,
       password,
+      options: { emailRedirectTo: clientOrigin ? `${clientOrigin}/admin` : undefined },
     });
 
     console.log("signUp:", { userId: signUpData?.user?.id, error: signUpError?.message });
