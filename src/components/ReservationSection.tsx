@@ -11,6 +11,7 @@ import type { ZodIssue } from "zod";
 const RESERVE_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
   ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/reserve`
   : null;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 type FieldErrors = Partial<Record<string, string>>;
 
@@ -73,13 +74,13 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
     if (RESERVE_FUNCTION_URL) {
       // Edge Function mit Rate Limiting
       const { data: session } = await supabase.auth.getSession();
-      const token = session.session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const token = session.session?.access_token ?? SUPABASE_ANON_KEY;
       const res = await fetch(RESERVE_FUNCTION_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`,
-          "apikey": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          "apikey": SUPABASE_ANON_KEY ?? "",
         },
         body: JSON.stringify(payload),
       });
