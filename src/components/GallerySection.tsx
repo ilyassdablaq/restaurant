@@ -1,11 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import restaurantImgFallback from "@/assets/restaurant.jpg";
-import pastaImgFallback from "@/assets/pasta-fresh.jpg";
-import pizzaImgFallback from "@/assets/pizza-oven.jpg";
-import tiramisuImgFallback from "@/assets/tiramisu.jpg";
+import { X, ChevronLeft, ChevronRight, UtensilsCrossed, Coffee } from "lucide-react";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useGalleryImages } from "@/hooks/useGalleryImages";
 
@@ -17,16 +13,8 @@ const GallerySection = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const fallbackImages = [
-    { src: restaurantImgFallback, alt: t("gallery.alt_restaurant") },
-    { src: pizzaImgFallback,      alt: t("gallery.alt_pizza") },
-    { src: pastaImgFallback,      alt: t("gallery.alt_pasta") },
-    { src: tiramisuImgFallback,   alt: t("gallery.alt_tiramisu") },
-  ];
-
-  const images = galleryRows.length > 0
-    ? galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }))
-    : fallbackImages;
+  const isCafe = s.template === "cafe";
+  const images = galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }));
 
   const prev = useCallback(() =>
     setLightboxIndex((i) => (i !== null ? (i - 1 + images.length) % images.length : null)),
@@ -69,30 +57,53 @@ const GallerySection = () => {
             <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("gallery.title")}</h2>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-            {images.map((img, i) => (
-              <motion.button
-                key={i}
-                type="button"
-                onClick={() => setLightboxIndex(i)}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={inView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="overflow-hidden rounded-sm group aspect-[4/3] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                aria-label={img.alt}
-              >
-                <img
-                  src={img.src}
-                  alt={`${img.alt} – Restaurant ${s.name} ${s.city}`}
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-              </motion.button>
-            ))}
-          </div>
+          {images.length > 0 ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+              {images.map((img, i) => (
+                <motion.button
+                  key={i}
+                  type="button"
+                  onClick={() => setLightboxIndex(i)}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={inView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  className="overflow-hidden rounded-sm group aspect-[4/3] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  aria-label={img.alt}
+                >
+                  <img
+                    src={img.src}
+                    alt={`${img.alt} – ${s.name} ${s.city}`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                </motion.button>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={inView ? { opacity: 1, scale: 1 } : {}}
+                  transition={{ duration: 0.5, delay: i * 0.08 }}
+                  className={`aspect-[4/3] rounded-sm flex flex-col items-center justify-center gap-2 border-2 border-dashed border-accent/20 ${
+                    isCafe
+                      ? "bg-gradient-to-br from-amber-50 to-stone-100"
+                      : "bg-gradient-to-br from-stone-100 to-zinc-100"
+                  }`}
+                >
+                  {isCafe
+                    ? <Coffee size={28} className="text-accent/30" />
+                    : <UtensilsCrossed size={28} className="text-accent/30" />}
+                  <span className="text-xs text-muted-foreground/50">Foto {i + 1}</span>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

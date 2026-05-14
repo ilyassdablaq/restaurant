@@ -1,9 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Flame, Wheat, Heart } from "lucide-react";
+import { Flame, Wheat, Heart, Coffee, Cake, Leaf } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import pastaImgFallback from "@/assets/pasta-fresh.jpg";
-import pizzaImgFallback from "@/assets/pizza-oven.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 
@@ -37,23 +35,21 @@ const AboutSection = () => {
   const quote       = tr("quote")       || s.aboutQuote       || t("about.quote");
   const body        = tr("body")        || s.aboutBody        || t("about.body");
 
-  const features = [
-    {
-      icon: Wheat,
-      title: tr("feature1_title") || s.feature1Title || t("about.feature1_title"),
-      desc:  tr("feature1_desc")  || s.feature1Desc  || t("about.feature1_desc"),
-    },
-    {
-      icon: Flame,
-      title: tr("feature2_title") || s.feature2Title || t("about.feature2_title"),
-      desc:  tr("feature2_desc")  || s.feature2Desc  || t("about.feature2_desc"),
-    },
-    {
-      icon: Heart,
-      title: tr("feature3_title") || s.feature3Title || t("about.feature3_title"),
-      desc:  tr("feature3_desc")  || s.feature3Desc  || t("about.feature3_desc"),
-    },
+  const isCafe = s.template === "cafe";
+
+  const restaurantFeatures = [
+    { icon: Wheat, title: tr("feature1_title") || s.feature1Title || t("about.feature1_title"), desc: tr("feature1_desc") || s.feature1Desc || t("about.feature1_desc") },
+    { icon: Flame, title: tr("feature2_title") || s.feature2Title || t("about.feature2_title"), desc: tr("feature2_desc") || s.feature2Desc || t("about.feature2_desc") },
+    { icon: Heart, title: tr("feature3_title") || s.feature3Title || t("about.feature3_title"), desc: tr("feature3_desc") || s.feature3Desc || t("about.feature3_desc") },
   ];
+
+  const cafeFeatures = [
+    { icon: Coffee, title: tr("feature1_title") || s.feature1Title || "Handgemachter Kaffee",  desc: tr("feature1_desc") || s.feature1Desc || "Jede Tasse mit Sorgfalt zubereitet." },
+    { icon: Cake,   title: tr("feature2_title") || s.feature2Title || "Frische Backwaren",     desc: tr("feature2_desc") || s.feature2Desc || "Täglich frisch gebacken." },
+    { icon: Leaf,   title: tr("feature3_title") || s.feature3Title || "Gemütliche Atmosphäre", desc: tr("feature3_desc") || s.feature3Desc || "Ein Ort zum Entspannen und Genießen." },
+  ];
+
+  const features = isCafe ? cafeFeatures : restaurantFeatures;
 
   return (
     <section id="about" className="section-padding bg-background">
@@ -87,24 +83,36 @@ const AboutSection = () => {
         <FadeIn>
           <div className="grid md:grid-cols-2 gap-6 items-center">
             <div className="grid grid-cols-2 gap-4">
-              <img
-                src={s.about1Url || pastaImgFallback}
-                alt={`${t("gallery.alt_pasta")} – Restaurant ${s.name} ${s.city}`}
-                width="640"
-                height="480"
-                loading="lazy"
-                decoding="async"
-                className="rounded-sm w-full h-64 object-cover"
-              />
-              <img
-                src={s.about2Url || pizzaImgFallback}
-                alt={`${t("gallery.alt_pizza")} – Restaurant ${s.name} ${s.city}`}
-                width="640"
-                height="480"
-                loading="lazy"
-                decoding="async"
-                className="rounded-sm w-full h-64 object-cover mt-8"
-              />
+              {s.about1Url ? (
+                <img
+                  src={s.about1Url}
+                  alt={`${s.name} – Bild 1`}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  className="rounded-sm w-full h-64 object-cover"
+                />
+              ) : (
+                <div className={`rounded-sm w-full h-64 flex items-center justify-center border-2 border-dashed border-accent/20 ${isCafe ? "bg-gradient-to-br from-amber-50 to-stone-100" : "bg-gradient-to-br from-stone-100 to-zinc-100"}`}>
+                  {isCafe ? <Coffee size={32} className="text-accent/30" /> : <Wheat size={32} className="text-accent/30" />}
+                </div>
+              )}
+              {s.about2Url ? (
+                <img
+                  src={s.about2Url}
+                  alt={`${s.name} – Bild 2`}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  className="rounded-sm w-full h-64 object-cover mt-8"
+                />
+              ) : (
+                <div className={`rounded-sm w-full h-64 mt-8 flex items-center justify-center border-2 border-dashed border-accent/20 ${isCafe ? "bg-gradient-to-br from-stone-100 to-amber-50" : "bg-gradient-to-br from-zinc-100 to-stone-100"}`}>
+                  {isCafe ? <Cake size={32} className="text-accent/30" /> : <Flame size={32} className="text-accent/30" />}
+                </div>
+              )}
             </div>
             <div className="md:pl-12">
               <blockquote className="font-serif text-2xl md:text-3xl italic text-foreground/80 leading-relaxed mb-6">

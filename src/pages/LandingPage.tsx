@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import restaurantImg from "@/assets/restaurant.jpg";
 
 const LANGS = [
   { code: "de", label: "Deutsch" },
@@ -361,11 +360,9 @@ export default function LandingPage() {
               className="block w-full group rounded-sm overflow-hidden shadow-2xl ring-1 ring-border/40 hover:ring-accent/30 transition-all duration-300"
               title={t("landing.demo_hint")}
             >
-              <img
-                src={restaurantImg}
-                alt="Restaurant Website Vorschau"
-                className="w-full object-cover aspect-[4/3] group-hover:scale-[1.02] transition-transform duration-500"
-              />
+              <div className="w-full aspect-[4/3] bg-gradient-to-br from-neutral-900 via-stone-800 to-amber-950 group-hover:scale-[1.02] transition-transform duration-500 flex items-center justify-center">
+                <UtensilsCrossed size={48} className="text-white/20" />
+              </div>
               <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/20 backdrop-blur-[2px]">
                 <span className="bg-foreground/90 text-background text-sm font-semibold px-5 py-2.5 rounded-sm shadow-lg">
                   {t("landing.demo_hint")} →

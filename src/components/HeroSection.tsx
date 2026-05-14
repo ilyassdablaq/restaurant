@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import heroImgFallback from "@/assets/restaurant.jpg";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslation } from "react-i18next";
@@ -13,13 +12,18 @@ const HeroSection = () => {
   const { t } = useTranslation();
 
   const heroVideo = s.heroVideoUrl?.trim();
+  const isCafe = s.template === "cafe";
 
-  // Build slide list: DB images first, then fall back to single heroImageUrl or asset
+  // Build slide list: DB images first, then fall back to single heroImageUrl (no static asset)
   const slides: string[] = heroImages.length > 0
     ? heroImages.map((i) => i.url)
     : s.heroImageUrl
       ? [s.heroImageUrl]
-      : [heroImgFallback];
+      : [];
+
+  const heroGradient = isCafe
+    ? "bg-gradient-to-br from-amber-950 via-stone-800 to-stone-900"
+    : "bg-gradient-to-br from-neutral-900 via-stone-900 to-zinc-800";
 
   const multiSlide = slides.length > 1;
 
@@ -79,13 +83,13 @@ const HeroSection = () => {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         />
-      ) : (
+      ) : slides.length > 0 ? (
         <>
           {slides.map((src, idx) => (
             <img
               key={src}
               src={src}
-              alt={`Restaurant ${s.name} – ${s.tagline}`}
+              alt={`${isCafe ? "Café" : "Restaurant"} ${s.name} – ${s.tagline}`}
               width="1920"
               height="1080"
               decoding="async"
@@ -129,6 +133,8 @@ const HeroSection = () => {
             </>
           )}
         </>
+      ) : (
+        <div className={`absolute inset-0 ${heroGradient}`} aria-hidden="true" />
       )}
 
       <div className="image-overlay" />
