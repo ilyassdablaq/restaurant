@@ -76,7 +76,7 @@ export default function SuperAdminDashboard() {
     setLoginError(null);
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setLoginLoading(false);
-    if (error) { setLoginError("Falsche Zugangsdaten."); return; }
+    if (error) { setLoginError(`Fehler: ${error.message}`); return; }
     setAuthed(true);
     window.location.reload();
   };
