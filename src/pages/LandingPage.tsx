@@ -309,7 +309,7 @@ export default function LandingPage() {
               </Link>
 
               <button
-                onClick={() => { navigate("/?demo=true"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+                onClick={() => { window.location.href = "/?demo=true"; }}
                 className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200"
               >
                 <ChefHat size={15} />
@@ -356,7 +356,7 @@ export default function LandingPage() {
             {/* Glow */}
             <div className="absolute -inset-4 bg-accent/10 rounded-sm blur-2xl -z-10" />
             <button
-              onClick={() => { navigate("/?demo=true"); window.scrollTo({ top: 0, behavior: "instant" }); }}
+              onClick={() => { window.location.href = "/?demo=true"; }}
               className="block w-full group rounded-sm overflow-hidden shadow-2xl ring-1 ring-border/40 hover:ring-accent/30 transition-all duration-300"
               title={t("landing.demo_hint")}
             >
@@ -370,16 +370,6 @@ export default function LandingPage() {
               </div>
             </button>
 
-            {/* Floating badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7, duration: 0.4 }}
-              className={`absolute -bottom-4 ${isRtl ? "-right-2 sm:-right-4" : "-left-2 sm:-left-4"} bg-warm-cream border border-border rounded-sm px-4 py-2.5 shadow-xl ring-1 ring-border/20`}
-            >
-              <p className="text-[10px] text-muted-foreground uppercase tracking-widest mb-0.5">{t("landing.your_website")}</p>
-              <p className="font-serif text-sm font-bold text-foreground">restaurant.com</p>
-            </motion.div>
           </motion.div>
         </div>
       </section>

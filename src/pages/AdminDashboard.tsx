@@ -29,6 +29,7 @@ const AdminDashboard = () => {
 
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
@@ -153,6 +154,13 @@ const AdminDashboard = () => {
     if (error) {
       setLoginError(t("admin.login_error_wrong"));
       return;
+    }
+
+    if (!rememberMe) {
+      // Session-only login: remove persisted Supabase tokens so browser restart requires re-login
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith("sb-"))
+        .forEach((k) => localStorage.removeItem(k));
     }
 
     setIsAuthenticated(true);
@@ -363,6 +371,15 @@ const AdminDashboard = () => {
                       </div>
                       <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="••••••••" className={inputCls} required autoComplete="current-password" />
                     </div>
+                    <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                        className="w-4 h-4 rounded border-warm-dark/30 accent-[var(--accent)] cursor-pointer"
+                      />
+                      <span className="text-sm text-warm-dark/70">Angemeldet bleiben</span>
+                    </label>
                     {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
                     <button type="submit" disabled={isLoginLoading} className={btnCls}>
                       {isLoginLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.login_btn")}
