@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 function corsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -66,8 +66,8 @@ Deno.serve(async (req: Request) => {
       const { data: listData } = await supabase.auth.admin.listUsers({ perPage: 1000 });
       emailMap = Object.fromEntries(
         (listData?.users ?? [])
-          .filter((u) => userIds.includes(u.id))
-          .map((u) => [u.id, u.email ?? ""])
+          .filter((u: { id: string; email?: string }) => userIds.includes(u.id))
+          .map((u: { id: string; email?: string }) => [u.id, u.email ?? ""])
       );
     }
 
