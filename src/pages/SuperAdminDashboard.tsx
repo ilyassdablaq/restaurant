@@ -1,12 +1,15 @@
 import { useState, useEffect, FormEvent } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail } from "lucide-react";
+import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail, Zap, ArrowUpCircle } from "lucide-react";
+
+type Plan = "free" | "pro";
 
 type Restaurant = {
   id: string;
   slug: string;
   name: string;
   active: boolean;
+  plan: Plan | null;
   created_at: string;
   owner_user_id: string | null;
   owner_email?: string | null;
@@ -49,6 +52,8 @@ export default function SuperAdminDashboard() {
   const [reassignError, setReassignError] = useState<string | null>(null);
   const [reassignSuccess, setReassignSuccess] = useState<string | null>(null);
 
+  const [upgradingId, setUpgradingId] = useState<string | null>(null);
+
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
     supabase.auth.getSession().then(async ({ data }) => {
@@ -84,11 +89,21 @@ export default function SuperAdminDashboard() {
   const load = async () => {
     if (!supabase) return;
     setIsLoading(true);
-    const [{ data: rests }, { data: doms }] = await Promise.all([
-      (supabase as any).from("restaurants").select("*").order("created_at", { ascending: false }),
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    const [apiRes, { data: doms }] = await Promise.all([
+      token
+        ? fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ action: "list" }),
+          }).then((r) => r.json())
+        : Promise.resolve({ restaurants: [] }),
       (supabase as any).from("custom_domains").select("*").order("id"),
     ]);
-    setRestaurants(rests ?? []);
+
+    setRestaurants(apiRes.restaurants ?? []);
     setDomains(doms ?? []);
     setIsLoading(false);
   };
@@ -203,6 +218,22 @@ export default function SuperAdminDashboard() {
     setReassignSuccess(json.message ?? `Inhaber auf ${reassignEmail.trim()} geändert.`);
     setReassignId(null);
     setReassignEmail("");
+    void load();
+  };
+
+  const upgradePlan = async (restaurantId: string, plan: Plan) => {
+    if (!supabase) return;
+    setUpgradingId(restaurantId);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) { setUpgradingId(null); return; }
+
+    await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: "upgrade", restaurantId, plan }),
+    });
+    setUpgradingId(null);
     void load();
   };
 
@@ -329,11 +360,23 @@ export default function SuperAdminDashboard() {
                 return (
                   <div key={r.id} className="py-4 flex items-start gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-medium">{r.name}</p>
                         <span className={`text-xs rounded-full px-2 py-0.5 ${r.active ? "bg-green-100 text-green-700" : "bg-red-100 text-red-600"}`}>
                           {r.active ? "aktiv" : "inaktiv"}
                         </span>
+                        {r.plan === "pro" ? (
+                          <span className="flex items-center gap-1 text-xs rounded-full px-2 py-0.5 bg-amber-100 text-amber-700 font-semibold">
+                            <Zap size={10} /> Pro
+                          </span>
+                        ) : (
+                          <span className="text-xs rounded-full px-2 py-0.5 bg-warm-cream border border-warm-dark/20 text-warm-dark/50">
+                            Free
+                          </span>
+                        )}
+                        {r.owner_email && (
+                          <span className="text-xs text-warm-dark/40">{r.owner_email}</span>
+                        )}
                       </div>
                       <p className="text-xs text-warm-dark/50 mt-0.5">Slug: <code className="bg-warm-cream px-1 rounded">{r.slug}</code></p>
                       <p className="text-xs text-warm-dark/40 mt-0.5 font-mono truncate">ID: {r.id}</p>
@@ -386,7 +429,25 @@ export default function SuperAdminDashboard() {
                         </div>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex flex-col sm:flex-row items-end sm:items-center gap-1 shrink-0">
+                      {/* Plan toggle */}
+                      {upgradingId === r.id ? (
+                        <Loader2 size={14} className="animate-spin text-warm-dark/40" />
+                      ) : r.plan === "pro" ? (
+                        <button
+                          onClick={() => void upgradePlan(r.id, "free")}
+                          className="px-2 py-1 text-xs rounded-sm border border-amber-300 text-amber-700 hover:bg-amber-50 whitespace-nowrap"
+                        >
+                          → Free
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => void upgradePlan(r.id, "pro")}
+                          className="flex items-center gap-1 px-2 py-1 text-xs rounded-sm bg-amber-500 text-white hover:bg-amber-600 whitespace-nowrap"
+                        >
+                          <ArrowUpCircle size={12} /> → Pro
+                        </button>
+                      )}
                       <a
                         href={`/admin`}
                         target="_blank"

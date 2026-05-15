@@ -87,7 +87,15 @@ Deno.serve(async (req: Request) => {
 
   const cleanEmail = email.trim().toLowerCase();
 
-  const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(cleanEmail);
+  const siteUrl = Deno.env.get("SITE_URL") ?? "https://restaurant-six-gules.vercel.app";
+  const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(cleanEmail, {
+    redirectTo: `${siteUrl}/admin`,
+    data: {
+      restaurant_name: typeof restaurantName === "string" ? restaurantName.trim() : "",
+      login_url: `${siteUrl}/admin`,
+      platform_name: "RestaurantOS",
+    },
+  });
 
   if (inviteError && !inviteError.message.toLowerCase().includes("already")) {
     return new Response(JSON.stringify({ error: inviteError.message }), {
