@@ -170,16 +170,27 @@ export default function SuperAdminDashboard() {
     void load();
   };
 
+  const callApi = async (body: Record<string, unknown>) => {
+    const { data: sessionData } = await supabase!.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return;
+    await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  };
+
   const toggleActive = async (id: string, active: boolean) => {
     if (!supabase) return;
-    await (supabase as any).from("restaurants").update({ active: !active }).eq("id", id);
+    await callApi({ action: "toggle-active", restaurantId: id, active: !active });
     void load();
   };
 
   const deleteRestaurant = async (id: string, name: string) => {
     if (!supabase) return;
     if (!window.confirm(`Restaurant "${name}" wirklich löschen? Alle Daten gehen verloren!`)) return;
-    await (supabase as any).from("restaurants").delete().eq("id", id);
+    await callApi({ action: "delete", restaurantId: id });
     void load();
   };
 
@@ -224,15 +235,7 @@ export default function SuperAdminDashboard() {
   const upgradePlan = async (restaurantId: string, plan: Plan) => {
     if (!supabase) return;
     setUpgradingId(restaurantId);
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
-    if (!token) { setUpgradingId(null); return; }
-
-    await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ action: "upgrade", restaurantId, plan }),
-    });
+    await callApi({ action: "upgrade", restaurantId, plan });
     setUpgradingId(null);
     void load();
   };

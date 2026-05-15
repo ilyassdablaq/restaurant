@@ -94,5 +94,33 @@ Deno.serve(async (req: Request) => {
     return json({ success: true, plan }, 200, cors);
   }
 
+  // ── delete: remove a restaurant ──────────────────────────────────────
+  if (action === "delete") {
+    const { restaurantId } = body;
+    if (!restaurantId) return json({ error: "restaurantId required" }, 422, cors);
+
+    const { error } = await supabase
+      .from("restaurants")
+      .delete()
+      .eq("id", restaurantId);
+
+    if (error) return json({ error: error.message }, 500, cors);
+    return json({ success: true }, 200, cors);
+  }
+
+  // ── toggle-active: activate / deactivate ─────────────────────────────
+  if (action === "toggle-active") {
+    const { restaurantId, active } = body;
+    if (!restaurantId || typeof active !== "boolean") return json({ error: "restaurantId and active required" }, 422, cors);
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({ active })
+      .eq("id", restaurantId);
+
+    if (error) return json({ error: error.message }, 500, cors);
+    return json({ success: true }, 200, cors);
+  }
+
   return json({ error: "Unknown action" }, 400, cors);
 });
