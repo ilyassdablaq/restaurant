@@ -129,6 +129,12 @@ export function setTenantCache(t: Tenant) {
   tenantListeners.forEach((fn) => fn(t));
 }
 
+export function clearTenantCache() {
+  cachedTenant = null;
+  try { localStorage.removeItem(LS_TENANT_KEY); } catch {}
+  tenantListeners.forEach((fn) => fn(null));
+}
+
 export function getTenantId(): string | null {
   return cachedTenant?.id ?? null;
 }

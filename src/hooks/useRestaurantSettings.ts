@@ -213,6 +213,13 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
 
 export { DEFAULT as defaultSettings };
 
+export function clearSettingsCache(restaurantId: string) {
+  settingsCache.delete(restaurantId);
+  try { localStorage.removeItem(lsKey(restaurantId)); } catch {}
+  // Notify all listeners for this restaurant to reset to DEFAULT
+  getListeners(restaurantId).forEach((fn) => fn(DEFAULT));
+}
+
 export function parsedHours(hoursJson: string): { day: string; time: string }[] {
   try {
     return JSON.parse(hoursJson);
@@ -325,7 +332,22 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
       void loadSettings(effectiveId).then(setSettings);
     }
 
-    return () => { listeners.delete(setSettings); };
+    // Cross-tab sync: pick up settings saved in the admin tab
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === lsKey(effectiveId) && e.newValue) {
+        try {
+          const s = JSON.parse(e.newValue) as RestaurantSettings;
+          settingsCache.set(effectiveId, s);
+          setSettings(s);
+        } catch {}
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
+    return () => {
+      listeners.delete(setSettings);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, [effectiveId]);
 
   return settings;

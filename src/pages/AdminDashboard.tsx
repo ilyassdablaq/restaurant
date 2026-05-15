@@ -1,10 +1,11 @@
 import { FormEvent, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2, ChefHat } from "lucide-react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
-import { setTenantCache } from "@/hooks/useTenant";
+import { setTenantCache, clearTenantCache } from "@/hooks/useTenant";
+import { clearSettingsCache } from "@/hooks/useRestaurantSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import Seo from "@/components/Seo";
 import { ReservationsTab } from "./admin/ReservationsTab";
@@ -212,6 +213,9 @@ const AdminDashboard = () => {
     document.documentElement.classList.remove("dark");
     localStorage.setItem("ros_theme", "light");
     setTheme("light");
+    // Clear all caches so demo and other slugs resolve fresh after logout
+    if (restaurantId) clearSettingsCache(restaurantId);
+    clearTenantCache();
     setIsAuthenticated(false);
     setRestaurantId(null);
     setRestaurantSlug(null);
@@ -404,12 +408,12 @@ const AdminDashboard = () => {
                   <LanguageSwitcher />
                 </div>
                 {sessionChecked && (isAuthenticated && restaurantSlug ? (
-                  <Link
-                    to={`/?r=${restaurantSlug}`}
+                  <a
+                    href={`/?r=${restaurantSlug}`}
                     className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
                   >
                     {t("admin.to_website")}
-                  </Link>
+                  </a>
                 ) : (
                   <a
                     href="https://restaurant-six-gules.vercel.app"
