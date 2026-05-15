@@ -94,10 +94,24 @@ Deno.serve(async (req: Request) => {
     return json({ success: true, plan }, 200, cors);
   }
 
-  // ── delete: remove a restaurant ──────────────────────────────────────
+  // ── delete: cascade-remove a restaurant ─────────────────────────────
   if (action === "delete") {
     const { restaurantId } = body;
     if (!restaurantId) return json({ error: "restaurantId required" }, 422, cors);
+
+    // Delete child records first to avoid FK constraint errors
+    const tables = [
+      "restaurant_settings",
+      "menu_items",
+      "menu_categories",
+      "custom_domains",
+      "reservations",
+      "reviews",
+      "career_listings",
+    ];
+    for (const table of tables) {
+      await supabase.from(table as never).delete().eq("restaurant_id", restaurantId);
+    }
 
     const { error } = await supabase
       .from("restaurants")

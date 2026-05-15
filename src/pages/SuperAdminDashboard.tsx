@@ -170,15 +170,16 @@ export default function SuperAdminDashboard() {
     void load();
   };
 
-  const callApi = async (body: Record<string, unknown>) => {
+  const callApi = async (body: Record<string, unknown>): Promise<{ error?: string }> => {
     const { data: sessionData } = await supabase!.auth.getSession();
     const token = sessionData.session?.access_token;
-    if (!token) return;
-    await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
+    if (!token) return { error: "Nicht eingeloggt" };
+    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/super-admin-api`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(body),
     });
+    return res.json();
   };
 
   const toggleActive = async (id: string, active: boolean) => {
@@ -190,7 +191,11 @@ export default function SuperAdminDashboard() {
   const deleteRestaurant = async (id: string, name: string) => {
     if (!supabase) return;
     if (!window.confirm(`Restaurant "${name}" wirklich löschen? Alle Daten gehen verloren!`)) return;
-    await callApi({ action: "delete", restaurantId: id });
+    const result = await callApi({ action: "delete", restaurantId: id });
+    if (result?.error) {
+      alert(`Fehler beim Löschen: ${result.error}`);
+      return;
+    }
     void load();
   };
 
