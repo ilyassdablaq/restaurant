@@ -53,6 +53,7 @@ const AdminDashboard = () => {
   // restaurant_id + slug des eingeloggten Admins
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [restaurantSlug, setRestaurantSlug] = useState<string | null>(null);
+  const [restaurantPlan, setRestaurantPlan] = useState<"free" | "pro" | null>(null);
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [noRestaurantError, setNoRestaurantError] = useState(false);
 
@@ -70,7 +71,7 @@ const AdminDashboard = () => {
 
     const { data } = await (supabase as any)
       .from("restaurants")
-      .select("id, slug, name")
+      .select("id, slug, name, plan")
       .eq("owner_user_id", userId)
       .eq("active", true)
       .maybeSingle();
@@ -80,6 +81,7 @@ const AdminDashboard = () => {
     if (data) {
       setRestaurantId(data.id);
       setRestaurantSlug(data.slug);
+      setRestaurantPlan(data.plan ?? "free");
       setTenantCache({ id: data.id, slug: data.slug, name: data.name });
       if (!localStorage.getItem(`ros_onboarding_${data.id}`)) {
         setShowOnboarding(true);
@@ -227,6 +229,7 @@ const AdminDashboard = () => {
     setIsAuthenticated(false);
     setRestaurantId(null);
     setRestaurantSlug(null);
+    setRestaurantPlan(null);
     navigate("/");
   };
 
@@ -416,7 +419,14 @@ const AdminDashboard = () => {
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
-                <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
+                  {restaurantPlan === "pro" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                      ⚡ Pro
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {/* Theme + language: only in main row on desktop */}
