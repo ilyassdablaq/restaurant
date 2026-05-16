@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
   UserPlus, Globe, MessageCircle, UtensilsCrossed, CalendarDays,
-  Languages, Briefcase, Images, Star, ShieldCheck, Zap, Plus,
+  Languages, Briefcase, Images, Star, ShieldCheck, Zap, Plus, LogIn,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -308,13 +308,13 @@ export default function LandingPage() {
                 <ArrowRight size={14} className={`transition-transform group-hover:translate-x-0.5 ${isRtl ? "rotate-180" : ""}`} />
               </Link>
 
-              <button
-                onClick={() => { window.location.href = "/?demo=true"; }}
+              <Link
+                to="/admin"
                 className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-6 py-3.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200"
               >
-                <ChefHat size={15} />
-                {t("landing.demo_hint")}
-              </button>
+                <LogIn size={15} />
+                {t("landing.admin_login")}
+              </Link>
 
               {!isInstalled && deferredPrompt && (
                 <button
