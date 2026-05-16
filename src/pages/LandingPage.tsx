@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
-  UserPlus, Globe, MessageCircle, CalendarDays,
+  UserPlus, Globe, MessageCircle, UtensilsCrossed, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap, Plus,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
