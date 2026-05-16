@@ -22,7 +22,7 @@ type TranslationMap = Record<string, Record<string, string>>;
 const cache = new Map<string, Record<SupportedLang, TranslationMap>>();
 const listeners = new Map<string, Set<() => void>>();
 
-function emptyLangMap(): Record<SupportedLang, TranslationMap> {
+export function emptyLangMap(): Record<SupportedLang, TranslationMap> {
   return { de: {}, en: {}, fr: {}, ar: {}, es: {}, it: {} };
 }
 
