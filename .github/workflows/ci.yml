@@ -68,6 +68,10 @@ jobs:
           du -sh dist/ >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
+      # vercel.json must travel with the dist so deploy jobs have routing config
+      - name: Copy vercel.json into dist
+        run: cp vercel.json dist/vercel.json
+
       # ── Upload artifact for deploy jobs ─────────────────
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4

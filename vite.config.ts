@@ -32,7 +32,14 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg,woff2}"],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/, /^\/admin/, /^\/super-admin/, /^\/register/],
+        navigateFallbackDenylist: [
+          /^\/api/,
+          /^\/admin/,
+          /^\/super-admin/,
+          /^\/register/,
+          /^\/assets\//,
+          /\.(?:js|mjs|css|png|jpg|jpeg|svg|ico|woff2?|webp|json)$/,
+        ],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
