@@ -15,17 +15,17 @@
     "view_menu": "Ver la carta"
   },
   "about": {
-    "eyebrow": "Nuestra filosofía",
-    "feature1_title": "Pasta Fresca",
-    "feature1_desc": "Elaborada cada día con la mejor harina de trigo italiana.",
-    "feature2_title": "Pizza al horno de leña",
-    "feature2_desc": "Horneada de forma tradicional en horno de piedra para un sabor auténtico.",
-    "feature3_title": "Con Amore",
-    "feature3_desc": "Cada plato preparado con amor e ingredientes italianos originales.",
-    "quote": "\"¡El tiempo que nos tomamos es el tiempo que nos da!\"",
-    "body": "Disfrute de nuestras variaciones de carne, pescado o vegetarianas y sumérjase en la Dolce Vita. Preparamos los platos de carne en la parrilla abierta: poco hecho, al punto o bien hecho.",
-    "tradition": "Cultura gastronómica italiana entre tradición y modernidad",
-    "description": "Utilizamos únicamente ingredientes italianos originales para experiencias culinarias. La tradición se une a la cocina moderna."
+    "eyebrow": "Nuestra historia",
+    "feature1_title": "Punto 1",
+    "feature1_desc": "Describa aquí su primer argumento único.",
+    "feature2_title": "Punto 2",
+    "feature2_desc": "Describa aquí su segundo argumento único.",
+    "feature3_title": "Punto 3",
+    "feature3_desc": "Describa aquí su tercer argumento único.",
+    "quote": "\"Su cita o lema va aquí.\"",
+    "body": "Cuénteles a sus clientes más sobre su restaurante: su filosofía, su cocina y lo que hace especial a su establecimiento.",
+    "tradition": "Su título para la sección Acerca de",
+    "description": "Describa brevemente su restaurante y lo que sus clientes pueden esperar."
   },
   "menu": {
     "eyebrow": "",

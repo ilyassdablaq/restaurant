@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X, UtensilsCrossed, Coffee, Check } from "lucide-react";
+import { Save, Plus, X, UtensilsCrossed, Coffee, Check, Sparkles } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { settingsSchema } from "@/lib/schemas";
 import {
@@ -10,7 +10,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TemplateKey = "restaurant" | "cafe";
+type TemplateKey = "restaurant" | "cafe" | "elegant";
 
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<import("@/hooks/useRestaurantSettings").RestaurantSettings>> = {
   restaurant: {
@@ -25,13 +25,23 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<import("@/hooks/useRestauran
   },
   cafe: {
     template: "cafe",
-    accentColor: "#6b4226",
-    bgColor: "#faf3eb",
+    accentColor: "#c9a227",
+    bgColor: "#162b1e",
     buttonStyle: "rounded",
     ornamentStyle: "none",
-    heroSubtitle: "Espresso · Cappuccino · Kuchen",
-    footerSubtitle: "Kaffee · Tee · Gebäck · Frühstück",
+    heroSubtitle: "Since 1995",
+    footerSubtitle: "Specialty Coffee House",
     menuSectionTitle: "Getränke & Snacks",
+  },
+  elegant: {
+    template: "elegant",
+    accentColor: "#8b5e3c",
+    bgColor: "#f5efe6",
+    buttonStyle: "square",
+    ornamentStyle: "lines",
+    heroSubtitle: "Fine Dining · Élégance · Excellence",
+    footerSubtitle: "Fine Dining · Élégance · Excellence",
+    menuSectionTitle: "",
   },
 };
 
@@ -231,14 +241,36 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Template-Auswahl ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-1">Vorlage</h3>
+        <h3 className="font-serif text-xl font-semibold mb-1">Design-Vorlage</h3>
         <p className="mb-5 text-xs text-warm-dark/50">
           Wähle eine Vorlage, um Farben, Texte und Stile passend vorzubefüllen. Alle Felder bleiben danach bearbeitbar.
         </p>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {(["restaurant", "cafe"] as TemplateKey[]).map((tpl) => {
+        <div className="grid sm:grid-cols-3 gap-4">
+          {(["restaurant", "cafe", "elegant"] as TemplateKey[]).map((tpl) => {
             const active = (form.template || "restaurant") === tpl;
-            const isRestaurant = tpl === "restaurant";
+            const meta = {
+              restaurant: {
+                label: "Restaurant",
+                desc: "Speisekarte · Reservierung · Galerie · Karriere",
+                swatches: ["#7a9e7e", "#f5f7f5"],
+                badge: "Eckig",
+                icon: <UtensilsCrossed size={22} className={active ? "text-accent" : "text-warm-dark/50"} />,
+              },
+              cafe: {
+                label: "Café",
+                desc: "Getränkekarte · Öffnungszeiten · Kuchen · Atmosphäre",
+                swatches: ["#6b4226", "#faf3eb"],
+                badge: "Rund",
+                icon: <Coffee size={22} className={active ? "text-accent" : "text-warm-dark/50"} />,
+              },
+              elegant: {
+                label: "Elegant",
+                desc: "Dark · Sophisticated · Fine Dining",
+                swatches: ["#c9973a", "#111111"],
+                badge: "Lines",
+                icon: <Sparkles size={22} className={active ? "text-accent" : "text-warm-dark/50"} />,
+              },
+            }[tpl];
             return (
               <button
                 key={tpl}
@@ -246,52 +278,42 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
                 onClick={() => {
                   const preset = TEMPLATE_PRESETS[tpl];
                   setForm((prev) => prev ? { ...prev, ...preset } : prev);
-                  toast.success(`Vorlage „${isRestaurant ? "Restaurant" : "Café"}" angewendet – bitte speichern.`);
+                  toast.success(`Vorlage „${meta.label}" angewendet – bitte speichern.`);
                 }}
-                className={`relative flex flex-col items-start gap-3 rounded-lg border-2 p-5 text-left transition-all ${
+                className={`relative flex flex-col items-start gap-3 rounded-lg border-2 p-4 text-left transition-all ${
                   active
                     ? "border-accent bg-accent/5"
                     : "border-warm-dark/15 hover:border-warm-dark/30 hover:bg-warm-cream/30"
                 }`}
               >
                 {active && (
-                  <span className="absolute top-3 right-3 flex h-6 w-6 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                    <Check size={13} strokeWidth={3} />
+                  <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Check size={11} strokeWidth={3} />
                   </span>
                 )}
-                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${active ? "bg-accent/15" : "bg-warm-dark/8"}`}>
-                  {isRestaurant
-                    ? <UtensilsCrossed size={24} className={active ? "text-accent" : "text-warm-dark/50"} />
-                    : <Coffee size={24} className={active ? "text-accent" : "text-warm-dark/50"} />}
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${active ? "bg-accent/15" : "bg-warm-dark/8"}`}>
+                  {meta.icon}
                 </div>
                 <div>
-                  <p className={`font-semibold text-base ${active ? "text-accent" : "text-warm-dark"}`}>
-                    {isRestaurant ? "Restaurant" : "Café"}
+                  <p className={`font-semibold text-sm ${active ? "text-accent" : "text-warm-dark"}`}>
+                    {meta.label}
                   </p>
                   <p className="mt-0.5 text-xs text-warm-dark/55 leading-relaxed">
-                    {isRestaurant
-                      ? "Speisekarte · Reservierung · Galerie · Karriere"
-                      : "Getränkekarte · Öffnungszeiten · Kuchen · Atmosphäre"}
+                    {meta.desc}
                   </p>
                 </div>
-                <div className="flex gap-1.5 flex-wrap mt-1">
-                  {(isRestaurant
-                    ? ["#7a9e7e", "#f5f7f5", "Eckig"]
-                    : ["#6b4226", "#faf3eb", "Rund"]
-                  ).map((preview, i) =>
-                    i < 2 ? (
-                      <span
-                        key={preview}
-                        className="inline-block h-4 w-4 rounded-full border border-warm-dark/20"
-                        style={{ background: preview }}
-                        title={preview}
-                      />
-                    ) : (
-                      <span key={preview} className="text-xs text-warm-dark/40 border border-warm-dark/15 rounded px-1.5 py-0.5">
-                        {preview}
-                      </span>
-                    )
-                  )}
+                <div className="flex gap-1.5 flex-wrap mt-1 items-center">
+                  {meta.swatches.map((color) => (
+                    <span
+                      key={color}
+                      className="inline-block h-4 w-4 rounded-full border border-warm-dark/20"
+                      style={{ background: color }}
+                      title={color}
+                    />
+                  ))}
+                  <span className="text-xs text-warm-dark/40 border border-warm-dark/15 rounded px-1.5 py-0.5">
+                    {meta.badge}
+                  </span>
                 </div>
               </button>
             );

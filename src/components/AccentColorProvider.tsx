@@ -62,5 +62,12 @@ export function AccentColorProvider() {
     return () => document.documentElement.removeAttribute("data-ornament");
   }, [s.ornamentStyle]);
 
+  useEffect(() => {
+    // Template: set data attribute on <html> for CSS targeting
+    const tpl = s.template || "restaurant";
+    document.documentElement.setAttribute("data-template", tpl);
+    return () => document.documentElement.removeAttribute("data-template");
+  }, [s.template]);
+
   return null;
 }

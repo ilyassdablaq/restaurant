@@ -15,17 +15,17 @@
     "view_menu": "Speisekarte ansehen"
   },
   "about": {
-    "eyebrow": "Unsere Philosophie",
-    "feature1_title": "Pasta Fresca",
-    "feature1_desc": "Täglich frisch zubereitet aus feinstem italienischem Weizenmehl.",
-    "feature2_title": "Steinofen Pizza",
-    "feature2_desc": "Traditionell im Steinofen gebacken – für den authentischen Geschmack.",
-    "feature3_title": "Con Amore",
-    "feature3_desc": "Jedes Gericht mit Liebe und original-italienischen Zutaten zubereitet.",
-    "quote": "\"Zeit, die wir uns nehmen, ist Zeit, die uns etwas gibt!\"",
-    "body": "Genießen Sie unsere Fleisch-, Fisch- oder vegetarischen Variationen und tauchen Sie ein in La Dolce Vita. Unsere Fleischgerichte bereiten wir auf dem offenen Grill zu – rare, medium oder durchgebraten.",
-    "tradition": "Italienische Esskultur zwischen Tradition & Moderne",
-    "description": "Wir verwenden ausschließlich original-italienische Zutaten für kulinarische Höhenflüge. Tradition trifft auf moderne Küche."
+    "eyebrow": "Unsere Geschichte",
+    "feature1_title": "Merkmal 1",
+    "feature1_desc": "Beschreiben Sie hier Ihr erstes Alleinstellungsmerkmal.",
+    "feature2_title": "Merkmal 2",
+    "feature2_desc": "Beschreiben Sie hier Ihr zweites Alleinstellungsmerkmal.",
+    "feature3_title": "Merkmal 3",
+    "feature3_desc": "Beschreiben Sie hier Ihr drittes Alleinstellungsmerkmal.",
+    "quote": "\"Ihr Zitat oder Motto kommt hier hin.\"",
+    "body": "Erzählen Sie hier mehr über Ihr Restaurant – Ihre Philosophie, Ihre Küche und was Ihren Betrieb besonders macht.",
+    "tradition": "Ihr Titel für die Über-uns-Sektion",
+    "description": "Beschreiben Sie hier kurz Ihr Restaurant und was Ihre Gäste erwartet."
   },
   "menu": {
     "eyebrow": "",

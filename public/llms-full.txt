@@ -5,7 +5,7 @@
 RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
 
 Website: https://restaurant-six-gules.vercel.app
-Kontakt: support@restaurantos.app
+Kontakt: ilyassdablaq@outlook.de
 
 ---
 
@@ -63,7 +63,7 @@ Die Restaurant-Website ist als App installierbar auf iOS und Android.
 ### Pro – Preis auf Anfrage
 
 - Alles aus Free
-- Custom Domain (z. B. meinrestaurant.de)
+- Custom Domain (soll selbst gekauft werden)
 - Mehrsprachige Inhalte
 - Karriereseite
 - Prioritäts-Support

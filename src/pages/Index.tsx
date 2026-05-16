@@ -1,3 +1,5 @@
+import { ElegantLayout } from "@/components/ElegantLayout";
+import { CafeLayout } from "@/components/CafeLayout";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -12,6 +14,7 @@ import RatingWidget from "@/components/RatingWidget";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import {
   restaurantJsonLd,
   organizationJsonLd,
@@ -24,6 +27,15 @@ import {
 const Index = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const [params] = useSearchParams();
+
+  // Allow URL param to override template in demo mode (e.g. /?demo=true&template=cafe)
+  const effectiveTemplate = (demo && params.get("template")) || s.template;
+
+  // Dedicated layouts for specific templates
+  if (effectiveTemplate === "elegant") return <ElegantLayout demo={demo} />;
+  if (effectiveTemplate === "cafe")    return <CafeLayout demo={demo} />;
+
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const reviewsVisible = s.reviewsVisible !== "false";

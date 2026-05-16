@@ -15,17 +15,17 @@
     "view_menu": "View Menu"
   },
   "about": {
-    "eyebrow": "Our Philosophy",
-    "feature1_title": "Fresh Pasta",
-    "feature1_desc": "Prepared fresh daily from the finest Italian wheat flour.",
-    "feature2_title": "Stone Oven Pizza",
-    "feature2_desc": "Traditionally baked in a stone oven – for the authentic taste.",
-    "feature3_title": "Con Amore",
-    "feature3_desc": "Every dish prepared with love and original Italian ingredients.",
-    "quote": "\"Time we take for ourselves is time that gives back to us!\"",
-    "body": "Enjoy our meat, fish or vegetarian options and immerse yourself in \"La Dolce Vita\". Our meat dishes are prepared on an open grill – rare, medium or well done.",
-    "tradition": "Italian Dining Culture Between Tradition & Modernity",
-    "description": "We use exclusively original Italian ingredients for culinary excellence. Tradition meets modern cuisine."
+    "eyebrow": "Our Story",
+    "feature1_title": "Feature 1",
+    "feature1_desc": "Describe your first unique selling point here.",
+    "feature2_title": "Feature 2",
+    "feature2_desc": "Describe your second unique selling point here.",
+    "feature3_title": "Feature 3",
+    "feature3_desc": "Describe your third unique selling point here.",
+    "quote": "\"Your quote or motto goes here.\"",
+    "body": "Tell your guests more about your restaurant – your philosophy, your cuisine and what makes your establishment special.",
+    "tradition": "Your title for the about section",
+    "description": "Briefly describe your restaurant and what your guests can expect."
   },
   "menu": {
     "eyebrow": "",

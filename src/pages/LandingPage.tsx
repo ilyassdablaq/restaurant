@@ -374,6 +374,191 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Template Showcase ───────────────────────────────────── */}
+      <section className="py-20 sm:py-28 px-4 sm:px-6">
+        <div className="container mx-auto">
+          <FadeUp className="text-center mb-12 sm:mb-16">
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.22em] font-semibold mb-3">Design-Vorlagen</p>
+            <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
+              Drei Stile. Ein System.
+            </h2>
+            <p className="text-muted-foreground text-base font-light mt-4 max-w-md mx-auto leading-relaxed">
+              Wähle eine professionelle Vorlage – jede mit eigenem Charakter und vollständiger Funktionalität.
+            </p>
+          </FadeUp>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+
+            {/* ── Restaurant ── */}
+            <FadeUp delay={0}>
+              <div className="group flex flex-col rounded-sm overflow-hidden border border-border/60 hover:border-accent/40 hover:shadow-xl transition-all duration-300 bg-warm-cream">
+                {/* Mockup */}
+                <div className="relative overflow-hidden" style={{ background: "#f5f5f0", height: 220 }}>
+                  {/* Nav bar */}
+                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3" style={{ background: "#1c1a17", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                    <div className="flex gap-1.5">
+                      <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
+                      <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.12)" }} />
+                      <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.08)" }} />
+                    </div>
+                    <div className="flex gap-3">
+                      {["Menu","Über","Kontakt"].map(l => (
+                        <span key={l} className="text-[7px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>{l}</span>
+                      ))}
+                    </div>
+                    <div className="w-12 h-3.5 rounded-full" style={{ background: "rgba(120,160,120,0.6)" }} />
+                  </div>
+                  {/* Hero area */}
+                  <div className="absolute inset-0 top-9" style={{ background: "linear-gradient(160deg, #2c2520 0%, #4a3828 40%, #3d2e20 100%)" }}>
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%)" }} />
+                    {/* Bottom-left text */}
+                    <div className="absolute bottom-4 left-4">
+                      <div className="w-8 h-px mb-2" style={{ background: "rgba(130,180,130,0.6)" }} />
+                      <div className="font-serif font-bold text-white mb-1" style={{ fontSize: 14, letterSpacing: "-0.01em" }}>Restaurant</div>
+                      <div className="text-[7px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.4)" }}>Klassisch · Elegant</div>
+                    </div>
+                    {/* CTA buttons */}
+                    <div className="absolute bottom-4 right-4 flex flex-col gap-1">
+                      <div className="h-4 w-14 rounded-sm" style={{ background: "rgba(120,160,120,0.7)" }} />
+                      <div className="h-4 w-14 rounded-sm border" style={{ borderColor: "rgba(255,255,255,0.2)" }} />
+                    </div>
+                  </div>
+                </div>
+                {/* Info */}
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Restaurant</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Standard</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
+                    Klassisch & vielseitig. Vollbild-Hero, Speisekarte, Galerie, Reservierungen – alles an einem Ort.
+                  </p>
+                  <a
+                    href="/?demo=true&template=restaurant"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
+                  >
+                    <ChefHat size={14} />
+                    Demo ansehen
+                  </a>
+                </div>
+              </div>
+            </FadeUp>
+
+            {/* ── Café ── */}
+            <FadeUp delay={0.1}>
+              <div className="group flex flex-col rounded-sm overflow-hidden border border-border/60 hover:border-accent/40 hover:shadow-xl transition-all duration-300 bg-warm-cream">
+                {/* Mockup */}
+                <div className="relative overflow-hidden" style={{ background: "#162b1e", height: 220 }}>
+                  {/* Nav bar */}
+                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "#162b1e", borderBottom: "1px solid rgba(201,162,39,0.15)" }}>
+                    <div className="rounded-full border px-2 py-0.5 text-[6px] uppercase tracking-widest" style={{ borderColor: "rgba(201,162,39,0.5)", color: "rgba(201,162,39,0.8)" }}>Reservierung</div>
+                    <div className="text-center">
+                      <div className="text-[8px] font-serif uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.85)" }}>Café Name</div>
+                      <div className="text-[5px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.35)" }}>Coffee House</div>
+                    </div>
+                    <div style={{ color: "rgba(201,162,39,0.7)" }}>
+                      <svg width="12" height="9" viewBox="0 0 12 9"><line x1="0" y1="1.5" x2="12" y2="1.5" stroke="currentColor" strokeWidth="1.5"/><line x1="0" y1="4.5" x2="12" y2="4.5" stroke="currentColor" strokeWidth="1.5"/><line x1="0" y1="7.5" x2="12" y2="7.5" stroke="currentColor" strokeWidth="1.5"/></svg>
+                    </div>
+                  </div>
+                  {/* Giant COFFEE text */}
+                  <div className="absolute inset-0 top-9 flex flex-col items-center justify-center overflow-hidden">
+                    {["COFFEE","COFFEE","COFFEE","COFFEE"].map((w, i) => (
+                      <div key={i} className="font-serif font-bold select-none whitespace-nowrap" style={{ fontSize: 28, letterSpacing: "0.06em", color: "rgba(201,162,39,0.09)", lineHeight: 0.88 }}>{w}</div>
+                    ))}
+                  </div>
+                  {/* Center portrait */}
+                  <div className="absolute inset-0 top-9 flex items-center justify-center">
+                    <div style={{ width: 52, height: 68, background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.2)", borderRadius: 1 }} />
+                  </div>
+                  {/* Bottom labels */}
+                  <div className="absolute bottom-3 left-3 right-3 flex justify-between">
+                    <span className="text-[6px] italic" style={{ color: "rgba(201,162,39,0.5)" }}>Freshly roasted specialty coffee</span>
+                    <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.4)" }}>Since 1995</span>
+                  </div>
+                </div>
+                {/* Info */}
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Café</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Kaffee</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
+                    Dunkel & markant. Dekoratives „COFFEE"-Hintergrundmotiv, zentriertes Produktbild, anpassbares Dunkelgrün.
+                  </p>
+                  <a
+                    href="/?demo=true&template=cafe"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
+                  >
+                    <ChefHat size={14} />
+                    Demo ansehen
+                  </a>
+                </div>
+              </div>
+            </FadeUp>
+
+            {/* ── Elegant ── */}
+            <FadeUp delay={0.2}>
+              <div className="group flex flex-col rounded-sm overflow-hidden border border-border/60 hover:border-accent/40 hover:shadow-xl transition-all duration-300 bg-warm-cream">
+                {/* Mockup */}
+                <div className="relative overflow-hidden" style={{ height: 220 }}>
+                  {/* Left large panel (~75%) */}
+                  <div className="absolute top-0 left-0 bottom-0" style={{ right: "27%", background: "linear-gradient(135deg,#1a1510 0%,#2d2418 100%)" }}>
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 60%)" }} />
+                    {/* Overlay nav */}
+                    <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><line x1="0" y1="1" x2="10" y2="1" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/><line x1="0" y1="4" x2="10" y2="4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/><line x1="0" y1="7" x2="10" y2="7" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/></svg>
+                        <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.7)" }}>Name</span>
+                      </div>
+                      <div className="rounded-full border px-1.5 py-0.5 text-[5px] uppercase tracking-widest" style={{ borderColor: "rgba(255,255,255,0.3)", color: "rgba(255,255,255,0.6)" }}>Book a Table</div>
+                    </div>
+                    {/* Restaurant name bottom-left */}
+                    <div className="absolute bottom-3 left-3">
+                      <div className="font-serif font-bold text-white" style={{ fontSize: 16, letterSpacing: "-0.01em", lineHeight: 0.9, textTransform: "uppercase" }}>RESTAURANT</div>
+                      <div className="font-serif font-bold text-white" style={{ fontSize: 16, letterSpacing: "-0.01em", lineHeight: 0.9, textTransform: "uppercase" }}>NAME</div>
+                      <div className="w-5 h-px mt-2" style={{ background: "rgba(140,100,60,0.8)" }} />
+                    </div>
+                  </div>
+                  {/* Right 3 stacked panels (~25%) */}
+                  <div className="absolute top-0 right-0 bottom-0 flex flex-col" style={{ left: "73%", borderLeft: "1px solid rgba(255,255,255,0.07)" }}>
+                    {[
+                      { label: "Menu", bg: "#1a1510" },
+                      { label: "Reserv.", bg: "#201a14" },
+                      { label: "About", bg: "#1a1814" },
+                    ].map((p, i) => (
+                      <div key={i} className="flex-1 flex items-end p-1.5 relative overflow-hidden" style={{ background: p.bg, borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[6px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.55)" }}>{p.label}</span>
+                          <span style={{ fontSize: 7, color: "rgba(255,255,255,0.3)" }}>→</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                {/* Info */}
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Elegant</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Qitchen</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
+                    Splitscreen-Hero: großes Bild links mit Restaurantname, drei anklickbare Panels rechts für Menü & Reservierung.
+                  </p>
+                  <a
+                    href="/?demo=true&template=elegant"
+                    className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
+                  >
+                    <ChefHat size={14} />
+                    Demo ansehen
+                  </a>
+                </div>
+              </div>
+            </FadeUp>
+
+          </div>
+        </div>
+      </section>
+
       {/* ── Stats bar ───────────────────────────────────────────── */}
       <FadeUp>
         <section className="border-y border-border/60 bg-secondary/20 py-12 sm:py-16 px-4 sm:px-6">

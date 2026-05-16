@@ -15,17 +15,17 @@
     "view_menu": "Vedi il menu"
   },
   "about": {
-    "eyebrow": "La nostra filosofia",
-    "feature1_title": "Pasta Fresca",
-    "feature1_desc": "Preparata ogni giorno con la migliore farina di grano italiano.",
-    "feature2_title": "Pizza al forno a legna",
-    "feature2_desc": "Cotta tradizionalmente nel forno a pietra per un sapore autentico.",
-    "feature3_title": "Con Amore",
-    "feature3_desc": "Ogni piatto preparato con amore e ingredienti italiani originali.",
-    "quote": "\"Il tempo che ci prendiamo è il tempo che ci dà qualcosa!\"",
-    "body": "Godetevi le nostre variazioni di carne, pesce o vegetariane e immergetevi nella Dolce Vita. I piatti di carne vengono preparati sulla griglia aperta: al sangue, a punto o ben cotti.",
-    "tradition": "Cultura gastronomica italiana tra tradizione e modernità",
-    "description": "Utilizziamo esclusivamente ingredienti italiani originali per esperienze culinarie elevate. La tradizione incontra la cucina moderna."
+    "eyebrow": "La nostra storia",
+    "feature1_title": "Punto 1",
+    "feature1_desc": "Descrivete qui il vostro primo punto di forza unico.",
+    "feature2_title": "Punto 2",
+    "feature2_desc": "Descrivete qui il vostro secondo punto di forza unico.",
+    "feature3_title": "Punto 3",
+    "feature3_desc": "Descrivete qui il vostro terzo punto di forza unico.",
+    "quote": "\"Il vostro motto o citazione va qui.\"",
+    "body": "Raccontate ai vostri ospiti di più sul vostro ristorante – la vostra filosofia, la vostra cucina e ciò che rende speciale il vostro locale.",
+    "tradition": "Il vostro titolo per la sezione Chi siamo",
+    "description": "Descrivete brevemente il vostro ristorante e cosa possono aspettarsi i vostri ospiti."
   },
   "menu": {
     "eyebrow": "",

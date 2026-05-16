@@ -15,17 +15,17 @@
     "view_menu": "Voir la carte"
   },
   "about": {
-    "eyebrow": "Notre Philosophie",
-    "feature1_title": "Pasta Fresca",
-    "feature1_desc": "Préparée fraîchement chaque jour à partir des meilleures farines de blé italiennes.",
-    "feature2_title": "Pizza au Four à Pierre",
-    "feature2_desc": "Cuite traditionnellement au four à pierre – pour un goût authentique.",
-    "feature3_title": "Con Amore",
-    "feature3_desc": "Chaque plat préparé avec amour et des ingrédients italiens authentiques.",
-    "quote": "« Le temps que nous prenons est le temps qui nous enrichit ! »",
-    "body": "Profitez de nos variations de viande, poisson ou végétariennes et plongez dans « La Dolce Vita ». Nos plats de viande sont préparés sur le grill ouvert – saignant, à point ou bien cuit.",
-    "tradition": "Culture gastronomique italienne entre tradition et modernité",
-    "description": "Nous utilisons exclusivement des ingrédients italiens authentiques pour des sommets culinaires. La tradition rencontre la cuisine moderne."
+    "eyebrow": "Notre histoire",
+    "feature1_title": "Atout 1",
+    "feature1_desc": "Décrivez ici votre premier argument unique.",
+    "feature2_title": "Atout 2",
+    "feature2_desc": "Décrivez ici votre deuxième argument unique.",
+    "feature3_title": "Atout 3",
+    "feature3_desc": "Décrivez ici votre troisième argument unique.",
+    "quote": "« Votre citation ou devise va ici. »",
+    "body": "Parlez à vos clients de votre restaurant – votre philosophie, votre cuisine et ce qui rend votre établissement spécial.",
+    "tradition": "Votre titre pour la section À propos",
+    "description": "Décrivez brièvement votre restaurant et ce que vos clients peuvent attendre."
   },
   "menu": {
     "eyebrow": "",
