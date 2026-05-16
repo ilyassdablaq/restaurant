@@ -12,7 +12,7 @@ import BlogSection from "@/components/BlogSection";
 import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
 import Seo from "@/components/Seo";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -68,6 +68,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
   ];
 
   return (
+    <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen">
       <Seo
         title={`${s.name} – Deine professionelle Website | Schnell & einfach erstellt`}
@@ -105,6 +106,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
       )}
       <RatingWidget />
     </div>
+    </DemoModeContext.Provider>
   );
 };
 

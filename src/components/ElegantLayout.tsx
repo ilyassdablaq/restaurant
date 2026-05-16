@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import MenuSection from "./MenuSection";
@@ -561,6 +561,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
   const menuVisible        = s.menuVisible        !== "false";
 
   return (
+    <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
       {/* No separate Header — nav is embedded inside ElegantHero */}
       <main id="main">
@@ -588,5 +589,6 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
       )}
       <RatingWidget />
     </div>
+    </DemoModeContext.Provider>
   );
 };

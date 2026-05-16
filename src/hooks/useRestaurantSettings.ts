@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { getTenantId, loadTenant } from "./useTenant";
@@ -213,6 +213,9 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
 
 export { DEFAULT as defaultSettings };
 
+/** Wrap any layout in this provider to force demo/placeholder data everywhere */
+export const DemoModeContext = createContext(false);
+
 export function clearSettingsCache(restaurantId: string) {
   settingsCache.delete(restaurantId);
   try { localStorage.removeItem(lsKey(restaurantId)); } catch {}
@@ -309,16 +312,19 @@ export async function saveSettings(settings: RestaurantSettings, restaurantId?: 
 }
 
 export function useRestaurantSettings(restaurantId?: string | null): RestaurantSettings {
-  // Wenn keine ID übergeben: Tenant aus Domain nehmen
-  const effectiveId = restaurantId ?? getTenantId();
-  const cached = effectiveId
+  const demoMode = useContext(DemoModeContext);
+
+  // In demo mode: skip all Supabase loading, always return defaults
+  const effectiveId = demoMode ? null : (restaurantId ?? getTenantId());
+  const cached = !demoMode && effectiveId
     ? (settingsCache.get(effectiveId) ?? readLocalSettings(effectiveId))
     : null;
   const [settings, setSettings] = useState<RestaurantSettings>(cached ?? DEFAULT);
 
   useEffect(() => {
+    if (demoMode) { setSettings(DEFAULT); return; }
+
     if (!effectiveId) {
-      // Kein Tenant bekannt → warten bis Tenant geladen
       loadTenant().then((t) => {
         if (t) void loadSettings(t.id).then(setSettings);
       });
@@ -332,7 +338,6 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
       void loadSettings(effectiveId).then(setSettings);
     }
 
-    // Cross-tab sync: pick up settings saved in the admin tab
     const handleStorage = (e: StorageEvent) => {
       if (e.key === lsKey(effectiveId) && e.newValue) {
         try {
@@ -348,7 +353,7 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
       listeners.delete(setSettings);
       window.removeEventListener("storage", handleStorage);
     };
-  }, [effectiveId]);
+  }, [effectiveId, demoMode]);
 
-  return settings;
+  return demoMode ? DEFAULT : settings;
 }

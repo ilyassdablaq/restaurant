@@ -3,7 +3,7 @@ import { useState, useRef } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import MenuSection from "./MenuSection";
@@ -523,6 +523,7 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   const menuVisible        = s.menuVisible        !== "false";
 
   return (
+    <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
       <CafeNav />
       <main id="main">
@@ -550,5 +551,6 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
       )}
       <RatingWidget />
     </div>
+    </DemoModeContext.Provider>
   );
 };
