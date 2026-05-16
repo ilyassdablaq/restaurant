@@ -8,7 +8,23 @@
       "PowerShell(Get-ChildItem \"$env:USERPROFILE\\\\.deno\\\\bin\" 2>&1; Get-ChildItem \"C:\\\\Program Files\\\\deno\" 2>&1; where.exe deno 2>&1)",
       "PowerShell(Get-ChildItem \"$env:LOCALAPPDATA\\\\deno\" 2>&1; Get-ChildItem \"$env:APPDATA\\\\deno\" 2>&1)",
       "Read(//c/Program Files/WindowsApps/**)",
-      "PowerShell(Get-Command deno -ErrorAction SilentlyContinue; [System.Environment]::GetEnvironmentVariable\\(\"PATH\",\"Machine\"\\) -split \";\" | Select-String -Pattern \"deno\" -SimpleMatch)"
+      "PowerShell(Get-Command deno -ErrorAction SilentlyContinue; [System.Environment]::GetEnvironmentVariable\\(\"PATH\",\"Machine\"\\) -split \";\" | Select-String -Pattern \"deno\" -SimpleMatch)",
+      "Bash(Select-Object Name, Mode)",
+      "Bash(cat .env.local)",
+      "Bash(cat .env)",
+      "Bash(cat .env.example)",
+      "Bash(cat .env.local.example)",
+      "Bash(docker compose *)",
+      "Bash(docker exec *)",
+      "Bash(curl -sv \"http://localhost:8000/rest/v1/\" -H \"apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIwOTQwNDk4MDUsImF1ZCI6ImF1dGhlbnRpY2F0ZWQiLCJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc3ODY4OTgwNSwicm9sZSI6ImFub24ifQ.-YPdzsZTqRbVDMMIm23ESJQ6AEDzIsVNLeE24cZXBis\")",
+      "PowerShell(docker exec restaurant-kong-1 cat /var/lib/kong/kong.yml 2>&1)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\" \"http://localhost:8000/rest/v1/restaurants\" -H \"apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIwOTQwNDk4MDUsImF1ZCI6ImF1dGhlbnRpY2F0ZWQiLCJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc3ODY4OTgwNSwicm9sZSI6InNlcnZpY2Vfcm9sZSJ9.b-4hn30UOfNUo5RrfQIBY4Vhd1ushLVoz1l_UCeyi0I\" -H \"Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjIwOTQwNDk4MDUsImF1ZCI6ImF1dGhlbnRpY2F0ZWQiLCJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc3ODY4OTgwNSwicm9sZSI6InNlcnZpY2Vfcm9sZSJ9.b-4hn30UOfNUo5RrfQIBY4Vhd1ushLVoz1l_UCeyi0I\")",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\" -X POST http://localhost:8000/functions/v1/register-restaurant -H \"Content-Type: application/json\" -d \"{\\\\\"email\\\\\":\\\\\"freshuser@example.com\\\\\",\\\\\"password\\\\\":\\\\\"testpass123\\\\\",\\\\\"restaurantName\\\\\":\\\\\"Fresh Restaurant\\\\\",\\\\\"slug\\\\\":\\\\\"fresh-restaurant\\\\\",\\\\\"consentVersion\\\\\":\\\\\"2026-05-01\\\\\"}\")",
+      "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\" -X POST http://localhost:8000/functions/v1/register-restaurant -H \"Content-Type: application/json\" -d \"{\\\\\"email\\\\\":\\\\\"user6@example.com\\\\\",\\\\\"password\\\\\":\\\\\"testpass123\\\\\",\\\\\"restaurantName\\\\\":\\\\\"Test 6\\\\\",\\\\\"slug\\\\\":\\\\\"test6\\\\\",\\\\\"consentVersion\\\\\":\\\\\"2026-05-01\\\\\"}\")",
+      "Bash(git restore *)",
+      "Bash(npx supabase *)",
+      "Bash(supabase --version)"
     ]
   }
 }

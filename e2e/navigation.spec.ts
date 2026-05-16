@@ -28,7 +28,7 @@ test.describe("Navigation", () => {
 
   test("register → / via logo click", async ({ page }) => {
     await page.goto("/register");
-    await page.locator("header").getByText("RestaurantOS").click();
+    await page.locator("header").getByText("Rest-OS").click();
     await expect(page).toHaveURL("/");
   });
 

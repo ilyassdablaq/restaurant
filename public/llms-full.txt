@@ -1,8 +1,8 @@
-# RestaurantOS
+# Rest-OS
 
-> RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
+> Rest-OS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
 
-RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
+Rest-OS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
 
 Website: https://restaurant-six-gules.vercel.app
 Kontakt: ilyassdablaq@outlook.de
@@ -72,7 +72,7 @@ Die Restaurant-Website ist als App installierbar auf iOS und Android.
 
 ## Über uns
 
-RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten.
+Rest-OS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten.
 
 **Mission**: Jedes Restaurant – unabhängig von Größe oder Budget – verdient eine professionelle Online-Präsenz. Unsere Plattform macht das möglich: ohne Programmierkenntnisse, ohne hohen Aufwand.
 
@@ -86,8 +86,8 @@ RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft,
 
 ## FAQ
 
-**Was ist RestaurantOS?**
-RestaurantOS ist eine SaaS-Plattform, mit der Restaurantbetreiber ihre eigene professionelle Website erstellen und verwalten können – inkl. Speisekarte, Reservierungen, Galerie und mehr.
+**Was ist Rest-OS?**
+Rest-OS ist eine SaaS-Plattform, mit der Restaurantbetreiber ihre eigene professionelle Website erstellen und verwalten können – inkl. Speisekarte, Reservierungen, Galerie und mehr.
 
 **Brauche ich technische Kenntnisse?**
 Nein. Die Plattform ist so gestaltet, dass sie ohne Programmierkenntnisse bedient werden kann.

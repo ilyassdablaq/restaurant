@@ -13,8 +13,8 @@ test.describe("Register page", () => {
     await expect(page.getByPlaceholder("mein-restaurant")).toBeVisible();
   });
 
-  test("page title contains RestaurantOS", async ({ page }) => {
-    await expect(page).toHaveTitle(/RestaurantOS/);
+  test("page title contains Rest-OS", async ({ page }) => {
+    await expect(page).toHaveTitle(/Rest-OS/);
   });
 
   test("restaurant name auto-fills slug", async ({ page }) => {

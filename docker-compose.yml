@@ -37,7 +37,7 @@ services:
     environment:
       STUDIO_PG_META_URL: http://meta:8080
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      DEFAULT_ORGANIZATION_NAME: ${STUDIO_DEFAULT_ORGANIZATION:-RestaurantOS}
+      DEFAULT_ORGANIZATION_NAME: ${STUDIO_DEFAULT_ORGANIZATION:-Rest-OS}
       DEFAULT_PROJECT_NAME: ${STUDIO_DEFAULT_PROJECT:-restaurant}
       SUPABASE_URL: http://kong:8000
       SUPABASE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL:-http://localhost:8000}
@@ -90,7 +90,7 @@ services:
       GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
       GOTRUE_SMTP_USER: ${SMTP_USER}
       GOTRUE_SMTP_PASS: ${SMTP_PASS}
-      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-RestaurantOS}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-Rest-OS}
     depends_on:
       db:
         condition: service_healthy

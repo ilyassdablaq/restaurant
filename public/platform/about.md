@@ -1,6 +1,6 @@
-# Über RestaurantOS
+# Über Rest-OS
 
-RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten.
+Rest-OS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten.
 
 ## Unsere Mission
 
@@ -8,7 +8,7 @@ Wir glauben, dass jedes Restaurant – unabhängig von Größe oder Budget – e
 
 ## Unsere Geschichte
 
-RestaurantOS entstand aus der Idee, Gastronomen mit modernen digitalen Werkzeugen auszustatten. Was als kleines Projekt begann, ist heute eine vollständige Plattform für Speisekarten, Reservierungen, Karriereseiten und vieles mehr.
+Rest-OS entstand aus der Idee, Gastronomen mit modernen digitalen Werkzeugen auszustatten. Was als kleines Projekt begann, ist heute eine vollständige Plattform für Speisekarten, Reservierungen, Karriereseiten und vieles mehr.
 
 ## Unsere Werte
 

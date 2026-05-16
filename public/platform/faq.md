@@ -1,12 +1,12 @@
-# FAQ – Häufige Fragen zu RestaurantOS
+# FAQ – Häufige Fragen zu Rest-OS
 
-Hier findest du Antworten auf die häufigsten Fragen zu RestaurantOS.
+Hier findest du Antworten auf die häufigsten Fragen zu Rest-OS.
 
 ---
 
-## Was ist RestaurantOS?
+## Was ist Rest-OS?
 
-RestaurantOS ist eine SaaS-Plattform, mit der Restaurantbetreiber ihre eigene professionelle Website erstellen und verwalten können – inkl. Speisekarte, Reservierungen, Galerie und mehr.
+Rest-OS ist eine SaaS-Plattform, mit der Restaurantbetreiber ihre eigene professionelle Website erstellen und verwalten können – inkl. Speisekarte, Reservierungen, Galerie und mehr.
 
 ## Brauche ich technische Kenntnisse?
 

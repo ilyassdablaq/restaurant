@@ -11,7 +11,7 @@ export default function PlatformDatenschutz() {
         <div className="container mx-auto flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <ChefHat size={20} className="text-accent" />
-            <span className="font-serif text-base font-semibold text-foreground">RestaurantOS</span>
+            <span className="font-serif text-base font-semibold text-foreground">Rest-OS</span>
           </Link>
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             ← {t("platform_legal.back")}
@@ -31,7 +31,7 @@ export default function PlatformDatenschutz() {
         <div className="space-y-8 text-sm sm:text-base leading-7 text-muted-foreground">
           <div>
             <h2 className="text-foreground font-semibold mb-2">{t("platform_legal.p_responsible_title")}</h2>
-            <p>RestaurantOS</p>
+            <p>Rest-OS</p>
             <p>E-Mail: [E-Mail-Adresse]</p>
           </div>
 

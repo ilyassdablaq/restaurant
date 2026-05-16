@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    document.title = "RestaurantOS – Restaurant registrieren";
+    document.title = "Rest-OS – Restaurant registrieren";
   }, []);
 
   const [email, setEmail] = useState("");
@@ -109,7 +109,7 @@ export default function RegisterPage() {
           <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <ChefHat size={20} className="text-accent" />
             <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">
-              RestaurantOS
+              Rest-OS
             </span>
           </Link>
           <div className="flex items-center gap-4">

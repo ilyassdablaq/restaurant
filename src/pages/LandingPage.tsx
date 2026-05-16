@@ -108,7 +108,7 @@ export default function LandingPage() {
   const currentLang = LANGS.find((l) => l.code === i18n.language?.slice(0, 2)) ?? LANGS[0];
 
   useEffect(() => {
-    document.title = "RestaurantOS – Restaurant-Website erstellen";
+    document.title = "Rest-OS – Restaurant-Website erstellen";
   }, []);
 
   useEffect(() => {
@@ -164,7 +164,7 @@ export default function LandingPage() {
         <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
           <div className="flex items-center gap-2">
             <ChefHat size={19} className="text-accent" />
-            <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">RestaurantOS</span>
+            <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">Rest-OS</span>
           </div>
 
           {/* Desktop nav */}
@@ -699,7 +699,7 @@ export default function LandingPage() {
             <div className="col-span-2 sm:col-span-1">
               <div className="flex items-center gap-2 mb-3">
                 <ChefHat size={17} className="text-accent" />
-                <span className="font-serif font-semibold text-foreground text-base">RestaurantOS</span>
+                <span className="font-serif font-semibold text-foreground text-base">Rest-OS</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{t("landing.footer_tagline")}</p>
             </div>
@@ -730,7 +730,7 @@ export default function LandingPage() {
           </div>
 
           <div className="border-t border-border/40 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>© {new Date().getFullYear()} RestaurantOS. {t("landing.footer_rights")}</p>
+            <p>© {new Date().getFullYear()} Rest-OS. {t("landing.footer_rights")}</p>
             <div className="flex items-center gap-4">
               <Link to="/platform/impressum" className="hover:text-foreground transition-colors">{t("landing.footer_impressum")}</Link>
               <Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">{t("landing.footer_datenschutz")}</Link>

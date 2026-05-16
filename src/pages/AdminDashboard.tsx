@@ -261,7 +261,7 @@ const AdminDashboard = () => {
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
                   <ChefHat size={18} className="text-warm-cream" />
                 </div>
-                <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">RestaurantOS</span>
+                <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">Rest-OS</span>
               </a>
               <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">{t("admin.brand_eyebrow")}</p>
               <h2 className="font-serif text-3xl xl:text-4xl font-bold text-warm-cream leading-tight mb-6">
@@ -288,7 +288,7 @@ const AdminDashboard = () => {
                 ))}
               </div>
             </div>
-            <p className="text-xs text-warm-cream/25">© 2026 RestaurantOS</p>
+            <p className="text-xs text-warm-cream/25">© 2026 Rest-OS</p>
           </div>
 
           {/* Right form panel */}
@@ -298,7 +298,7 @@ const AdminDashboard = () => {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a2e20]">
                 <ChefHat size={16} className="text-warm-cream" />
               </div>
-              <span className="font-serif text-base font-semibold text-warm-dark">RestaurantOS</span>
+              <span className="font-serif text-base font-semibold text-warm-dark">Rest-OS</span>
             </a>
 
             <div className="w-full max-w-sm">

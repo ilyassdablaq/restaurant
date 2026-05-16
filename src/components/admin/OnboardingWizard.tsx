@@ -11,7 +11,7 @@ const STEPS = [
   {
     id: "welcome",
     icon: ChefHat,
-    title: "Willkommen bei RestaurantOS!",
+    title: "Willkommen bei Rest-OS!",
     desc: "In nur wenigen Schritten ist Ihr Restaurant startklar.",
   },
   {

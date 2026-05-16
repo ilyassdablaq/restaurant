@@ -1,8 +1,8 @@
-# RestaurantOS
+# Rest-OS
 
-> RestaurantOS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
+> Rest-OS ist eine All-in-One-SaaS-Plattform, die Restaurantbetreibern hilft, ihre eigene professionelle Website einfach zu erstellen und zu verwalten – mit Speisekarte, Reservierungssystem, Galerie, Karrierebereich und Bewertungssystem. Alles über ein einfaches Admin-Panel verwaltbar, ohne Programmierkenntnisse.
 
-RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
+Rest-OS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
 
 ## Features
 
@@ -24,7 +24,7 @@ RestaurantOS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Pla
 
 ## Docs
 
-- [Über uns](/platform/about.md): Über RestaurantOS, Mission und Werte
+- [Über uns](/platform/about.md): Über Rest-OS, Mission und Werte
 - [Preise](/platform/pricing.md): Pläne und Features im Vergleich
 - [FAQ](/platform/faq.md): Häufige Fragen
 - [Datenschutz](/platform/datenschutz.md): Datenschutzerklärung (DSGVO)

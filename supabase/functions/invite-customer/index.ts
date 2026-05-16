@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
     data: {
       restaurant_name: typeof restaurantName === "string" ? restaurantName.trim() : "",
       login_url: `${siteUrl}/admin`,
-      platform_name: "RestaurantOS",
+      platform_name: "Rest-OS",
     },
   });
 

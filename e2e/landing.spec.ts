@@ -6,8 +6,8 @@ test.describe("Landing page", () => {
     await page.waitForLoadState("networkidle");
   });
 
-  test("title contains RestaurantOS", async ({ page }) => {
-    await expect(page).toHaveTitle(/RestaurantOS/);
+  test("title contains Rest-OS", async ({ page }) => {
+    await expect(page).toHaveTitle(/Rest-OS/);
   });
 
   test("hero heading and CTA are visible", async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe("Landing page", () => {
 
   test("FAQ accordion opens and closes", async ({ page }) => {
     const firstQuestion = page.getByRole("button", {
-      name: /Was ist RestaurantOS/,
+      name: /Was ist Rest-OS/,
     });
     await firstQuestion.scrollIntoViewIfNeeded();
     await expect(firstQuestion).toBeVisible();
@@ -53,7 +53,7 @@ test.describe("Landing page", () => {
   });
 
   test("multiple FAQ items can open independently", async ({ page }) => {
-    const q1 = page.getByRole("button", { name: /Was ist RestaurantOS/ });
+    const q1 = page.getByRole("button", { name: /Was ist Rest-OS/ });
     const q2 = page.getByRole("button", { name: /technische Kenntnisse/ });
     await q1.scrollIntoViewIfNeeded();
 

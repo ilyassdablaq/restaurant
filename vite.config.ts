@@ -18,8 +18,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png", "robots.txt"],
       manifest: {
-        name: "RestaurantOS",
-        short_name: "RestaurantOS",
+        name: "Rest-OS",
+        short_name: "Rest-OS",
         description: "Die Plattform für Restaurant-Websites",
         theme_color: "#4d7060",
         background_color: "#fff8f0",

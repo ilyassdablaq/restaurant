@@ -1,4 +1,4 @@
-# Preise – RestaurantOS
+# Preise – Rest-OS
 
 Einfache, transparente Preise. Keine versteckten Gebühren.
 

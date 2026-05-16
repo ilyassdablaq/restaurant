@@ -1,6 +1,6 @@
 {
-  "name": "RestaurantOS",
-  "short_name": "RestaurantOS",
+  "name": "Rest-OS",
+  "short_name": "Rest-OS",
   "description": "Die Plattform für Restaurant-Websites – Speisekarte, Reservierungen & mehr.",
   "start_url": "/",
   "scope": "/",

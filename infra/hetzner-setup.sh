@@ -8,7 +8,7 @@
 set -e
 
 echo "══════════════════════════════════════════════"
-echo "  RestaurantOS — Hetzner Server Setup"
+echo "  Rest-OS — Hetzner Server Setup"
 echo "══════════════════════════════════════════════"
 
 # ── 1. System aktualisieren ───────────────────────────────────

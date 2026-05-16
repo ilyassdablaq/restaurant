@@ -5,7 +5,7 @@
 ```
 Coolify Server
 ├── Supabase Stack (Docker Compose)   → Port 8000 (API), 3000 (Studio)
-└── RestaurantOS Frontend             → Port 80 (via Nginx)
+└── Rest-OS Frontend             → Port 80 (via Nginx)
 ```
 
 ---
@@ -40,7 +40,7 @@ API_EXTERNAL_URL=https://supabase.deine-domain.de
 SUPABASE_PUBLIC_URL=https://supabase.deine-domain.de
 
 # Studio
-STUDIO_DEFAULT_ORGANIZATION=RestaurantOS
+STUDIO_DEFAULT_ORGANIZATION=Rest-OS
 STUDIO_DEFAULT_PROJECT=restaurant
 DASHBOARD_USERNAME=admin
 DASHBOARD_PASSWORD=dein-studio-passwort
@@ -50,7 +50,7 @@ SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
-SMTP_SENDER_NAME=RestaurantOS
+SMTP_SENDER_NAME=Rest-OS
 ```
 
 ### 1.4 JWT Keys generieren

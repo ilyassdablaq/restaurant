@@ -11,7 +11,7 @@ export default function PlatformPricing() {
         <div className="container mx-auto flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <ChefHat size={20} className="text-accent" />
-            <span className="font-serif text-base font-semibold text-foreground">RestaurantOS</span>
+            <span className="font-serif text-base font-semibold text-foreground">Rest-OS</span>
           </Link>
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             ← {t("platform_legal.back")}
