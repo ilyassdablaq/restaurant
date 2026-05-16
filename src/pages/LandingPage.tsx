@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
-  UserPlus, Globe, MessageCircle, UtensilsCrossed, CalendarDays,
+  UserPlus, Globe, MessageCircle, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap, Plus,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
@@ -261,9 +261,9 @@ export default function LandingPage() {
           <div className="absolute top-32 right-0 w-[400px] h-[400px] rounded-full bg-accent/4 blur-[80px]" />
         </div>
 
-        <div className="container mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left: Text */}
-          <div className="max-w-xl">
+        <div className="container mx-auto max-w-2xl text-center">
+          {/* Text */}
+          <div>
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -297,7 +297,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.44 }}
-              className="flex flex-col sm:flex-row flex-wrap gap-3"
+              className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center"
             >
               <Link
                 to="/register"
@@ -346,31 +346,6 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Right: Image */}
-          <motion.div
-            initial={{ opacity: 0, x: 32, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mt-4 lg:mt-0"
-          >
-            {/* Glow */}
-            <div className="absolute -inset-4 bg-accent/10 rounded-sm blur-2xl -z-10" />
-            <button
-              onClick={() => { window.location.href = "/?demo=true"; }}
-              className="block w-full group rounded-sm overflow-hidden shadow-2xl ring-1 ring-border/40 hover:ring-accent/30 transition-all duration-300"
-              title={t("landing.demo_hint")}
-            >
-              <div className="w-full aspect-[4/3] bg-gradient-to-br from-neutral-900 via-stone-800 to-amber-950 group-hover:scale-[1.02] transition-transform duration-500 flex items-center justify-center">
-                <UtensilsCrossed size={48} className="text-white/20" />
-              </div>
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-foreground/20 backdrop-blur-[2px]">
-                <span className="bg-foreground/90 text-background text-sm font-semibold px-5 py-2.5 rounded-sm shadow-lg">
-                  {t("landing.demo_hint")} →
-                </span>
-              </div>
-            </button>
-
-          </motion.div>
         </div>
       </section>
 
