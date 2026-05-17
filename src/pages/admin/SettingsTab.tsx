@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X } from "lucide-react";
+import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2 } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { settingsSchema } from "@/lib/schemas";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@/hooks/useTranslations";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/integrations/client";
 
 const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
@@ -58,7 +59,161 @@ function emptyAboutTranslations(): AboutTranslations {
   return { de: emptyAboutLang(), en: emptyAboutLang(), fr: emptyAboutLang(), ar: emptyAboutLang(), es: emptyAboutLang(), it: emptyAboutLang() };
 }
 
-export function SettingsTab({ restaurantId }: { restaurantId: string }) {
+type CustomDomainRecord = { domain: string; verified: boolean; txt_token: string; created_at: string };
+
+function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
+  const { t } = useTranslation();
+  const [record, setRecord] = useState<CustomDomainRecord | null>(null);
+  const [loadingRecord, setLoadingRecord] = useState(true);
+  const [inputDomain, setInputDomain] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  useEffect(() => {
+    if (!supabase || plan !== "pro") { setLoadingRecord(false); return; }
+    void (async () => {
+      const { data } = await supabase.functions.invoke("manage-custom-domain", {
+        body: { action: "get" },
+      });
+      setRecord(data?.domain ?? null);
+      setLoadingRecord(false);
+    })();
+  }, [restaurantId, plan]);
+
+  if (plan !== "pro") {
+    return (
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center gap-2 mb-1">
+          <Globe size={16} className="text-warm-dark/40" />
+          <h3 className="font-serif text-xl font-semibold">{t("admin.custom_domain_title")}</h3>
+        </div>
+        <p className="text-sm text-warm-dark/50">{t("admin.custom_domain_pro_only")}</p>
+      </section>
+    );
+  }
+
+  const handleAdd = async () => {
+    if (!supabase || !inputDomain.trim()) return;
+    setSaving(true);
+    const { data, error } = await supabase.functions.invoke("manage-custom-domain", {
+      body: { action: "add", domain: inputDomain.trim() },
+    });
+    setSaving(false);
+    if (error || data?.error) {
+      toast.error(data?.error ?? t("admin.custom_domain_error"));
+      return;
+    }
+    setRecord({ domain: data.domain, verified: false, txt_token: data.txt_token, created_at: new Date().toISOString() });
+    setInputDomain("");
+    toast.success(t("admin.custom_domain_save_ok"));
+  };
+
+  const handleVerify = async () => {
+    if (!supabase) return;
+    setVerifying(true);
+    const { data, error } = await supabase.functions.invoke("manage-custom-domain", {
+      body: { action: "verify" },
+    });
+    setVerifying(false);
+    if (error || data?.error) { toast.error(data?.error ?? t("admin.custom_domain_error")); return; }
+    if (data.verified) {
+      setRecord((prev) => prev ? { ...prev, verified: true } : prev);
+      toast.success(t("admin.custom_domain_verified_ok"));
+    } else {
+      toast.warning(t("admin.custom_domain_not_verified"));
+    }
+  };
+
+  const handleRemove = async () => {
+    if (!supabase) return;
+    setRemoving(true);
+    await supabase.functions.invoke("manage-custom-domain", { body: { action: "remove" } });
+    setRemoving(false);
+    setRecord(null);
+    toast.success(t("admin.custom_domain_removed"));
+  };
+
+  return (
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-2 mb-1">
+        <Globe size={16} className="text-accent" />
+        <h3 className="font-serif text-xl font-semibold">{t("admin.custom_domain_title")}</h3>
+      </div>
+      <p className="mb-4 text-xs text-warm-dark/50">{t("admin.custom_domain_desc")}</p>
+
+      {loadingRecord ? (
+        <Skeleton className="h-9 w-full" />
+      ) : record ? (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 rounded-sm border border-warm-dark/20 bg-warm-cream/50 px-4 py-3">
+            <span className="flex-1 text-sm font-medium text-warm-dark">{record.domain}</span>
+            {record.verified ? (
+              <span className="flex items-center gap-1 text-xs font-semibold text-green-600">
+                <CheckCircle2 size={13} /> {t("admin.custom_domain_verified")}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1 text-xs font-semibold text-amber-600">
+                <Clock size={13} /> {t("admin.custom_domain_pending")}
+              </span>
+            )}
+            <button
+              onClick={() => void handleRemove()}
+              disabled={removing}
+              className="ml-2 text-red-400 hover:text-red-600 disabled:opacity-50"
+              title={t("admin.custom_domain_remove")}
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+
+          {!record.verified && (
+            <div className="rounded-sm border border-amber-200 bg-amber-50 p-4 text-xs space-y-2">
+              <p className="font-semibold text-amber-800">{t("admin.custom_domain_verify_instructions")}</p>
+              <div className="space-y-1 text-amber-700">
+                <p className="font-medium">{t("admin.custom_domain_cname_label")}</p>
+                <p className="font-mono bg-white rounded px-2 py-1">cname.vercel-dns.com</p>
+              </div>
+              <div className="space-y-1 text-amber-700">
+                <p className="font-medium">{t("admin.custom_domain_txt_label")}</p>
+                <p className="font-mono bg-white rounded px-2 py-1 break-all">_rest-os-verify.{record.domain}</p>
+                <p className="font-mono bg-white rounded px-2 py-1 break-all">rest-os-verify={record.txt_token}</p>
+              </div>
+              <p className="text-amber-600">{t("admin.custom_domain_verify_hint")}</p>
+              <button
+                onClick={() => void handleVerify()}
+                disabled={verifying}
+                className="mt-1 rounded-sm bg-amber-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+              >
+                {verifying ? "…" : t("admin.custom_domain_verify")}
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={inputDomain}
+            onChange={(e) => setInputDomain(e.target.value)}
+            placeholder={t("admin.custom_domain_placeholder")}
+            className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            onKeyDown={(e) => { if (e.key === "Enter") void handleAdd(); }}
+          />
+          <button
+            onClick={() => void handleAdd()}
+            disabled={saving || !inputDomain.trim()}
+            className="rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+          >
+            {saving ? "…" : t("admin.custom_domain_add")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [hours, setHours] = useState<HourRow[]>([]);
@@ -342,6 +497,8 @@ export function SettingsTab({ restaurantId }: { restaurantId: string }) {
           );
         })}
       </section>
+
+      <CustomDomainSection restaurantId={restaurantId} plan={plan} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_contact")}</h3>
