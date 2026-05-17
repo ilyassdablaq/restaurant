@@ -6,10 +6,11 @@ import { supabase } from "@/integrations/client";
 interface Props {
   userEmail: string | null;
   createdAt: string | null;
+  plan?: "free" | "pro" | null;
   onAccountDeleted: () => void;
 }
 
-export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
+export function AccountTab({ userEmail, createdAt, plan, onAccountDeleted }: Props) {
   const { t } = useTranslation();
 
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
@@ -100,11 +101,33 @@ export function AccountTab({ userEmail, createdAt, onAccountDeleted }: Props) {
           <div>
             <p className={labelCls}>{t("account.current_plan")}</p>
             <div className="mt-1 flex items-center gap-2">
-              <span className="text-sm font-semibold text-warm-dark">{t("account.plan_free")}</span>
-              <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">{t("account.plan_active")}</span>
+              {plan === "pro" ? (
+                <>
+                  <span className="text-sm font-semibold text-warm-dark">{t("account.plan_pro")}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
+                    ⚡ Pro
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-sm font-semibold text-warm-dark">{t("account.plan_free")}</span>
+                  <span className="rounded-full bg-warm-dark/8 px-2.5 py-0.5 text-xs font-medium text-warm-dark/50">
+                    {t("account.plan_free")}
+                  </span>
+                </>
+              )}
             </div>
           </div>
-          {/* Cancel button — rendered only for paid plans (isPaidPlan prop) */}
+          {plan === "pro" && (
+            <button
+              type="button"
+              onClick={() => setShowCancelConfirm(true)}
+              className="flex items-center gap-1.5 rounded-md border border-warm-dark/20 px-3 py-1.5 text-xs font-medium text-warm-dark/60 hover:text-warm-dark transition-colors"
+            >
+              <LogOut size={12} />
+              {t("account.cancel_sub")}
+            </button>
+          )}
         </div>
 
         {showCancelConfirm && (

@@ -414,6 +414,7 @@
     "subscription_title": "Subscription",
     "current_plan": "Current plan",
     "plan_free": "Free",
+    "plan_pro": "Pro",
     "plan_active": "Active",
     "cancel_sub": "Cancel subscription",
     "cancel_confirm_title": "Cancel subscription",
