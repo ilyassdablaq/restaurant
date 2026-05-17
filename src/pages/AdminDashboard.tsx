@@ -36,7 +36,19 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("einstellungen");
+  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"];
+
+  function tabFromHash(): Tab {
+    const hash = window.location.hash.replace("#", "");
+    return VALID_TABS.includes(hash as Tab) ? (hash as Tab) : "einstellungen";
+  }
+
+  const [activeTab, setActiveTab] = useState<Tab>(tabFromHash);
+
+  const navigateTab = (tab: Tab) => {
+    setActiveTab(tab);
+    window.history.replaceState(null, "", `/admin#${tab}`);
+  };
 
   // Passwort-Setzen nach Invite / Recovery
   const [isInviteFlow, setIsInviteFlow] = useState(false);
@@ -232,6 +244,7 @@ const AdminDashboard = () => {
     setRestaurantId(null);
     setRestaurantSlug(null);
     setRestaurantPlan(null);
+    window.history.replaceState(null, "", "/admin");
     navigate("/");
   };
 
@@ -502,7 +515,7 @@ const AdminDashboard = () => {
                   {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
-                      onClick={() => setActiveTab(tab)}
+                      onClick={() => navigateTab(tab)}
                       className={`whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors min-h-[48px] sm:px-5 ${
                         activeTab === tab
                           ? "border-b-2 border-accent text-accent"
