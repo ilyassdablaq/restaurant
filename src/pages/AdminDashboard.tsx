@@ -16,11 +16,12 @@ import { SettingsTab } from "./admin/SettingsTab";
 import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
+import { BillingTab } from "./admin/BillingTab";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/context/ThemeContext";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
-type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten";
+type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung";
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -241,7 +242,8 @@ const AdminDashboard = () => {
     bewertungen: t("admin.tab_ratings"),
     medien: t("admin.tab_media"),
     konto: t("admin.tab_account"),
-    neuigkeiten: "News & Aktionen",
+    neuigkeiten: t("admin.tab_news"),
+    abrechnung: t("admin.tab_billing"),
   };
 
   const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
@@ -381,7 +383,7 @@ const AdminDashboard = () => {
                         onChange={(e) => setRememberMe(e.target.checked)}
                         className="w-4 h-4 rounded border-warm-dark/30 accent-[var(--accent)] cursor-pointer"
                       />
-                      <span className="text-sm text-warm-dark/70">Angemeldet bleiben</span>
+                      <span className="text-sm text-warm-dark/70">{t("admin.login_remember_me")}</span>
                     </label>
                     {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
                     <button type="submit" disabled={isLoginLoading} className={btnCls}>
@@ -495,7 +497,7 @@ const AdminDashboard = () => {
               {/* Tabs */}
               <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "konto"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -519,6 +521,7 @@ const AdminDashboard = () => {
                 <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
                 <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>
             </>

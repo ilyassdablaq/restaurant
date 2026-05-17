@@ -131,7 +131,7 @@ export function setTenantCache(t: Tenant) {
 
 export function clearTenantCache() {
   cachedTenant = null;
-  try { localStorage.removeItem(LS_TENANT_KEY); } catch {}
+  try { localStorage.removeItem(LS_TENANT_KEY); } catch { /* localStorage unavailable in restricted environments */ }
   tenantListeners.forEach((fn) => fn(null));
 }
 

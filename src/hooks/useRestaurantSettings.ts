@@ -218,7 +218,7 @@ export const DemoModeContext = createContext(false);
 
 export function clearSettingsCache(restaurantId: string) {
   settingsCache.delete(restaurantId);
-  try { localStorage.removeItem(lsKey(restaurantId)); } catch {}
+  try { localStorage.removeItem(lsKey(restaurantId)); } catch { /* localStorage unavailable in restricted environments */ }
   // Notify all listeners for this restaurant to reset to DEFAULT
   getListeners(restaurantId).forEach((fn) => fn(DEFAULT));
 }
@@ -344,7 +344,7 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
           const s = JSON.parse(e.newValue) as RestaurantSettings;
           settingsCache.set(effectiveId, s);
           setSettings(s);
-        } catch {}
+        } catch { /* ignore malformed storage events */ }
       }
     };
     window.addEventListener("storage", handleStorage);
