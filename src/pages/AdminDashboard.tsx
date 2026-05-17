@@ -17,11 +17,12 @@ import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
 import { BillingTab } from "./admin/BillingTab";
+import { DesignTab } from "./admin/DesignTab";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useTheme } from "@/context/ThemeContext";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
-type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung";
+type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -244,6 +245,7 @@ const AdminDashboard = () => {
     konto: t("admin.tab_account"),
     neuigkeiten: t("admin.tab_news"),
     abrechnung: t("admin.tab_billing"),
+    design: t("admin.tab_design"),
   };
 
   const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
@@ -497,7 +499,7 @@ const AdminDashboard = () => {
               {/* Tabs */}
               <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -521,6 +523,7 @@ const AdminDashboard = () => {
                 <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
                 <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>

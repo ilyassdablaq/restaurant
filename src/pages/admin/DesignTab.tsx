@@ -1,0 +1,409 @@
+import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2 } from "lucide-react";
+import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { toast } from "@/components/ui/sonner";
+import { Skeleton } from "@/components/ui/skeleton";
+
+type TemplateKey = "restaurant" | "cafe" | "elegant";
+
+const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
+  restaurant: {
+    template: "restaurant",
+    accentColor: "#7a9e7e",
+    bgColor: "#f5f7f5",
+    buttonStyle: "square",
+    ornamentStyle: "none",
+  },
+  cafe: {
+    template: "cafe",
+    accentColor: "#c9a227",
+    bgColor: "#162b1e",
+    buttonStyle: "rounded",
+    ornamentStyle: "none",
+  },
+  elegant: {
+    template: "elegant",
+    accentColor: "#8b5e3c",
+    bgColor: "#f5efe6",
+    buttonStyle: "square",
+    ornamentStyle: "lines",
+  },
+};
+
+const ACCENT_SWATCHES = [
+  { label: "Salbei",      color: "#4d7060" },
+  { label: "Smaragd",     color: "#1a6b4a" },
+  { label: "Gold",        color: "#c9a84c" },
+  { label: "Terrakotta",  color: "#c0622b" },
+  { label: "Bordeaux",    color: "#8b1a2e" },
+  { label: "Indigo",      color: "#3730a3" },
+  { label: "Türkis",      color: "#0e7490" },
+  { label: "Lila",        color: "#7c3aed" },
+];
+
+const BG_SWATCHES = [
+  { label: "Warm Creme",  color: "#fdf8f3" },
+  { label: "Weiß",        color: "#ffffff" },
+  { label: "Hellgrau",    color: "#f5f5f5" },
+  { label: "Sand",        color: "#f5ede0" },
+  { label: "Mintgrün",    color: "#f0f7f4" },
+  { label: "Lavendel",    color: "#f3f0f9" },
+  { label: "Dunkel",      color: "#1a1a1a" },
+];
+
+export function DesignTab({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation();
+  const [form, setForm] = useState<RestaurantSettings | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    loadSettings(restaurantId).then((s) => {
+      setForm(s);
+      setIsLoading(false);
+    });
+  }, [restaurantId]);
+
+  const set = (key: keyof RestaurantSettings, value: string) =>
+    setForm((prev) => prev ? { ...prev, [key]: value } : prev);
+
+  const applyTemplate = (tpl: TemplateKey) => {
+    const preset = TEMPLATE_PRESETS[tpl];
+    setForm((prev) => prev ? { ...prev, ...preset } : prev);
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant" }[tpl];
+    toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
+  };
+
+  const handleSave = async () => {
+    if (!form) return;
+    setIsSaving(true);
+    // Keep footerNameColor in sync with accentColor
+    const toSave = form.accentColor ? { ...form, footerNameColor: form.accentColor } : form;
+    const err = await saveSettings(toSave, restaurantId);
+    setIsSaving(false);
+    if (err) {
+      toast.error(`Fehler: ${err}`);
+    } else {
+      toast.success(t("admin.settings_saved"));
+    }
+  };
+
+  if (isLoading || !form) {
+    return (
+      <div className="max-w-2xl space-y-6">
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-6 space-y-4">
+            <Skeleton className="h-5 w-40" />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+              <Skeleton className="h-28 w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const activeTemplate = (form.template || "restaurant") as TemplateKey;
+  const enabledLangs = (form.enabledLanguages || "de,en,fr,ar").split(",").map((l) => l.trim());
+
+  const TEMPLATES: { key: TemplateKey; label: string; desc: string; swatches: string[]; badge: string; icon: React.ReactNode }[] = [
+    {
+      key: "restaurant",
+      label: "Restaurant",
+      desc: "Speisekarte · Reservierung · Galerie · Karriere",
+      swatches: ["#7a9e7e", "#f5f7f5"],
+      badge: "Eckig",
+      icon: <UtensilsCrossed size={22} className={activeTemplate === "restaurant" ? "text-accent" : "text-warm-dark/50"} />,
+    },
+    {
+      key: "cafe",
+      label: "Café",
+      desc: "Getränkekarte · Öffnungszeiten · Kuchen · Atmosphäre",
+      swatches: ["#6b4226", "#faf3eb"],
+      badge: "Rund",
+      icon: <Coffee size={22} className={activeTemplate === "cafe" ? "text-accent" : "text-warm-dark/50"} />,
+    },
+    {
+      key: "elegant",
+      label: "Elegant",
+      desc: "Dark · Sophisticated · Fine Dining",
+      swatches: ["#c9973a", "#111111"],
+      badge: "Lines",
+      icon: <Sparkles size={22} className={activeTemplate === "elegant" ? "text-accent" : "text-warm-dark/50"} />,
+    },
+  ];
+
+  const sectionCls = "rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm";
+  const labelCls = "mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide";
+
+  return (
+    <div className="max-w-2xl space-y-6">
+
+      {/* ── Design-Vorlage ── */}
+      <section className={sectionCls}>
+        <h3 className="font-serif text-xl font-semibold mb-1">Design-Vorlage</h3>
+        <p className="mb-5 text-xs text-warm-dark/50">
+          Wähle eine Vorlage als Ausgangspunkt. Farben und Stile bleiben danach frei anpassbar.
+        </p>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {TEMPLATES.map((tpl) => {
+            const active = activeTemplate === tpl.key;
+            return (
+              <button
+                key={tpl.key}
+                type="button"
+                onClick={() => applyTemplate(tpl.key)}
+                className={`relative flex flex-col items-start gap-3 rounded-lg border-2 p-4 text-left transition-all ${
+                  active
+                    ? "border-accent bg-accent/5"
+                    : "border-warm-dark/15 hover:border-warm-dark/30 hover:bg-warm-cream/30"
+                }`}
+              >
+                {active && (
+                  <span className="absolute top-3 right-3 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Check size={11} strokeWidth={3} />
+                  </span>
+                )}
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${active ? "bg-accent/15" : "bg-warm-dark/8"}`}>
+                  {tpl.icon}
+                </div>
+                <div>
+                  <p className={`font-semibold text-sm ${active ? "text-accent" : "text-warm-dark"}`}>
+                    {tpl.label}
+                  </p>
+                  <p className="mt-0.5 text-xs text-warm-dark/55 leading-relaxed">{tpl.desc}</p>
+                </div>
+                <div className="flex gap-1.5 flex-wrap mt-1 items-center">
+                  {tpl.swatches.map((color) => (
+                    <span
+                      key={color}
+                      className="inline-block h-4 w-4 rounded-full border border-warm-dark/20"
+                      style={{ background: color }}
+                      title={color}
+                    />
+                  ))}
+                  <span className="text-xs text-warm-dark/40 border border-warm-dark/15 rounded px-1.5 py-0.5">
+                    {tpl.badge}
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── Farben ── */}
+      <section className={sectionCls}>
+        <h3 className="font-serif text-xl font-semibold mb-5">Farben</h3>
+        <div className="space-y-6">
+
+          {/* Akzentfarbe */}
+          <div>
+            <label className={labelCls}>{t("admin.settings_accent_color")}</label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.accentColor || "#4d7060"}
+                onChange={(e) => set("accentColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.accentColor}
+                onChange={(e) => set("accentColor", e.target.value)}
+                placeholder="#4d7060"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {ACCENT_SWATCHES.map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("accentColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.accentColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Hintergrundfarbe */}
+          <div>
+            <label className={labelCls}>{t("admin.settings_bg_color")}</label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.bgColor || "#fdf8f3"}
+                onChange={(e) => set("bgColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.bgColor}
+                onChange={(e) => set("bgColor", e.target.value)}
+                placeholder="#fdf8f3"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+              {form.bgColor && (
+                <button
+                  type="button"
+                  onClick={() => set("bgColor", "")}
+                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
+                >
+                  {t("admin.settings_bg_reset")}
+                </button>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {BG_SWATCHES.map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("bgColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.bgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_bg_hint")}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Stil ── */}
+      <section className={sectionCls}>
+        <h3 className="font-serif text-xl font-semibold mb-5">Stil</h3>
+        <div className="space-y-6">
+
+          {/* Button-Form */}
+          <div>
+            <label className={labelCls}>{t("admin.settings_button_style")}</label>
+            <div className="flex gap-3 flex-wrap">
+              {([
+                { value: "square",  label: t("admin.settings_btn_square"),  preview: "rounded-sm" },
+                { value: "rounded", label: t("admin.settings_btn_rounded"), preview: "rounded-lg" },
+                { value: "pill",    label: t("admin.settings_btn_pill"),    preview: "rounded-full" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => set("buttonStyle", opt.value)}
+                  className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors ${
+                    form.buttonStyle === opt.value
+                      ? "border-accent bg-accent/5 font-semibold text-accent"
+                      : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex items-center px-4 py-1.5 text-xs font-medium bg-accent text-accent-foreground ${opt.preview}`}
+                    style={{ minWidth: "5rem", justifyContent: "center" }}
+                  >
+                    {opt.label}
+                  </span>
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Ornament */}
+          <div>
+            <label className={labelCls}>{t("admin.settings_ornament_style")}</label>
+            <div className="flex gap-3 flex-wrap">
+              {([
+                { value: "none",     label: t("admin.settings_ornament_none"),     icon: "—" },
+                { value: "lines",    label: t("admin.settings_ornament_lines"),    icon: "── ── ──" },
+                { value: "oriental", label: t("admin.settings_ornament_oriental"), icon: "── ✦ ──" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => set("ornamentStyle", opt.value)}
+                  className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors min-w-[80px] ${
+                    form.ornamentStyle === opt.value
+                      ? "border-accent bg-accent/5 font-semibold text-accent"
+                      : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                  }`}
+                >
+                  <span className="font-mono text-sm tracking-widest text-warm-dark/50">{opt.icon}</span>
+                  <span>{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_ornament_hint")}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Sprachen ── */}
+      <section className={sectionCls}>
+        <h3 className="font-serif text-xl font-semibold mb-5">{t("admin.settings_enabled_languages")}</h3>
+        <div className="flex gap-3 flex-wrap">
+          {([
+            { code: "de", label: t("admin.lang_de") },
+            { code: "en", label: t("admin.lang_en") },
+            { code: "fr", label: t("admin.lang_fr") },
+            { code: "ar", label: t("admin.lang_ar") },
+            { code: "es", label: t("admin.lang_es") },
+            { code: "it", label: t("admin.lang_it") },
+          ]).map(({ code, label }) => {
+            const isOn = enabledLangs.includes(code);
+            const toggle = () => {
+              const next = isOn
+                ? enabledLangs.filter((l) => l !== code)
+                : [...enabledLangs, code];
+              if (next.length === 0) return;
+              set("enabledLanguages", next.join(","));
+            };
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={toggle}
+                className={`flex items-center gap-2 rounded border px-4 py-2.5 text-xs transition-colors ${
+                  isOn
+                    ? "border-accent bg-accent/5 font-semibold text-accent"
+                    : "border-warm-dark/15 text-warm-dark/40 hover:border-warm-dark/30"
+                }`}
+              >
+                <span className={`inline-block h-2 w-2 rounded-full ${isOn ? "bg-accent" : "bg-warm-dark/20"}`} />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">{t("admin.settings_enabled_languages_hint")}</p>
+      </section>
+
+      {/* Save */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => void handleSave()}
+          disabled={isSaving}
+          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+        >
+          {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+          {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
+        </button>
+      </div>
+    </div>
+  );
+}
