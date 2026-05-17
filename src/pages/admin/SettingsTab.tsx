@@ -61,6 +61,16 @@ function emptyAboutTranslations(): AboutTranslations {
 
 type CustomDomainRecord = { domain: string; verified: boolean; txt_token: string; created_at: string };
 
+function generateTxtToken(): string {
+  const arr = new Uint8Array(24);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function normalizeDomain(raw: string): string {
+  return raw.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
 function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
   const { t } = useTranslation();
   const [record, setRecord] = useState<CustomDomainRecord | null>(null);
@@ -73,10 +83,12 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
   useEffect(() => {
     if (!supabase || plan !== "pro") { setLoadingRecord(false); return; }
     void (async () => {
-      const { data } = await supabase.functions.invoke("manage-custom-domain", {
-        body: { action: "get" },
-      });
-      setRecord(data?.domain ?? null);
+      const { data } = await (supabase as any)
+        .from("custom_domains")
+        .select("domain, verified, txt_token, created_at")
+        .eq("restaurant_id", restaurantId)
+        .maybeSingle();
+      setRecord(data ?? null);
       setLoadingRecord(false);
     })();
   }, [restaurantId, plan]);
@@ -95,29 +107,41 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
 
   const handleAdd = async () => {
     if (!supabase || !inputDomain.trim()) return;
-    setSaving(true);
-    const { data, error } = await supabase.functions.invoke("manage-custom-domain", {
-      body: { action: "add", domain: inputDomain.trim() },
-    });
-    setSaving(false);
-    if (error || data?.error) {
-      toast.error(data?.error ?? t("admin.custom_domain_error"));
+    const domain = normalizeDomain(inputDomain);
+    const domainRe = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
+    if (!domainRe.test(domain)) {
+      toast.error("Ungültiges Domain-Format (z.B. meinrestaurant.de)");
       return;
     }
-    setRecord({ domain: data.domain, verified: false, txt_token: data.txt_token, created_at: new Date().toISOString() });
+    setSaving(true);
+    const txt_token = generateTxtToken();
+    const { error } = await (supabase as any)
+      .from("custom_domains")
+      .upsert({ restaurant_id: restaurantId, domain, verified: false, txt_token }, { onConflict: "restaurant_id" });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message ?? t("admin.custom_domain_error"));
+      return;
+    }
+    setRecord({ domain, verified: false, txt_token, created_at: new Date().toISOString() });
     setInputDomain("");
     toast.success(t("admin.custom_domain_save_ok"));
   };
 
   const handleVerify = async () => {
-    if (!supabase) return;
+    if (!supabase || !record) return;
     setVerifying(true);
     const { data, error } = await supabase.functions.invoke("manage-custom-domain", {
       body: { action: "verify" },
     });
     setVerifying(false);
-    if (error || data?.error) { toast.error(data?.error ?? t("admin.custom_domain_error")); return; }
-    if (data.verified) {
+    if (error) {
+      // Function may not be deployed yet — fall back to manual check message
+      toast.warning(t("admin.custom_domain_not_verified"));
+      return;
+    }
+    if (data?.error) { toast.error(data.error); return; }
+    if (data?.verified) {
       setRecord((prev) => prev ? { ...prev, verified: true } : prev);
       toast.success(t("admin.custom_domain_verified_ok"));
     } else {
@@ -128,7 +152,10 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
   const handleRemove = async () => {
     if (!supabase) return;
     setRemoving(true);
-    await supabase.functions.invoke("manage-custom-domain", { body: { action: "remove" } });
+    await (supabase as any)
+      .from("custom_domains")
+      .delete()
+      .eq("restaurant_id", restaurantId);
     setRemoving(false);
     setRecord(null);
     toast.success(t("admin.custom_domain_removed"));
