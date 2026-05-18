@@ -64,6 +64,7 @@ export type RestaurantSettings = {
   accentColor: string;       // hex, e.g. "#4d7060"
   bgColor: string;           // hex page background color, e.g. "#fdf8f3"
   sectionBgColor: string;    // hex section/card background color, e.g. "#ffffff"
+  reservationBgColor: string; // hex reservation section background, default "#000000"
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
@@ -133,6 +134,7 @@ const DEFAULT: RestaurantSettings = {
   accentColor:       "",
   bgColor:           "",
   sectionBgColor:    "",
+  reservationBgColor: "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
   enabledLanguages:  "de,en,fr,ar",
@@ -204,6 +206,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     accentColor:       map["accentColor"]       ?? DEFAULT.accentColor,
     bgColor:           map["bgColor"]           ?? DEFAULT.bgColor,
     sectionBgColor:    map["sectionBgColor"]    ?? DEFAULT.sectionBgColor,
+    reservationBgColor: map["reservationBgColor"] ?? DEFAULT.reservationBgColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,

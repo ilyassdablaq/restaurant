@@ -124,8 +124,10 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
 
   const today = new Date().toISOString().split("T")[0];
 
+  const reservationBg = s.reservationBgColor?.trim() || "#000000";
+
   return (
-    <section id="reservation" className="section-padding bg-warm-dark text-warm-cream" ref={ref}>
+    <section id="reservation" className="section-padding text-warm-cream" style={{ backgroundColor: reservationBg }} ref={ref}>
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

@@ -376,6 +376,61 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               ))}
             </div>
           </div>
+
+          {/* Reservierungshintergrund */}
+          <div>
+            <label className={labelCls}>Hintergrundfarbe – Reservierung</label>
+            <p className="mb-2 text-xs text-warm-dark/50">Hintergrundfarbe der Reservierungssektion. Standard: Schwarz.</p>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.reservationBgColor || "#000000"}
+                onChange={(e) => set("reservationBgColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.reservationBgColor}
+                onChange={(e) => set("reservationBgColor", e.target.value)}
+                placeholder="#000000"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+              {form.reservationBgColor && (
+                <button
+                  type="button"
+                  onClick={() => set("reservationBgColor", "")}
+                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
+                >
+                  {t("admin.settings_bg_reset")}
+                </button>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {[
+                { label: "Schwarz",     color: "#000000" },
+                { label: "Dunkelgrau",  color: "#1a1a1a" },
+                { label: "Dunkelblau",  color: "#0f172a" },
+                { label: "Dunkelgrün",  color: "#052e16" },
+                { label: "Bordeaux",    color: "#4c0519" },
+                { label: "Weiß",        color: "#ffffff" },
+                { label: "Sand",        color: "#f5ede0" },
+              ].map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("reservationBgColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.reservationBgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
