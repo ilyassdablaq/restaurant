@@ -75,19 +75,19 @@ export default function PlatformPricing() {
             </p>
             <p className="text-sm text-muted-foreground mb-6">{t("platform_pages.pricing_per_month")}</p>
             <ul className="space-y-2 text-sm text-muted-foreground mb-8">
-              {(["1", "2", "3", "4", "5"] as const).map((n) => (
+              {(["1", "2", "3"] as const).map((n) => (
                 <li key={n} className="flex items-start gap-2">
                   <Check size={14} className="text-accent mt-0.5 shrink-0" />
                   {t(`platform_pages.pricing_plan2_f${n}`)}
                 </li>
               ))}
             </ul>
-            <a
-              href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+            <Link
+              to="/register"
               className="block text-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors"
             >
               {t("platform_pages.pricing_cta")}
-            </a>
+            </Link>
           </div>
         </div>
 
