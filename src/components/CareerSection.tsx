@@ -13,7 +13,7 @@ const CareerSection = () => {
   const activeJobs = jobs.filter((j) => j.active);
 
   return (
-    <section id="karriere" className="career section-padding" style={{ ...(s.careerBgColor ? { background: s.careerBgColor } : {}), ...(s.careerTextColor ? { color: s.careerTextColor } : {}) }} aria-labelledby="career-title">
+    <section id="karriere" className="career section-padding" data-custom-text={s.careerTextColor ? "1" : undefined} style={{ ...(s.careerBgColor ? { background: s.careerBgColor } : {}), ...(s.careerTextColor ? { color: s.careerTextColor } : {}) }} aria-labelledby="career-title">
       <div className="career__container container mx-auto">
         <header className="career__header" role="banner">
           <p className="career__eyebrow">{t("career.eyebrow")} {s.name}</p>

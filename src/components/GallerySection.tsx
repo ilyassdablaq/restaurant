@@ -43,7 +43,7 @@ const GallerySection = () => {
 
   return (
     <>
-      <section id="gallery" className="section-padding" style={{ ...(s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : {}), ...(s.galleryTextColor ? { color: s.galleryTextColor } : {}) }} ref={ref}>
+      <section id="gallery" className="section-padding" data-custom-text={s.galleryTextColor ? "1" : undefined} style={{ ...(s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : {}), ...(s.galleryTextColor ? { color: s.galleryTextColor } : {}) }} ref={ref}>
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

@@ -53,7 +53,7 @@ const AboutSection = () => {
   const features = isCafe ? cafeFeatures : restaurantFeatures;
 
   return (
-    <section id="about" className="section-padding relative overflow-hidden" style={{ ...(s.aboutBgColor ? { backgroundColor: s.aboutBgColor } : {}), ...(s.aboutTextColor ? { color: s.aboutTextColor } : {}) }}>
+    <section id="about" className="section-padding relative overflow-hidden" data-custom-text={s.aboutTextColor ? "1" : undefined} style={{ ...(s.aboutBgColor ? { backgroundColor: s.aboutBgColor } : {}), ...(s.aboutTextColor ? { color: s.aboutTextColor } : {}) }}>
       {isCafe && (
         <CoffeeBeans className="absolute bottom-0 left-0 w-72 h-72 text-accent" count={5} size={22} opacity={0.1} />
       )}

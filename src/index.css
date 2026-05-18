@@ -140,6 +140,11 @@
   .image-overlay {
     @apply absolute inset-0 bg-gradient-to-t from-warm-dark/80 via-warm-dark/30 to-transparent;
   }
+
+  /* When a section has a custom text color, force all text to inherit it */
+  section[data-custom-text] *:not(a):not(button):not([class*="text-accent"]):not([class*="text-terracotta"]) {
+    color: inherit !important;
+  }
 }
 
 @layer utilities {

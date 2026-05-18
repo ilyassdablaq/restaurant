@@ -207,7 +207,7 @@ const BlogSection = () => {
   if (posts.length === 0) return null;
 
   return (
-    <section id="blog" className="section-padding" style={{ ...(s.blogBgColor ? { backgroundColor: s.blogBgColor } : {}), ...(s.blogTextColor ? { color: s.blogTextColor } : {}) }}>
+    <section id="blog" className="section-padding" data-custom-text={s.blogTextColor ? "1" : undefined} style={{ ...(s.blogBgColor ? { backgroundColor: s.blogBgColor } : {}), ...(s.blogTextColor ? { color: s.blogTextColor } : {}) }}>
       <div className="container mx-auto">
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">

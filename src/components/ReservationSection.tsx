@@ -128,7 +128,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
   const reservationText = s.reservationTextColor?.trim() || "";
 
   return (
-    <section id="reservation" className="section-padding text-warm-cream" style={{ backgroundColor: reservationBg, ...(reservationText ? { color: reservationText } : {}) }} ref={ref}>
+    <section id="reservation" className="section-padding text-warm-cream" data-custom-text={reservationText ? "1" : undefined} style={{ backgroundColor: reservationBg, ...(reservationText ? { color: reservationText } : {}) }} ref={ref}>
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
