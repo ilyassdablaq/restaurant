@@ -257,18 +257,26 @@ export function BillingTab() {
           </div>
         )}
 
-        {/* Manage button for active Stripe subscriptions */}
-        {isSubActive && sub?.provider === "stripe" && (
-          <div className="mt-5">
-            <button
-              type="button"
-              onClick={() => void handleManageStripe()}
-              disabled={portalLoading}
-              className="flex items-center gap-2 rounded-md border border-warm-dark/20 px-4 py-2 text-sm font-medium text-warm-dark hover:bg-secondary transition-colors disabled:opacity-50"
+        {/* Manage / cancel buttons */}
+        {isSubActive && (
+          <div className="mt-5 flex flex-wrap gap-2">
+            {sub?.provider === "stripe" && (
+              <button
+                type="button"
+                onClick={() => void handleManageStripe()}
+                disabled={portalLoading}
+                className="flex items-center gap-2 rounded-md border border-warm-dark/20 px-4 py-2 text-sm font-medium text-warm-dark hover:bg-secondary transition-colors disabled:opacity-50"
+              >
+                {portalLoading ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
+                Abo verwalten (Stripe Portal)
+              </button>
+            )}
+            <a
+              href={`mailto:support@restaurantos.app?subject=Abo kündigen`}
+              className="flex items-center gap-2 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
             >
-              {portalLoading ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
-              Abo verwalten (Stripe Portal)
-            </button>
+              Abo kündigen
+            </a>
           </div>
         )}
       </div>

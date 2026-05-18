@@ -71,8 +71,9 @@ export function AccountTab({ userEmail, createdAt, plan, onAccountDeleted }: Pro
   const valueCls = "mt-1 text-sm font-medium text-warm-dark";
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="space-y-5">
 
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       {/* Account info */}
       <div className={sectionCls}>
         <div className="flex items-center gap-2 mb-5">
@@ -152,7 +153,9 @@ export function AccountTab({ userEmail, createdAt, plan, onAccountDeleted }: Pro
           </div>
         )}
       </div>
+      </div>{/* end top grid */}
 
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
       {/* Datenschutz & Daten */}
       <div className={sectionCls}>
         <div className="flex items-center gap-2 mb-4">
@@ -234,6 +237,7 @@ export function AccountTab({ userEmail, createdAt, plan, onAccountDeleted }: Pro
           </div>
         )}
       </div>
+      </div>{/* end bottom grid */}
 
     </div>
   );
