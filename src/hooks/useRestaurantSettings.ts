@@ -64,7 +64,15 @@ export type RestaurantSettings = {
   accentColor: string;       // hex, e.g. "#4d7060"
   bgColor: string;           // hex page background color, e.g. "#fdf8f3"
   sectionBgColor: string;    // hex section/card background color, e.g. "#ffffff"
-  reservationBgColor: string; // hex reservation section background, default "#000000"
+  reservationBgColor: string;
+  heroBgColor: string;
+  aboutBgColor: string;
+  menuBgColor: string;
+  galleryBgColor: string;
+  reviewsBgColor: string;
+  contactBgColor: string;
+  blogBgColor: string;
+  careerBgColor: string;
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
@@ -135,6 +143,14 @@ const DEFAULT: RestaurantSettings = {
   bgColor:           "",
   sectionBgColor:    "",
   reservationBgColor: "",
+  heroBgColor: "",
+  aboutBgColor: "",
+  menuBgColor: "",
+  galleryBgColor: "",
+  reviewsBgColor: "",
+  contactBgColor: "",
+  blogBgColor: "",
+  careerBgColor: "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
   enabledLanguages:  "de,en,fr,ar",
@@ -207,6 +223,14 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     bgColor:           map["bgColor"]           ?? DEFAULT.bgColor,
     sectionBgColor:    map["sectionBgColor"]    ?? DEFAULT.sectionBgColor,
     reservationBgColor: map["reservationBgColor"] ?? DEFAULT.reservationBgColor,
+    heroBgColor:        map["heroBgColor"]        ?? DEFAULT.heroBgColor,
+    aboutBgColor:       map["aboutBgColor"]       ?? DEFAULT.aboutBgColor,
+    menuBgColor:        map["menuBgColor"]         ?? DEFAULT.menuBgColor,
+    galleryBgColor:     map["galleryBgColor"]      ?? DEFAULT.galleryBgColor,
+    reviewsBgColor:     map["reviewsBgColor"]      ?? DEFAULT.reviewsBgColor,
+    contactBgColor:     map["contactBgColor"]      ?? DEFAULT.contactBgColor,
+    blogBgColor:        map["blogBgColor"]         ?? DEFAULT.blogBgColor,
+    careerBgColor:      map["careerBgColor"]       ?? DEFAULT.careerBgColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,

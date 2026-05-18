@@ -330,106 +330,79 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
             <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_bg_hint")}</p>
           </div>
 
-          {/* Sektionshintergrund */}
+          {/* Sektionsfarben */}
           <div>
             <label className={labelCls}>Hintergrundfarbe – Sektionen</label>
-            <p className="mb-2 text-xs text-warm-dark/50">Farbe für Menü, News, Galerie und weitere Bereiche.</p>
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                value={form.sectionBgColor || "#ffffff"}
-                onChange={(e) => set("sectionBgColor", e.target.value)}
-                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
-              />
-              <input
-                type="text"
-                value={form.sectionBgColor}
-                onChange={(e) => set("sectionBgColor", e.target.value)}
-                placeholder="#ffffff"
-                maxLength={20}
-                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
-              />
-              {form.sectionBgColor && (
-                <button
-                  type="button"
-                  onClick={() => set("sectionBgColor", "")}
-                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
-                >
-                  {t("admin.settings_bg_reset")}
-                </button>
-              )}
-            </div>
-            <div className="mt-3 flex gap-2 flex-wrap">
-              {SECTION_BG_SWATCHES.map(({ label, color }) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => set("sectionBgColor", color)}
-                  title={label}
-                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
-                    form.sectionBgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
-                  }`}
-                >
-                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
-                  {label}
-                </button>
+            <p className="mb-4 text-xs text-warm-dark/50">Individuelle Hintergrundfarbe für jede Sektion. Leer lassen = Standard.</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(
+                [
+                  { key: "aboutBgColor",       label: "About / Über uns",   placeholder: "Standard" },
+                  { key: "menuBgColor",         label: "Speisekarte",        placeholder: "Standard" },
+                  { key: "galleryBgColor",      label: "Galerie",            placeholder: "Standard" },
+                  { key: "reviewsBgColor",      label: "Bewertungen",        placeholder: "Standard" },
+                  { key: "reservationBgColor",  label: "Reservierung",       placeholder: "#000000" },
+                  { key: "contactBgColor",      label: "Kontakt",            placeholder: "Standard" },
+                  { key: "blogBgColor",         label: "News & Angebote",    placeholder: "Standard" },
+                  { key: "careerBgColor",       label: "Karriere",           placeholder: "Standard" },
+                ] as { key: keyof RestaurantSettings; label: string; placeholder: string }[]
+              ).map(({ key, label, placeholder }) => (
+                <div key={key} className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={(form[key] as string) || (key === "reservationBgColor" ? "#000000" : "#ffffff")}
+                    onChange={(e) => set(key, e.target.value)}
+                    className="h-8 w-10 flex-shrink-0 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-warm-dark mb-1">{label}</p>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="text"
+                        value={(form[key] as string) || ""}
+                        onChange={(e) => set(key, e.target.value)}
+                        placeholder={placeholder}
+                        maxLength={20}
+                        className="w-full rounded-sm border border-warm-dark/20 bg-white px-2 py-1 text-xs font-mono focus:border-accent focus:outline-none"
+                      />
+                      {(form[key] as string) && (
+                        <button
+                          type="button"
+                          onClick={() => set(key, "")}
+                          className="flex-shrink-0 text-xs text-warm-dark/40 hover:text-warm-dark transition-colors px-1"
+                          title="Zurücksetzen"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
               ))}
+            </div>
+            <div className="mt-4">
+              <p className="text-xs text-warm-dark/40 mb-2">Alle Sektionen auf einmal:</p>
+              <div className="flex gap-2 flex-wrap">
+                {SECTION_BG_SWATCHES.map(({ label, color }) => (
+                  <button
+                    key={color}
+                    type="button"
+                    title={`Alle Sektionen: ${label}`}
+                    onClick={() => setForm((prev) => prev ? {
+                      ...prev,
+                      aboutBgColor: color, menuBgColor: color, galleryBgColor: color,
+                      reviewsBgColor: color, reservationBgColor: color, contactBgColor: color,
+                      blogBgColor: color, careerBgColor: color,
+                    } : prev)}
+                    className="flex items-center gap-1.5 rounded-sm border border-warm-dark/15 px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream"
+                  >
+                    <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-
-          {/* Reservierungshintergrund */}
-          <div>
-            <label className={labelCls}>Hintergrundfarbe – Reservierung</label>
-            <p className="mb-2 text-xs text-warm-dark/50">Hintergrundfarbe der Reservierungssektion. Standard: Schwarz.</p>
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                value={form.reservationBgColor || "#000000"}
-                onChange={(e) => set("reservationBgColor", e.target.value)}
-                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
-              />
-              <input
-                type="text"
-                value={form.reservationBgColor}
-                onChange={(e) => set("reservationBgColor", e.target.value)}
-                placeholder="#000000"
-                maxLength={20}
-                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
-              />
-              {form.reservationBgColor && (
-                <button
-                  type="button"
-                  onClick={() => set("reservationBgColor", "")}
-                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
-                >
-                  {t("admin.settings_bg_reset")}
-                </button>
-              )}
-            </div>
-            <div className="mt-3 flex gap-2 flex-wrap">
-              {[
-                { label: "Schwarz",     color: "#000000" },
-                { label: "Dunkelgrau",  color: "#1a1a1a" },
-                { label: "Dunkelblau",  color: "#0f172a" },
-                { label: "Dunkelgrün",  color: "#052e16" },
-                { label: "Bordeaux",    color: "#4c0519" },
-                { label: "Weiß",        color: "#ffffff" },
-                { label: "Sand",        color: "#f5ede0" },
-              ].map(({ label, color }) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => set("reservationBgColor", color)}
-                  title={label}
-                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
-                    form.reservationBgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
-                  }`}
-                >
-                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
       </section>

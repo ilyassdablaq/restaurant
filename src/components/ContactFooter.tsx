@@ -27,7 +27,7 @@ const ContactFooter = () => {
 
   return (
     <>
-      <section id="contact" className="section-padding bg-secondary/30" ref={ref} aria-labelledby="contact-title">
+      <section id="contact" className="section-padding" style={s.contactBgColor ? { backgroundColor: s.contactBgColor } : undefined} ref={ref} aria-labelledby="contact-title">
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

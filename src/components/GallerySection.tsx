@@ -43,7 +43,7 @@ const GallerySection = () => {
 
   return (
     <>
-      <section id="gallery" className="section-padding bg-background" ref={ref}>
+      <section id="gallery" className="section-padding" style={s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : undefined} ref={ref}>
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

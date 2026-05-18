@@ -3,6 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 
 type Rating = {
   id: number;
@@ -35,6 +36,7 @@ function avg(ratings: Rating[], key: keyof Rating): number {
 
 export default function ReviewsSection() {
   const { t } = useTranslation();
+  const s = useRestaurantSettings();
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [ratings, setRatings] = useState<Rating[]>([]);
@@ -59,7 +61,7 @@ export default function ReviewsSection() {
   if (isLoading || ratings.length === 0 || publicRatings.length === 0) return null;
 
   return (
-    <section id="reviews" className="section-padding bg-warm-cream" ref={ref}>
+    <section id="reviews" className="section-padding" style={s.reviewsBgColor ? { backgroundColor: s.reviewsBgColor } : undefined} ref={ref}>
       <div className="container mx-auto max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

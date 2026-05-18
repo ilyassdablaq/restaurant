@@ -55,7 +55,8 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 
 const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const { t, i18n } = useTranslation();
-  const { menuSectionTitle, menuEyebrow, template } = useRestaurantSettings();
+  const s = useRestaurantSettings();
+  const { menuSectionTitle, menuEyebrow, template } = s;
   const isCafe = template === "cafe";
   const [menuData, setMenuData] = useState<MenuCategory[]>([]);
   const [active, setActive] = useState("");
@@ -87,7 +88,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
 
   return (
-    <section id="menu" className="section-padding bg-secondary/30 relative overflow-hidden" ref={ref}>
+    <section id="menu" className="section-padding relative overflow-hidden" style={s.menuBgColor ? { backgroundColor: s.menuBgColor } : undefined} ref={ref}>
       {isCafe && (
         <CoffeeBeans className="absolute top-0 right-0 w-64 h-64 text-accent" count={5} size={20} opacity={0.12} />
       )}

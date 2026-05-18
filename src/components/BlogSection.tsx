@@ -188,7 +188,8 @@ const CAFE_LABELS: Record<string, { eyebrow: string; title: string; cta: string 
 
 const BlogSection = () => {
   const { i18n } = useTranslation();
-  const { template, newsPostsJson } = useRestaurantSettings();
+  const s = useRestaurantSettings();
+  const { template, newsPostsJson } = s;
   const isCafe = template === "cafe";
   const lang = (i18n.language?.slice(0, 2) || "de") as string;
   const labels = isCafe ? (CAFE_LABELS[lang] ?? CAFE_LABELS.de) : (LABELS[lang] ?? LABELS.de);
@@ -206,7 +207,7 @@ const BlogSection = () => {
   if (posts.length === 0) return null;
 
   return (
-    <section id="blog" className="section-padding bg-muted/30">
+    <section id="blog" className="section-padding" style={s.blogBgColor ? { backgroundColor: s.blogBgColor } : undefined}>
       <div className="container mx-auto">
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">

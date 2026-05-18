@@ -53,7 +53,7 @@ const AboutSection = () => {
   const features = isCafe ? cafeFeatures : restaurantFeatures;
 
   return (
-    <section id="about" className="section-padding bg-background relative overflow-hidden">
+    <section id="about" className="section-padding relative overflow-hidden" style={s.aboutBgColor ? { backgroundColor: s.aboutBgColor } : undefined}>
       {isCafe && (
         <CoffeeBeans className="absolute bottom-0 left-0 w-72 h-72 text-accent" count={5} size={22} opacity={0.1} />
       )}
