@@ -16,6 +16,43 @@ import ReviewsSection from "./ReviewsSection";
 import BlogSection from "./BlogSection";
 import RatingWidget from "./RatingWidget";
 
+// ── Image pool: sammelt alle verfügbaren Bilder und weist Slots zu ───────────
+function useElegantImages() {
+  const s = useRestaurantSettings();
+  const { images: heroImages } = useHeroImages();
+
+  // Alle Bilder in Prioritätsreihenfolge sammeln (ohne Duplikate)
+  const pool: string[] = [];
+  const seen = new Set<string>();
+  const add = (url: string | undefined) => {
+    if (url && url.trim() && !seen.has(url)) { seen.add(url); pool.push(url); }
+  };
+
+  // Hero-Images (Upload-Tabelle) haben höchste Priorität
+  heroImages.forEach((img) => add(img.url));
+  // Dann manuelle Felder
+  add(s.heroImageUrl);
+  add(s.about1Url);
+  add(s.about2Url);
+  // Dann Galerie-Bilder als Fallback-Reservoir
+  [s.gallery1Url, s.gallery2Url, s.gallery3Url, s.gallery4Url,
+   s.gallery5Url, s.gallery6Url, s.gallery7Url, s.gallery8Url,
+   s.gallery9Url, s.gallery10Url].forEach(add);
+
+  const get = (idx: number) => pool[idx] ?? pool[pool.length - 1] ?? "";
+
+  return {
+    heroMain:    get(0),  // Hero linke Hauptfläche
+    heroPanel1:  get(1),  // Hero rechtes Panel 1 (Menu)
+    heroPanel2:  get(2),  // Hero rechtes Panel 2 (Reservation)
+    heroPanel3:  get(3),  // Hero rechtes Panel 3 (About)
+    aboutImg:    get(1),  // About linkes Foto
+    menuImg:     get(2),  // Menu linkes Foto
+    reservationImg: get(3), // Reservation linkes Foto
+    pool,
+  };
+}
+
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string): number {
   const h = (hex || "").replace("#", "");
@@ -45,16 +82,15 @@ function useElegantColors(bgColor: string) {
 // ── Hero (Qitchen split-screen) ───────────────────────────────────────────────
 const ElegantHero = () => {
   const s = useRestaurantSettings();
-  const { images: heroImages } = useHeroImages();
+  const imgs = useElegantImages();
   const { t } = useTranslation();
   const [navOpen, setNavOpen] = useState(false);
   const GOLD = "hsl(var(--accent))";
 
-  // Images: first for left panel, next three for right side panels
-  const mainImg   = heroImages.length > 0 ? heroImages[0].url : s.heroImageUrl;
-  const panel1Img = heroImages.length > 1 ? heroImages[1].url : (s.about1Url || mainImg);
-  const panel2Img = heroImages.length > 2 ? heroImages[2].url : (s.about2Url || mainImg);
-  const panel3Img = heroImages.length > 3 ? heroImages[3].url : (s.about2Url || s.about1Url || mainImg);
+  const mainImg   = imgs.heroMain;
+  const panel1Img = imgs.heroPanel1;
+  const panel2Img = imgs.heroPanel2;
+  const panel3Img = imgs.heroPanel3;
 
   const go = (id: string) => {
     setNavOpen(false);
@@ -352,6 +388,7 @@ const ElegantAbout = () => {
   const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-100px" });
   const C = useElegantColors(s.bgColor);
+  const imgs = useElegantImages();
   const GOLD = "hsl(var(--accent))";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
@@ -372,8 +409,8 @@ const ElegantAbout = () => {
     <section id="about" ref={ref} style={{ display: "flex", minHeight: "100svh" }}>
       {/* Left: photo */}
       <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
-        {s.about1Url ? (
-          <img src={s.about1Url} alt={s.name}
+        {imgs.aboutImg ? (
+          <img src={imgs.aboutImg} alt={s.name}
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
             loading="lazy" decoding="async" />
         ) : (
@@ -430,11 +467,11 @@ const ElegantAbout = () => {
         )}
 
         {/* Our Story */}
-        {(quote || s.about2Url) && (
-          <div style={{ display: "grid", gridTemplateColumns: s.about2Url ? "1fr 1fr" : "1fr", gap: "1rem" }}>
-            {s.about2Url && (
+        {(quote || imgs.pool[4]) && (
+          <div style={{ display: "grid", gridTemplateColumns: imgs.pool[4] ? "1fr 1fr" : "1fr", gap: "1rem" }}>
+            {imgs.pool[4] && (
               <div style={{ borderRadius: "0.5rem", overflow: "hidden", minHeight: 200, position: "relative" }}>
-                <img src={s.about2Url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }} />
+                <img src={imgs.pool[4]} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }} />
               </div>
             )}
             {quote && (
@@ -499,8 +536,7 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
     spicy: { icon: Flame, color: "#e05a2b", label: t("menu.spicy") },
   };
 
-  // find a photo for left panel
-  const menuImg = s.about2Url || s.heroImageUrl || "";
+  const { menuImg } = useElegantImages();
 
   return (
     <section id="menu" style={{ display: "flex", minHeight: "100svh" }}>
@@ -612,7 +648,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const DARK = "#111";
   const GOLD = "hsl(var(--accent))";
-  const reservationImg = s.about1Url || s.heroImageUrl || "";
+  const { reservationImg } = useElegantImages();
   const today = new Date().toISOString().split("T")[0];
 
   const handleSubmit = async (e: React.FormEvent) => {
