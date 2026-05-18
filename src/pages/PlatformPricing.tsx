@@ -53,10 +53,6 @@ export default function PlatformPricing() {
                 <X size={14} className="text-destructive mt-0.5 shrink-0" />
                 {t("platform_pages.pricing_plan1_no_domain")}
               </li>
-              <li className="flex items-start gap-2 text-muted-foreground/60">
-                <X size={14} className="text-destructive mt-0.5 shrink-0" />
-                {t("platform_pages.pricing_plan1_trial")}
-              </li>
             </ul>
             <Link
               to="/register"
