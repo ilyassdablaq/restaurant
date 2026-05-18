@@ -23,8 +23,26 @@ function hexToHsl(hex: string): string | null {
   return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 }
 
-export function AccentColorProvider() {
+const ADMIN_BG = "#f5efe6";
+const ADMIN_BG_HSL = "30 43% 93%";
+
+export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean }) {
   const s = useRestaurantSettings();
+
+  // Im Admin: body-Hintergrund immer auf Sand fixieren und beim Unmount wiederherstellen
+  useEffect(() => {
+    if (!adminMode) return;
+    document.documentElement.style.setProperty("--background", ADMIN_BG_HSL);
+    document.documentElement.style.setProperty("--card", ADMIN_BG_HSL);
+    document.documentElement.style.setProperty("--warm-cream", ADMIN_BG_HSL);
+    document.body.style.backgroundColor = ADMIN_BG;
+    return () => {
+      document.documentElement.style.removeProperty("--background");
+      document.documentElement.style.removeProperty("--card");
+      document.documentElement.style.removeProperty("--warm-cream");
+      document.body.style.backgroundColor = "";
+    };
+  }, [adminMode]);
 
   useEffect(() => {
     const color = s.accentColor?.trim() || s.footerNameColor?.trim();
@@ -38,6 +56,7 @@ export function AccentColorProvider() {
   }, [s.accentColor, s.footerNameColor]);
 
   useEffect(() => {
+    if (adminMode) return; // Admin-Hintergrund bleibt fix
     const bg = s.bgColor?.trim();
     if (bg) {
       const hsl = hexToHsl(bg);
@@ -55,7 +74,7 @@ export function AccentColorProvider() {
       document.documentElement.style.removeProperty("--page-bg");
       document.body.style.backgroundColor = "";
     }
-  }, [s.bgColor]);
+  }, [s.bgColor, adminMode]);
 
   useEffect(() => {
     const sectionBg = s.sectionBgColor?.trim();

@@ -102,7 +102,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
   if (isLoading || !form) {
     return (
-      <div className="max-w-2xl space-y-6">
+      <div className="space-y-6">
         {[...Array(3)].map((_, i) => (
           <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-6 space-y-4">
             <Skeleton className="h-5 w-40" />
@@ -163,7 +163,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   );
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
 
       {/* Save – oben */}
       <div className="flex justify-end">
