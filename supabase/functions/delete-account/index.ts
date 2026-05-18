@@ -1,5 +1,4 @@
-// deno-lint-ignore no-import-prefix
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);

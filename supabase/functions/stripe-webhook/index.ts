@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 async function verifyStripeSignature(
   rawBody: string,
@@ -171,7 +171,6 @@ Deno.serve(async (req: Request) => {
 
       case "invoice.payment_succeeded": {
         const invoiceObj = obj as Record<string, unknown>;
-        const subscriptionId = invoiceObj.subscription as string;
         const restaurantId = ((invoiceObj.subscription_details as Record<string, unknown>)?.metadata as Record<string, string>)?.restaurant_id;
 
         if (!restaurantId) break;

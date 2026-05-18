@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -22,13 +22,6 @@ async function stripePost(path: string, params: Record<string, string>, secretKe
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body,
-  });
-  return res.json();
-}
-
-async function stripeGet(path: string, secretKey: string) {
-  const res = await fetch(`https://api.stripe.com/v1${path}`, {
-    headers: { "Authorization": `Bearer ${secretKey}` },
   });
   return res.json();
 }
