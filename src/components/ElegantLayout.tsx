@@ -655,16 +655,16 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
   };
 
   const fieldStyle = (field: string): React.CSSProperties => ({
-    width: "100%", padding: "0.8rem 1rem",
+    width: "100%", padding: "1rem 1.25rem",
     background: "rgba(255,255,255,0.06)",
     border: `1px solid ${fieldErrors[field] ? "#e05a2b" : "rgba(255,255,255,0.12)"}`,
-    color: "#fff", fontSize: "0.85rem", outline: "none",
+    color: "#fff", fontSize: "0.9rem", outline: "none",
     fontFamily: "var(--font-sans)",
   });
 
   const labelStyle: React.CSSProperties = {
     display: "block", fontSize: "0.6rem", letterSpacing: "0.2em",
-    textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "0.4rem",
+    textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "0.5rem",
   };
 
   const TIME_SLOTS = Array.from({ length: 26 }, (_, i) => {
@@ -691,16 +691,16 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
         </div>
       </div>
 
-      {/* Right: form */}
-      <div style={{ flex: 1, background: DARK, overflowY: "auto", padding: "3rem 2.5rem" }}>
-        <div style={{ maxWidth: 520 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
+      {/* Right: form — flex column fills full height */}
+      <div style={{ flex: 1, background: DARK, display: "flex", flexDirection: "column", justifyContent: "center", padding: "4rem 3.5rem" }}>
+        <div style={{ width: "100%", maxWidth: 600 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem" }}>
             <div style={{ width: 24, height: 1, background: GOLD, opacity: 0.6 }} />
-            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.5rem", color: "#fff", letterSpacing: "0.12em", textTransform: "uppercase", margin: 0 }}>
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.5rem,2.5vw,2rem)", color: "#fff", letterSpacing: "0.12em", textTransform: "uppercase", margin: 0 }}>
               {t("reservation.title")}
             </h2>
           </div>
-          <p style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.38)", marginBottom: "2rem", lineHeight: 1.6 }}>
+          <p style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.38)", marginBottom: "2.5rem", lineHeight: 1.6 }}>
             {t("reservation.call")}: <a href={`tel:${s.phone}`} style={{ color: GOLD }}>{s.phoneDisplay || s.phone}</a>
           </p>
 
@@ -710,7 +710,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem", marginBottom: "1.25rem" }}>
                 <div>
                   <label style={labelStyle}>{t("reservation.name")}</label>
                   <input type="text" placeholder={t("reservation.name_placeholder")} value={name} autoComplete="name"
@@ -763,15 +763,15 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
               {submitError && <p style={{ color: "#e05a2b", fontSize: "0.8rem", marginBottom: "1rem" }}>{submitError}</p>}
 
               <button type="submit" disabled={isSubmitting} style={{
-                width: "100%", padding: "0.9rem", background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(255,255,255,0.15)", color: "#fff",
-                fontSize: "0.6rem", letterSpacing: "0.25em", textTransform: "uppercase",
+                width: "100%", padding: "1.1rem", background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.2)", color: "#fff",
+                fontSize: "0.65rem", letterSpacing: "0.3em", textTransform: "uppercase",
                 cursor: isSubmitting ? "not-allowed" : "pointer", display: "flex",
-                alignItems: "center", justifyContent: "center", gap: "0.5rem",
+                alignItems: "center", justifyContent: "center", gap: "0.65rem",
                 opacity: isSubmitting ? 0.5 : 1, transition: "all 0.2s",
-                fontFamily: "var(--font-sans)",
+                fontFamily: "var(--font-sans)", marginTop: "0.5rem",
               }}>
-                <Send size={13} />
+                <Send size={14} />
                 {isSubmitting ? t("reservation.sending") : t("reservation.submit")}
               </button>
             </form>
