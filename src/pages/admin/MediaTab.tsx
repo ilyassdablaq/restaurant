@@ -555,6 +555,38 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
         onVideoDeleted={() => set("heroVideoUrl", "")}
       />
 
+      {/* Elegant-Template Bild-Zuordnung */}
+      {form.template === "elegant" && (
+        <section className="rounded-lg border border-accent/30 bg-accent/5 p-4 shadow-sm sm:p-5">
+          <h3 className="font-serif text-base font-semibold mb-1 text-accent">Elegant-Vorlage: Bildverteilung</h3>
+          <p className="text-xs text-warm-dark/50 mb-4">
+            Die Bilder werden automatisch in dieser Reihenfolge auf die Sektionen verteilt. Lade Bilder in der richtigen Reihenfolge als Hero-Slides hoch.
+          </p>
+          {/* Mini-Mockup */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs">
+            {[
+              { slot: "Bild 1", section: "Hero – Hauptfläche links", color: "bg-warm-dark/80" },
+              { slot: "Bild 2", section: "Hero Panel 1 + About links", color: "bg-warm-dark/60" },
+              { slot: "Bild 3", section: "Hero Panel 2 + Menü links", color: "bg-warm-dark/50" },
+              { slot: "Bild 4", section: "Hero Panel 3 + Reservierung links", color: "bg-warm-dark/40" },
+            ].map((row, i) => (
+              <div key={i} className="flex items-center gap-2.5 rounded-sm border border-warm-dark/10 bg-white px-3 py-2.5">
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-white font-bold text-sm ${row.color}`}>
+                  {i + 1}
+                </div>
+                <div>
+                  <p className="font-semibold text-warm-dark/80">{row.slot}</p>
+                  <p className="text-warm-dark/45 leading-tight">{row.section}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs text-warm-dark/40">
+            Tipp: Mehr Bilder als Slots → restliche Bilder werden für Galerie und Fallbacks genutzt.
+          </p>
+        </section>
+      )}
+
       {/* Hero slides — multiple images */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between mb-1">
