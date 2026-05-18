@@ -332,75 +332,59 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
           {/* Sektionsfarben */}
           <div>
-            <label className={labelCls}>Hintergrundfarbe – Sektionen</label>
-            <p className="mb-4 text-xs text-warm-dark/50">Individuelle Hintergrundfarbe für jede Sektion. Leer lassen = Standard.</p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <label className={labelCls}>Farben pro Sektion</label>
+            <p className="mb-4 text-xs text-warm-dark/50">Hintergrund- und Schriftfarbe für jede Sektion. Leer lassen = Standard.</p>
+
+            {/* Kopfzeile */}
+            <div className="mb-2 grid grid-cols-[1fr_auto_auto] gap-x-3 items-center pr-1">
+              <span className="text-xs text-warm-dark/40 font-medium">Sektion</span>
+              <span className="text-xs text-warm-dark/40 text-center w-16">Hintergrund</span>
+              <span className="text-xs text-warm-dark/40 text-center w-16">Schrift</span>
+            </div>
+
+            <div className="divide-y divide-warm-dark/8 border border-warm-dark/10 rounded-lg overflow-hidden">
               {(
                 [
-                  { key: "aboutBgColor",       label: "About / Über uns",   placeholder: "Standard" },
-                  { key: "menuBgColor",         label: "Speisekarte",        placeholder: "Standard" },
-                  { key: "galleryBgColor",      label: "Galerie",            placeholder: "Standard" },
-                  { key: "reviewsBgColor",      label: "Bewertungen",        placeholder: "Standard" },
-                  { key: "reservationBgColor",  label: "Reservierung",       placeholder: "#000000" },
-                  { key: "contactBgColor",      label: "Kontakt",            placeholder: "Standard" },
-                  { key: "blogBgColor",         label: "News & Angebote",    placeholder: "Standard" },
-                  { key: "careerBgColor",       label: "Karriere",           placeholder: "Standard" },
-                ] as { key: keyof RestaurantSettings; label: string; placeholder: string }[]
-              ).map(({ key, label, placeholder }) => (
-                <div key={key} className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={(form[key] as string) || (key === "reservationBgColor" ? "#000000" : "#ffffff")}
-                    onChange={(e) => set(key, e.target.value)}
-                    className="h-8 w-10 flex-shrink-0 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-warm-dark mb-1">{label}</p>
-                    <div className="flex items-center gap-1">
-                      <input
-                        type="text"
-                        value={(form[key] as string) || ""}
-                        onChange={(e) => set(key, e.target.value)}
-                        placeholder={placeholder}
-                        maxLength={20}
-                        className="w-full rounded-sm border border-warm-dark/20 bg-white px-2 py-1 text-xs font-mono focus:border-accent focus:outline-none"
-                      />
-                      {(form[key] as string) && (
-                        <button
-                          type="button"
-                          onClick={() => set(key, "")}
-                          className="flex-shrink-0 text-xs text-warm-dark/40 hover:text-warm-dark transition-colors px-1"
-                          title="Zurücksetzen"
-                        >
-                          ✕
-                        </button>
-                      )}
-                    </div>
+                  { label: "About / Über uns",  bgKey: "aboutBgColor",       textKey: "aboutTextColor",       defaultBg: "#ffffff" },
+                  { label: "Speisekarte",        bgKey: "menuBgColor",         textKey: "menuTextColor",         defaultBg: "#ffffff" },
+                  { label: "Galerie",            bgKey: "galleryBgColor",      textKey: "galleryTextColor",      defaultBg: "#ffffff" },
+                  { label: "Bewertungen",        bgKey: "reviewsBgColor",      textKey: "reviewsTextColor",      defaultBg: "#ffffff" },
+                  { label: "Reservierung",       bgKey: "reservationBgColor",  textKey: "reservationTextColor",  defaultBg: "#000000" },
+                  { label: "Kontakt",            bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
+                  { label: "News & Angebote",    bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
+                  { label: "Karriere",           bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
+                ] as { label: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
+              ).map(({ label, bgKey, textKey, defaultBg }) => (
+                <div key={bgKey} className="grid grid-cols-[1fr_auto_auto] gap-x-3 items-center px-3 py-2.5 bg-white hover:bg-warm-cream/30 transition-colors">
+                  <span className="text-sm text-warm-dark">{label}</span>
+                  {/* Hintergrundfarbe */}
+                  <div className="flex items-center gap-1.5 w-16">
+                    <input
+                      type="color"
+                      value={(form[bgKey] as string) || defaultBg}
+                      onChange={(e) => set(bgKey, e.target.value)}
+                      className="h-7 w-7 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white flex-shrink-0"
+                      title={`Hintergrund: ${label}`}
+                    />
+                    {(form[bgKey] as string) && (
+                      <button type="button" onClick={() => set(bgKey, "")} className="text-warm-dark/30 hover:text-warm-dark text-xs" title="Zurücksetzen">✕</button>
+                    )}
+                  </div>
+                  {/* Schriftfarbe */}
+                  <div className="flex items-center gap-1.5 w-16">
+                    <input
+                      type="color"
+                      value={(form[textKey] as string) || "#1a1a1a"}
+                      onChange={(e) => set(textKey, e.target.value)}
+                      className="h-7 w-7 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white flex-shrink-0"
+                      title={`Schrift: ${label}`}
+                    />
+                    {(form[textKey] as string) && (
+                      <button type="button" onClick={() => set(textKey, "")} className="text-warm-dark/30 hover:text-warm-dark text-xs" title="Zurücksetzen">✕</button>
+                    )}
                   </div>
                 </div>
               ))}
-            </div>
-            <div className="mt-4">
-              <p className="text-xs text-warm-dark/40 mb-2">Alle Sektionen auf einmal:</p>
-              <div className="flex gap-2 flex-wrap">
-                {SECTION_BG_SWATCHES.map(({ label, color }) => (
-                  <button
-                    key={color}
-                    type="button"
-                    title={`Alle Sektionen: ${label}`}
-                    onClick={() => setForm((prev) => prev ? {
-                      ...prev,
-                      aboutBgColor: color, menuBgColor: color, galleryBgColor: color,
-                      reviewsBgColor: color, reservationBgColor: color, contactBgColor: color,
-                      blogBgColor: color, careerBgColor: color,
-                    } : prev)}
-                    className="flex items-center gap-1.5 rounded-sm border border-warm-dark/15 px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream"
-                  >
-                    <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
-                    {label}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
           </div>

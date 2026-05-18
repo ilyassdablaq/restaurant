@@ -65,14 +65,21 @@ export type RestaurantSettings = {
   bgColor: string;           // hex page background color, e.g. "#fdf8f3"
   sectionBgColor: string;    // hex section/card background color, e.g. "#ffffff"
   reservationBgColor: string;
-  heroBgColor: string;
+  reservationTextColor: string;
   aboutBgColor: string;
+  aboutTextColor: string;
   menuBgColor: string;
+  menuTextColor: string;
   galleryBgColor: string;
+  galleryTextColor: string;
   reviewsBgColor: string;
+  reviewsTextColor: string;
   contactBgColor: string;
+  contactTextColor: string;
   blogBgColor: string;
+  blogTextColor: string;
   careerBgColor: string;
+  careerTextColor: string;
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
@@ -143,14 +150,21 @@ const DEFAULT: RestaurantSettings = {
   bgColor:           "",
   sectionBgColor:    "",
   reservationBgColor: "",
-  heroBgColor: "",
+  reservationTextColor: "",
   aboutBgColor: "",
+  aboutTextColor: "",
   menuBgColor: "",
+  menuTextColor: "",
   galleryBgColor: "",
+  galleryTextColor: "",
   reviewsBgColor: "",
+  reviewsTextColor: "",
   contactBgColor: "",
+  contactTextColor: "",
   blogBgColor: "",
+  blogTextColor: "",
   careerBgColor: "",
+  careerTextColor: "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
   enabledLanguages:  "de,en,fr,ar",
@@ -222,15 +236,22 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     accentColor:       map["accentColor"]       ?? DEFAULT.accentColor,
     bgColor:           map["bgColor"]           ?? DEFAULT.bgColor,
     sectionBgColor:    map["sectionBgColor"]    ?? DEFAULT.sectionBgColor,
-    reservationBgColor: map["reservationBgColor"] ?? DEFAULT.reservationBgColor,
-    heroBgColor:        map["heroBgColor"]        ?? DEFAULT.heroBgColor,
-    aboutBgColor:       map["aboutBgColor"]       ?? DEFAULT.aboutBgColor,
-    menuBgColor:        map["menuBgColor"]         ?? DEFAULT.menuBgColor,
-    galleryBgColor:     map["galleryBgColor"]      ?? DEFAULT.galleryBgColor,
-    reviewsBgColor:     map["reviewsBgColor"]      ?? DEFAULT.reviewsBgColor,
-    contactBgColor:     map["contactBgColor"]      ?? DEFAULT.contactBgColor,
-    blogBgColor:        map["blogBgColor"]         ?? DEFAULT.blogBgColor,
-    careerBgColor:      map["careerBgColor"]       ?? DEFAULT.careerBgColor,
+    reservationBgColor:   map["reservationBgColor"]   ?? DEFAULT.reservationBgColor,
+    reservationTextColor: map["reservationTextColor"] ?? DEFAULT.reservationTextColor,
+    aboutBgColor:         map["aboutBgColor"]         ?? DEFAULT.aboutBgColor,
+    aboutTextColor:       map["aboutTextColor"]       ?? DEFAULT.aboutTextColor,
+    menuBgColor:          map["menuBgColor"]           ?? DEFAULT.menuBgColor,
+    menuTextColor:        map["menuTextColor"]         ?? DEFAULT.menuTextColor,
+    galleryBgColor:       map["galleryBgColor"]        ?? DEFAULT.galleryBgColor,
+    galleryTextColor:     map["galleryTextColor"]      ?? DEFAULT.galleryTextColor,
+    reviewsBgColor:       map["reviewsBgColor"]        ?? DEFAULT.reviewsBgColor,
+    reviewsTextColor:     map["reviewsTextColor"]      ?? DEFAULT.reviewsTextColor,
+    contactBgColor:       map["contactBgColor"]        ?? DEFAULT.contactBgColor,
+    contactTextColor:     map["contactTextColor"]      ?? DEFAULT.contactTextColor,
+    blogBgColor:          map["blogBgColor"]           ?? DEFAULT.blogBgColor,
+    blogTextColor:        map["blogTextColor"]         ?? DEFAULT.blogTextColor,
+    careerBgColor:        map["careerBgColor"]         ?? DEFAULT.careerBgColor,
+    careerTextColor:      map["careerTextColor"]       ?? DEFAULT.careerTextColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,

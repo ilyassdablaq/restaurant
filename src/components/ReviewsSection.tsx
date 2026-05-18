@@ -61,7 +61,7 @@ export default function ReviewsSection() {
   if (isLoading || ratings.length === 0 || publicRatings.length === 0) return null;
 
   return (
-    <section id="reviews" className="section-padding" style={s.reviewsBgColor ? { backgroundColor: s.reviewsBgColor } : undefined} ref={ref}>
+    <section id="reviews" className="section-padding" style={{ ...(s.reviewsBgColor ? { backgroundColor: s.reviewsBgColor } : {}), ...(s.reviewsTextColor ? { color: s.reviewsTextColor } : {}) }} ref={ref}>
       <div className="container mx-auto max-w-5xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

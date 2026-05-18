@@ -88,7 +88,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
 
   return (
-    <section id="menu" className="section-padding relative overflow-hidden" style={s.menuBgColor ? { backgroundColor: s.menuBgColor } : undefined} ref={ref}>
+    <section id="menu" className="section-padding relative overflow-hidden" style={{ ...(s.menuBgColor ? { backgroundColor: s.menuBgColor } : {}), ...(s.menuTextColor ? { color: s.menuTextColor } : {}) }} ref={ref}>
       {isCafe && (
         <CoffeeBeans className="absolute top-0 right-0 w-64 h-64 text-accent" count={5} size={20} opacity={0.12} />
       )}
