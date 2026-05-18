@@ -1,15 +1,17 @@
 import { motion, useInView } from "framer-motion";
-import { useState, useRef } from "react";
-import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, Send } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
-import MenuSection from "./MenuSection";
+import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { getTenantId } from "@/hooks/useTenant";
+import { reservationSchema } from "@/lib/schemas";
+import type { ZodIssue } from "zod";
 import GallerySection from "./GallerySection";
 import CareerSection from "./CareerSection";
-import ReservationSection from "./ReservationSection";
 import ReviewsSection from "./ReviewsSection";
 import BlogSection from "./BlogSection";
 import RatingWidget from "./RatingWidget";
@@ -364,73 +366,417 @@ const ElegantAbout = () => {
     { title: tr("feature3_title") || s.feature3Title || t("about.feature3_title"), desc: tr("feature3_desc") || s.feature3Desc || t("about.feature3_desc") },
   ];
 
+  const DARK = "#111";
+
   return (
-    <section id="about" ref={ref} className="overflow-hidden" style={{ background: C.bg }}>
-      <div className="grid md:grid-cols-2" style={{ minHeight: 600 }}>
-        {/* Image */}
-        <div className="relative" style={{ minHeight: 320 }}>
-          {s.about1Url ? (
-            <img src={s.about1Url} alt={s.name}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="lazy" decoding="async" />
-          ) : (
-            <div
-              className="absolute inset-0 flex items-center justify-center"
-              style={{ background: C.light
-                ? "linear-gradient(135deg,#ede5d8,#d4c4ac)"
-                : "linear-gradient(135deg,#1c1710,#2a2015)" }}
-            >
-              <div style={{ opacity: 0.18, display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5rem" }}>
-                <div style={{ width: 1, height: 40, background: GOLD }} />
-                <div style={{ width: 10, height: 10, border: `1px solid ${GOLD}` }} />
-                <div style={{ width: 1, height: 40, background: GOLD }} />
-              </div>
-            </div>
-          )}
-          <div className="absolute inset-y-0 right-0 w-px hidden md:block" style={{ background: GOLD, opacity: 0.15 }} />
+    <section id="about" ref={ref} style={{ display: "flex", minHeight: "100svh" }}>
+      {/* Left: photo */}
+      <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
+        {s.about1Url ? (
+          <img src={s.about1Url} alt={s.name}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
+            loading="lazy" decoding="async" />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#1c1710,#2a2015)" }} />
+        )}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
+        <div style={{ position: "absolute", bottom: "2.5rem", left: "2.5rem" }}>
+          <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 700, color: "#fff", textTransform: "uppercase", lineHeight: 0.9 }}>
+            ABOUT
+          </p>
         </div>
+      </div>
 
-        {/* Text */}
+      {/* Right: content panels */}
+      <div style={{ flex: 1, background: DARK, overflowY: "auto", padding: "3rem 2rem" }}>
+        {/* Main title + description */}
         <motion.div
-          initial={{ opacity: 0, x: 50 }}
+          initial={{ opacity: 0, x: 30 }}
           animate={inView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.9, ease: "easeOut" }}
-          className="flex flex-col justify-center px-8 md:px-14 lg:px-20 py-16 md:py-24"
-          style={{ background: C.bg }}
+          transition={{ duration: 0.7 }}
+          style={{ borderBottom: "1px solid rgba(255,255,255,0.07)", paddingBottom: "2rem", marginBottom: "1.5rem" }}
         >
-          <p className="text-xs uppercase font-sans mb-5" style={{ letterSpacing: "0.35em", color: GOLD }}>{eyebrow}</p>
-          <div style={{ width: 32, height: 1, background: GOLD, opacity: 0.6, marginBottom: "2rem" }} />
-          <h2
-            className="font-serif font-bold leading-tight mb-6"
-            style={{ fontSize: "clamp(1.75rem,3.5vw,2.75rem)", color: C.text }}
-          >
-            {s.name} — {title}
-          </h2>
-          <p className="font-light leading-relaxed text-sm mb-8" style={{ color: C.textMuted }}>{description}</p>
-
-          {quote && (
-            <blockquote
-              className="font-serif text-base md:text-lg italic mb-8 pl-4 border-l-2"
-              style={{ color: C.textMuted, borderColor: GOLD }}
-            >
-              {quote}
-            </blockquote>
-          )}
-
-          <ul className="space-y-4 mb-8">
-            {features.map((f, i) => f.title && (
-              <li key={i} className="flex gap-4 items-start">
-                <span className="mt-2 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: GOLD }} />
-                <div>
-                  <p className="text-sm font-semibold" style={{ color: C.text }}>{f.title}</p>
-                  {f.desc && <p className="text-xs mt-0.5 leading-relaxed" style={{ color: C.textFaint }}>{f.desc}</p>}
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          {body && <p className="font-light text-sm leading-relaxed" style={{ color: C.textFaint }}>{body}</p>}
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.25rem" }}>
+            <div style={{ width: 24, height: 1, background: GOLD, opacity: 0.6 }} />
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.4rem,3vw,2rem)", color: "#fff", margin: 0, letterSpacing: "0.06em", textTransform: "uppercase", lineHeight: 1.2 }}>
+              {title}
+            </h2>
+            <div style={{ flex: 1, height: 1, background: GOLD, opacity: 0.15 }} />
+          </div>
+          <p style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.5)", lineHeight: 1.7, marginBottom: "1rem" }}>
+            {description}
+          </p>
+          {body && <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.3)", lineHeight: 1.7 }}>{body}</p>}
         </motion.div>
+
+        {/* Feature cards grid */}
+        {features.some((f) => f.title) && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: "1rem", marginBottom: "1.5rem" }}>
+            {features.map((f, i) => f.title && (
+              <motion.div key={i}
+                initial={{ opacity: 0, y: 20 }}
+                animate={inView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: 0.2 + i * 0.1 }}
+                style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", padding: "1.25rem", borderRadius: "0.5rem" }}
+              >
+                <div style={{ display: "flex", gap: "0.3rem", marginBottom: "0.5rem" }}>
+                  {[1,2,3,4,5].map((s) => <span key={s} style={{ fontSize: "0.6rem", color: GOLD }}>★</span>)}
+                </div>
+                <p style={{ fontFamily: "var(--font-serif)", fontSize: "0.95rem", color: "#fff", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: "0.25rem" }}>{f.title}</p>
+                {f.desc && <p style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.3)", letterSpacing: "0.08em", textTransform: "uppercase" }}>{f.desc}</p>}
+              </motion.div>
+            ))}
+          </div>
+        )}
+
+        {/* Our Story */}
+        {(quote || s.about2Url) && (
+          <div style={{ display: "grid", gridTemplateColumns: s.about2Url ? "1fr 1fr" : "1fr", gap: "1rem" }}>
+            {s.about2Url && (
+              <div style={{ borderRadius: "0.5rem", overflow: "hidden", minHeight: 200, position: "relative" }}>
+                <img src={s.about2Url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", position: "absolute", inset: 0 }} />
+              </div>
+            )}
+            {quote && (
+              <div style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)", padding: "1.5rem", borderRadius: "0.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
+                  <div style={{ width: 16, height: 1, background: GOLD, opacity: 0.6 }} />
+                  <p style={{ fontSize: "0.6rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", margin: 0 }}>Our Story</p>
+                  <div style={{ width: 16, height: 1, background: GOLD, opacity: 0.6 }} />
+                </div>
+                <blockquote style={{ fontFamily: "var(--font-serif)", fontSize: "0.9rem", color: "rgba(255,255,255,0.6)", lineHeight: 1.7, margin: 0, fontStyle: "italic" }}>
+                  {quote}
+                </blockquote>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ── Menu (Split-Screen) ───────────────────────────────────────────────────────
+type MenuItem = { name: string; description: string; price: string; tags?: string[] };
+type MenuCategory = { id: string; label: string; items: MenuItem[] };
+
+async function fetchMenuData(): Promise<MenuCategory[] | null> {
+  if (!hasSupabaseConfig || !supabase) return null;
+  const { data: cats, error: catErr } = await (supabase as any)
+    .from("menu_categories").select("id, label, sort_order").order("sort_order", { ascending: true });
+  if (catErr || !cats?.length) return null;
+  const { data: items, error: itemErr } = await (supabase as any)
+    .from("menu_items").select("category_id, name, description, price, tags, sort_order")
+    .eq("active", true).order("sort_order", { ascending: true });
+  if (itemErr) return null;
+  return (cats as any[]).map((cat) => ({
+    id: cat.id, label: cat.label,
+    items: (items as any[]).filter((i) => i.category_id === cat.id)
+      .map((i) => ({ name: i.name, description: i.description, price: i.price, tags: i.tags ?? undefined })),
+  }));
+}
+
+const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
+  const { t, i18n } = useTranslation();
+  const s = useRestaurantSettings();
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
+  const [menuData, setMenuData] = useState<MenuCategory[]>([]);
+  const [active, setActive] = useState("");
+  const DARK = "#111";
+  const GOLD = "hsl(var(--accent))";
+
+  useEffect(() => {
+    fetchMenuData().then((d) => {
+      if (d?.length) { setMenuData(d); setActive(d[0].id); }
+    });
+  }, []);
+
+  const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
+  const tagIcons: Record<string, { icon: typeof Leaf; color: string; label: string }> = {
+    v:     { icon: Leaf,  color: GOLD,    label: t("menu.vegetarian") },
+    vg:    { icon: Vegan, color: GOLD,    label: t("menu.vegan") },
+    spicy: { icon: Flame, color: "#e05a2b", label: t("menu.spicy") },
+  };
+
+  // find a photo for left panel
+  const menuImg = s.about2Url || s.heroImageUrl || "";
+
+  return (
+    <section id="menu" style={{ display: "flex", minHeight: "100svh" }}>
+      {/* Left: photo */}
+      <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
+        {menuImg ? (
+          <img src={menuImg} alt={s.name}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#1a1510,#2d2418)" }} />
+        )}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
+        <div style={{ position: "absolute", bottom: "2.5rem", left: "2.5rem" }}>
+          <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 700, color: "#fff", textTransform: "uppercase", lineHeight: 0.9 }}>
+            {s.menuSectionTitle || t("menu.title")}
+          </p>
+        </div>
+      </div>
+
+      {/* Right: menu content */}
+      <div style={{ flex: 1, background: DARK, overflowY: "auto", padding: "3rem 2.5rem 3rem" }}>
+        {/* Category tabs */}
+        {menuData.length > 0 && (
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "2.5rem" }}>
+            {menuData.map((cat) => {
+              const catLabel = getTranslation(translations, "menu_category", cat.id, "label", lang) || cat.label;
+              return (
+                <button key={cat.id} onClick={() => setActive(cat.id)} style={{
+                  padding: "0.35rem 1rem", fontSize: "0.6rem", letterSpacing: "0.18em",
+                  textTransform: "uppercase", cursor: "pointer", transition: "all 0.2s",
+                  background: active === cat.id ? "rgba(255,255,255,0.1)" : "transparent",
+                  color: active === cat.id ? "#fff" : "rgba(255,255,255,0.4)",
+                  border: "1px solid",
+                  borderColor: active === cat.id ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)",
+                }}>
+                  {catLabel}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Active category title */}
+        {activeCategory && (
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
+            <div style={{ width: 24, height: 1, background: GOLD, opacity: 0.6 }} />
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.5rem", color: "#fff", letterSpacing: "0.12em", textTransform: "uppercase", margin: 0 }}>
+              {getTranslation(translations, "menu_category", activeCategory.id, "label", lang) || activeCategory.label}
+            </h2>
+            <div style={{ flex: 1, height: 1, background: GOLD, opacity: 0.15 }} />
+          </div>
+        )}
+
+        {/* Items */}
+        {menuData.length === 0 ? (
+          <p style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.85rem" }}>Noch keine Speisekarte – im Admin-Dashboard hinzufügen.</p>
+        ) : (
+          <motion.div key={active} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+            {activeCategory?.items.map((item) => {
+              const itemId = `${active}:${item.name}`;
+              const itemName = getTranslation(translations, "menu_item", itemId, "name", lang) || item.name;
+              const itemDesc = getTranslation(translations, "menu_item", itemId, "description", lang) || item.description;
+              return (
+                <div key={item.name} style={{
+                  display: "flex", alignItems: "flex-start", justifyContent: "space-between",
+                  padding: "1.1rem 0", borderBottom: "1px solid rgba(255,255,255,0.06)",
+                }}>
+                  <div style={{ flex: 1, paddingRight: "1.5rem" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.3rem" }}>
+                      <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1rem", color: "#fff", margin: 0, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                        {itemName}
+                      </h3>
+                      {item.tags?.map((tag) => {
+                        const tg = tagIcons[tag];
+                        if (!tg) return null;
+                        return <tg.icon key={tag} size={12} style={{ color: tg.color }} title={tg.label} />;
+                      })}
+                    </div>
+                    {itemDesc && <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.38)", margin: 0, lineHeight: 1.5 }}>{itemDesc}</p>}
+                  </div>
+                  <span style={{ fontFamily: "var(--font-serif)", fontSize: "0.95rem", color: GOLD, whiteSpace: "nowrap", fontWeight: 600 }}>
+                    {item.price} {currency}
+                  </span>
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ── Reservation (Split-Screen) ────────────────────────────────────────────────
+type FieldErrors = Partial<Record<string, string>>;
+const RESERVE_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
+  ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/reserve` : null;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
+  const { t } = useTranslation();
+  const s = useRestaurantSettings();
+  const [name, setName] = useState(""); const [email, setEmail] = useState("");
+  const [date, setDate] = useState(""); const [time, setTime] = useState("");
+  const [guests, setGuests] = useState("2"); const [notes, setNotes] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const DARK = "#111";
+  const GOLD = "hsl(var(--accent))";
+  const reservationImg = s.about1Url || s.heroImageUrl || "";
+  const today = new Date().toISOString().split("T")[0];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (demo) return;
+    const parsed = reservationSchema.safeParse({ name, email, date, time, guests, notes: notes || undefined });
+    if (!parsed.success) {
+      const errs: FieldErrors = {};
+      parsed.error.issues.forEach((i: ZodIssue) => { if (!errs[i.path[0] as string]) errs[i.path[0] as string] = i.message; });
+      setFieldErrors(errs); return;
+    }
+    setFieldErrors({});
+    if (!hasSupabaseConfig || !supabase) { setSubmitError(t("reservation.error_no_supabase")); return; }
+    setSubmitError(null); setIsSubmitting(true);
+    const restaurantId = getTenantId();
+    if (!restaurantId) { setSubmitError(t("reservation.error_save")); setIsSubmitting(false); return; }
+    const { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes } = parsed.data;
+    const payload = { name: vName, email: vEmail, date: vDate, time: vTime, guests: vGuests, notes: vNotes ?? null, restaurantId };
+    let ok = false;
+    if (RESERVE_FUNCTION_URL) {
+      const { data: session } = await supabase.auth.getSession();
+      const token = session.session?.access_token ?? SUPABASE_ANON_KEY;
+      const res = await fetch(RESERVE_FUNCTION_URL, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}`, "apikey": SUPABASE_ANON_KEY ?? "" }, body: JSON.stringify(payload) });
+      if (res.status === 429) { setIsSubmitting(false); setSubmitError("Zu viele Anfragen."); return; }
+      ok = res.ok;
+    } else {
+      const result = await (supabase as any).from("Reservierung").insert([{ ...payload, restaurant_id: restaurantId, restaurantId: undefined }]);
+      let dbErr = result.error;
+      if (dbErr?.message?.toLowerCase().includes("does not exist")) {
+        const retry = await (supabase as any).from("reservierung").insert([payload]);
+        dbErr = retry.error;
+      }
+      ok = !dbErr;
+    }
+    setIsSubmitting(false);
+    if (!ok) { setSubmitError(t("reservation.error_save")); return; }
+    setSubmitted(true);
+    setName(""); setEmail(""); setDate(""); setTime(""); setGuests("2"); setNotes("");
+    setTimeout(() => setSubmitted(false), 3000);
+  };
+
+  const fieldStyle = (field: string): React.CSSProperties => ({
+    width: "100%", padding: "0.8rem 1rem",
+    background: "rgba(255,255,255,0.06)",
+    border: `1px solid ${fieldErrors[field] ? "#e05a2b" : "rgba(255,255,255,0.12)"}`,
+    color: "#fff", fontSize: "0.85rem", outline: "none",
+    fontFamily: "var(--font-sans)",
+  });
+
+  const labelStyle: React.CSSProperties = {
+    display: "block", fontSize: "0.6rem", letterSpacing: "0.2em",
+    textTransform: "uppercase", color: "rgba(255,255,255,0.4)", marginBottom: "0.4rem",
+  };
+
+  const TIME_SLOTS = Array.from({ length: 26 }, (_, i) => {
+    const h = Math.floor(i / 2) + 11;
+    const m = i % 2 === 0 ? "00" : "30";
+    return `${String(h).padStart(2, "0")}:${m}`;
+  });
+
+  return (
+    <section id="reservation" style={{ display: "flex", minHeight: "100svh" }}>
+      {/* Left: photo */}
+      <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
+        {reservationImg ? (
+          <img src={reservationImg} alt={s.name}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#1a1510,#2d2418)" }} />
+        )}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
+        <div style={{ position: "absolute", bottom: "2.5rem", left: "2.5rem" }}>
+          <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2.5rem,7vw,5.5rem)", fontWeight: 700, color: "#fff", textTransform: "uppercase", lineHeight: 0.9 }}>
+            {t("reservation.title")}
+          </p>
+        </div>
+      </div>
+
+      {/* Right: form */}
+      <div style={{ flex: 1, background: DARK, overflowY: "auto", padding: "3rem 2.5rem" }}>
+        <div style={{ maxWidth: 520 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "2rem" }}>
+            <div style={{ width: 24, height: 1, background: GOLD, opacity: 0.6 }} />
+            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "1.5rem", color: "#fff", letterSpacing: "0.12em", textTransform: "uppercase", margin: 0 }}>
+              {t("reservation.title")}
+            </h2>
+          </div>
+          <p style={{ fontSize: "0.82rem", color: "rgba(255,255,255,0.38)", marginBottom: "2rem", lineHeight: 1.6 }}>
+            {t("reservation.call")}: <a href={`tel:${s.phone}`} style={{ color: GOLD }}>{s.phoneDisplay || s.phone}</a>
+          </p>
+
+          {submitted ? (
+            <div style={{ padding: "2rem", border: `1px solid ${GOLD}`, color: "#fff", textAlign: "center", fontSize: "0.9rem" }}>
+              {t("reservation.success")}
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+                <div>
+                  <label style={labelStyle}>{t("reservation.name")}</label>
+                  <input type="text" placeholder={t("reservation.name_placeholder")} value={name} autoComplete="name"
+                    onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: undefined })); }}
+                    style={fieldStyle("name")} />
+                  {fieldErrors.name && <p style={{ color: "#e05a2b", fontSize: "0.7rem", marginTop: "0.25rem" }}>{fieldErrors.name}</p>}
+                </div>
+                <div>
+                  <label style={labelStyle}>{t("reservation.email")}</label>
+                  <input type="email" placeholder={t("reservation.email_placeholder")} value={email} autoComplete="email"
+                    onChange={(e) => { setEmail(e.target.value); setFieldErrors((p) => ({ ...p, email: undefined })); }}
+                    style={fieldStyle("email")} />
+                  {fieldErrors.email && <p style={{ color: "#e05a2b", fontSize: "0.7rem", marginTop: "0.25rem" }}>{fieldErrors.email}</p>}
+                </div>
+                <div>
+                  <label style={labelStyle}>{t("reservation.phone")}</label>
+                  <input type="tel" placeholder={t("reservation.phone_placeholder") || "+49..."} value={guests}
+                    onChange={(e) => setGuests(e.target.value)} style={fieldStyle("guests")} />
+                </div>
+                <div>
+                  <label style={labelStyle}>{t("reservation.guests")}</label>
+                  <div style={{ position: "relative" }}>
+                    <select value={guests} onChange={(e) => setGuests(e.target.value)}
+                      style={{ ...fieldStyle("guests"), appearance: "none", cursor: "pointer" }}>
+                      {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+                        <option key={n} value={String(n)} style={{ background: "#1a1a1a" }}>{n} {t("reservation.guests_label") || "Personen"}</option>
+                      ))}
+                      <option value="more" style={{ background: "#1a1a1a" }}>{t("reservation.guest_more")}</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label style={labelStyle}>{t("reservation.date")}</label>
+                  <input type="date" value={date} min={today}
+                    onChange={(e) => { setDate(e.target.value); setFieldErrors((p) => ({ ...p, date: undefined })); }}
+                    style={{ ...fieldStyle("date"), colorScheme: "dark" }} />
+                  {fieldErrors.date && <p style={{ color: "#e05a2b", fontSize: "0.7rem", marginTop: "0.25rem" }}>{fieldErrors.date}</p>}
+                </div>
+                <div>
+                  <label style={labelStyle}>{t("reservation.time")}</label>
+                  <select value={time} onChange={(e) => { setTime(e.target.value); setFieldErrors((p) => ({ ...p, time: undefined })); }}
+                    style={{ ...fieldStyle("time"), appearance: "none", cursor: "pointer" }}>
+                    <option value="" style={{ background: "#1a1a1a" }}>{t("reservation.time_placeholder")}</option>
+                    {TIME_SLOTS.map((slot) => <option key={slot} value={slot} style={{ background: "#1a1a1a" }}>{slot}</option>)}
+                  </select>
+                  {fieldErrors.time && <p style={{ color: "#e05a2b", fontSize: "0.7rem", marginTop: "0.25rem" }}>{fieldErrors.time}</p>}
+                </div>
+              </div>
+
+              {submitError && <p style={{ color: "#e05a2b", fontSize: "0.8rem", marginBottom: "1rem" }}>{submitError}</p>}
+
+              <button type="submit" disabled={isSubmitting} style={{
+                width: "100%", padding: "0.9rem", background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.15)", color: "#fff",
+                fontSize: "0.6rem", letterSpacing: "0.25em", textTransform: "uppercase",
+                cursor: isSubmitting ? "not-allowed" : "pointer", display: "flex",
+                alignItems: "center", justifyContent: "center", gap: "0.5rem",
+                opacity: isSubmitting ? 0.5 : 1, transition: "all 0.2s",
+                fontFamily: "var(--font-sans)",
+              }}>
+                <Send size={13} />
+                {isSubmitting ? t("reservation.sending") : t("reservation.submit")}
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -567,11 +913,11 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
       <main id="main">
         <ElegantHero />
         <ElegantAbout />
-        {menuVisible && <MenuSection currency={s.currency} />}
+        {menuVisible && <ElegantMenu currency={s.currency} />}
         <GallerySection />
         <BlogSection />
         {careerVisible && <CareerSection />}
-        {reservationVisible && <ReservationSection demo={demo} />}
+        {reservationVisible && <ElegantReservation demo={demo} />}
         {reviewsVisible && <ReviewsSection />}
       </main>
       <ElegantFooter />
