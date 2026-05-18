@@ -182,7 +182,7 @@ export function BillingTab() {
   }
 
   return (
-    <div className="max-w-2xl space-y-5">
+    <div className="space-y-5">
 
       {/* Success / canceled banners */}
       {(billingSuccess || paypalVerified) && (
@@ -206,6 +206,8 @@ export function BillingTab() {
           <p className="text-sm text-blue-800">PayPal-Zahlung wird verifiziert…</p>
         </div>
       )}
+
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
 
       {/* Current plan */}
       <div className={sectionCls}>
@@ -346,6 +348,8 @@ export function BillingTab() {
         </div>
       )}
 
+      </div>{/* end plan grid */}
+
       {/* Invoice history */}
       {(data?.invoices?.length ?? 0) > 0 && (
         <div className={sectionCls}>
@@ -410,3 +414,4 @@ export function BillingTab() {
     </div>
   );
 }
+

@@ -357,7 +357,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
       {[...Array(4)].map((_, i) => (
         <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-6 shadow-sm space-y-4">
           <Skeleton className="h-5 w-40" />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Skeleton className="h-9 w-full" />
             <Skeleton className="h-9 w-full" />
             <Skeleton className="h-9 w-full" />
@@ -398,7 +398,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
             {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
           </button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_name_label")} value={form.name} onChange={(v) => set("name", v)} placeholder={t("admin.settings_name_placeholder")} />
           <Field label={t("admin.settings_tagline_label")} value={form.tagline} onChange={(v) => set("tagline", v)} placeholder={t("admin.settings_tagline_placeholder")} />
           <div>
@@ -478,7 +478,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
             setAboutTr((prev) => ({ ...prev, [lng]: { ...prev[lng], [key]: v } }));
           return (
             <div key={lng} className={lng === aboutLang ? "" : "hidden"}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_about_eyebrow")}</label>
                   <input value={at.eyebrow} onChange={(e) => setAt("eyebrow", e.target.value)} placeholder={t("admin.settings_about_eyebrow_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
@@ -529,7 +529,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_contact")}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_phone_label")} value={form.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" hint={t("admin.settings_phone_hint")} />
           <Field label={t("admin.settings_phone_display_label")} value={form.phoneDisplay} onChange={(v) => set("phoneDisplay", v)} placeholder="000 000 000" hint={t("admin.settings_phone_display_hint")} />
           <Field label={t("admin.settings_email_label")} value={form.email} onChange={(v) => set("email", v)} type="email" placeholder="info@restaurant.de" />
@@ -560,7 +560,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_social")}</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_instagram_label")} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
           <Field label={t("admin.settings_facebook_label")} value={form.facebookUrl} onChange={(v) => set("facebookUrl", v)} placeholder="https://facebook.com/..." />
           <Field
@@ -576,7 +576,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_legal")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_legal_desc")}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_company_label")} value={form.companyName} onChange={(v) => set("companyName", v)} placeholder="Muster GmbH" />
           <Field label={t("admin.settings_manager_label")} value={form.geschaeftsfuehrer} onChange={(v) => set("geschaeftsfuehrer", v)} placeholder="Max Mustermann" />
           <Field label={t("admin.settings_legal_street_label")} value={form.legalStreet} onChange={(v) => set("legalStreet", v)} placeholder="Musterstraße 1" />
