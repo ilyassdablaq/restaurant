@@ -454,6 +454,8 @@ const AdminDashboard = () => {
                 {sessionChecked && (isAuthenticated && restaurantSlug ? (
                   <a
                     href={`/?r=${restaurantSlug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
                   >
                     {t("admin.to_website")}

@@ -136,6 +136,16 @@
     @apply transition-all duration-300 hover:bg-secondary/60 hover:translate-x-1;
   }
 
+  /* When --section-bg is set via JS, override section backgrounds */
+  html[style*="--section-bg"] #menu,
+  html[style*="--section-bg"] #blog,
+  html[style*="--section-bg"] #about,
+  html[style*="--section-bg"] #gallery,
+  html[style*="--section-bg"] #reviews,
+  html[style*="--section-bg"] #contact {
+    background-color: var(--section-bg) !important;
+  }
+
   .image-overlay {
     @apply absolute inset-0 bg-gradient-to-t from-warm-dark/80 via-warm-dark/30 to-transparent;
   }

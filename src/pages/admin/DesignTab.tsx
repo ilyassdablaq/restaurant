@@ -52,6 +52,16 @@ const BG_SWATCHES = [
   { label: "Dunkel",      color: "#1a1a1a" },
 ];
 
+const SECTION_BG_SWATCHES = [
+  { label: "Weiß",        color: "#ffffff" },
+  { label: "Warm Creme",  color: "#fdf8f3" },
+  { label: "Hellgrau",    color: "#f5f5f5" },
+  { label: "Sand",        color: "#f5ede0" },
+  { label: "Mintgrün",    color: "#f0f7f4" },
+  { label: "Lavendel",    color: "#f3f0f9" },
+  { label: "Dunkelgrau",  color: "#2a2a2a" },
+];
+
 export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
@@ -140,8 +150,25 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const sectionCls = "rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm";
   const labelCls = "mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide";
 
+  const SaveButton = () => (
+    <button
+      type="button"
+      onClick={() => void handleSave()}
+      disabled={isSaving}
+      className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+    >
+      {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+      {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
+    </button>
+  );
+
   return (
     <div className="max-w-2xl space-y-6">
+
+      {/* Save – oben */}
+      <div className="flex justify-end">
+        <SaveButton />
+      </div>
 
       {/* ── Design-Vorlage ── */}
       <section className={sectionCls}>
@@ -238,9 +265,9 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
             </div>
           </div>
 
-          {/* Hintergrundfarbe */}
+          {/* Seitenhintergrund */}
           <div>
-            <label className={labelCls}>{t("admin.settings_bg_color")}</label>
+            <label className={labelCls}>{t("admin.settings_bg_color")} – Seite</label>
             <div className="flex items-center gap-3">
               <input
                 type="color"
@@ -283,6 +310,53 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               ))}
             </div>
             <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_bg_hint")}</p>
+          </div>
+
+          {/* Sektionshintergrund */}
+          <div>
+            <label className={labelCls}>Hintergrundfarbe – Sektionen</label>
+            <p className="mb-2 text-xs text-warm-dark/50">Farbe für Menü, News, Galerie und weitere Bereiche.</p>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={form.sectionBgColor || "#ffffff"}
+                onChange={(e) => set("sectionBgColor", e.target.value)}
+                className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+              />
+              <input
+                type="text"
+                value={form.sectionBgColor}
+                onChange={(e) => set("sectionBgColor", e.target.value)}
+                placeholder="#ffffff"
+                maxLength={20}
+                className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+              />
+              {form.sectionBgColor && (
+                <button
+                  type="button"
+                  onClick={() => set("sectionBgColor", "")}
+                  className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors"
+                >
+                  {t("admin.settings_bg_reset")}
+                </button>
+              )}
+            </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {SECTION_BG_SWATCHES.map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("sectionBgColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.sectionBgColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -392,17 +466,9 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         <p className="mt-3 text-xs text-warm-dark/40">{t("admin.settings_enabled_languages_hint")}</p>
       </section>
 
-      {/* Save */}
+      {/* Save – unten */}
       <div className="flex justify-end">
-        <button
-          type="button"
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
-          {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-          {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
-        </button>
+        <SaveButton />
       </div>
     </div>
   );

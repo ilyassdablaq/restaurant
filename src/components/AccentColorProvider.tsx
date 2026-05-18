@@ -49,6 +49,15 @@ export function AccentColorProvider() {
   }, [s.bgColor]);
 
   useEffect(() => {
+    const sectionBg = s.sectionBgColor?.trim();
+    if (sectionBg) {
+      document.documentElement.style.setProperty("--section-bg", sectionBg);
+    } else {
+      document.documentElement.style.removeProperty("--section-bg");
+    }
+  }, [s.sectionBgColor]);
+
+  useEffect(() => {
     // Button style: set data attribute on <html> for CSS targeting
     const style = s.buttonStyle || "square";
     document.documentElement.setAttribute("data-btn-style", style);
