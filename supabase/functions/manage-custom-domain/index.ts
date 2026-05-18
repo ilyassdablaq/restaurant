@@ -1,22 +1,23 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json" },
-  });
+function buildCorsHeaders(origin: string | null): Record<string, string> {
+  const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const isLocalhost = origin !== null && /^https?:\/\/localhost(:\d+)?$/.test(origin);
+  const o = allowed.length === 0 || isLocalhost || (origin !== null && allowed.includes(origin))
+    ? (origin ?? "*")
+    : allowed[0];
+  return {
+    "Access-Control-Allow-Origin": o,
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+  };
 }
 
-function generateToken(): string {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
+function json(data: unknown, status: number, cors: Record<string, string>) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
 }
 
 async function verifyDnsTxt(domain: string, token: string): Promise<boolean> {
@@ -34,92 +35,65 @@ async function verifyDnsTxt(domain: string, token: string): Promise<boolean> {
   }
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+Deno.serve(async (req: Request) => {
+  const cors = buildCorsHeaders(req.headers.get("origin"));
 
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
-  // Authenticate caller
-  const authHeader = req.headers.get("authorization");
-  if (!authHeader) return json({ error: "Unauthorized" }, 401);
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-  const { data: { user }, error: authErr } = await supabase.auth.getUser(
-    authHeader.replace("Bearer ", ""),
-  );
-  if (authErr || !user) return json({ error: "Unauthorized" }, 401);
+    // Authenticate caller
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "Unauthorized" }, 401, cors);
 
-  // Resolve restaurant owned by user
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("id, plan")
-    .eq("owner_user_id", user.id)
-    .eq("active", true)
-    .maybeSingle();
+    const anonClient = createClient(supabaseUrl, anonKey);
+    const { data: { user }, error: authErr } = await anonClient.auth.getUser(token);
+    if (authErr || !user) return json({ error: "Unauthorized" }, 401, cors);
 
-  if (!restaurant) return json({ error: "Restaurant not found" }, 404);
-  if (restaurant.plan !== "pro") return json({ error: "Pro plan required" }, 403);
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-  const { action, domain: rawDomain } = await req.json().catch(() => ({}));
-  const domain = (rawDomain ?? "").toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
-
-  if (!domain && action !== "get") return json({ error: "Domain required" }, 400);
-
-  // GET current domain
-  if (action === "get") {
-    const { data } = await supabase
-      .from("custom_domains")
-      .select("domain, verified, txt_token, created_at")
-      .eq("restaurant_id", restaurant.id)
-      .maybeSingle();
-    return json({ domain: data ?? null });
-  }
-
-  // ADD domain
-  if (action === "add") {
-    const domainRe = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
-    if (!domainRe.test(domain)) return json({ error: "Invalid domain format" }, 400);
-
-    const token = generateToken();
-    const { error } = await supabase
-      .from("custom_domains")
-      .upsert({ restaurant_id: restaurant.id, domain, verified: false, txt_token: token }, { onConflict: "restaurant_id" });
-
-    if (error) return json({ error: error.message }, 500);
-    return json({ ok: true, domain, txt_token: token });
-  }
-
-  // VERIFY domain
-  if (action === "verify") {
-    const { data: record } = await supabase
-      .from("custom_domains")
-      .select("domain, txt_token")
-      .eq("restaurant_id", restaurant.id)
+    // Resolve restaurant
+    const { data: restaurant } = await supabase
+      .from("restaurants")
+      .select("id, plan")
+      .eq("owner_user_id", user.id)
+      .eq("active", true)
       .maybeSingle();
 
-    if (!record) return json({ error: "No domain registered" }, 404);
+    if (!restaurant) return json({ error: "Restaurant not found" }, 404, cors);
+    if (restaurant.plan !== "pro") return json({ error: "Pro plan required" }, 403, cors);
 
-    const ok = await verifyDnsTxt(record.domain, record.txt_token);
-    if (!ok) return json({ verified: false, message: "TXT record not found yet" });
+    const body = await req.json().catch(() => ({}));
+    const { action } = body;
 
-    await supabase
-      .from("custom_domains")
-      .update({ verified: true })
-      .eq("restaurant_id", restaurant.id);
+    // VERIFY domain — only action that needs server-side DNS lookup
+    if (action === "verify") {
+      const { data: record } = await supabase
+        .from("custom_domains")
+        .select("domain, txt_token")
+        .eq("restaurant_id", restaurant.id)
+        .maybeSingle();
 
-    return json({ verified: true });
+      if (!record) return json({ error: "No domain registered" }, 404, cors);
+
+      const ok = await verifyDnsTxt(record.domain, record.txt_token);
+      if (!ok) return json({ verified: false, message: "TXT record not found yet" }, 200, cors);
+
+      await supabase
+        .from("custom_domains")
+        .update({ verified: true })
+        .eq("restaurant_id", restaurant.id);
+
+      return json({ verified: true }, 200, cors);
+    }
+
+    return json({ error: "Unknown action" }, 400, cors);
+
+  } catch (err) {
+    console.error("Unhandled error:", err);
+    return json({ error: "Internal server error" }, 500, cors);
   }
-
-  // REMOVE domain
-  if (action === "remove") {
-    await supabase
-      .from("custom_domains")
-      .delete()
-      .eq("restaurant_id", restaurant.id);
-    return json({ ok: true });
-  }
-
-  return json({ error: "Unknown action" }, 400);
 });
