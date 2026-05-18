@@ -5,7 +5,7 @@ import { CreditCard, Zap, CheckCircle, XCircle, Loader2, ExternalLink, FileText,
 import { supabase } from "@/integrations/client";
 import { useSubscription, type Invoice } from "@/hooks/useSubscription";
 
-const PRO_PRICE_EUR = "19";
+const PRO_PRICE_EUR = "50";
 
 export function formatCents(cents: number, currency: string): string {
   return new Intl.NumberFormat("de-DE", {
@@ -281,8 +281,7 @@ export function BillingTab() {
 
           <ul className="mb-5 space-y-2">
             {[
-              "Eigene Domain (yourrestaurant.com)",
-              "Erweiterte Analysen & Statistiken",
+              "Eigene Domain",
               "Prioritäts-Support",
               "Alle zukünftigen Pro-Features",
             ].map((f) => (

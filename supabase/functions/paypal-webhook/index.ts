@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 async function getPayPalAccessToken(clientId: string, clientSecret: string, sandbox: boolean): Promise<string> {
   const base = sandbox ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";

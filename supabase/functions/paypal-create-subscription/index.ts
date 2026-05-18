@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
     const paypalClientSecret = Deno.env.get("PAYPAL_CLIENT_SECRET");
     const paypalPlanId = Deno.env.get("PAYPAL_PRO_PLAN_ID");
     const sandbox = Deno.env.get("PAYPAL_SANDBOX") !== "false";
-    const siteUrl = Deno.env.get("SITE_URL") ?? req.headers.get("origin") ?? "";
+    const siteUrl = (Deno.env.get("SITE_URL") ?? req.headers.get("origin") ?? "").replace(/\/$/, "");
     const base = sandbox ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 
     if (!paypalClientId || !paypalClientSecret || !paypalPlanId) {
