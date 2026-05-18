@@ -40,9 +40,18 @@ export function AccentColorProvider() {
   useEffect(() => {
     const bg = s.bgColor?.trim();
     if (bg) {
+      const hsl = hexToHsl(bg);
+      if (hsl) {
+        document.documentElement.style.setProperty("--background", hsl);
+        document.documentElement.style.setProperty("--card", hsl);
+        document.documentElement.style.setProperty("--warm-cream", hsl);
+      }
       document.documentElement.style.setProperty("--page-bg", bg);
       document.body.style.backgroundColor = bg;
     } else {
+      document.documentElement.style.removeProperty("--background");
+      document.documentElement.style.removeProperty("--card");
+      document.documentElement.style.removeProperty("--warm-cream");
       document.documentElement.style.removeProperty("--page-bg");
       document.body.style.backgroundColor = "";
     }
