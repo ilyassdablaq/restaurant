@@ -65,6 +65,7 @@ const SECTION_BG_SWATCHES = [
 export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
+  const [savedSettings, setSavedSettings] = useState<RestaurantSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -72,6 +73,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     setIsLoading(true);
     loadSettings(restaurantId).then((s) => {
       setForm(s);
+      setSavedSettings(s);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -83,19 +85,19 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     const preset = TEMPLATE_PRESETS[tpl];
     setForm((prev) => {
       if (!prev) return prev;
-      const currentTpl = (prev.template || "restaurant") as TemplateKey;
-      const oldPreset = TEMPLATE_PRESETS[currentTpl];
-      // Only reset colors if the user hasn't customized them (still on the old preset defaults)
-      const accentChanged = prev.accentColor && prev.accentColor !== oldPreset.accentColor;
-      const bgChanged = prev.bgColor && prev.bgColor !== oldPreset.bgColor;
-      return {
-        ...prev,
-        template: preset.template,
-        buttonStyle: preset.buttonStyle,
-        ornamentStyle: preset.ornamentStyle,
-        ...(accentChanged ? {} : { accentColor: preset.accentColor }),
-        ...(bgChanged ? {} : { bgColor: preset.bgColor }),
-      };
+      // If switching back to the saved template, restore saved colors
+      if (savedSettings && tpl === savedSettings.template) {
+        return {
+          ...prev,
+          template: tpl,
+          accentColor: savedSettings.accentColor,
+          bgColor: savedSettings.bgColor,
+          sectionBgColor: savedSettings.sectionBgColor,
+          buttonStyle: savedSettings.buttonStyle,
+          ornamentStyle: savedSettings.ornamentStyle,
+        };
+      }
+      return { ...prev, ...preset };
     });
     const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant" }[tpl];
     toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
@@ -111,6 +113,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     if (err) {
       toast.error(`Fehler: ${err}`);
     } else {
+      setSavedSettings(toSave);
       toast.success(t("admin.settings_saved"));
     }
   };
