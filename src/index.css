@@ -142,8 +142,9 @@
   html[style*="--section-bg"] #about,
   html[style*="--section-bg"] #gallery,
   html[style*="--section-bg"] #reviews,
-  html[style*="--section-bg"] #contact {
-    background-color: var(--section-bg) !important;
+  html[style*="--section-bg"] #contact,
+  html[style*="--section-bg"] #karriere {
+    background: var(--section-bg) !important;
   }
 
   .image-overlay {
