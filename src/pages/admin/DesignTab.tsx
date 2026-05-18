@@ -387,7 +387,6 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               ))}
             </div>
           </div>
-          </div>
         </div>
       </section>
 
