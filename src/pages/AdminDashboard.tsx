@@ -18,8 +18,6 @@ import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
 import { BillingTab } from "./admin/BillingTab";
 import { DesignTab } from "./admin/DesignTab";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { useTheme } from "@/context/ThemeContext";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
@@ -27,7 +25,6 @@ type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "be
 const AdminDashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { setTheme } = useTheme();
 
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
@@ -233,10 +230,7 @@ const AdminDashboard = () => {
   const handleLogout = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
-    // Reset theme synchronously before navigation so public pages never flash dark
     document.documentElement.classList.remove("dark");
-    localStorage.setItem("ros_theme", "light");
-    setTheme("light");
     // Clear all caches so demo and other slugs resolve fresh after logout
     if (restaurantId) clearSettingsCache(restaurantId);
     clearTenantCache();
@@ -448,7 +442,6 @@ const AdminDashboard = () => {
               <div className="flex shrink-0 items-center gap-2">
                 {/* Theme + language: only in main row on desktop */}
                 <div className="hidden sm:flex items-center gap-2">
-                  <ThemeToggle />
                   <LanguageSwitcher />
                 </div>
                 {sessionChecked && (isAuthenticated && restaurantSlug ? (
@@ -479,9 +472,8 @@ const AdminDashboard = () => {
                 )}
               </div>
             </div>
-            {/* Mobile: theme toggle + language switcher on a second row */}
+            {/* Mobile: language switcher on a second row */}
             <div className="mt-2 flex items-center gap-2 sm:hidden">
-              <ThemeToggle />
               <LanguageSwitcher />
             </div>
           </div>
