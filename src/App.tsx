@@ -60,7 +60,6 @@ function ThemeReset() {
     document.documentElement.style.removeProperty("--accent");
     document.documentElement.style.removeProperty("--ring");
     document.documentElement.style.removeProperty("--page-bg");
-    document.documentElement.style.removeProperty("--section-bg");
     document.body.style.backgroundColor = "";
   }, []);
   return null;

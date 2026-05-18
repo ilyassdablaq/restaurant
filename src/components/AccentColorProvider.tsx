@@ -76,14 +76,6 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
     }
   }, [s.bgColor, adminMode]);
 
-  useEffect(() => {
-    const sectionBg = s.sectionBgColor?.trim();
-    if (sectionBg) {
-      document.documentElement.style.setProperty("--section-bg", sectionBg);
-    } else {
-      document.documentElement.style.removeProperty("--section-bg");
-    }
-  }, [s.sectionBgColor]);
 
   useEffect(() => {
     // Button style: set data attribute on <html> for CSS targeting
