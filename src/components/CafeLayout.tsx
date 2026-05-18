@@ -312,7 +312,7 @@ const CafeAbout = () => {
   ];
 
   return (
-    <section id="about" ref={ref} style={{ background: C.bgAlt ? undefined : C.bg }} className="overflow-hidden">
+    <section id="about" ref={ref} data-custom-text={s.aboutTextColor ? "1" : undefined} style={{ background: s.aboutBgColor || (C.bgAlt ? undefined : C.bg), ...(s.aboutTextColor ? { color: s.aboutTextColor } : {}) }} className="overflow-hidden">
       <div className="grid md:grid-cols-2" style={{ minHeight: 560 }}>
         {/* Text */}
         <motion.div
@@ -320,7 +320,7 @@ const CafeAbout = () => {
           animate={inView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.85 }}
           className="flex flex-col justify-center px-8 md:px-14 lg:px-20 py-16 md:py-24 order-2 md:order-1"
-          style={{ background: C.bg }}
+          style={{ background: s.aboutBgColor || C.bg }}
         >
           <p className="text-xs uppercase font-sans mb-3" style={{ letterSpacing: "0.32em", color: ACCENT }}>{eyebrow}</p>
           <div style={{ width: 32, height: 1, background: ACCENT, opacity: 0.5, marginBottom: "1.5rem" }} />

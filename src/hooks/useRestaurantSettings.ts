@@ -76,6 +76,8 @@ export type RestaurantSettings = {
   reviewsTextColor: string;
   contactBgColor: string;
   contactTextColor: string;
+  footerBgColor: string;
+  footerTextColor: string;
   blogBgColor: string;
   blogTextColor: string;
   careerBgColor: string;
@@ -161,6 +163,8 @@ const DEFAULT: RestaurantSettings = {
   reviewsTextColor: "",
   contactBgColor: "",
   contactTextColor: "",
+  footerBgColor: "",
+  footerTextColor: "",
   blogBgColor: "",
   blogTextColor: "",
   careerBgColor: "",
@@ -248,6 +252,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     reviewsTextColor:     map["reviewsTextColor"]      ?? DEFAULT.reviewsTextColor,
     contactBgColor:       map["contactBgColor"]        ?? DEFAULT.contactBgColor,
     contactTextColor:     map["contactTextColor"]      ?? DEFAULT.contactTextColor,
+    footerBgColor:        map["footerBgColor"]         ?? DEFAULT.footerBgColor,
+    footerTextColor:      map["footerTextColor"]       ?? DEFAULT.footerTextColor,
     blogBgColor:          map["blogBgColor"]           ?? DEFAULT.blogBgColor,
     blogTextColor:        map["blogTextColor"]         ?? DEFAULT.blogTextColor,
     careerBgColor:        map["careerBgColor"]         ?? DEFAULT.careerBgColor,

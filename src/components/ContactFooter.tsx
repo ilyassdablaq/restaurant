@@ -188,7 +188,7 @@ const ContactFooter = () => {
       </section>
 
       {/* Footer */}
-      <footer role="contentinfo" className="bg-warm-dark text-warm-cream/60 py-10">
+      <footer role="contentinfo" className="bg-warm-dark text-warm-cream/60 py-10" data-custom-text={s.footerTextColor ? "1" : undefined} style={{ ...(s.footerBgColor ? { backgroundColor: s.footerBgColor } : {}), ...(s.footerTextColor ? { color: s.footerTextColor } : {}) }}>
         <div className="container mx-auto px-4 sm:px-6">
           <div className="grid gap-8 md:grid-cols-4 text-sm">
             <div>
