@@ -50,18 +50,32 @@ Deno.serve(async (req: Request) => {
     const base = sandbox ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 
     if (!paypalClientId || !paypalClientSecret || !paypalPlanId) {
-      return new Response(JSON.stringify({ error: "PayPal not configured" }), {
+      const missing = [
+        !paypalClientId && "PAYPAL_CLIENT_ID",
+        !paypalClientSecret && "PAYPAL_CLIENT_SECRET",
+        !paypalPlanId && "PAYPAL_PRO_PLAN_ID",
+      ].filter(Boolean).join(", ");
+      console.error("Missing PayPal env vars:", missing);
+      return new Response(JSON.stringify({ error: `PayPal nicht konfiguriert. Fehlende Secrets: ${missing}` }), {
         status: 500,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     // Authenticate user
-    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const authHeader = req.headers.get("authorization") ?? "";
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Kein Auth-Token übermittelt" }), {
+        status: 401,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     const supabaseClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!);
     const { data: { user }, error: authErr } = await supabaseClient.auth.getUser(token);
     if (authErr || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      console.error("Auth error:", authErr?.message);
+      return new Response(JSON.stringify({ error: `Auth fehlgeschlagen: ${authErr?.message ?? "kein User"}` }), {
         status: 401,
         headers: { ...cors, "Content-Type": "application/json" },
       });
@@ -122,9 +136,10 @@ Deno.serve(async (req: Request) => {
 
     const subscription = await subRes.json();
 
-    if (subscription.error || subscription.name === "UNPROCESSABLE_ENTITY") {
-      console.error("PayPal subscription creation failed:", subscription);
-      return new Response(JSON.stringify({ error: "Failed to create PayPal subscription" }), {
+    if (!subRes.ok || subscription.name === "UNPROCESSABLE_ENTITY" || subscription.error) {
+      console.error("PayPal subscription creation failed:", JSON.stringify(subscription));
+      const detail = subscription.message ?? subscription.error ?? subscription.name ?? "Unbekannt";
+      return new Response(JSON.stringify({ error: `PayPal: ${detail}` }), {
         status: 500,
         headers: { ...cors, "Content-Type": "application/json" },
       });
