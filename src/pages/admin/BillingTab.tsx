@@ -125,7 +125,8 @@ export function BillingTab() {
     try {
       const { data: result, error: fnErr } = await supabase.functions.invoke("paypal-create-subscription");
       if (fnErr || !result?.approvalUrl) {
-        setActionError("Fehler beim Erstellen des PayPal-Abonnements. Bitte versuche es erneut.");
+        const msg = result?.error ?? fnErr?.message ?? "Unbekannter Fehler";
+        setActionError(`PayPal-Fehler: ${msg}`);
         return;
       }
       window.location.href = result.approvalUrl;
