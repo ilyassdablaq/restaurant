@@ -350,7 +350,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                   { label: "Galerie",            bgKey: "galleryBgColor",      textKey: "galleryTextColor",      defaultBg: "#ffffff" },
                   { label: "Bewertungen",        bgKey: "reviewsBgColor",      textKey: "reviewsTextColor",      defaultBg: "#ffffff" },
                   { label: "Reservierung",       bgKey: "reservationBgColor",  textKey: "reservationTextColor",  defaultBg: "#000000" },
-                  { label: "Kontakt",            bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
+                  { label: "Footer / Kontakt",   bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
                   { label: "News & Angebote",    bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
                   { label: "Karriere",           bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
                 ] as { label: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
