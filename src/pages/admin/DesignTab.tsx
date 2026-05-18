@@ -81,7 +81,22 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
   const applyTemplate = (tpl: TemplateKey) => {
     const preset = TEMPLATE_PRESETS[tpl];
-    setForm((prev) => prev ? { ...prev, ...preset } : prev);
+    setForm((prev) => {
+      if (!prev) return prev;
+      const currentTpl = (prev.template || "restaurant") as TemplateKey;
+      const oldPreset = TEMPLATE_PRESETS[currentTpl];
+      // Only reset colors if the user hasn't customized them (still on the old preset defaults)
+      const accentChanged = prev.accentColor && prev.accentColor !== oldPreset.accentColor;
+      const bgChanged = prev.bgColor && prev.bgColor !== oldPreset.bgColor;
+      return {
+        ...prev,
+        template: preset.template,
+        buttonStyle: preset.buttonStyle,
+        ornamentStyle: preset.ornamentStyle,
+        ...(accentChanged ? {} : { accentColor: preset.accentColor }),
+        ...(bgChanged ? {} : { bgColor: preset.bgColor }),
+      };
+    });
     const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant" }[tpl];
     toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
   };
