@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useSearchParams, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -35,13 +36,34 @@ function RootRoute() {
 
 function AppProviders({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const [params] = useSearchParams();
   const isAdmin = location.pathname.startsWith("/admin") || location.pathname.startsWith("/super-admin");
+  const isRestaurant = !!(params.get("r") || params.get("demo") === "true");
+  const isPlatformPage = location.pathname.startsWith("/platform") || location.pathname === "/register"
+    || location.pathname === "/impressum" || location.pathname === "/datenschutz";
+  // Only apply restaurant theming on restaurant pages and admin — not on landing/platform pages
+  const showTheme = isAdmin || isRestaurant;
   return (
     <>
-      <AccentColorProvider adminMode={isAdmin} />
+      {showTheme && <AccentColorProvider adminMode={isAdmin} />}
+      {!showTheme && !isPlatformPage && <ThemeReset />}
       {children}
     </>
   );
+}
+
+function ThemeReset() {
+  useEffect(() => {
+    document.documentElement.style.removeProperty("--background");
+    document.documentElement.style.removeProperty("--card");
+    document.documentElement.style.removeProperty("--warm-cream");
+    document.documentElement.style.removeProperty("--accent");
+    document.documentElement.style.removeProperty("--ring");
+    document.documentElement.style.removeProperty("--page-bg");
+    document.documentElement.style.removeProperty("--section-bg");
+    document.body.style.backgroundColor = "";
+  }, []);
+  return null;
 }
 
 const App = () => (
