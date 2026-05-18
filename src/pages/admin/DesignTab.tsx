@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2 } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -168,6 +168,28 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const sectionCls = "rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm";
   const labelCls = "mb-2 block text-xs font-semibold text-warm-dark/70 uppercase tracking-wide";
 
+  const resetToPreset = () => {
+    const preset = TEMPLATE_PRESETS[activeTemplate];
+    setForm((prev) => prev ? {
+      ...prev,
+      accentColor: preset.accentColor ?? "",
+      bgColor: preset.bgColor ?? "",
+      buttonStyle: preset.buttonStyle ?? "square",
+      ornamentStyle: preset.ornamentStyle ?? "none",
+      sectionBgColor: "",
+      reservationBgColor: "", reservationTextColor: "",
+      aboutBgColor: "", aboutTextColor: "",
+      menuBgColor: "", menuTextColor: "",
+      galleryBgColor: "", galleryTextColor: "",
+      reviewsBgColor: "", reviewsTextColor: "",
+      contactBgColor: "", contactTextColor: "",
+      blogBgColor: "", blogTextColor: "",
+      careerBgColor: "", careerTextColor: "",
+      footerBgColor: "", footerTextColor: "",
+    } : prev);
+    toast.success("Farben auf Vorlage-Standard zurückgesetzt – bitte speichern.");
+  };
+
   const SaveButton = () => (
     <button
       type="button"
@@ -243,7 +265,17 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Farben ── */}
       <section className={sectionCls}>
-        <h3 className="font-serif text-xl font-semibold mb-5">Farben</h3>
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="font-serif text-xl font-semibold">Farben</h3>
+          <button
+            type="button"
+            onClick={resetToPreset}
+            className="flex items-center gap-2 rounded-sm border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-500 hover:bg-red-50 transition-colors"
+          >
+            <RotateCcw size={13} />
+            Zurücksetzen
+          </button>
+        </div>
         <div className="space-y-6">
 
           {/* Akzentfarbe */}
