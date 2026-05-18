@@ -566,9 +566,9 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
           <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs">
             {[
               { slot: "Bild 1", section: "Hero – Hauptfläche links", color: "bg-warm-dark/80" },
-              { slot: "Bild 2", section: "Hero Panel 1 + About links", color: "bg-warm-dark/60" },
-              { slot: "Bild 3", section: "Hero Panel 2 + Menü links", color: "bg-warm-dark/50" },
-              { slot: "Bild 4", section: "Hero Panel 3 + Reservierung links", color: "bg-warm-dark/40" },
+              { slot: "Bild 2", section: "Hero Panel 3 + About links", color: "bg-warm-dark/60" },
+              { slot: "Bild 3", section: "Hero Panel 1 + Menü links", color: "bg-warm-dark/50" },
+              { slot: "Bild 4", section: "Hero Panel 2 + Reservierung links", color: "bg-warm-dark/40" },
             ].map((row, i) => (
               <div key={i} className="flex items-center gap-2.5 rounded-sm border border-warm-dark/10 bg-white px-3 py-2.5">
                 <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-white font-bold text-sm ${row.color}`}>

@@ -43,12 +43,12 @@ function useElegantImages() {
 
   return {
     heroMain:    get(0),  // Hero linke Hauptfläche
-    heroPanel1:  get(1),  // Hero rechtes Panel 1 (Menu)
-    heroPanel2:  get(2),  // Hero rechtes Panel 2 (Reservation)
-    heroPanel3:  get(3),  // Hero rechtes Panel 3 (About)
-    aboutImg:    get(1),  // About linkes Foto
-    menuImg:     get(2),  // Menu linkes Foto
-    reservationImg: get(3), // Reservation linkes Foto
+    heroPanel1:  get(2),  // Hero rechtes Panel 1 (Menu)   → Bild 3
+    heroPanel2:  get(3),  // Hero rechtes Panel 2 (Reservation) → Bild 4
+    heroPanel3:  get(1),  // Hero rechtes Panel 3 (About)  → Bild 2
+    aboutImg:    get(1),  // About linkes Foto              → Bild 2
+    menuImg:     get(2),  // Menu linkes Foto               → Bild 3
+    reservationImg: get(3), // Reservation linkes Foto      → Bild 4
     pool,
   };
 }
