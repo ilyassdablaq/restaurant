@@ -512,7 +512,17 @@
     "domain_desc": "Reserva tu URL de restaurante personal ahora y empieza gratis.",
     "domain_placeholder": "mi-restaurante",
     "domain_cta": "Buscar",
-    "domain_hint": "Tu URL de restaurante personal (restaurantos.app/tu-nombre) está incluida gratis de inmediato. Un dominio propio (p.ej. mirestaurante.es) se puede conectar desde el panel de administración."
+    "domain_hint": "Tu URL de restaurante personal (restaurantos.app/tu-nombre) está incluida gratis de inmediato. Un dominio propio (p.ej. mirestaurante.es) se puede conectar desde el panel de administración.",
+    "templates_eyebrow": "Plantillas de diseño",
+    "templates_title": "Tres estilos. Un sistema.",
+    "templates_desc": "Elige una plantilla profesional – cada una con su propio carácter y funcionalidad completa.",
+    "templates_demo": "Ver demo",
+    "tpl_restaurant_label": "Estándar",
+    "tpl_restaurant_desc": "Clásico y versátil. Hero a pantalla completa, menú, galería, reservas – todo en un solo lugar.",
+    "tpl_cafe_label": "Café",
+    "tpl_cafe_desc": "Oscuro y llamativo. Motivo decorativo 'COFFEE', imagen de producto centrada, verde oscuro personalizable.",
+    "tpl_elegant_label": "Qitchen",
+    "tpl_elegant_desc": "Hero en pantalla dividida: imagen grande a la izquierda con el nombre, tres paneles clicables a la derecha para menú y reservas."
   },
   "register": {
     "eyebrow": "Registro",

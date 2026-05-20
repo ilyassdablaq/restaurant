@@ -512,7 +512,17 @@
     "domain_desc": "Prenota subito il tuo URL personale del ristorante e inizia gratuitamente.",
     "domain_placeholder": "mio-ristorante",
     "domain_cta": "Cerca",
-    "domain_hint": "Il tuo URL personale (restaurantos.app/tuo-nome) è incluso gratuitamente da subito. Un dominio personalizzato (es. mioristorante.it) può essere collegato tramite il pannello di amministrazione."
+    "domain_hint": "Il tuo URL personale (restaurantos.app/tuo-nome) è incluso gratuitamente da subito. Un dominio personalizzato (es. mioristorante.it) può essere collegato tramite il pannello di amministrazione.",
+    "templates_eyebrow": "Modelli di design",
+    "templates_title": "Tre stili. Un sistema.",
+    "templates_desc": "Scegli un modello professionale – ognuno con il proprio carattere e funzionalità complete.",
+    "templates_demo": "Vedi demo",
+    "tpl_restaurant_label": "Standard",
+    "tpl_restaurant_desc": "Classico e versatile. Hero a schermo intero, menu, galleria, prenotazioni – tutto in un unico posto.",
+    "tpl_cafe_label": "Caffè",
+    "tpl_cafe_desc": "Scuro e deciso. Motivo decorativo 'COFFEE', immagine prodotto centrata, verde scuro personalizzabile.",
+    "tpl_elegant_label": "Qitchen",
+    "tpl_elegant_desc": "Hero a schermo diviso: grande immagine a sinistra con il nome, tre pannelli cliccabili a destra per menu e prenotazioni."
   },
   "register": {
     "eyebrow": "Registrazione",

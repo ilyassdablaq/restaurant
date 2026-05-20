@@ -516,7 +516,17 @@
     "domain_desc": "Claim your personal restaurant URL now and get started for free.",
     "domain_placeholder": "my-restaurant",
     "domain_cta": "Search",
-    "domain_hint": "Your personal restaurant URL (restaurantos.app/your-name) is included for free instantly. A custom domain (e.g. myrestaurant.com) can be connected via the admin dashboard."
+    "domain_hint": "Your personal restaurant URL (restaurantos.app/your-name) is included for free instantly. A custom domain (e.g. myrestaurant.com) can be connected via the admin dashboard.",
+    "templates_eyebrow": "Design Templates",
+    "templates_title": "Three Styles. One System.",
+    "templates_desc": "Choose a professional template – each with its own character and full functionality.",
+    "templates_demo": "View demo",
+    "tpl_restaurant_label": "Standard",
+    "tpl_restaurant_desc": "Classic & versatile. Full-screen hero, menu, gallery, reservations – all in one place.",
+    "tpl_cafe_label": "Coffee",
+    "tpl_cafe_desc": "Dark & bold. Decorative 'COFFEE' background motif, centered product image, customizable dark green.",
+    "tpl_elegant_label": "Qitchen",
+    "tpl_elegant_desc": "Splitscreen hero: large image on the left with restaurant name, three clickable panels on the right for menu & reservations."
   },
   "register": {
     "eyebrow": "Registration",

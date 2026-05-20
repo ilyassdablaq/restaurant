@@ -353,12 +353,12 @@ export default function LandingPage() {
       <section className="py-20 sm:py-28 px-4 sm:px-6">
         <div className="container mx-auto">
           <FadeUp className="text-center mb-12 sm:mb-16">
-            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.22em] font-semibold mb-3">Design-Vorlagen</p>
+            <p className="text-accent text-xs sm:text-sm uppercase tracking-[0.22em] font-semibold mb-3">{t("landing.templates_eyebrow")}</p>
             <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight">
-              Drei Stile. Ein System.
+              {t("landing.templates_title")}
             </h2>
             <p className="text-muted-foreground text-base font-light mt-4 max-w-md mx-auto leading-relaxed">
-              Wähle eine professionelle Vorlage – jede mit eigenem Charakter und vollständiger Funktionalität.
+              {t("landing.templates_desc")}
             </p>
           </FadeUp>
 
@@ -403,17 +403,17 @@ export default function LandingPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="font-serif text-lg font-semibold text-foreground">Restaurant</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Standard</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">{t("landing.tpl_restaurant_label")}</span>
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
-                    Klassisch & vielseitig. Vollbild-Hero, Speisekarte, Galerie, Reservierungen – alles an einem Ort.
+                    {t("landing.tpl_restaurant_desc")}
                   </p>
                   <a
                     href="/?demo=true&template=restaurant"
                     className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
                   >
                     <ChefHat size={14} />
-                    Demo ansehen
+                    {t("landing.templates_demo")}
                   </a>
                 </div>
               </div>
@@ -455,17 +455,17 @@ export default function LandingPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="font-serif text-lg font-semibold text-foreground">Café</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Kaffee</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">{t("landing.tpl_cafe_label")}</span>
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
-                    Dunkel & markant. Dekoratives „COFFEE"-Hintergrundmotiv, zentriertes Produktbild, anpassbares Dunkelgrün.
+                    {t("landing.tpl_cafe_desc")}
                   </p>
                   <a
                     href="/?demo=true&template=cafe"
                     className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
                   >
                     <ChefHat size={14} />
-                    Demo ansehen
+                    {t("landing.templates_demo")}
                   </a>
                 </div>
               </div>
@@ -514,17 +514,17 @@ export default function LandingPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="font-serif text-lg font-semibold text-foreground">Elegant</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">Qitchen</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 text-accent uppercase tracking-wider">{t("landing.tpl_elegant_label")}</span>
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed mb-4 flex-1">
-                    Splitscreen-Hero: großes Bild links mit Restaurantname, drei anklickbare Panels rechts für Menü & Reservierung.
+                    {t("landing.tpl_elegant_desc")}
                   </p>
                   <a
                     href="/?demo=true&template=elegant"
                     className="inline-flex items-center justify-center gap-2 rounded-sm border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary hover:border-foreground/20 transition-all duration-200 group-hover:border-accent/30"
                   >
                     <ChefHat size={14} />
-                    Demo ansehen
+                    {t("landing.templates_demo")}
                   </a>
                 </div>
               </div>

@@ -517,7 +517,17 @@
     "domain_desc": "Sichere dir jetzt deine persönliche Restaurant-URL und starte kostenlos durch.",
     "domain_placeholder": "mein-restaurant",
     "domain_cta": "Suchen",
-    "domain_hint": "Deine persönliche Restaurant-URL (restaurantos.app/dein-name) ist sofort kostenlos inklusive. Eine eigene Domain (z.B. meinrestaurant.de) kann über das Admin-Dashboard verbunden werden."
+    "domain_hint": "Deine persönliche Restaurant-URL (restaurantos.app/dein-name) ist sofort kostenlos inklusive. Eine eigene Domain (z.B. meinrestaurant.de) kann über das Admin-Dashboard verbunden werden.",
+    "templates_eyebrow": "Design-Vorlagen",
+    "templates_title": "Drei Stile. Ein System.",
+    "templates_desc": "Wähle eine professionelle Vorlage – jede mit eigenem Charakter und vollständiger Funktionalität.",
+    "templates_demo": "Demo ansehen",
+    "tpl_restaurant_label": "Standard",
+    "tpl_restaurant_desc": "Klassisch & vielseitig. Vollbild-Hero, Speisekarte, Galerie, Reservierungen – alles an einem Ort.",
+    "tpl_cafe_label": "Kaffee",
+    "tpl_cafe_desc": "Dunkel & markant. Dekoratives „COFFEE"-Hintergrundmotiv, zentriertes Produktbild, anpassbares Dunkelgrün.",
+    "tpl_elegant_label": "Qitchen",
+    "tpl_elegant_desc": "Splitscreen-Hero: großes Bild links mit Restaurantname, drei anklickbare Panels rechts für Menü & Reservierung."
   },
   "register": {
     "eyebrow": "Registrierung",
