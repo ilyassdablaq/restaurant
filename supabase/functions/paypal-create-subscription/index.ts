@@ -150,7 +150,10 @@ Deno.serve(async (req: Request) => {
       ?.find((l) => l.rel === "approve")?.href;
 
     if (!approvalLink) {
-      return new Response(JSON.stringify({ error: "No approval URL returned" }), {
+      console.error("No approve link in PayPal response. Links:", JSON.stringify(subscription.links));
+      console.error("Full subscription response:", JSON.stringify(subscription));
+      const links = (subscription.links as Array<{ rel: string }> | undefined)?.map(l => l.rel).join(", ") ?? "none";
+      return new Response(JSON.stringify({ error: `No approval URL returned. Status: ${subscription.status ?? "?"}, Links: ${links}` }), {
         status: 500,
         headers: { ...cors, "Content-Type": "application/json" },
       });
