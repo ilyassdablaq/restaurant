@@ -12,6 +12,7 @@ import {
 } from "@/hooks/useTranslations";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { logAudit } from "@/hooks/useAuditLog";
 
 type MenuTag = "v" | "vg" | "spicy";
 
@@ -387,6 +388,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     }
     await saveTranslations(trRows, restaurantId);
 
+    void logAudit({ action: id != null ? "menu.item.update" : "menu.item.create", restaurantId, entity: "menu_items", entityId: String(id ?? "new"), meta: { name: data.name } });
     setIsSaving(false);
     setEditingId(null);
     toast.success(id != null
@@ -402,6 +404,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     const item = items.find((i) => i.id === id);
     await (supabase as any).from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
     if (item) await deleteTranslations("menu_item", `${item.category_id}:${item.name}`, restaurantId);
+    void logAudit({ action: "menu.item.delete", restaurantId, entity: "menu_items", entityId: String(id), meta: { name: item?.name } });
     toast.success(t("admin.menu_item_deleted", { defaultValue: "Gericht gelöscht." }));
     void load();
   };
@@ -414,6 +417,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1, restaurant_id: restaurantId }]);
     // Save DE label as default translation
     await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: newCatLabel.trim() }], restaurantId);
+    void logAudit({ action: "menu.category.create", restaurantId, entity: "menu_categories", entityId: id, meta: { label: newCatLabel.trim() } });
     setIsSavingCat(false);
     setNewCatLabel("");
     setIsAddingCat(false);
@@ -426,6 +430,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id).eq("restaurant_id", restaurantId);
     // Update DE translation to match renamed label
     await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: editingCatLabel.trim() }], restaurantId);
+    void logAudit({ action: "menu.category.update", restaurantId, entity: "menu_categories", entityId: id, meta: { label: editingCatLabel.trim() } });
     setEditingCatId(null);
     setEditingCatLabel("");
     toast.success(t("admin.menu_cat_renamed", { defaultValue: "Kategorie umbenannt." }));
@@ -438,6 +443,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     await (supabase as any).from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
     await (supabase as any).from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
     await deleteTranslations("menu_category", id, restaurantId);
+    void logAudit({ action: "menu.category.delete", restaurantId, entity: "menu_categories", entityId: id });
     toast.success(t("admin.menu_cat_deleted", { defaultValue: "Kategorie gelöscht." }));
     void load();
   };

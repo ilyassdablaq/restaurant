@@ -146,10 +146,10 @@ jobs:
           retention-days: 7
 
 # ══════════════════════════════════════════════════════════════
-# JOB 4 — Security Audit  (runs in parallel, non-blocking)
+# JOB 4 — Security Audit  (npm audit, runs in parallel)
 # ══════════════════════════════════════════════════════════════
   audit:
-    name: Security Audit
+    name: Security Audit (npm)
     runs-on: ubuntu-latest
 
     steps:
@@ -183,6 +183,40 @@ jobs:
           print(f\"low:      {vulns.get('low',0)}\")
           " >> $GITHUB_STEP_SUMMARY 2>/dev/null || echo "audit summary unavailable" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
+
+# ══════════════════════════════════════════════════════════════
+# JOB 4b — SAST  (Semgrep static analysis)
+# ══════════════════════════════════════════════════════════════
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          # typescript + react + security rulesets — no account needed
+          config: >-
+            p/typescript
+            p/react
+            p/owasp-top-ten
+            p/secrets
+        env:
+          # Optional: set SEMGREP_APP_TOKEN to upload findings to semgrep.dev
+          # SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+          SEMGREP_TIMEOUT: 120
+
+      - name: Upload SARIF to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+        continue-on-error: true
 
 # ══════════════════════════════════════════════════════════════
 # JOB 5 — Deploy Preview  (PRs only → Vercel preview URL)

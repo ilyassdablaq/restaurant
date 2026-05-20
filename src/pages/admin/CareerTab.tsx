@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pencil, Trash2, Plus, X, Check } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { loadJobs, saveJob, deleteJob, type CareerJob, type CareerJobDraft } from "@/hooks/useCareerJobs";
+import { logAudit } from "@/hooks/useAuditLog";
 import { careerJobSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
 import {
@@ -235,6 +236,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
       }
       await saveTranslations(trRows, restaurantId);
     }
+    void logAudit({ action: id != null ? "career.job.update" : "career.job.create", restaurantId, entity: "career_jobs", entityId: String(id ?? "new"), meta: { title: draft.title } });
     setIsSaving(false);
     setEditingId(null);
     void load();
@@ -244,6 +246,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
     if (!window.confirm(t("admin.career_delete_confirm"))) return;
     await deleteJob(id, restaurantId);
     await deleteTranslations("career_job", String(id), restaurantId);
+    void logAudit({ action: "career.job.delete", restaurantId, entity: "career_jobs", entityId: String(id) });
     void load();
   };
 

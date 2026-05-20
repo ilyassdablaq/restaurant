@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2, MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { logAudit } from "@/hooks/useAuditLog";
 import { settingsSchema } from "@/lib/schemas";
 import {
   loadTranslations, saveTranslations, SQL_TRANSLATIONS_SETUP,
@@ -548,6 +549,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         toast.error(`Fehler: ${combinedErr}`);
       }
     } else {
+      void logAudit({ action: "settings.save", restaurantId });
       setSuccessMsg(t("admin.settings_saved"));
       toast.success(t("admin.settings_saved"));
       setTimeout(() => setSuccessMsg(null), 4000);
