@@ -89,6 +89,7 @@ export type RestaurantSettings = {
   menuEyebrow: string;       // small eyebrow text above menu title
   template: string;          // "restaurant" | "cafe"
   newsPostsJson: string;     // JSON array of {date,category,title,excerpt}
+  showBlogSection: boolean;
 };
 
 const DEFAULT: RestaurantSettings = {
@@ -176,6 +177,7 @@ const DEFAULT: RestaurantSettings = {
   menuEyebrow:       "",
   template:          "restaurant",
   newsPostsJson:     "",
+  showBlogSection:   true,
 };
 
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
@@ -265,6 +267,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     menuEyebrow:       map["menuEyebrow"]       ?? DEFAULT.menuEyebrow,
     template:          map["template"]          ?? DEFAULT.template,
     newsPostsJson:     map["newsPostsJson"]     ?? DEFAULT.newsPostsJson,
+    showBlogSection:   map["showBlogSection"] !== undefined ? map["showBlogSection"] !== "false" : DEFAULT.showBlogSection,
   };
 }
 

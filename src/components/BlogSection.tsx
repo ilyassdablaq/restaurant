@@ -189,7 +189,8 @@ const CAFE_LABELS: Record<string, { eyebrow: string; title: string; cta: string 
 const BlogSection = () => {
   const { i18n } = useTranslation();
   const s = useRestaurantSettings();
-  const { template, newsPostsJson } = s;
+  const { template, newsPostsJson, showBlogSection } = s;
+  if (!showBlogSection) return null;
   const isCafe = template === "cafe";
   const lang = (i18n.language?.slice(0, 2) || "de") as string;
   const labels = isCafe ? (CAFE_LABELS[lang] ?? CAFE_LABELS.de) : (LABELS[lang] ?? LABELS.de);
