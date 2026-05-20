@@ -41,7 +41,8 @@ export async function loadJobs(restaurantId?: string | null): Promise<CareerJob[
     .eq("restaurant_id", rid)
     .order("sort_order", { ascending: true });
 
-  if (error || !data) return DEFAULT_JOBS;
+  if (error) throw new Error(error.message);
+  if (!data) return DEFAULT_JOBS;
 
   const jobs = data as CareerJob[];
   jobsCache.set(rid, jobs);
@@ -50,10 +51,10 @@ export async function loadJobs(restaurantId?: string | null): Promise<CareerJob[
 }
 
 export async function saveJob(draft: CareerJobDraft, id?: number, restaurantId?: string | null): Promise<string | null> {
-  if (!hasSupabaseConfig || !supabase) return "Supabase nicht konfiguriert.";
+  if (!hasSupabaseConfig || !supabase) return "errors.no_supabase";
 
   const rid = restaurantId ?? getTenantId();
-  if (!rid) return "Kein Restaurant-Kontext gefunden.";
+  if (!rid) return "errors.no_restaurant";
 
   const payload = { ...draft, restaurant_id: rid };
 
@@ -74,24 +75,30 @@ export async function deleteJob(id: number, restaurantId?: string | null): Promi
   const rid = restaurantId ?? getTenantId();
   if (!rid) return;
 
-  await (supabase as any).from("career_jobs").delete().eq("id", id).eq("restaurant_id", rid);
+  const { error } = await (supabase as any).from("career_jobs").delete().eq("id", id).eq("restaurant_id", rid);
+  if (error) throw new Error(error.message);
   jobsCache.delete(rid);
   const jobs = await loadJobs(rid);
   getListeners(rid).forEach((fn) => fn(jobs));
 }
 
-export function useCareerJobs(restaurantId?: string | null): CareerJob[] {
+export function useCareerJobs(restaurantId?: string | null): { jobs: CareerJob[]; error: string | null } {
   const rid = restaurantId ?? getTenantId();
   const cached = rid ? jobsCache.get(rid) : null;
   const [jobs, setJobs] = useState<CareerJob[]>(cached ?? DEFAULT_JOBS);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!rid) return;
     const listeners = getListeners(rid);
     listeners.add(setJobs);
-    if (!jobsCache.has(rid)) void loadJobs(rid).then(setJobs);
+    if (!jobsCache.has(rid)) {
+      loadJobs(rid)
+        .then(setJobs)
+        .catch((err) => setError(err instanceof Error ? err.message : "Unknown error"));
+    }
     return () => { listeners.delete(setJobs); };
   }, [rid]);
 
-  return jobs;
+  return { jobs, error };
 }

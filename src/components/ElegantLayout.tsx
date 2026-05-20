@@ -772,7 +772,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
                     <select value={guests} onChange={(e) => setGuests(e.target.value)}
                       style={{ ...fieldStyle("guests"), appearance: "none", cursor: "pointer" }}>
                       {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-                        <option key={n} value={String(n)} style={{ background: "#1a1a1a" }}>{n} {t("reservation.guests_label") || "Personen"}</option>
+                        <option key={n} value={String(n)} style={{ background: "#1a1a1a" }}>{n} {n === 1 ? t("reservation.guest_singular") : t("reservation.guest_plural")}</option>
                       ))}
                       <option value="more" style={{ background: "#1a1a1a" }}>{t("reservation.guest_more")}</option>
                     </select>

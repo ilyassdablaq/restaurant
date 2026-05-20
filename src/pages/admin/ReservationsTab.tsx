@@ -42,6 +42,8 @@ function getCutoffDate(): string {
   return d.toISOString().split("T")[0];
 }
 
+const PAGE_SIZE = 50;
+
 export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<ReservationRow[]>([]);
@@ -51,6 +53,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | string | null>(null);
   const [deletingId, setDeletingId] = useState<number | string | null>(null);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
@@ -63,7 +67,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       .then(({ data }: any) => {
         if (data) setReservationVisible(data.value !== "false");
       });
-    void loadReservations();
+    void loadReservations(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId]);
 
@@ -85,13 +89,13 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     guestCount: rows.reduce((sum, row) => sum + normalizeGuests(row.guests), 0),
   }), [rows]);
 
-  const loadReservations = async () => {
+  const loadReservations = async (targetPage = page) => {
     if (!hasSupabaseConfig || !supabase) {
       setLoadError(t("admin.error_no_supabase"));
       return;
     }
     if (!restaurantId) {
-      setLoadError("Kein Restaurant-Kontext.");
+      setLoadError(t("admin.error_no_restaurant"));
       return;
     }
     setLoadError(null);
@@ -106,12 +110,16 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       .lt("date", cutoff);
 
     const columns = "id, created_at, name, email, date, time, guests, notes";
+    const from = targetPage * PAGE_SIZE;
+    const to = from + PAGE_SIZE; // fetch one extra to detect hasMore
+
     let response = await (supabase as any)
       .from("Reservierung")
       .select(columns)
       .eq("restaurant_id", restaurantId)
       .order("date", { ascending: true })
-      .order("time", { ascending: true });
+      .order("time", { ascending: true })
+      .range(from, to);
 
     let { data, error } = response;
 
@@ -121,7 +129,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
         .select(columns)
         .eq("restaurant_id", restaurantId)
         .order("date", { ascending: true })
-        .order("time", { ascending: true });
+        .order("time", { ascending: true })
+        .range(from, to);
       data = response.data;
       error = response.error;
     }
@@ -134,7 +143,10 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       return;
     }
 
-    setRows(sortByDateAndTime((data ?? []) as ReservationRow[]));
+    const fetched = (data ?? []) as ReservationRow[];
+    setHasMore(fetched.length > PAGE_SIZE);
+    setRows(sortByDateAndTime(fetched.slice(0, PAGE_SIZE)));
+    setPage(targetPage);
   };
 
   const deleteReservation = async (id: number | string) => {
@@ -231,7 +243,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
             <p className="mt-0.5 text-xs text-warm-dark/40">{t("admin.reservation_auto_delete_hint")}</p>
           </div>
           <button
-            onClick={() => void loadReservations()}
+            onClick={() => void loadReservations(page)}
             type="button"
             disabled={isLoading}
             className="rounded-sm border border-warm-dark/20 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream disabled:cursor-not-allowed disabled:opacity-60 min-h-[44px]"
@@ -270,6 +282,29 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
             </div>
           ))}
         </div>
+
+        {/* Pagination */}
+        {(page > 0 || hasMore) && (
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-warm-dark/10 pt-3">
+            <button
+              type="button"
+              onClick={() => void loadReservations(page - 1)}
+              disabled={page === 0 || isLoading}
+              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm disabled:opacity-40 hover:bg-warm-dark hover:text-warm-cream transition-colors"
+            >
+              ← {t("admin.prev_page")}
+            </button>
+            <span className="text-xs text-warm-dark/50">{t("admin.page")} {page + 1}</span>
+            <button
+              type="button"
+              onClick={() => void loadReservations(page + 1)}
+              disabled={!hasMore || isLoading}
+              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm disabled:opacity-40 hover:bg-warm-dark hover:text-warm-cream transition-colors"
+            >
+              {t("admin.next_page")} →
+            </button>
+          </div>
+        )}
 
         {/* Desktop table */}
         <div className="hidden sm:block overflow-x-auto">

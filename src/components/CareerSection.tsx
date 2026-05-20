@@ -7,7 +7,7 @@ import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/use
 const CareerSection = () => {
   const { t, i18n } = useTranslation();
   const s = useRestaurantSettings();
-  const jobs = useCareerJobs();
+  const { jobs } = useCareerJobs();
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
   const activeJobs = jobs.filter((j) => j.active);

@@ -291,9 +291,9 @@ create table if not exists public."Reservierung" (
   created_at    timestamp with time zone default now(),
   name          text not null,
   email         text not null,
-  date          text not null,
+  date          date not null,
   time          text not null,
-  guests        text not null,
+  guests        integer not null default 1,
   notes         text null,
   restaurant_id uuid references public.restaurants(id) on delete cascade
 );
@@ -313,7 +313,7 @@ exception when duplicate_object then null; end $$;
 create index if not exists idx_reservierung_rid
   on public."Reservierung"(restaurant_id);
 
--- Filter/sort by date for admin calendar view (date stored as text yyyy-mm-dd)
+-- Filter/sort by date (DATE type enables correct chronological ordering)
 create index if not exists idx_reservierung_rid_date
   on public."Reservierung"(restaurant_id, date);
 
@@ -786,3 +786,26 @@ do $$ begin
     );
 exception when duplicate_object then null; end $$;
 -- ============================================================
+
+
+-- ─── Migration: Reservierung.date text → date, guests text → integer ─────────
+-- Run this once on existing databases that were created with the old schema.
+-- Safe to run multiple times (checks column type first).
+
+do $$
+begin
+  -- Migrate date column from text to DATE
+  if (select data_type from information_schema.columns
+      where table_schema = 'public' and table_name = 'Reservierung' and column_name = 'date') = 'text' then
+    alter table public."Reservierung"
+      alter column date type date using date::date;
+  end if;
+
+  -- Migrate guests column from text to integer
+  if (select data_type from information_schema.columns
+      where table_schema = 'public' and table_name = 'Reservierung' and column_name = 'guests') = 'text' then
+    alter table public."Reservierung"
+      alter column guests type integer using nullif(guests, '')::integer,
+      alter column guests set default 1;
+  end if;
+end $$;

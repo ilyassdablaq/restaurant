@@ -47,6 +47,8 @@ function avg(ratings: Rating[], key: keyof Rating): string {
   return (sum / ratings.length).toFixed(1);
 }
 
+const PAGE_SIZE = 50;
+
 export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [ratings, setRatings] = useState<Rating[]>([]);
@@ -55,6 +57,8 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const [sqlMissing, setSqlMissing] = useState(false);
   const [reviewsVisible, setReviewsVisible] = useState(true);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
@@ -82,7 +86,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
     setIsTogglingVisibility(false);
   };
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (targetPage = 0) => {
     if (!hasSupabaseConfig || !supabase) {
       setError(t("admin.error_no_supabase"));
       setIsLoading(false);
@@ -95,11 +99,15 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
     setIsLoading(true);
     setError(null);
 
+    const from = targetPage * PAGE_SIZE;
+    const to = from + PAGE_SIZE;
+
     const { data, error: dbError } = await (supabase as any)
       .from("ratings")
       .select("*")
       .eq("restaurant_id", restaurantId)
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .range(from, to);
 
     setIsLoading(false);
 
@@ -113,7 +121,10 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
       return;
     }
 
-    setRatings(data ?? []);
+    const fetched = (data ?? []) as Rating[];
+    setHasMore(fetched.length > PAGE_SIZE);
+    setRatings(fetched.slice(0, PAGE_SIZE));
+    setPage(targetPage);
   }, [t, restaurantId]);
 
   useEffect(() => { void load(); }, [load]);
@@ -196,12 +207,35 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
         <div className="mb-4 flex items-center justify-between">
           <h3 className="font-serif text-xl font-semibold">{t("admin.ratings_list")}</h3>
           <button
-            onClick={() => void load()}
+            onClick={() => void load(page)}
             className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-4 py-2.5 text-sm hover:bg-warm-dark hover:text-warm-cream min-h-[44px]"
           >
             <RefreshCw size={13} /> {t("admin.refresh")}
           </button>
         </div>
+
+        {/* Pagination */}
+        {(page > 0 || hasMore) && (
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => void load(page - 1)}
+              disabled={page === 0 || isLoading}
+              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm disabled:opacity-40 hover:bg-warm-dark hover:text-warm-cream transition-colors"
+            >
+              ← {t("admin.prev_page")}
+            </button>
+            <span className="text-xs text-warm-dark/50">{t("admin.page")} {page + 1}</span>
+            <button
+              type="button"
+              onClick={() => void load(page + 1)}
+              disabled={!hasMore || isLoading}
+              className="rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm disabled:opacity-40 hover:bg-warm-dark hover:text-warm-cream transition-colors"
+            >
+              {t("admin.next_page")} →
+            </button>
+          </div>
+        )}
 
         {ratings.length === 0 ? (
           <p className="py-6 text-center text-sm text-warm-dark/40">{t("admin.ratings_empty")}</p>

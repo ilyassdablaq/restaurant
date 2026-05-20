@@ -28,7 +28,7 @@ export async function loadGalleryImages(restaurantId: string): Promise<GalleryIm
     .select("*")
     .eq("restaurant_id", restaurantId)
     .order("sort_order", { ascending: true });
-  if (error) return [];
+  if (error) throw new Error(error.message);
   return (data ?? []) as GalleryImage[];
 }
 
@@ -45,29 +45,38 @@ export async function addGalleryImage(restaurantId: string, url: string, sortOrd
 
 export async function deleteGalleryImage(id: number): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  await (supabase as any).from("gallery_images").delete().eq("id", id);
+  const { error } = await (supabase as any).from("gallery_images").delete().eq("id", id);
+  if (error) throw new Error(error.message);
 }
 
 export async function updateGalleryOrder(id: number, sortOrder: number): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  await (supabase as any).from("gallery_images").update({ sort_order: sortOrder }).eq("id", id);
+  const { error } = await (supabase as any).from("gallery_images").update({ sort_order: sortOrder }).eq("id", id);
+  if (error) throw new Error(error.message);
 }
 
 export function useGalleryImages(restaurantId?: string | null) {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const effectiveId = restaurantId ?? getTenantId();
 
   const load = useCallback(async () => {
     const rid = effectiveId ?? (await loadTenant())?.id ?? null;
     if (!rid) { setIsLoading(false); return; }
-    const data = await loadGalleryImages(rid);
-    setImages(data);
-    setIsLoading(false);
+    setError(null);
+    try {
+      const data = await loadGalleryImages(rid);
+      setImages(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsLoading(false);
+    }
   }, [effectiveId]);
 
   useEffect(() => { void load(); }, [load]);
 
-  return { images, isLoading, reload: load };
+  return { images, isLoading, error, reload: load };
 }
