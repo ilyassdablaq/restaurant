@@ -123,7 +123,15 @@ export function BillingTab() {
     setActionError(null);
     setCheckoutLoading("paypal");
     try {
-      const { data: result, error: fnErr } = await supabase.functions.invoke("paypal-create-subscription");
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) {
+        setActionError("Nicht eingeloggt. Bitte Seite neu laden.");
+        return;
+      }
+      const { data: result, error: fnErr } = await supabase.functions.invoke("paypal-create-subscription", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (fnErr || !result?.approvalUrl) {
         const msg = result?.error ?? fnErr?.message ?? "Unbekannter Fehler";
         setActionError(`PayPal-Fehler: ${msg}`);
