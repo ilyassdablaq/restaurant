@@ -90,9 +90,7 @@ const HeroSection = () => {
           {slides.map((src, idx) => (
             <img
               key={src}
-              src={transformUrl(src, { width: 1920, quality: 80, format: "webp" })}
-              srcSet={buildSrcSet(src, [640, 1280, 1920])}
-              sizes={defaultSizes(1920)}
+              src={src}
               alt={`${isCafe ? "Café" : "Restaurant"} ${s.name} – ${s.tagline}`}
               width="1920"
               height="1080"
