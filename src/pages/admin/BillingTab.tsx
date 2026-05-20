@@ -91,12 +91,23 @@ export function BillingTab() {
 
   useEffect(() => {
     if (billingSuccess || billingCanceled) {
-      void queryClient.invalidateQueries({ queryKey: ["subscription"] });
       setSearchParams((p) => {
         p.delete("billing");
         p.delete("session_id");
         return p;
       });
+      if (billingSuccess) {
+        // Webhook may take a few seconds — poll until plan is pro or timeout
+        let attempts = 0;
+        const poll = setInterval(async () => {
+          attempts++;
+          await queryClient.invalidateQueries({ queryKey: ["subscription"] });
+          const cached = queryClient.getQueryData<{ plan?: string }>(["subscription"]);
+          if (cached?.plan === "pro" || attempts >= 8) clearInterval(poll);
+        }, 2000);
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ["subscription"] });
+      }
     }
   // queryClient and setSearchParams are stable refs — intentionally omitted
   // eslint-disable-next-line react-hooks/exhaustive-deps

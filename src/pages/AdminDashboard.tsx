@@ -37,7 +37,12 @@ const AdminDashboard = () => {
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
-    return VALID_TABS.includes(hash as Tab) ? (hash as Tab) : "einstellungen";
+    if (VALID_TABS.includes(hash as Tab)) return hash as Tab;
+    // If returning from Stripe/PayPal, open billing tab
+    const params = new URLSearchParams(window.location.search);
+    const billing = params.get("billing");
+    if (billing) return "abrechnung";
+    return "einstellungen";
   }
 
   const [activeTab, setActiveTab] = useState<Tab>(tabFromHash);
