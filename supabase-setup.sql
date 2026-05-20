@@ -80,7 +80,35 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 
--- ─── 3. super_admins ─────────────────────────────────────────
+-- ─── 3. restaurant_locations ─────────────────────────────────
+
+create table if not exists public.restaurant_locations (
+  id            uuid primary key default gen_random_uuid(),
+  restaurant_id uuid not null references public.restaurants(id) on delete cascade,
+  name          text not null default '',
+  street        text not null default '',
+  city          text not null default '',
+  maps_query    text not null default '',
+  phone         text not null default '',
+  phone_display text not null default '',
+  sort_order    integer not null default 0,
+  created_at    timestamp with time zone default now()
+);
+
+alter table public.restaurant_locations enable row level security;
+
+do $$ begin
+  create policy "public_read_locations"
+    on public.restaurant_locations for select to anon using (true);
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "auth_all_locations"
+    on public.restaurant_locations for all to authenticated using (true) with check (true);
+exception when duplicate_object then null; end $$;
+
+
+-- ─── 4. super_admins ─────────────────────────────────────────
 
 create table if not exists public.super_admins (
   user_id    uuid primary key references auth.users(id) on delete cascade,

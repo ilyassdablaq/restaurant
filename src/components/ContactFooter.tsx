@@ -4,6 +4,72 @@ import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
+import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { getTenantId } from "@/hooks/useTenant";
+
+function LocationMapCard({ loc, restaurantName }: { loc: RestaurantLocation; restaurantName: string }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!ref.current || visible) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setVisible(true)),
+      { rootMargin: "200px" },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div className="rounded-sm border border-warm-dark/10 overflow-hidden">
+      <div ref={ref} className="h-48 bg-muted">
+        {visible && loc.maps_query ? (
+          <iframe
+            src={`https://maps.google.com/maps?output=embed&q=${loc.maps_query}`}
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            title={`Standort ${loc.name || restaurantName}, ${loc.city}`}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
+            Karte wird geladen…
+          </div>
+        )}
+      </div>
+      <div className="p-3 space-y-1.5">
+        {loc.name && <p className="font-medium text-sm text-foreground">{loc.name}</p>}
+        <div className="flex items-start gap-2 text-xs text-muted-foreground">
+          <MapPin size={12} className="text-accent mt-0.5 shrink-0" />
+          <span>
+            {loc.street}{loc.city ? `, ${loc.city}` : ""}
+          </span>
+        </div>
+        {loc.phone && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Phone size={12} className="text-accent shrink-0" />
+            <a href={`tel:${loc.phone}`} className="hover:text-accent transition-colors">
+              {loc.phone_display || loc.phone}
+            </a>
+          </div>
+        )}
+        {loc.maps_query && (
+          <a
+            href={`https://maps.google.com/?q=${loc.maps_query}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 mt-1 text-xs font-medium text-warm-dark/60 hover:text-accent transition-colors"
+          >
+            <MapPin size={11} /> In Google Maps öffnen
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const ContactFooter = () => {
   const { t } = useTranslation();
@@ -11,6 +77,13 @@ const ContactFooter = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
   const hours = parsedHours(s.hoursJson);
+  const [extraLocations, setExtraLocations] = useState<RestaurantLocation[]>([]);
+
+  useEffect(() => {
+    const rid = getTenantId();
+    if (!rid) return;
+    void loadLocations(rid).then(setExtraLocations);
+  }, []);
 
   // Defer Maps iframe until the contact section is in viewport (saves initial JS/CSS).
   const mapsRef = useRef<HTMLDivElement | null>(null);
@@ -185,6 +258,24 @@ const ContactFooter = () => {
             </motion.address>
           </div>
         </div>
+
+        {extraLocations.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="mt-12"
+          >
+            <h3 className="font-serif text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
+              <MapPin size={18} className="text-accent" /> Weitere Standorte
+            </h3>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {extraLocations.map((loc) => (
+                <LocationMapCard key={loc.id} loc={loc} restaurantName={s.name} />
+              ))}
+            </div>
+          </motion.div>
+        )}
       </section>
 
       {/* Footer */}

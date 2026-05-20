@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2 } from "lucide-react";
+import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2, MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { settingsSchema } from "@/lib/schemas";
 import {
   loadTranslations, saveTranslations, SQL_TRANSLATIONS_SETUP,
@@ -234,6 +235,207 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
           >
             {saving ? "…" : t("admin.custom_domain_add")}
           </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function emptyDraft(): LocationDraft {
+  return { name: "", street: "", city: "", maps_query: "", phone: "", phone_display: "", sort_order: 0 };
+}
+
+function LocationRow({
+  loc,
+  onSave,
+  onDelete,
+}: {
+  loc: RestaurantLocation;
+  onSave: (id: string, draft: Partial<LocationDraft>) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<LocationDraft>({
+    name: loc.name,
+    street: loc.street,
+    city: loc.city,
+    maps_query: loc.maps_query,
+    phone: loc.phone,
+    phone_display: loc.phone_display,
+    sort_order: loc.sort_order,
+  });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const set = (key: keyof LocationDraft, value: string | number) =>
+    setDraft((p) => ({ ...p, [key]: value }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    await onSave(loc.id, draft);
+    setSaving(false);
+    setOpen(false);
+  };
+
+  return (
+    <div className="rounded-sm border border-warm-dark/20 bg-warm-cream/30">
+      <div className="flex items-center gap-3 px-4 py-3">
+        <MapPin size={15} className="text-accent shrink-0" />
+        <span className="flex-1 text-sm font-medium text-warm-dark">
+          {loc.name || loc.street || "Standort"}
+          {loc.city ? <span className="ml-1 font-normal text-warm-dark/50">· {loc.city}</span> : null}
+        </span>
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="p-1.5 text-warm-dark/40 hover:text-warm-dark transition-colors"
+          title="Bearbeiten"
+        >
+          {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+        <button
+          onClick={async () => { setDeleting(true); await onDelete(loc.id); }}
+          disabled={deleting}
+          className="p-1.5 text-red-400 hover:text-red-600 disabled:opacity-50 transition-colors"
+          title="Löschen"
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-warm-dark/10 px-4 py-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Name (z.B. Filiale Mitte)" value={draft.name} onChange={(v) => set("name", v)} placeholder="Hauptfiliale" />
+            <Field label="Telefon (tel:)" value={draft.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" />
+            <Field label="Telefon (Anzeige)" value={draft.phone_display} onChange={(v) => set("phone_display", v)} placeholder="000 000 000" />
+            <Field label="Straße" value={draft.street} onChange={(v) => set("street", v)} placeholder="Musterstraße 1" />
+            <Field label="Stadt" value={draft.city} onChange={(v) => set("city", v)} placeholder="12345 Stadt" />
+            <Field label="Maps-Query" value={draft.maps_query} onChange={(v) => set("maps_query", v)} placeholder="Musterstraße+1,+12345+Stadt" hint="Aus Google Maps URL kopieren" />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Reihenfolge</label>
+              <input
+                type="number"
+                value={draft.sort_order}
+                onChange={(e) => set("sort_order", Number(e.target.value))}
+                className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={() => setOpen(false)}
+              className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
+            >
+              Abbrechen
+            </button>
+            <button
+              onClick={() => void handleSave()}
+              disabled={saving}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+            >
+              <Save size={12} />
+              {saving ? "…" : "Speichern"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LocationsSection({ restaurantId }: { restaurantId: string }) {
+  const { locations, loading, add, update, remove } = useRestaurantLocations(restaurantId);
+  const [showAdd, setShowAdd] = useState(false);
+  const [draft, setDraft] = useState<LocationDraft>(emptyDraft());
+  const [adding, setAdding] = useState(false);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const setDraftField = (key: keyof LocationDraft, value: string | number) =>
+    setDraft((p) => ({ ...p, [key]: value }));
+
+  const handleAdd = async () => {
+    setAdding(true);
+    setErrMsg(null);
+    const err = await add({ ...draft, sort_order: locations.length });
+    setAdding(false);
+    if (err) {
+      if (err.includes("does not exist") || err.includes("relation")) {
+        setErrMsg(`Tabelle fehlt. Bitte SQL ausführen:\n${SQL_LOCATIONS_SETUP}`);
+      } else {
+        setErrMsg(err);
+      }
+      return;
+    }
+    setDraft(emptyDraft());
+    setShowAdd(false);
+  };
+
+  return (
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="font-serif text-xl font-semibold">Standorte</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">Mehrere Filialen oder Adressen verwalten</p>
+        </div>
+        <button
+          onClick={() => { setShowAdd((s) => !s); setErrMsg(null); }}
+          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
+        >
+          <Plus size={14} /> Standort hinzufügen
+        </button>
+      </div>
+
+      {errMsg && (
+        <div className="mb-3 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+          <p className="font-semibold mb-1">Fehler</p>
+          <pre className="whitespace-pre-wrap break-all">{errMsg}</pre>
+        </div>
+      )}
+
+      {showAdd && (
+        <div className="mb-4 rounded-sm border border-accent/30 bg-accent/5 p-4 space-y-3">
+          <p className="text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Neuer Standort</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Name (z.B. Filiale Mitte)" value={draft.name} onChange={(v) => setDraftField("name", v)} placeholder="Hauptfiliale" />
+            <Field label="Telefon (tel:)" value={draft.phone} onChange={(v) => setDraftField("phone", v)} placeholder="+49 000 000000" />
+            <Field label="Telefon (Anzeige)" value={draft.phone_display} onChange={(v) => setDraftField("phone_display", v)} placeholder="000 000 000" />
+            <Field label="Straße" value={draft.street} onChange={(v) => setDraftField("street", v)} placeholder="Musterstraße 1" />
+            <Field label="Stadt" value={draft.city} onChange={(v) => setDraftField("city", v)} placeholder="12345 Stadt" />
+            <Field label="Maps-Query" value={draft.maps_query} onChange={(v) => setDraftField("maps_query", v)} placeholder="Musterstraße+1,+12345+Stadt" hint="Aus Google Maps URL kopieren" />
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={() => { setShowAdd(false); setDraft(emptyDraft()); }}
+              className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
+            >
+              Abbrechen
+            </button>
+            <button
+              onClick={() => void handleAdd()}
+              disabled={adding || !draft.street}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+            >
+              <Plus size={12} />
+              {adding ? "…" : "Hinzufügen"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <p className="text-xs text-warm-dark/40 py-2">Lade Standorte…</p>
+      ) : locations.length === 0 ? (
+        <p className="text-xs text-warm-dark/40 py-2">Noch keine Standorte. Klicke auf „Standort hinzufügen".</p>
+      ) : (
+        <div className="space-y-2">
+          {locations.map((loc) => (
+            <LocationRow
+              key={loc.id}
+              loc={loc}
+              onSave={async (id, d) => { await update(id, d); }}
+              onDelete={async (id) => { await remove(id); }}
+            />
+          ))}
         </div>
       )}
     </section>
@@ -528,7 +730,8 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
       <CustomDomainSection restaurantId={restaurantId} plan={plan} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_contact")}</h3>
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_contact")}</h3>
+        <p className="mb-4 text-xs text-warm-dark/50">Hauptkontakt (wird im Footer und im Kontaktbereich angezeigt)</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_phone_label")} value={form.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" hint={t("admin.settings_phone_hint")} />
           <Field label={t("admin.settings_phone_display_label")} value={form.phoneDisplay} onChange={(v) => set("phoneDisplay", v)} placeholder="000 000 000" hint={t("admin.settings_phone_display_hint")} />
@@ -538,6 +741,8 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
           <Field label={t("admin.settings_maps_label")} value={form.mapsQuery} onChange={(v) => set("mapsQuery", v)} placeholder={t("admin.settings_maps_placeholder")} hint={t("admin.settings_maps_hint")} />
         </div>
       </section>
+
+      <LocationsSection restaurantId={restaurantId} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
