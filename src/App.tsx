@@ -21,6 +21,7 @@ import RegisterPage from "./pages/RegisterPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 import { CookieBanner } from "@/components/CookieBanner";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const queryClient = new QueryClient();
 
@@ -73,9 +74,9 @@ const App = () => (
         <AppProviders>
         <CookieBanner />
         <Routes>
-          <Route path="/" element={<RootRoute />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/super-admin" element={<SuperAdminDashboard />} />
+          <Route path="/" element={<ErrorBoundary><RootRoute /></ErrorBoundary>} />
+          <Route path="/admin" element={<ErrorBoundary><AdminDashboard /></ErrorBoundary>} />
+          <Route path="/super-admin" element={<ErrorBoundary><SuperAdminDashboard /></ErrorBoundary>} />
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/platform/impressum" element={<PlatformImpressum />} />
@@ -85,7 +86,7 @@ const App = () => (
           <Route path="/platform/pricing" element={<PlatformPricing />} />
           <Route path="/platform/faq" element={<PlatformFaq />} />
           <Route path="/platform/jobs" element={<PlatformJobs />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<ErrorBoundary><RegisterPage /></ErrorBoundary>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
