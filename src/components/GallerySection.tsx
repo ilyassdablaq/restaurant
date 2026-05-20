@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { X, ChevronLeft, ChevronRight, UtensilsCrossed, Coffee } from "lucide-react";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useGalleryImages } from "@/hooks/useGalleryImages";
+import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
 
 const GallerySection = () => {
   const { t } = useTranslation();
@@ -71,7 +72,9 @@ const GallerySection = () => {
                   aria-label={img.alt}
                 >
                   <img
-                    src={img.src}
+                    src={transformUrl(img.src, { width: 800, quality: 80, format: "webp" })}
+                    srcSet={buildSrcSet(img.src)}
+                    sizes={defaultSizes(800)}
                     alt={`${img.alt} – ${s.name} ${s.city}`}
                     width="800"
                     height="600"
@@ -126,7 +129,7 @@ const GallerySection = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ duration: 0.2 }}
-              src={images[lightboxIndex].src}
+              src={transformUrl(images[lightboxIndex].src, { width: 1600, quality: 85, format: "webp" })}
               alt={images[lightboxIndex].alt}
               className="max-h-[90vh] max-w-[90vw] rounded-sm object-contain shadow-2xl"
               onClick={(e) => e.stopPropagation()}

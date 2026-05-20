@@ -246,6 +246,14 @@ exception when duplicate_object then null; end $$;
 create index if not exists idx_menu_items_rid
   on public.menu_items(restaurant_id);
 
+-- Filter by active status (admin shows all, public shows only active=true)
+create index if not exists idx_menu_items_rid_active
+  on public.menu_items(restaurant_id, active);
+
+-- Sort by created_at in admin list view
+create index if not exists idx_menu_items_created_at
+  on public.menu_items(restaurant_id, created_at desc);
+
 
 -- ─── 6. career_jobs ──────────────────────────────────────────
 
@@ -305,6 +313,14 @@ exception when duplicate_object then null; end $$;
 create index if not exists idx_reservierung_rid
   on public."Reservierung"(restaurant_id);
 
+-- Filter/sort by date for admin calendar view (date stored as text yyyy-mm-dd)
+create index if not exists idx_reservierung_rid_date
+  on public."Reservierung"(restaurant_id, date);
+
+-- Sort newest reservations first
+create index if not exists idx_reservierung_created_at
+  on public."Reservierung"(restaurant_id, created_at desc);
+
 
 -- ─── 8. ratings ──────────────────────────────────────────────
 
@@ -338,6 +354,10 @@ exception when duplicate_object then null; end $$;
 
 create index if not exists idx_ratings_rid
   on public.ratings(restaurant_id);
+
+-- Newest ratings first for public display
+create index if not exists idx_ratings_created_at
+  on public.ratings(restaurant_id, created_at desc);
 
 
 -- ─── 9. gallery_images ───────────────────────────────────────

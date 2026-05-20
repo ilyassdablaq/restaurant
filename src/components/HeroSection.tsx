@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
+import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { CoffeeBeans } from "@/components/CoffeeBeans";
@@ -89,7 +90,9 @@ const HeroSection = () => {
           {slides.map((src, idx) => (
             <img
               key={src}
-              src={src}
+              src={transformUrl(src, { width: 1920, quality: 80, format: "webp" })}
+              srcSet={buildSrcSet(src, [640, 1280, 1920])}
+              sizes={defaultSizes(1920)}
               alt={`${isCafe ? "Café" : "Restaurant"} ${s.name} – ${s.tagline}`}
               width="1920"
               height="1080"

@@ -3,19 +3,32 @@ import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { getTenantId, loadTenant } from "./useTenant";
 
-export type RestaurantSettings = {
+// ── Domain sub-types ──────────────────────────────────────────────────────────
+// Each domain groups related fields. RestaurantSettings is their intersection,
+// so all existing code using `s.xyz` continues to work unchanged.
+
+export type IdentitySettings = {
   name: string;
   tagline: string;
+  currency: string;
+  template: string;          // "restaurant" | "cafe"
+  enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
+};
+
+export type ContactSettings = {
   phone: string;
   phoneDisplay: string;
   email: string;
   street: string;
   city: string;
-  hoursJson: string; // JSON-String: [{day, time}]
+  hoursJson: string;         // JSON: [{day, time}]
+  mapsQuery: string;
   instagramUrl: string;
   facebookUrl: string;
   whatsappUrl: string;
-  mapsQuery: string;
+};
+
+export type LegalSettings = {
   companyName: string;
   geschaeftsfuehrer: string;
   hrNummer: string;
@@ -25,15 +38,17 @@ export type RestaurantSettings = {
   legalCity: string;
   legalPhone: string;
   legalEmail: string;
-  careerVisible: string; // "true" | "false"
-  reservationVisible: string; // "true" | "false"
-  reviewsVisible: string; // "true" | "false"
-  menuVisible: string;    // "true" | "false"
-  currency: string; // e.g. "€", "MAD", "DH"
-  footerSubtitle: string;
-  footerNameColor: string;
+};
+
+export type HeroSettings = {
   heroSubtitle: string;
   heroDescription: string;
+  heroImageUrl: string;
+  heroVideoUrl: string;
+  logoUrl: string;
+};
+
+export type AboutSettings = {
   aboutEyebrow: string;
   aboutTitle: string;
   aboutDescription: string;
@@ -45,9 +60,11 @@ export type RestaurantSettings = {
   feature2Desc: string;
   feature3Title: string;
   feature3Desc: string;
-  heroImageUrl: string;
-  heroVideoUrl: string;
-  logoUrl: string;
+  about1Url: string;
+  about2Url: string;
+};
+
+export type MediaSettings = {
   gallery1Url: string;
   gallery2Url: string;
   gallery3Url: string;
@@ -58,12 +75,31 @@ export type RestaurantSettings = {
   gallery8Url: string;
   gallery9Url: string;
   gallery10Url: string;
-  about1Url: string;
-  about2Url: string;
-  // Design customization
-  accentColor: string;       // hex, e.g. "#4d7060"
-  bgColor: string;           // hex page background color, e.g. "#fdf8f3"
-  sectionBgColor: string;    // hex section/card background color, e.g. "#ffffff"
+};
+
+export type MenuSettings = {
+  menuSectionTitle: string;
+  menuEyebrow: string;
+  menuVisible: string;       // "true" | "false"
+};
+
+export type VisibilitySettings = {
+  careerVisible: string;     // "true" | "false"
+  reservationVisible: string;
+  reviewsVisible: string;
+  menuVisible: string;
+  showBlogSection: boolean;
+  newsPostsJson: string;
+};
+
+export type DesignSettings = {
+  accentColor: string;
+  bgColor: string;
+  sectionBgColor: string;
+  buttonStyle: string;       // "square" | "rounded" | "pill"
+  ornamentStyle: string;     // "none" | "lines" | "oriental"
+  footerSubtitle: string;
+  footerNameColor: string;
   reservationBgColor: string;
   reservationTextColor: string;
   aboutBgColor: string;
@@ -82,15 +118,19 @@ export type RestaurantSettings = {
   blogTextColor: string;
   careerBgColor: string;
   careerTextColor: string;
-  buttonStyle: string;       // "square" | "rounded" | "pill"
-  ornamentStyle: string;     // "none" | "lines" | "oriental"
-  enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
-  menuSectionTitle: string;  // custom label for menu section, e.g. "Unsere Leistungen"
-  menuEyebrow: string;       // small eyebrow text above menu title
-  template: string;          // "restaurant" | "cafe"
-  newsPostsJson: string;     // JSON array of {date,category,title,excerpt}
-  showBlogSection: boolean;
 };
+
+// Flat intersection — all existing consumers (s.name, s.accentColor, …) work unchanged.
+export type RestaurantSettings =
+  IdentitySettings &
+  ContactSettings &
+  Omit<LegalSettings, never> &
+  HeroSettings &
+  AboutSettings &
+  MediaSettings &
+  Omit<MenuSettings, "menuVisible"> &
+  VisibilitySettings &
+  DesignSettings;
 
 const DEFAULT: RestaurantSettings = {
   name:              restaurantConfig.name,
