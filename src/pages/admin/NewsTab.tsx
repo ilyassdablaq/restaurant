@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Save, Loader2, GripVertical } from "lucide-react";
-import { loadSettings, saveSettings } from "@/hooks/useRestaurantSettings";
+import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 
 type Post = {
@@ -19,6 +19,7 @@ const CATEGORY_SUGGESTIONS = [
 
 export function NewsTab({ restaurantId }: { restaurantId: string }) {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [showSection, setShowSection] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -31,6 +32,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
       } catch {
         setPosts([]);
       }
+      setShowSection(s.showBlogSection);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -49,7 +51,8 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
   const handleSave = async () => {
     setIsSaving(true);
     const current = await loadSettings(restaurantId);
-    const err = await saveSettings({ ...current, newsPostsJson: JSON.stringify(posts) }, restaurantId);
+    const toSave: RestaurantSettings = { ...current, newsPostsJson: JSON.stringify(posts), showBlogSection: showSection };
+    const err = await saveSettings(toSave, restaurantId);
     setIsSaving(false);
     if (err) {
       toast.error(`Fehler: ${err}`);
@@ -82,6 +85,21 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
         >
           {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
           Speichern
+        </button>
+      </div>
+
+      {/* Sektion ein-/ausblenden */}
+      <div className="flex items-center justify-between rounded-lg border border-warm-dark/10 bg-white px-4 py-3">
+        <div>
+          <p className="text-sm font-medium text-warm-dark">Sektion auf Website anzeigen</p>
+          <p className="text-xs text-warm-dark/40 mt-0.5">Ausschalten um die News-Sektion zu verstecken.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowSection((v) => !v)}
+          className={`flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${showSection ? "bg-accent" : "bg-warm-dark/20"}`}
+        >
+          <span className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${showSection ? "translate-x-6" : "translate-x-1"}`} />
         </button>
       </div>
 

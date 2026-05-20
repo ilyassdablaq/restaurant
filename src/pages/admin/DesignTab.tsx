@@ -527,37 +527,6 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         <p className="mt-3 text-xs text-warm-dark/40">{t("admin.settings_enabled_languages_hint")}</p>
       </section>
 
-      {/* ── Sektionen ── */}
-      <section className={sectionCls}>
-        <h3 className="font-serif text-xl font-semibold mb-1">Sektionen</h3>
-        <p className="mb-5 text-xs text-warm-dark/50">Wähle welche Sektionen auf deiner Seite sichtbar sind.</p>
-        <div className="flex flex-col gap-3">
-          {([
-            { key: "showBlogSection" as keyof RestaurantSettings, label: "News & Angebote", desc: "Zeigt Neuigkeiten, Aktionen und Blog-Beiträge an." },
-          ]).map(({ key, label, desc }) => {
-            const isOn = form[key] !== false;
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setForm((prev) => prev ? { ...prev, [key]: !isOn } : prev)}
-                className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
-                  isOn ? "border-accent bg-accent/5" : "border-warm-dark/15 hover:border-warm-dark/30"
-                }`}
-              >
-                <div>
-                  <p className={`text-sm font-medium ${isOn ? "text-accent" : "text-warm-dark/60"}`}>{label}</p>
-                  <p className="text-xs text-warm-dark/40 mt-0.5">{desc}</p>
-                </div>
-                <span className={`ml-4 flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${isOn ? "bg-accent" : "bg-warm-dark/20"}`}>
-                  <span className={`h-4 w-4 rounded-full bg-white shadow transition-transform ${isOn ? "translate-x-6" : "translate-x-1"}`} />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       {/* Save – unten */}
       <div className="flex justify-end">
         <SaveButton />
