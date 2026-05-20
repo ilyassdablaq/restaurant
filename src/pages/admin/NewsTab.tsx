@@ -71,21 +71,11 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-warm-dark">News & Aktionen</h2>
-          <p className="mt-1 text-xs text-warm-dark/50">
-            Bis zu 3 Beiträge – erscheinen auf der Website im News-Bereich.
-          </p>
-        </div>
-        <button
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
-          {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          Speichern
-        </button>
+      <div>
+        <h2 className="font-serif text-2xl font-semibold text-warm-dark">News & Aktionen</h2>
+        <p className="mt-1 text-xs text-warm-dark/50">
+          Bis zu 3 Beiträge – erscheinen auf der Website im News-Bereich.
+        </p>
       </div>
 
       {/* Sektion ein-/ausblenden */}
@@ -181,6 +171,18 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
                 />
                 <p className="mt-1 text-xs text-warm-dark/30 text-right">{post.excerpt.length}/300</p>
               </div>
+
+              <div className="sm:col-span-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => void handleSave()}
+                  disabled={isSaving}
+                  className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+                >
+                  {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                  Speichern
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -197,16 +199,6 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
         </button>
       )}
 
-      <div className="flex justify-end pt-2">
-        <button
-          onClick={() => void handleSave()}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
-          {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          Speichern
-        </button>
-      </div>
     </div>
   );
 }
