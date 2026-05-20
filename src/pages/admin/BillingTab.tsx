@@ -129,11 +129,19 @@ export function BillingTab() {
         setActionError("Nicht eingeloggt. Bitte Seite neu laden.");
         return;
       }
-      const { data: result, error: fnErr } = await supabase.functions.invoke("paypal-create-subscription", {
-        headers: { Authorization: `Bearer ${token}` },
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+      const supabaseKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string;
+      const res = await fetch(`${supabaseUrl}/functions/v1/paypal-create-subscription`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+          "apikey": supabaseKey,
+        },
       });
-      if (fnErr || !result?.approvalUrl) {
-        const msg = result?.error ?? fnErr?.message ?? "Unbekannter Fehler";
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result?.approvalUrl) {
+        const msg = result?.error ?? result?.message ?? `HTTP ${res.status}`;
         setActionError(`PayPal-Fehler: ${msg}`);
         return;
       }
