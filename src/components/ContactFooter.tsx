@@ -207,7 +207,7 @@ const ContactFooter = () => {
                   {hours.map((h, i) => (
                     <div key={i} className="flex justify-between text-sm border-b border-border/30 pb-2">
                       <dt className="text-foreground font-medium">{h.day}</dt>
-                      <dd className={h.time.toLowerCase().startsWith("ruhetag") || h.time.toLowerCase().startsWith("closed") || h.time.toLowerCase().startsWith("fermé") ? "text-terracotta" : "text-muted-foreground"}>
+                      <dd className={!/\d/.test(h.time) ? "text-terracotta" : "text-muted-foreground"}>
                         {h.time}
                       </dd>
                     </div>
