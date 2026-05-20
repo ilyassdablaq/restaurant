@@ -94,28 +94,32 @@ Deno.serve(async (req: Request) => {
   try {
     switch (eventType) {
       case "checkout.session.completed": {
-        // Subscription created via Checkout
         const subscriptionId = obj.subscription as string;
         const customerId = obj.customer as string;
+        console.log("checkout.session.completed — subscriptionId:", subscriptionId, "session metadata:", JSON.stringify(obj.metadata));
 
-        if (!subscriptionId) break;
+        if (!subscriptionId) { console.error("No subscriptionId in session"); break; }
 
-        // Fetch subscription details from Stripe (restaurant_id is in subscription metadata)
         const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${subscriptionId}`, {
           headers: { "Authorization": `Bearer ${stripeKey}` },
         });
         const sub = await subRes.json();
+        console.log("Subscription status:", sub.status, "metadata:", JSON.stringify(sub.metadata));
 
         const restaurantId = (sub.metadata as Record<string, string>)?.restaurant_id
           ?? (obj.metadata as Record<string, string>)?.restaurant_id
           ?? obj.client_reference_id as string;
 
+        console.log("Resolved restaurantId:", restaurantId);
+
         if (!restaurantId) {
-          console.error("No restaurant_id found in subscription or session metadata");
+          console.error("No restaurant_id found — cannot upgrade plan");
           break;
         }
 
         const isActive = ["active", "trialing"].includes(sub.status);
+        console.log("isActive:", isActive, "— will upgrade restaurant:", restaurantId);
+
         await supabase.from("subscriptions").upsert({
           restaurant_id: restaurantId,
           provider: "stripe",
@@ -128,9 +132,9 @@ Deno.serve(async (req: Request) => {
           cancel_at_period_end: sub.cancel_at_period_end ?? false,
         }, { onConflict: "provider_subscription_id" });
 
-        // Upgrade restaurant plan
         if (isActive) {
-          await supabase.from("restaurants").update({ plan: "pro" }).eq("id", restaurantId);
+          const { error: upgradeErr } = await supabase.from("restaurants").update({ plan: "pro" }).eq("id", restaurantId);
+          console.log("Restaurant upgrade result — error:", upgradeErr?.message ?? "none");
         }
         break;
       }
