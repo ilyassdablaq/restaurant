@@ -1,8 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+/** Opens the mobile hamburger menu if the desktop nav is not visible. */
+async function openMobileMenuIfNeeded(page: import("@playwright/test").Page) {
+  const hamburger = page.locator("header button[aria-label='Menü']");
+  if (await hamburger.isVisible()) {
+    await hamburger.click();
+  }
+}
+
 test.describe("Navigation", () => {
   test("landing → /register via header CTA", async ({ page }) => {
     await page.goto("/");
+    await openMobileMenuIfNeeded(page);
     await page
       .locator("header")
       .getByRole("link", { name: /Kostenlos starten/ })
@@ -19,6 +28,7 @@ test.describe("Navigation", () => {
 
   test("landing → /admin via header login link", async ({ page }) => {
     await page.goto("/");
+    await openMobileMenuIfNeeded(page);
     await page
       .locator("header")
       .getByRole("link", { name: /Restaurant-Login/ })
