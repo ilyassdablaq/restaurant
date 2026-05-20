@@ -1,5 +1,4 @@
-import { ElegantLayout } from "@/components/ElegantLayout";
-import { CafeLayout } from "@/components/CafeLayout";
+import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -15,6 +14,18 @@ import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
+
+// Heavy template layouts — only one is loaded per restaurant
+const ElegantLayout = lazy(() => import("@/components/ElegantLayout").then(m => ({ default: m.ElegantLayout })));
+const CafeLayout    = lazy(() => import("@/components/CafeLayout").then(m => ({ default: m.CafeLayout })));
+
+function TemplateLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+    </div>
+  );
+}
 import {
   restaurantJsonLd,
   organizationJsonLd,
@@ -32,9 +43,9 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
   // Allow URL param to override template in demo mode (e.g. /?demo=true&template=cafe)
   const effectiveTemplate = (demo && params.get("template")) || s.template;
 
-  // Dedicated layouts for specific templates
-  if (effectiveTemplate === "elegant") return <ElegantLayout demo={demo} />;
-  if (effectiveTemplate === "cafe")    return <CafeLayout demo={demo} />;
+  // Dedicated layouts for specific templates — lazy loaded
+  if (effectiveTemplate === "elegant") return <Suspense fallback={<TemplateLoader />}><ElegantLayout demo={demo} /></Suspense>;
+  if (effectiveTemplate === "cafe")    return <Suspense fallback={<TemplateLoader />}><CafeLayout demo={demo} /></Suspense>;
 
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";

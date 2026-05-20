@@ -368,20 +368,36 @@ export async function loadSettings(restaurantId?: string | null): Promise<Restau
   const rid = restaurantId ?? getTenantId() ?? (await loadTenant())?.id ?? null;
   if (!rid) return DEFAULT;
 
-  const query = (supabase as any)
-    .from("restaurant_settings")
-    .select("key, value")
-    .eq("restaurant_id", rid);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
 
-  const { data, error } = await query;
+  try {
+    const { data, error } = await (supabase as any)
+      .from("restaurant_settings")
+      .select("key, value")
+      .eq("restaurant_id", rid)
+      .abortSignal(controller.signal);
 
-  if (error || !data?.length) return DEFAULT;
+    clearTimeout(timeout);
 
-  const settings = rowsToSettings(data);
-  settingsCache.set(rid, settings);
-  writeLocalSettings(rid, settings);
-  getListeners(rid).forEach((fn) => fn(settings));
-  return settings;
+    if (error) throw error;
+    if (!data?.length) {
+      // DB responded but no rows — new restaurant, return DEFAULT (don't use stale cache)
+      return DEFAULT;
+    }
+
+    const settings = rowsToSettings(data);
+    settingsCache.set(rid, settings);
+    writeLocalSettings(rid, settings);
+    getListeners(rid).forEach((fn) => fn(settings));
+    return settings;
+  } catch {
+    clearTimeout(timeout);
+    // DB unreachable or timeout — serve cached or localStorage data so the page still renders
+    const cached = settingsCache.get(rid) ?? readLocalSettings(rid);
+    if (cached) return cached;
+    return DEFAULT;
+  }
 }
 
 export async function saveSettings(settings: RestaurantSettings, restaurantId?: string | null): Promise<string | null> {

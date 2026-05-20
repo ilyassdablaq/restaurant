@@ -1,27 +1,39 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useSearchParams, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Index from "./pages/Index.tsx";
-import Impressum from "./pages/Impressum.tsx";
-import Datenschutz from "./pages/Datenschutz.tsx";
-import AdminDashboard from "./pages/AdminDashboard.tsx";
-import SuperAdminDashboard from "./pages/SuperAdminDashboard.tsx";
-import LandingPage from "./pages/LandingPage.tsx";
-import PlatformImpressum from "./pages/PlatformImpressum.tsx";
-import PlatformDatenschutz from "./pages/PlatformDatenschutz.tsx";
-import PlatformAgb from "./pages/PlatformAgb.tsx";
-import PlatformAbout from "./pages/PlatformAbout.tsx";
-import PlatformPricing from "./pages/PlatformPricing.tsx";
-import PlatformFaq from "./pages/PlatformFaq.tsx";
-import PlatformJobs from "./pages/PlatformJobs.tsx";
-import RegisterPage from "./pages/RegisterPage.tsx";
-import NotFound from "./pages/NotFound.tsx";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+
+// Eagerly loaded — always needed on first paint
+import LandingPage from "./pages/LandingPage.tsx";
+import NotFound from "./pages/NotFound.tsx";
+
+// Lazy — only loaded when the user navigates to that route
+const Index              = lazy(() => import("./pages/Index.tsx"));
+const AdminDashboard     = lazy(() => import("./pages/AdminDashboard.tsx"));
+const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard.tsx"));
+const RegisterPage       = lazy(() => import("./pages/RegisterPage.tsx"));
+const Impressum          = lazy(() => import("./pages/Impressum.tsx"));
+const Datenschutz        = lazy(() => import("./pages/Datenschutz.tsx"));
+const PlatformImpressum  = lazy(() => import("./pages/PlatformImpressum.tsx"));
+const PlatformDatenschutz = lazy(() => import("./pages/PlatformDatenschutz.tsx"));
+const PlatformAgb        = lazy(() => import("./pages/PlatformAgb.tsx"));
+const PlatformAbout      = lazy(() => import("./pages/PlatformAbout.tsx"));
+const PlatformPricing    = lazy(() => import("./pages/PlatformPricing.tsx"));
+const PlatformFaq        = lazy(() => import("./pages/PlatformFaq.tsx"));
+const PlatformJobs       = lazy(() => import("./pages/PlatformJobs.tsx"));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+    </div>
+  );
+}
 
 const queryClient = new QueryClient();
 
@@ -73,6 +85,7 @@ const App = () => (
       <BrowserRouter>
         <AppProviders>
         <CookieBanner />
+        <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<ErrorBoundary><RootRoute /></ErrorBoundary>} />
           <Route path="/admin" element={<ErrorBoundary><AdminDashboard /></ErrorBoundary>} />
@@ -90,6 +103,7 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
         </AppProviders>
       </BrowserRouter>
     </TooltipProvider>
