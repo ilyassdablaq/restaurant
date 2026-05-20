@@ -429,17 +429,19 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
           {/* Schriftarten */}
           <div className="space-y-5">
+
+            {/* Fließtext */}
             <div>
               <label className={labelCls}>Fließtext-Schrift</label>
-              <p className="mb-3 text-xs text-warm-dark/40">Wird für Beschreibungen, Menüpunkte und Fließtext verwendet.</p>
+              <p className="mb-3 text-xs text-warm-dark/40">Für Beschreibungen, Menüpunkte und Fließtext.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {([
-                  { value: "",                                                            label: "Standard (Inter)",      preview: "Inter, system-ui, sans-serif" },
-                  { value: "'Arial', 'Helvetica Neue', sans-serif",                      label: "Arial",                 preview: "Arial, Helvetica, sans-serif" },
-                  { value: "'Georgia', 'Times New Roman', serif",                        label: "Georgia",               preview: "Georgia, Times, serif" },
-                  { value: "'Trebuchet MS', 'Lucida Grande', sans-serif",                label: "Trebuchet MS",          preview: "Trebuchet MS, sans-serif" },
-                  { value: "'Verdana', 'Geneva', sans-serif",                            label: "Verdana",               preview: "Verdana, sans-serif" },
-                  { value: "'Courier New', 'Courier', monospace",                        label: "Courier New",           preview: "Courier New, monospace" },
+                  { value: "",                                        label: "Inter (Standard)",  stack: "Inter, system-ui, sans-serif" },
+                  { value: "Arial, 'Helvetica Neue', sans-serif",    label: "Arial",             stack: "Arial, sans-serif" },
+                  { value: "Verdana, Geneva, sans-serif",            label: "Verdana",           stack: "Verdana, sans-serif" },
+                  { value: "'Trebuchet MS', sans-serif",             label: "Trebuchet MS",      stack: "Trebuchet MS, sans-serif" },
+                  { value: "Georgia, 'Times New Roman', serif",      label: "Georgia",           stack: "Georgia, serif" },
+                  { value: "'Courier New', Courier, monospace",      label: "Courier New",       stack: "Courier New, monospace" },
                 ] as const).map((opt) => {
                   const active = (form.bodyFont || "") === opt.value;
                   return (
@@ -447,19 +449,17 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                       key={opt.label}
                       type="button"
                       onClick={() => set("bodyFont", opt.value)}
-                      className={`flex flex-col items-start gap-1 rounded border px-3 py-2.5 text-left transition-colors ${
-                        active
-                          ? "border-accent bg-accent/5"
-                          : "border-warm-dark/15 hover:border-warm-dark/30"
+                      className={`flex flex-col items-start gap-1.5 rounded border px-3 pt-3 pb-2.5 text-left transition-colors ${
+                        active ? "border-accent bg-accent/5" : "border-warm-dark/15 hover:border-warm-dark/30"
                       }`}
                     >
-                      <span
-                        className="text-base leading-tight text-warm-dark"
-                        style={{ fontFamily: opt.preview }}
-                      >
-                        Aa Bb Cc
+                      <span className="text-lg leading-snug text-warm-dark" style={{ fontFamily: opt.stack }}>
+                        Die Schrift
                       </span>
-                      <span className={`text-xs ${active ? "font-semibold text-accent" : "text-warm-dark/55"}`}>
+                      <span className="text-xs text-warm-dark/40" style={{ fontFamily: opt.stack }}>
+                        0–9 Aa Bb Zz
+                      </span>
+                      <span className={`mt-0.5 text-xs font-medium ${active ? "text-accent" : "text-warm-dark/40"}`}>
                         {opt.label}
                       </span>
                     </button>
@@ -468,17 +468,18 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               </div>
             </div>
 
+            {/* Überschriften */}
             <div>
               <label className={labelCls}>Überschriften-Schrift</label>
-              <p className="mb-3 text-xs text-warm-dark/40">Wird für Titel, Sektionsüberschriften und Restaurantname verwendet.</p>
+              <p className="mb-3 text-xs text-warm-dark/40">Für Titel, Sektionsüberschriften und den Restaurantnamen.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {([
-                  { value: "",                                                                        label: "Standard (Playfair)",    preview: "'Playfair Display', Georgia, serif" },
-                  { value: "'Arial', 'Helvetica Neue', sans-serif",                                  label: "Arial",                  preview: "Arial, sans-serif" },
-                  { value: "'Georgia', 'Times New Roman', serif",                                    label: "Georgia",                preview: "Georgia, serif" },
-                  { value: "'Palatino Linotype', 'Book Antiqua', Palatino, serif",                  label: "Palatino",               preview: "Palatino Linotype, Palatino, serif" },
-                  { value: "'Trebuchet MS', 'Lucida Grande', sans-serif",                            label: "Trebuchet MS",           preview: "Trebuchet MS, sans-serif" },
-                  { value: "'Verdana', 'Geneva', sans-serif",                                        label: "Verdana",                preview: "Verdana, sans-serif" },
+                  { value: "",                                                       label: "Playfair (Standard)",  stack: "Georgia, 'Times New Roman', serif" },
+                  { value: "Arial, 'Helvetica Neue', sans-serif",                   label: "Arial",               stack: "Arial, sans-serif" },
+                  { value: "Verdana, Geneva, sans-serif",                           label: "Verdana",             stack: "Verdana, sans-serif" },
+                  { value: "'Trebuchet MS', sans-serif",                            label: "Trebuchet MS",        stack: "Trebuchet MS, sans-serif" },
+                  { value: "Georgia, 'Times New Roman', serif",                     label: "Georgia",             stack: "Georgia, serif" },
+                  { value: "'Palatino Linotype', Palatino, 'Book Antiqua', serif",  label: "Palatino",            stack: "Palatino, 'Book Antiqua', serif" },
                 ] as const).map((opt) => {
                   const active = (form.headingFont || "") === opt.value;
                   return (
@@ -486,19 +487,17 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                       key={opt.label}
                       type="button"
                       onClick={() => set("headingFont", opt.value)}
-                      className={`flex flex-col items-start gap-1 rounded border px-3 py-2.5 text-left transition-colors ${
-                        active
-                          ? "border-accent bg-accent/5"
-                          : "border-warm-dark/15 hover:border-warm-dark/30"
+                      className={`flex flex-col items-start gap-1.5 rounded border px-3 pt-3 pb-2.5 text-left transition-colors ${
+                        active ? "border-accent bg-accent/5" : "border-warm-dark/15 hover:border-warm-dark/30"
                       }`}
                     >
-                      <span
-                        className="text-base font-bold leading-tight text-warm-dark"
-                        style={{ fontFamily: opt.preview }}
-                      >
-                        Aa Bb Cc
+                      <span className="text-lg font-bold leading-snug text-warm-dark" style={{ fontFamily: opt.stack }}>
+                        Die Schrift
                       </span>
-                      <span className={`text-xs ${active ? "font-semibold text-accent" : "text-warm-dark/55"}`}>
+                      <span className="text-xs text-warm-dark/40" style={{ fontFamily: opt.stack }}>
+                        0–9 Aa Bb Zz
+                      </span>
+                      <span className={`mt-0.5 text-xs font-medium ${active ? "text-accent" : "text-warm-dark/40"}`}>
                         {opt.label}
                       </span>
                     </button>
