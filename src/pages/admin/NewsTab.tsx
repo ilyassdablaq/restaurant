@@ -179,32 +179,35 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-serif text-2xl font-semibold text-warm-dark">News & Aktionen</h2>
-        <p className="mt-1 text-xs text-warm-dark/50">
-          Bis zu 3 Beiträge – erscheinen auf der Website im News-Bereich.
-        </p>
-      </div>
-
       {/* Sektion ein-/ausblenden */}
-      <div className="flex items-center justify-between rounded-lg border border-warm-dark/10 bg-white px-4 py-3">
-        <div>
-          <p className="text-sm font-medium text-warm-dark">Sektion auf Website anzeigen</p>
-          <p className="text-xs text-warm-dark/40 mt-0.5">
-            Status: <span className={showSection ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
-              {showSection ? "Sichtbar" : "Versteckt"}
-            </span>
-          </p>
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">News & Aktionen-Sektion</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">
+              Blendet den gesamten News-Bereich auf der Website ein oder aus.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void toggleSection()}
+            disabled={isSaving}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+              showSection ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              showSection ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => void toggleSection()}
-          disabled={isSaving}
-          className={`flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${showSection ? "bg-accent" : "bg-warm-dark/20"}`}
-        >
-          <span className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${showSection ? "translate-x-6" : "translate-x-1"}`} />
-        </button>
-      </div>
+        <p className="mt-3 text-xs text-warm-dark/40">
+          Status:{" "}
+          <span className={showSection ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {showSection ? "Sichtbar" : "Versteckt"}
+          </span>
+        </p>
+      </section>
 
       {/* Beiträge */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
