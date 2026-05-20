@@ -427,6 +427,87 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         <h3 className="font-serif text-xl font-semibold mb-5">Stil</h3>
         <div className="space-y-6">
 
+          {/* Schriftarten */}
+          <div className="space-y-5">
+            <div>
+              <label className={labelCls}>Fließtext-Schrift</label>
+              <p className="mb-3 text-xs text-warm-dark/40">Wird für Beschreibungen, Menüpunkte und Fließtext verwendet.</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {([
+                  { value: "",                                                            label: "Standard (Inter)",      preview: "Inter, system-ui, sans-serif" },
+                  { value: "'Arial', 'Helvetica Neue', sans-serif",                      label: "Arial",                 preview: "Arial, Helvetica, sans-serif" },
+                  { value: "'Georgia', 'Times New Roman', serif",                        label: "Georgia",               preview: "Georgia, Times, serif" },
+                  { value: "'Trebuchet MS', 'Lucida Grande', sans-serif",                label: "Trebuchet MS",          preview: "Trebuchet MS, sans-serif" },
+                  { value: "'Verdana', 'Geneva', sans-serif",                            label: "Verdana",               preview: "Verdana, sans-serif" },
+                  { value: "'Courier New', 'Courier', monospace",                        label: "Courier New",           preview: "Courier New, monospace" },
+                ] as const).map((opt) => {
+                  const active = (form.bodyFont || "") === opt.value;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => set("bodyFont", opt.value)}
+                      className={`flex flex-col items-start gap-1 rounded border px-3 py-2.5 text-left transition-colors ${
+                        active
+                          ? "border-accent bg-accent/5"
+                          : "border-warm-dark/15 hover:border-warm-dark/30"
+                      }`}
+                    >
+                      <span
+                        className="text-base leading-tight text-warm-dark"
+                        style={{ fontFamily: opt.preview }}
+                      >
+                        Aa Bb Cc
+                      </span>
+                      <span className={`text-xs ${active ? "font-semibold text-accent" : "text-warm-dark/55"}`}>
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className={labelCls}>Überschriften-Schrift</label>
+              <p className="mb-3 text-xs text-warm-dark/40">Wird für Titel, Sektionsüberschriften und Restaurantname verwendet.</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {([
+                  { value: "",                                                                        label: "Standard (Playfair)",    preview: "'Playfair Display', Georgia, serif" },
+                  { value: "'Arial', 'Helvetica Neue', sans-serif",                                  label: "Arial",                  preview: "Arial, sans-serif" },
+                  { value: "'Georgia', 'Times New Roman', serif",                                    label: "Georgia",                preview: "Georgia, serif" },
+                  { value: "'Palatino Linotype', 'Book Antiqua', Palatino, serif",                  label: "Palatino",               preview: "Palatino Linotype, Palatino, serif" },
+                  { value: "'Trebuchet MS', 'Lucida Grande', sans-serif",                            label: "Trebuchet MS",           preview: "Trebuchet MS, sans-serif" },
+                  { value: "'Verdana', 'Geneva', sans-serif",                                        label: "Verdana",                preview: "Verdana, sans-serif" },
+                ] as const).map((opt) => {
+                  const active = (form.headingFont || "") === opt.value;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => set("headingFont", opt.value)}
+                      className={`flex flex-col items-start gap-1 rounded border px-3 py-2.5 text-left transition-colors ${
+                        active
+                          ? "border-accent bg-accent/5"
+                          : "border-warm-dark/15 hover:border-warm-dark/30"
+                      }`}
+                    >
+                      <span
+                        className="text-base font-bold leading-tight text-warm-dark"
+                        style={{ fontFamily: opt.preview }}
+                      >
+                        Aa Bb Cc
+                      </span>
+                      <span className={`text-xs ${active ? "font-semibold text-accent" : "text-warm-dark/55"}`}>
+                        {opt.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Button-Form */}
           <div>
             <label className={labelCls}>{t("admin.settings_button_style")}</label>

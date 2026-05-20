@@ -98,6 +98,8 @@ export type DesignSettings = {
   sectionBgColor: string;
   buttonStyle: string;       // "square" | "rounded" | "pill"
   ornamentStyle: string;     // "none" | "lines" | "oriental"
+  bodyFont: string;          // CSS font-family for body text
+  headingFont: string;       // CSS font-family for headings
   footerSubtitle: string;
   footerNameColor: string;
   reservationBgColor: string;
@@ -212,6 +214,8 @@ const DEFAULT: RestaurantSettings = {
   careerTextColor: "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
+  bodyFont:          "",
+  headingFont:       "",
   enabledLanguages:  "de,en,fr,ar",
   menuSectionTitle:  "",
   menuEyebrow:       "",
@@ -302,6 +306,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     careerTextColor:      map["careerTextColor"]       ?? DEFAULT.careerTextColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
+    bodyFont:          map["bodyFont"]          ?? DEFAULT.bodyFont,
+    headingFont:       map["headingFont"]       ?? DEFAULT.headingFont,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,
     menuSectionTitle:  map["menuSectionTitle"]  ?? DEFAULT.menuSectionTitle,
     menuEyebrow:       map["menuEyebrow"]       ?? DEFAULT.menuEyebrow,

@@ -98,5 +98,23 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
     return () => document.documentElement.removeAttribute("data-template");
   }, [s.template]);
 
+  useEffect(() => {
+    const body = s.bodyFont?.trim();
+    if (body) {
+      document.documentElement.style.setProperty("--font-sans", body);
+    } else {
+      document.documentElement.style.removeProperty("--font-sans");
+    }
+  }, [s.bodyFont]);
+
+  useEffect(() => {
+    const heading = s.headingFont?.trim();
+    if (heading) {
+      document.documentElement.style.setProperty("--font-serif", heading);
+    } else {
+      document.documentElement.style.removeProperty("--font-serif");
+    }
+  }, [s.headingFont]);
+
   return null;
 }
