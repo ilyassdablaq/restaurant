@@ -97,23 +97,31 @@ Deno.serve(async (req: Request) => {
         // Subscription created via Checkout
         const subscriptionId = obj.subscription as string;
         const customerId = obj.customer as string;
-        const restaurantId = (obj.metadata as Record<string, string>)?.restaurant_id
-          ?? (obj as Record<string, unknown>).client_reference_id as string;
 
-        if (!subscriptionId || !restaurantId) break;
+        if (!subscriptionId) break;
 
-        // Fetch subscription details from Stripe
+        // Fetch subscription details from Stripe (restaurant_id is in subscription metadata)
         const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${subscriptionId}`, {
           headers: { "Authorization": `Bearer ${stripeKey}` },
         });
         const sub = await subRes.json();
 
+        const restaurantId = (sub.metadata as Record<string, string>)?.restaurant_id
+          ?? (obj.metadata as Record<string, string>)?.restaurant_id
+          ?? obj.client_reference_id as string;
+
+        if (!restaurantId) {
+          console.error("No restaurant_id found in subscription or session metadata");
+          break;
+        }
+
+        const isActive = ["active", "trialing"].includes(sub.status);
         await supabase.from("subscriptions").upsert({
           restaurant_id: restaurantId,
           provider: "stripe",
           provider_subscription_id: subscriptionId,
           provider_customer_id: customerId,
-          status: sub.status === "active" ? "active" : "incomplete",
+          status: isActive ? sub.status : "incomplete",
           plan: "pro",
           current_period_start: new Date(sub.current_period_start * 1000).toISOString(),
           current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
@@ -121,7 +129,7 @@ Deno.serve(async (req: Request) => {
         }, { onConflict: "provider_subscription_id" });
 
         // Upgrade restaurant plan
-        if (sub.status === "active") {
+        if (isActive) {
           await supabase.from("restaurants").update({ plan: "pro" }).eq("id", restaurantId);
         }
         break;
