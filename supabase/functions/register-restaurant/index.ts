@@ -5,6 +5,10 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
 // At least 8 chars, one uppercase, one lowercase, one digit
 const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
+// 5 registration attempts per IP per hour
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const RATE_LIMIT_MAX = 5;
+
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
   const isLocalhost = origin !== null && /^https?:\/\/localhost(:\d+)?$/.test(origin);
@@ -51,6 +55,24 @@ Deno.serve(async (req: Request) => {
     // which sends the confirmation email via the configured SMTP (Resend).
     // This is the same path as the dashboard "Send confirmation email" button.
     const supabaseAnon = createClient(supabaseUrl, anonKey);
+
+    // Rate limit: max 5 registrations per IP per hour
+    const clientIpRaw =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      req.headers.get("x-real-ip") ??
+      "unknown";
+    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const { count: rlCount, error: rlError } = await supabaseAdmin
+      .from("reservation_rate_log")
+      .select("*", { count: "exact", head: true })
+      .eq("ip", clientIpRaw)
+      .gte("created_at", windowStart);
+    if (!rlError && (rlCount ?? 0) >= RATE_LIMIT_MAX) {
+      return new Response(
+        JSON.stringify({ error: "too_many_requests" }),
+        { status: 429, headers: { ...cors, "Content-Type": "application/json", "Retry-After": "3600" } },
+      );
+    }
 
     let body: Record<string, unknown>;
     try {
@@ -213,10 +235,19 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // Log rate-limit entry + prune entries older than 2 h (DSGVO)
+    if (!rlError) {
+      await supabaseAdmin.from("reservation_rate_log").insert([{ ip: clientIpRaw }]);
+      await supabaseAdmin
+        .from("reservation_rate_log")
+        .delete()
+        .lt("created_at", new Date(Date.now() - 2 * RATE_LIMIT_WINDOW_MS).toISOString());
+    }
+
     // DSGVO: Consent-Nachweis speichern (Art. 7 Abs. 1 DSGVO)
     try {
       const version = typeof consentVersion === "string" ? consentVersion : "2026-05-01";
-      const clientIp = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
+      const clientIp = clientIpRaw !== "unknown" ? clientIpRaw : null;
       const userAgent = req.headers.get("user-agent") ?? null;
 
       const { error: consentErr } = await supabaseAdmin.from("consent_log").insert([{

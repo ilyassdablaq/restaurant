@@ -112,7 +112,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
     const domain = normalizeDomain(inputDomain);
     const domainRe = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
     if (!domainRe.test(domain)) {
-      toast.error("Ungültiges Domain-Format (z.B. meinrestaurant.de)");
+      toast.error(t("admin.location_error_domain"));
       return;
     }
     setSaving(true);
@@ -267,6 +267,7 @@ function LocationRow({
   });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const { t } = useTranslation();
 
   const set = (key: keyof LocationDraft, value: string | number) =>
     setDraft((p) => ({ ...p, [key]: value }));
@@ -283,13 +284,13 @@ function LocationRow({
       <div className="flex items-center gap-3 px-4 py-3">
         <MapPin size={15} className="text-accent shrink-0" />
         <span className="flex-1 text-sm font-medium text-warm-dark">
-          {loc.name || loc.street || "Standort"}
+          {loc.name || loc.street || t("admin.location_unnamed")}
           {loc.city ? <span className="ml-1 font-normal text-warm-dark/50">· {loc.city}</span> : null}
         </span>
         <button
           onClick={() => setOpen((o) => !o)}
           className="p-1.5 text-warm-dark/40 hover:text-warm-dark transition-colors"
-          title="Bearbeiten"
+          title={t("admin.location_edit_title")}
         >
           {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
@@ -297,7 +298,7 @@ function LocationRow({
           onClick={async () => { setDeleting(true); await onDelete(loc.id); }}
           disabled={deleting}
           className="p-1.5 text-red-400 hover:text-red-600 disabled:opacity-50 transition-colors"
-          title="Löschen"
+          title={t("admin.location_delete_title")}
         >
           <Trash2 size={15} />
         </button>
@@ -306,12 +307,12 @@ function LocationRow({
       {open && (
         <div className="border-t border-warm-dark/10 px-4 py-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Name (z.B. Filiale Mitte)" value={draft.name} onChange={(v) => set("name", v)} placeholder="Hauptfiliale" />
-            <Field label="Telefon (tel:)" value={draft.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" />
-            <Field label="Telefon (Anzeige)" value={draft.phone_display} onChange={(v) => set("phone_display", v)} placeholder="000 000 000" />
-            <Field label="Straße" value={draft.street} onChange={(v) => set("street", v)} placeholder="Musterstraße 1" />
-            <Field label="Stadt" value={draft.city} onChange={(v) => set("city", v)} placeholder="12345 Stadt" />
-            <Field label="Maps-Query" value={draft.maps_query} onChange={(v) => set("maps_query", v)} placeholder="Musterstraße+1,+12345+Stadt" hint="Aus Google Maps URL kopieren" />
+            <Field label={t("admin.location_name_label")} value={draft.name} onChange={(v) => set("name", v)} placeholder={t("admin.location_name_placeholder")} />
+            <Field label={t("admin.location_phone_label")} value={draft.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" />
+            <Field label={t("admin.location_phone_display_label")} value={draft.phone_display} onChange={(v) => set("phone_display", v)} placeholder="000 000 000" />
+            <Field label={t("admin.location_street_label")} value={draft.street} onChange={(v) => set("street", v)} placeholder={t("admin.location_street_placeholder")} />
+            <Field label={t("admin.location_city_label")} value={draft.city} onChange={(v) => set("city", v)} placeholder={t("admin.location_city_placeholder")} />
+            <Field label={t("admin.location_maps_label")} value={draft.maps_query} onChange={(v) => set("maps_query", v)} placeholder={t("admin.location_maps_placeholder")} hint={t("admin.location_maps_hint")} />
             <div>
               <label className="mb-1 block text-xs font-medium text-warm-dark/70">Reihenfolge</label>
               <input
@@ -327,7 +328,7 @@ function LocationRow({
               onClick={() => setOpen(false)}
               className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
             >
-              Abbrechen
+              {t("admin.location_cancel")}
             </button>
             <button
               onClick={() => void handleSave()}
@@ -335,7 +336,7 @@ function LocationRow({
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
             >
               <Save size={12} />
-              {saving ? "…" : "Speichern"}
+              {saving ? t("admin.location_saving") : t("admin.location_save")}
             </button>
           </div>
         </div>
@@ -346,6 +347,7 @@ function LocationRow({
 
 function LocationsSection({ restaurantId }: { restaurantId: string }) {
   const { locations, loading, add, update, remove } = useRestaurantLocations(restaurantId);
+  const { t } = useTranslation();
   const [showAdd, setShowAdd] = useState(false);
   const [draft, setDraft] = useState<LocationDraft>(emptyDraft());
   const [adding, setAdding] = useState(false);
@@ -395,21 +397,21 @@ function LocationsSection({ restaurantId }: { restaurantId: string }) {
 
       {showAdd && (
         <div className="mb-4 rounded-sm border border-accent/30 bg-accent/5 p-4 space-y-3">
-          <p className="text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Neuer Standort</p>
+          <p className="text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.location_new")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Name (z.B. Filiale Mitte)" value={draft.name} onChange={(v) => setDraftField("name", v)} placeholder="Hauptfiliale" />
-            <Field label="Telefon (tel:)" value={draft.phone} onChange={(v) => setDraftField("phone", v)} placeholder="+49 000 000000" />
-            <Field label="Telefon (Anzeige)" value={draft.phone_display} onChange={(v) => setDraftField("phone_display", v)} placeholder="000 000 000" />
-            <Field label="Straße" value={draft.street} onChange={(v) => setDraftField("street", v)} placeholder="Musterstraße 1" />
-            <Field label="Stadt" value={draft.city} onChange={(v) => setDraftField("city", v)} placeholder="12345 Stadt" />
-            <Field label="Maps-Query" value={draft.maps_query} onChange={(v) => setDraftField("maps_query", v)} placeholder="Musterstraße+1,+12345+Stadt" hint="Aus Google Maps URL kopieren" />
+            <Field label={t("admin.location_name_label")} value={draft.name} onChange={(v) => setDraftField("name", v)} placeholder={t("admin.location_name_placeholder")} />
+            <Field label={t("admin.location_phone_label")} value={draft.phone} onChange={(v) => setDraftField("phone", v)} placeholder="+49 000 000000" />
+            <Field label={t("admin.location_phone_display_label")} value={draft.phone_display} onChange={(v) => setDraftField("phone_display", v)} placeholder="000 000 000" />
+            <Field label={t("admin.location_street_label")} value={draft.street} onChange={(v) => setDraftField("street", v)} placeholder={t("admin.location_street_placeholder")} />
+            <Field label={t("admin.location_city_label")} value={draft.city} onChange={(v) => setDraftField("city", v)} placeholder={t("admin.location_city_placeholder")} />
+            <Field label={t("admin.location_maps_label")} value={draft.maps_query} onChange={(v) => setDraftField("maps_query", v)} placeholder={t("admin.location_maps_placeholder")} hint={t("admin.location_maps_hint")} />
           </div>
           <div className="flex gap-2 justify-end">
             <button
               onClick={() => { setShowAdd(false); setDraft(emptyDraft()); }}
               className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
             >
-              Abbrechen
+              {t("admin.location_cancel")}
             </button>
             <button
               onClick={() => void handleAdd()}
@@ -417,7 +419,7 @@ function LocationsSection({ restaurantId }: { restaurantId: string }) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
             >
               <Plus size={12} />
-              {adding ? "…" : "Hinzufügen"}
+              {adding ? t("admin.location_saving") : t("admin.location_add")}
             </button>
           </div>
         </div>
@@ -626,11 +628,11 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
             hint={t("admin.settings_menu_section_title_hint")}
           />
           <Field
-            label="Speisekarten-Eyebrow"
+            label={t("admin.settings_menu_eyebrow_label")}
             value={form.menuEyebrow}
             onChange={(v) => set("menuEyebrow", v)}
             placeholder="z.B. Unsere Küche, La Nostra Cucina …"
-            hint="Kleiner Text über dem Speisekarten-Titel (leer = kein Text)"
+            hint={t("admin.settings_menu_eyebrow_hint")}
           />
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_hero_description_label")}</label>

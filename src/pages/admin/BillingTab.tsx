@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Zap, CheckCircle, XCircle, Loader2, ExternalLink, FileText, AlertTriangle, RefreshCw } from "lucide-react";
@@ -21,17 +22,20 @@ export function formatDate(iso: string | null): string {
   });
 }
 
-export const STATUS_MAP: Record<string, { label: string; cls: string }> = {
-  active:     { label: "Aktiv",       cls: "bg-green-100 text-green-700" },
-  trialing:   { label: "Testphase",   cls: "bg-blue-100 text-blue-700" },
-  past_due:   { label: "Überfällig",  cls: "bg-amber-100 text-amber-700" },
-  canceled:   { label: "Gekündigt",   cls: "bg-red-100 text-red-700" },
-  incomplete: { label: "Ausstehend",  cls: "bg-gray-100 text-gray-600" },
-  pending:    { label: "Ausstehend",  cls: "bg-gray-100 text-gray-600" },
+export const STATUS_CLS: Record<string, string> = {
+  active:     "bg-green-100 text-green-700",
+  trialing:   "bg-blue-100 text-blue-700",
+  past_due:   "bg-amber-100 text-amber-700",
+  canceled:   "bg-red-100 text-red-700",
+  incomplete: "bg-gray-100 text-gray-600",
+  pending:    "bg-gray-100 text-gray-600",
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const { label, cls } = STATUS_MAP[status] ?? { label: status, cls: "bg-gray-100 text-gray-600" };
+  const { t } = useTranslation();
+  const key = `admin.billing_status_${status}` as const;
+  const label = t(key, { defaultValue: status });
+  const cls = STATUS_CLS[status] ?? "bg-gray-100 text-gray-600";
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
       {label}

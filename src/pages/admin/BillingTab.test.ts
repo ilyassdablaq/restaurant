@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatCents, formatDate, STATUS_MAP } from "./BillingTab";
+import { formatCents, formatDate, STATUS_CLS } from "./BillingTab";
 
 // ─── formatCents ──────────────────────────────────────────────
 
@@ -73,51 +73,36 @@ describe("formatDate", () => {
   });
 });
 
-// ─── STATUS_MAP ───────────────────────────────────────────────
+// ─── STATUS_CLS ───────────────────────────────────────────────
 
-describe("STATUS_MAP", () => {
-  it("has an entry for active status", () => {
-    expect(STATUS_MAP.active).toBeDefined();
-    expect(STATUS_MAP.active.label).toBe("Aktiv");
-    expect(STATUS_MAP.active.cls).toContain("green");
+describe("STATUS_CLS", () => {
+  it("has a class for active status", () => {
+    expect(STATUS_CLS.active).toContain("green");
   });
 
-  it("has an entry for trialing status", () => {
-    expect(STATUS_MAP.trialing).toBeDefined();
-    expect(STATUS_MAP.trialing.label).toBe("Testphase");
-    expect(STATUS_MAP.trialing.cls).toContain("blue");
+  it("has a class for trialing status", () => {
+    expect(STATUS_CLS.trialing).toContain("blue");
   });
 
-  it("has an entry for past_due status", () => {
-    expect(STATUS_MAP.past_due).toBeDefined();
-    expect(STATUS_MAP.past_due.label).toBe("Überfällig");
-    expect(STATUS_MAP.past_due.cls).toContain("amber");
+  it("has a class for past_due status", () => {
+    expect(STATUS_CLS.past_due).toContain("amber");
   });
 
-  it("has an entry for canceled status", () => {
-    expect(STATUS_MAP.canceled).toBeDefined();
-    expect(STATUS_MAP.canceled.label).toBe("Gekündigt");
-    expect(STATUS_MAP.canceled.cls).toContain("red");
-  });
-
-  it("has entries for incomplete and pending with same label", () => {
-    expect(STATUS_MAP.incomplete.label).toBe("Ausstehend");
-    expect(STATUS_MAP.pending.label).toBe("Ausstehend");
+  it("has a class for canceled status", () => {
+    expect(STATUS_CLS.canceled).toContain("red");
   });
 
   it("covers exactly the expected set of statuses", () => {
     const expectedStatuses = ["active", "trialing", "past_due", "canceled", "incomplete", "pending"];
     expectedStatuses.forEach((s) => {
-      expect(STATUS_MAP).toHaveProperty(s);
+      expect(STATUS_CLS).toHaveProperty(s);
     });
   });
 
-  it("each entry has both label and cls fields", () => {
-    Object.entries(STATUS_MAP).forEach(([, entry]) => {
-      expect(entry).toHaveProperty("label");
-      expect(entry).toHaveProperty("cls");
-      expect(typeof entry.label).toBe("string");
-      expect(typeof entry.cls).toBe("string");
+  it("each entry is a non-empty string", () => {
+    Object.values(STATUS_CLS).forEach((cls) => {
+      expect(typeof cls).toBe("string");
+      expect(cls.length).toBeGreaterThan(0);
     });
   });
 });
