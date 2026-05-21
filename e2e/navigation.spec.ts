@@ -44,7 +44,8 @@ test.describe("Navigation", () => {
 
   test("register → /admin via login hint link", async ({ page }) => {
     await page.goto("/register");
-    await page.getByRole("link", { name: /Einloggen/ }).first().click();
+    // Scope to main to skip the hidden desktop-only header link
+    await page.locator("main").getByRole("link", { name: /Einloggen/ }).click();
     await expect(page).toHaveURL("/admin");
   });
 

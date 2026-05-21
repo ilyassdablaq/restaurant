@@ -222,6 +222,42 @@ jobs:
         continue-on-error: true
 
 # ══════════════════════════════════════════════════════════════
+# JOB 4c — Production Secrets Check  (push to main only)
+# Warns if required Supabase / Resend secrets are missing so
+# we catch silent failures (no email sent) before they hit users.
+# ══════════════════════════════════════════════════════════════
+  secrets-check:
+    name: Production Secrets Check
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Check required secrets are set
+        run: |
+          MISSING=""
+          check() {
+            if [ -z "$2" ]; then
+              echo "::warning::Secret '$1' is not set — $3"
+              MISSING="$MISSING $1"
+            else
+              echo "✓ $1 is set"
+            fi
+          }
+          check "VITE_SUPABASE_URL"           "${{ secrets.VITE_SUPABASE_URL }}"           "app cannot connect to Supabase"
+          check "VITE_SUPABASE_PUBLISHABLE_KEY" "${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}" "app cannot connect to Supabase"
+          check "SUPABASE_ACCESS_TOKEN"       "${{ secrets.SUPABASE_ACCESS_TOKEN }}"       "edge functions cannot be deployed"
+          check "VITE_SENTRY_DSN"             "${{ secrets.VITE_SENTRY_DSN }}"             "errors will not be reported to Sentry"
+          check "RESEND_API_KEY_SET"          "${{ secrets.RESEND_API_KEY_SET }}"          "reservation confirmation emails will not be sent (set RESEND_API_KEY as Supabase secret and add RESEND_API_KEY_SET=true as GitHub secret to silence this warning)"
+          check "VERCEL_TOKEN"                "${{ secrets.VERCEL_TOKEN }}"                "production deploy will fail"
+          if [ -n "$MISSING" ]; then
+            echo ""
+            echo "⚠️  Missing secrets:$MISSING"
+            echo "   See .env.example for descriptions."
+          fi
+          # Never hard-fail — missing secrets are warnings, not blockers
+          exit 0
+
+# ══════════════════════════════════════════════════════════════
 # JOB 5 — Deploy Preview  (PRs only → Vercel preview URL)
 # ══════════════════════════════════════════════════════════════
   deploy-preview:
