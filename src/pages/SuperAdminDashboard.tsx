@@ -1,6 +1,6 @@
 import { useState, useEffect, FormEvent } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail, Zap, ArrowUpCircle } from "lucide-react";
+import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail, Zap, ArrowUpCircle, BookOpen, CheckCircle, AlertTriangle } from "lucide-react";
 
 type Plan = "free" | "pro";
 
@@ -53,6 +53,10 @@ export default function SuperAdminDashboard() {
   const [reassignSuccess, setReassignSuccess] = useState<string | null>(null);
 
   const [upgradingId, setUpgradingId] = useState<string | null>(null);
+
+  const [lexofficeSyncing, setLexofficeSyncing] = useState(false);
+  const [lexofficeResult, setLexofficeResult] = useState<{ synced: number; errors: { id: string; error: string }[]; message?: string } | null>(null);
+  const [lexofficeError, setLexofficeError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!supabase) { setChecking(false); return; }
@@ -243,6 +247,33 @@ export default function SuperAdminDashboard() {
     await callApi({ action: "upgrade", restaurantId, plan });
     setUpgradingId(null);
     void load();
+  };
+
+  const syncLexoffice = async () => {
+    if (!supabase) return;
+    setLexofficeResult(null);
+    setLexofficeError(null);
+    setLexofficeSyncing(true);
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) { setLexofficeError("Sitzung abgelaufen."); return; }
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/lexoffice-sync`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json() as { synced?: number; errors?: { id: string; error: string }[]; message?: string; error?: string; hint?: string };
+      if (!res.ok || data.error) {
+        setLexofficeError(data.hint ?? data.error ?? `HTTP ${res.status}`);
+        return;
+      }
+      setLexofficeResult({ synced: data.synced ?? 0, errors: data.errors ?? [], message: data.message });
+    } catch (err) {
+      setLexofficeError("Verbindungsfehler. Bitte erneut versuchen.");
+      console.error("Lexoffice sync:", err);
+    } finally {
+      setLexofficeSyncing(false);
+    }
   };
 
   const addDomain = async () => {
@@ -483,6 +514,51 @@ export default function SuperAdminDashboard() {
               })}
             </div>
           )}
+        </section>
+
+        {/* Buchhaltung / Lexoffice */}
+        <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-2 mb-1">
+            <BookOpen size={16} className="text-accent" />
+            <h2 className="font-serif text-xl font-semibold">Buchhaltung — Lexoffice</h2>
+          </div>
+          <p className="text-xs text-warm-dark/50 mb-4">
+            Exportiert alle bezahlten Abonnement-Rechnungen als Ausgangsbelege in dein Lexoffice-Konto.
+            Bereits exportierte Rechnungen werden übersprungen (Idempotenz).
+          </p>
+
+          {lexofficeError && (
+            <div className="mb-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-red-500" />
+              <p className="text-sm text-red-700">{lexofficeError}</p>
+            </div>
+          )}
+
+          {lexofficeResult && (
+            <div className="mb-4 flex items-start gap-2 rounded-md border border-green-200 bg-green-50 px-3 py-2.5">
+              <CheckCircle size={14} className="mt-0.5 shrink-0 text-green-600" />
+              <div>
+                <p className="text-sm font-medium text-green-800">
+                  {lexofficeResult.message ?? `${lexofficeResult.synced} Rechnung${lexofficeResult.synced !== 1 ? "en" : ""} exportiert`}
+                </p>
+                {lexofficeResult.errors.length > 0 && (
+                  <p className="mt-0.5 text-xs text-amber-700">{lexofficeResult.errors.length} Fehler — Details in der Server-Konsole.</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={() => void syncLexoffice()}
+            disabled={lexofficeSyncing}
+            className="flex items-center gap-2 rounded-sm bg-warm-dark px-4 py-2 text-sm font-medium text-warm-cream disabled:opacity-50"
+          >
+            {lexofficeSyncing ? <Loader2 size={14} className="animate-spin" /> : <BookOpen size={14} />}
+            {lexofficeSyncing ? "Exportiere…" : "Zu Lexoffice exportieren"}
+          </button>
+          <p className="mt-2 text-xs text-warm-dark/35">
+            Benötigt: <code className="bg-warm-cream px-1 rounded">LEXOFFICE_API_KEY</code> in der Server-Konfiguration (.env).
+          </p>
         </section>
 
         {/* Custom Domains */}

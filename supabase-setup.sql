@@ -481,8 +481,10 @@ create table if not exists public.invoices (
   invoice_url         text,
   period_start        timestamptz,
   period_end          timestamptz,
-  created_at          timestamptz not null default now()
+  created_at          timestamptz not null default now(),
+  lexoffice_voucher_id text
 );
+alter table public.invoices add column if not exists lexoffice_voucher_id text;
 
 -- Webhook audit log (service-role only)
 create table if not exists public.billing_events (

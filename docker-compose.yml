@@ -294,6 +294,23 @@ services:
       db:
         condition: service_healthy
 
+  fn-lexoffice-sync:
+    image: supabase/edge-runtime:v1.67.4
+    restart: unless-stopped
+    volumes:
+      - ./supabase/functions:/home/deno/functions:ro
+    environment:
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
+      LEXOFFICE_API_KEY: ${LEXOFFICE_API_KEY:-}
+    command: ["start", "--main-service", "/home/deno/functions/lexoffice-sync", "--import-map", "/home/deno/functions/deno.json", "--port", "9006"]
+    depends_on:
+      db:
+        condition: service_healthy
+
   # ── DB Schema Init ──────────────────────────────────────────
   # Runs once after auth migrations are complete, then exits.
   # Idempotent (CREATE IF NOT EXISTS), safe to run on existing DBs.

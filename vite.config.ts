@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["apple-touch-icon.png", "robots.txt"],
+      includeAssets: ["apple-touch-icon.png", "pwa-192.png", "pwa-512.png", "robots.txt"],
       manifest: {
         name: "Rest-OS",
         short_name: "Rest-OS",
@@ -26,7 +26,10 @@ export default defineConfig(({ mode }) => ({
         display: "standalone",
         start_url: "/",
         icons: [
-          { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any maskable" },
+          { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
+          { src: "/pwa-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
       workbox: {
