@@ -44,8 +44,11 @@ test.describe("Navigation", () => {
 
   test("register → /admin via login hint link", async ({ page }) => {
     await page.goto("/register");
-    // Scope to main to skip the hidden desktop-only header link
-    await page.locator("main").getByRole("link", { name: /Einloggen/ }).click();
+    await page.waitForLoadState("networkidle");
+    // Use the link inside the form (always visible), not the success-state one
+    const link = page.locator("form").getByRole("link", { name: /Einloggen/ });
+    await expect(link).toBeVisible({ timeout: 5000 });
+    await link.click();
     await expect(page).toHaveURL("/admin");
   });
 

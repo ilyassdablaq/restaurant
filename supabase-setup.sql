@@ -809,3 +809,39 @@ begin
       alter column guests set default 1;
   end if;
 end $$;
+
+-- ─── reservation_rate_log ────────────────────────────────────────────────────
+-- IP-based rate limiting table for /reserve and /register-restaurant Edge Functions.
+-- Rows older than 2 hours are pruned by the Edge Functions themselves (DSGVO/GDPR).
+
+create table if not exists public.reservation_rate_log (
+  id         bigserial primary key,
+  ip         text        not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists reservation_rate_log_ip_created_at
+  on public.reservation_rate_log (ip, created_at desc);
+
+alter table public.reservation_rate_log enable row level security;
+
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='reservation_rate_log' and policyname='no_select') then
+    execute 'create policy "no_select" on public.reservation_rate_log for select using (false)';
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='reservation_rate_log' and policyname='no_insert') then
+    execute 'create policy "no_insert" on public.reservation_rate_log for insert with check (false)';
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='reservation_rate_log' and policyname='no_update') then
+    execute 'create policy "no_update" on public.reservation_rate_log for update using (false)';
+  end if;
+end $$;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='reservation_rate_log' and policyname='no_delete') then
+    execute 'create policy "no_delete" on public.reservation_rate_log for delete using (false)';
+  end if;
+end $$;
