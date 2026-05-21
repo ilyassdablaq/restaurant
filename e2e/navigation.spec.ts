@@ -45,9 +45,7 @@ test.describe("Navigation", () => {
   test("register → /admin via login hint link", async ({ page }) => {
     await page.goto("/register");
     await page.waitForLoadState("networkidle");
-    // Target the link by href — avoids ambiguity between the form link
-    // and the success-state link, and works regardless of scroll position
-    const link = page.locator('a[href="/admin"]').last();
+    const link = page.getByTestId("login-hint-link");
     await link.scrollIntoViewIfNeeded();
     await expect(link).toBeVisible({ timeout: 5000 });
     await link.click();

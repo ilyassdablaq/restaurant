@@ -284,7 +284,7 @@ export default function RegisterPage() {
 
                 <p className="text-center text-xs text-muted-foreground">
                   {t("register.login_hint")}{" "}
-                  <Link to="/admin" className="text-accent hover:underline">
+                  <Link to="/admin" data-testid="login-hint-link" className="text-accent hover:underline">
                     {t("register.login_link")}
                   </Link>
                 </p>
