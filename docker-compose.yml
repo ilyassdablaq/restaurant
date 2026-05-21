@@ -111,9 +111,14 @@ services:
         condition: service_healthy
 
   realtime:
-    image: supabase/realtime:v2.30.23
+    image: supabase/realtime:v2.33.72
     restart: unless-stopped
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
     environment:
+      RLIMIT_NOFILE: "65536"
       PORT: 4000
       DB_HOST: db
       DB_PORT: 5432
@@ -125,7 +130,8 @@ services:
       API_JWT_SECRET: ${JWT_SECRET}
       FLY_ALLOC_ID: fly123
       FLY_APP_NAME: realtime
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-your-secret-key-base-min-64-chars}
+      APP_NAME: realtime
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
       ERL_AFLAGS: -proto_dist inet_tcp
       ENABLE_TAILSCALE: "false"
       DNS_NODES: "''"
@@ -219,7 +225,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
-    command: ["start", "--main-service", "/home/deno/functions/register-restaurant", "--port", "9001"]
+    command: ["start", "--main-service", "/home/deno/functions/register-restaurant", "--import-map", "/home/deno/functions/deno.json", "--port", "9001"]
     depends_on:
       db:
         condition: service_healthy
@@ -235,7 +241,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
-    command: ["start", "--main-service", "/home/deno/functions/reserve", "--port", "9002"]
+    command: ["start", "--main-service", "/home/deno/functions/reserve", "--import-map", "/home/deno/functions/deno.json", "--port", "9002"]
     depends_on:
       db:
         condition: service_healthy
@@ -251,7 +257,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
-    command: ["start", "--main-service", "/home/deno/functions/delete-account", "--port", "9003"]
+    command: ["start", "--main-service", "/home/deno/functions/delete-account", "--import-map", "/home/deno/functions/deno.json", "--port", "9003"]
     depends_on:
       db:
         condition: service_healthy
@@ -267,7 +273,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
-    command: ["start", "--main-service", "/home/deno/functions/invite-customer", "--port", "9004"]
+    command: ["start", "--main-service", "/home/deno/functions/invite-customer", "--import-map", "/home/deno/functions/deno.json", "--port", "9004"]
     depends_on:
       db:
         condition: service_healthy
@@ -283,7 +289,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       JWT_SECRET: ${JWT_SECRET}
       ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-http://localhost:8083}
-    command: ["start", "--main-service", "/home/deno/functions/export-data", "--port", "9005"]
+    command: ["start", "--main-service", "/home/deno/functions/export-data", "--import-map", "/home/deno/functions/deno.json", "--port", "9005"]
     depends_on:
       db:
         condition: service_healthy
