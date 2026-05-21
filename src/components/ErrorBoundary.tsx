@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 type Props = {
@@ -17,8 +18,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    // Log to console in dev; swap for Sentry/LogRocket in production
-    console.error("[ErrorBoundary]", error, info.componentStack);
+    Sentry.captureException(error, { extra: { componentStack: info.componentStack } });
+    if (import.meta.env.DEV) console.error("[ErrorBoundary]", error, info.componentStack);
   }
 
   handleReset = () => this.setState({ error: null });
@@ -73,8 +74,10 @@ export class ErrorBoundary extends Component<Props, State> {
 export class SilentErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
   static getDerivedStateFromError(error: Error): State {
-    console.error("[SilentErrorBoundary]", error);
     return { error };
+  }
+  componentDidCatch(error: Error) {
+    Sentry.captureException(error);
   }
   render() {
     if (this.state.error) return this.props.fallback ?? null;
