@@ -15,8 +15,48 @@ create index if not exists reservation_rate_log_ip_created_at
 -- No direct client access needed, so deny everything for anon/authenticated.
 alter table public.reservation_rate_log enable row level security;
 
--- Explicit deny policies (belt-and-suspenders)
-create policy "no_select" on public.reservation_rate_log for select using (false);
-create policy "no_insert" on public.reservation_rate_log for insert with check (false);
-create policy "no_update" on public.reservation_rate_log for update using (false);
-create policy "no_delete" on public.reservation_rate_log for delete using (false);
+-- Explicit deny policies (belt-and-suspenders).
+-- Use DO blocks so re-running the migration is idempotent.
+do $$ begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'reservation_rate_log'
+      and policyname = 'no_select'
+  ) then
+    execute 'create policy "no_select" on public.reservation_rate_log for select using (false)';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'reservation_rate_log'
+      and policyname = 'no_insert'
+  ) then
+    execute 'create policy "no_insert" on public.reservation_rate_log for insert with check (false)';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'reservation_rate_log'
+      and policyname = 'no_update'
+  ) then
+    execute 'create policy "no_update" on public.reservation_rate_log for update using (false)';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename  = 'reservation_rate_log'
+      and policyname = 'no_delete'
+  ) then
+    execute 'create policy "no_delete" on public.reservation_rate_log for delete using (false)';
+  end if;
+end $$;
