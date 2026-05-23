@@ -285,8 +285,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     setError(null);
 
     const [catRes, itemRes, tr] = await Promise.all([
-      (supabase as any).from("menu_categories").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
-      (supabase as any).from("menu_items").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
+      supabase.from("menu_categories").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
+      supabase.from("menu_items").select("*").eq("restaurant_id", restaurantId).order("sort_order"),
       loadTranslations(restaurantId),
     ]);
 
@@ -337,13 +337,13 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   useEffect(() => {
     void load();
     if (hasSupabaseConfig && supabase) {
-      (supabase as any)
+      supabase
         .from("restaurant_settings")
         .select("value")
         .eq("restaurant_id", restaurantId)
         .eq("key", "menuVisible")
         .maybeSingle()
-        .then(({ data }: any) => {
+        .then(({ data }) => {
           if (data) setMenuVisible(data.value !== "false");
         });
     }
@@ -352,7 +352,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase) return;
     setIsTogglingVisibility(true);
-    await (supabase as any)
+    await supabase
       .from("restaurant_settings")
       .upsert(
         [{ key: "menuVisible", value: String(visible), restaurant_id: restaurantId }],
@@ -368,8 +368,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     const payload = { ...data, tags: data.tags?.length ? data.tags : null, restaurant_id: restaurantId };
 
     const res = id != null
-      ? await (supabase as any).from("menu_items").update(payload).eq("id", id).eq("restaurant_id", restaurantId)
-      : await (supabase as any).from("menu_items").insert([payload]);
+      ? await supabase.from("menu_items").update(payload).eq("id", id).eq("restaurant_id", restaurantId)
+      : await supabase.from("menu_items").insert([payload]);
 
     if (res.error) {
       setIsSaving(false);
@@ -402,7 +402,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     if (!supabase) return;
     if (!window.confirm(t("admin.menu_delete_dish_confirm"))) return;
     const item = items.find((i) => i.id === id);
-    await (supabase as any).from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
+    await supabase.from("menu_items").delete().eq("id", id).eq("restaurant_id", restaurantId);
     if (item) await deleteTranslations("menu_item", `${item.category_id}:${item.name}`, restaurantId);
     void logAudit({ action: "menu.item.delete", restaurantId, entity: "menu_items", entityId: String(id), meta: { name: item?.name } });
     toast.success(t("admin.menu_item_deleted", { defaultValue: "Gericht gelöscht." }));
@@ -414,7 +414,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     setIsSavingCat(true);
     const maxOrder = categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
     const id = `${restaurantId}_${newCatLabel.trim().toLowerCase().replace(/\s+/g, "_")}`;
-    await (supabase as any).from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1, restaurant_id: restaurantId }]);
+    await supabase.from("menu_categories").insert([{ id, label: newCatLabel.trim(), sort_order: maxOrder + 1, restaurant_id: restaurantId }]);
     // Save DE label as default translation
     await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: newCatLabel.trim() }], restaurantId);
     void logAudit({ action: "menu.category.create", restaurantId, entity: "menu_categories", entityId: id, meta: { label: newCatLabel.trim() } });
@@ -427,7 +427,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
 
   const renameCat = async (id: string) => {
     if (!supabase || !editingCatLabel.trim()) return;
-    await (supabase as any).from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id).eq("restaurant_id", restaurantId);
+    await supabase.from("menu_categories").update({ label: editingCatLabel.trim() }).eq("id", id).eq("restaurant_id", restaurantId);
     // Update DE translation to match renamed label
     await saveTranslations([{ lang: "de", section: "menu_category", ref_id: id, key: "label", value: editingCatLabel.trim() }], restaurantId);
     void logAudit({ action: "menu.category.update", restaurantId, entity: "menu_categories", entityId: id, meta: { label: editingCatLabel.trim() } });
@@ -440,8 +440,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
   const deleteCat = async (id: string) => {
     if (!supabase) return;
     if (!window.confirm(t("admin.menu_delete_cat_confirm"))) return;
-    await (supabase as any).from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
-    await (supabase as any).from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
+    await supabase.from("menu_items").delete().eq("category_id", id).eq("restaurant_id", restaurantId);
+    await supabase.from("menu_categories").delete().eq("id", id).eq("restaurant_id", restaurantId);
     await deleteTranslations("menu_category", id, restaurantId);
     void logAudit({ action: "menu.category.delete", restaurantId, entity: "menu_categories", entityId: id });
     toast.success(t("admin.menu_cat_deleted", { defaultValue: "Kategorie gelöscht." }));
@@ -456,8 +456,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     const a = categories[idx];
     const b = categories[swapIdx];
     await Promise.all([
-      (supabase as any).from("menu_categories").update({ sort_order: b.sort_order }).eq("id", a.id).eq("restaurant_id", restaurantId),
-      (supabase as any).from("menu_categories").update({ sort_order: a.sort_order }).eq("id", b.id).eq("restaurant_id", restaurantId),
+      supabase.from("menu_categories").update({ sort_order: b.sort_order }).eq("id", a.id).eq("restaurant_id", restaurantId),
+      supabase.from("menu_categories").update({ sort_order: a.sort_order }).eq("id", b.id).eq("restaurant_id", restaurantId),
     ]);
     void load();
   };

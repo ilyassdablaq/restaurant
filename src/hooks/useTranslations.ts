@@ -40,7 +40,7 @@ export async function loadTranslations(restaurantId?: string | null): Promise<Re
   const rid = restaurantId ?? getTenantId();
   if (!rid) return emptyLangMap();
 
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("restaurant_translations")
     .select("lang, section, ref_id, key, value")
     .eq("restaurant_id", rid);
@@ -69,7 +69,7 @@ export async function saveTranslations(
 
   const payload = rows.map((r) => ({ ...r, restaurant_id: rid }));
 
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("restaurant_translations")
     .upsert(payload, { onConflict: "restaurant_id,lang,section,ref_id,key" });
 
@@ -90,7 +90,7 @@ export async function deleteTranslations(
   const rid = restaurantId ?? getTenantId();
   if (!rid) return;
 
-  await (supabase as any)
+  await supabase
     .from("restaurant_translations")
     .delete()
     .eq("restaurant_id", rid)

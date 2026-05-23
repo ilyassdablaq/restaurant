@@ -1,11 +1,10 @@
+import type { ReactNode } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import Seo from "@/components/Seo";
 
 vi.mock("react-helmet-async", () => ({
-  Helmet: ({ children, title, children: metaTags }: any) => {
-    return <div>{children}</div>;
-  },
+  Helmet: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));
 
 describe("Seo Component", () => {

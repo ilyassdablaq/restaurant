@@ -38,7 +38,7 @@ export function useRestaurantLocations(restaurantId: string) {
 
   const load = useCallback(async () => {
     if (!supabase) { setLoading(false); return; }
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("restaurant_locations")
       .select("*")
       .eq("restaurant_id", restaurantId)
@@ -51,7 +51,7 @@ export function useRestaurantLocations(restaurantId: string) {
 
   const add = async (draft: LocationDraft): Promise<string | null> => {
     if (!supabase) return "Keine Supabase-Verbindung";
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("restaurant_locations")
       .insert({ ...draft, restaurant_id: restaurantId });
     if (error) return error.message;
@@ -61,7 +61,7 @@ export function useRestaurantLocations(restaurantId: string) {
 
   const update = async (id: string, draft: Partial<LocationDraft>): Promise<string | null> => {
     if (!supabase) return "Keine Supabase-Verbindung";
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("restaurant_locations")
       .update(draft)
       .eq("id", id)
@@ -73,7 +73,7 @@ export function useRestaurantLocations(restaurantId: string) {
 
   const remove = async (id: string): Promise<string | null> => {
     if (!supabase) return "Keine Supabase-Verbindung";
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("restaurant_locations")
       .delete()
       .eq("id", id)
@@ -88,7 +88,7 @@ export function useRestaurantLocations(restaurantId: string) {
 
 export async function loadLocations(restaurantId: string): Promise<RestaurantLocation[]> {
   if (!supabase) return [];
-  const { data } = await (supabase as any)
+  const { data } = await supabase
     .from("restaurant_locations")
     .select("*")
     .eq("restaurant_id", restaurantId)

@@ -85,7 +85,7 @@ const AdminDashboard = () => {
     setLoadingRestaurant(true);
     setNoRestaurantError(false);
 
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("restaurants")
       .select("id, slug, name, plan")
       .eq("owner_user_id", userId)

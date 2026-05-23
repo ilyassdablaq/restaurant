@@ -23,7 +23,7 @@ create index on public.hero_images (restaurant_id, sort_order);`;
 
 export async function loadHeroImages(restaurantId: string): Promise<HeroImage[]> {
   if (!hasSupabaseConfig || !supabase) return [];
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("hero_images")
     .select("*")
     .eq("restaurant_id", restaurantId)
@@ -34,7 +34,7 @@ export async function loadHeroImages(restaurantId: string): Promise<HeroImage[]>
 
 export async function addHeroImage(restaurantId: string, url: string, sortOrder: number): Promise<HeroImage | null> {
   if (!hasSupabaseConfig || !supabase) return null;
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("hero_images")
     .insert([{ restaurant_id: restaurantId, url, sort_order: sortOrder }])
     .select()
@@ -45,7 +45,7 @@ export async function addHeroImage(restaurantId: string, url: string, sortOrder:
 
 export async function deleteHeroImage(id: number): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  await (supabase as any).from("hero_images").delete().eq("id", id);
+  await supabase.from("hero_images").delete().eq("id", id);
 }
 
 export function useHeroImages(restaurantId?: string | null) {

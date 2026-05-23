@@ -372,7 +372,7 @@ export async function loadSettings(restaurantId?: string | null): Promise<Restau
   const timeout = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("restaurant_settings")
       .select("key, value")
       .eq("restaurant_id", rid)
@@ -406,21 +406,22 @@ export async function saveSettings(settings: RestaurantSettings, restaurantId?: 
   const rid = restaurantId ?? getTenantId();
   if (!rid) return "Kein Restaurant-Kontext gefunden.";
 
+  // restaurant_settings stores all values as text. Coerce booleans (e.g. showBlogSection).
   const rows = Object.entries(settings).map(([key, value]) => ({
     key,
-    value,
+    value: typeof value === "string" ? value : String(value),
     restaurant_id: rid,
   }));
 
   // Upsert basierend auf (restaurant_id, key) — braucht unique constraint
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("restaurant_settings")
     .upsert(rows, { onConflict: "restaurant_id,key" });
 
   if (error) {
     // Fallback: einzelne Updates wenn upsert fehlschlägt (alter primary key)
     for (const row of rows) {
-      const { error: uErr } = await (supabase as any)
+      const { error: uErr } = await supabase
         .from("restaurant_settings")
         .upsert([row], { onConflict: "key" });
       if (uErr) return uErr.message;

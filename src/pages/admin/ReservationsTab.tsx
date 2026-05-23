@@ -58,13 +58,13 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
-    (supabase as any)
+    supabase
       .from("restaurant_settings")
       .select("value")
       .eq("restaurant_id", restaurantId)
       .eq("key", "reservationVisible")
       .maybeSingle()
-      .then(({ data }: any) => {
+      .then(({ data }) => {
         if (data) setReservationVisible(data.value !== "false");
       });
     void loadReservations(0);
@@ -74,7 +74,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     setIsTogglingVisibility(true);
-    await (supabase as any)
+    await supabase
       .from("restaurant_settings")
       .upsert(
         [{ key: "reservationVisible", value: String(visible), restaurant_id: restaurantId }],
@@ -103,7 +103,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
 
     // Auto-delete: silently remove reservations whose date is older than 30 days
     const cutoff = getCutoffDate();
-    await (supabase as any)
+    await supabase
       .from("Reservierung")
       .delete()
       .eq("restaurant_id", restaurantId)
@@ -113,7 +113,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     const from = targetPage * PAGE_SIZE;
     const to = from + PAGE_SIZE; // fetch one extra to detect hasMore
 
-    let response = await (supabase as any)
+    let response = await supabase
       .from("Reservierung")
       .select(columns)
       .eq("restaurant_id", restaurantId)
@@ -124,7 +124,12 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     let { data, error } = response;
 
     if (error?.message?.toLowerCase().includes("does not exist")) {
-      response = await (supabase as any)
+      // Legacy databases used the lowercase table name. Fall back to that variant.
+      // The Database type only declares the canonical PascalCase table, so we
+      // re-query through the schema-untyped path for this one case.
+      response = await supabase
+        .schema("public")
+        // @ts-expect-error legacy lowercase table name not in Database type
         .from("reservierung")
         .select(columns)
         .eq("restaurant_id", restaurantId)
@@ -152,7 +157,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const deleteReservation = async (id: number | string) => {
     if (!hasSupabaseConfig || !supabase) return;
     setDeletingId(id);
-    await (supabase as any)
+    await supabase
       .from("Reservierung")
       .delete()
       .eq("id", id)

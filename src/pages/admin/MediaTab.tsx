@@ -16,12 +16,12 @@ const STORAGE_BUCKET = "media";
 
 async function uploadFile(file: File, path: string): Promise<string> {
   if (!supabase) throw new Error("Supabase nicht konfiguriert.");
-  const { error } = await (supabase as any).storage
+  const { error } = await supabase.storage
     .from(STORAGE_BUCKET)
     .upload(path, file, { upsert: true, contentType: file.type });
   if (error) throw new Error(error.message);
-  const { data } = (supabase as any).storage.from(STORAGE_BUCKET).getPublicUrl(path);
-  return `${data.publicUrl as string}?t=${Date.now()}`;
+  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  return `${data.publicUrl}?t=${Date.now()}`;
 }
 
 async function deleteFile(url: string): Promise<void> {
@@ -30,7 +30,7 @@ async function deleteFile(url: string): Promise<void> {
   const clean = url.split("?")[0];
   const idx = clean.indexOf(marker);
   const path = idx === -1 ? clean : clean.slice(idx + marker.length);
-  await (supabase as any).storage.from(STORAGE_BUCKET).remove([path]);
+  await supabase.storage.from(STORAGE_BUCKET).remove([path]);
 }
 
 // ── Fixed slot card (image only) ──────────────────────────────────────────────

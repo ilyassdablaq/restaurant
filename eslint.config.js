@@ -21,8 +21,10 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
-      // Supabase queries and dynamic DB results legitimately need `any`
-      "@typescript-eslint/no-explicit-any": "warn",
+      // The Supabase client is typed against the generated Database type
+      // (src/integrations/types.ts), so new `any` usage should be a deliberate,
+      // reviewed escape hatch — fail the build by default.
+      "@typescript-eslint/no-explicit-any": "error",
       // shadcn/ui auto-generated components use empty interfaces as extension points
       "@typescript-eslint/no-empty-object-type": "off",
       // tailwind.config.ts uses require() — standard for PostCSS/Tailwind plugins

@@ -23,7 +23,7 @@ create index on public.gallery_images (restaurant_id, sort_order);`;
 
 export async function loadGalleryImages(restaurantId: string): Promise<GalleryImage[]> {
   if (!hasSupabaseConfig || !supabase) return [];
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("gallery_images")
     .select("*")
     .eq("restaurant_id", restaurantId)
@@ -34,7 +34,7 @@ export async function loadGalleryImages(restaurantId: string): Promise<GalleryIm
 
 export async function addGalleryImage(restaurantId: string, url: string, sortOrder: number): Promise<GalleryImage | null> {
   if (!hasSupabaseConfig || !supabase) return null;
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("gallery_images")
     .insert([{ restaurant_id: restaurantId, url, sort_order: sortOrder }])
     .select()
@@ -45,13 +45,13 @@ export async function addGalleryImage(restaurantId: string, url: string, sortOrd
 
 export async function deleteGalleryImage(id: number): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  const { error } = await (supabase as any).from("gallery_images").delete().eq("id", id);
+  const { error } = await supabase.from("gallery_images").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
 
 export async function updateGalleryOrder(id: number, sortOrder: number): Promise<void> {
   if (!hasSupabaseConfig || !supabase) return;
-  const { error } = await (supabase as any).from("gallery_images").update({ sort_order: sortOrder }).eq("id", id);
+  const { error } = await supabase.from("gallery_images").update({ sort_order: sortOrder }).eq("id", id);
   if (error) throw new Error(error.message);
 }
 

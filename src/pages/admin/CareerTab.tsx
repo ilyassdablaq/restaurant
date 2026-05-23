@@ -186,13 +186,13 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) { setIsLoading(false); return; }
     void load();
-    (supabase as any)
+    supabase
       .from("restaurant_settings")
       .select("value")
       .eq("restaurant_id", restaurantId)
       .eq("key", "careerVisible")
       .maybeSingle()
-      .then(({ data }: any) => {
+      .then(({ data }) => {
         if (data) setCareerVisible(data.value !== "false");
       });
   }, [load, restaurantId]);
@@ -200,7 +200,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase) return;
     setIsTogglingVisibility(true);
-    await (supabase as any)
+    await supabase
       .from("restaurant_settings")
       .upsert(
         [{ key: "careerVisible", value: String(visible), restaurant_id: restaurantId }],

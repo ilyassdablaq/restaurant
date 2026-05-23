@@ -30,7 +30,7 @@ export async function logAudit({ action, restaurantId, entity, entityId, meta }:
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
 
-  await (supabase as any).from("admin_audit_log").insert({
+  await supabase.from("admin_audit_log").insert({
     restaurant_id: restaurantId,
     user_id: user.id,
     action,
@@ -53,7 +53,7 @@ export type AuditLogEntry = {
 
 export async function loadAuditLog(restaurantId: string, limit = 100): Promise<AuditLogEntry[]> {
   if (!supabase) return [];
-  const { data } = await (supabase as any)
+  const { data } = await supabase
     .from("admin_audit_log")
     .select("*")
     .eq("restaurant_id", restaurantId)

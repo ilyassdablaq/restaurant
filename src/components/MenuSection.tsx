@@ -24,25 +24,25 @@ type MenuCategory = {
 async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
   if (!hasSupabaseConfig || !supabase) return null;
 
-  const { data: categories, error: catErr } = await (supabase as any)
+  const { data: categories, error: catErr } = await supabase
     .from("menu_categories")
     .select("id, label, sort_order")
     .order("sort_order", { ascending: true });
 
   if (catErr || !categories?.length) return null;
 
-  const { data: items, error: itemErr } = await (supabase as any)
+  const { data: items, error: itemErr } = await supabase
     .from("menu_items")
     .select("category_id, name, description, price, tags, sort_order")
     .eq("active", true)
     .order("sort_order", { ascending: true });
 
-  if (itemErr) return null;
+  if (itemErr || !items) return null;
 
-  return (categories as any[]).map((cat) => ({
+  return categories.map((cat) => ({
     id: cat.id,
     label: cat.label,
-    items: (items as any[])
+    items: items
       .filter((item) => item.category_id === cat.id)
       .map((item) => ({
         name: item.name,

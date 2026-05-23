@@ -35,7 +35,7 @@ export async function loadJobs(restaurantId?: string | null): Promise<CareerJob[
   const rid = restaurantId ?? getTenantId();
   if (!rid) return DEFAULT_JOBS;
 
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("career_jobs")
     .select("*")
     .eq("restaurant_id", rid)
@@ -59,8 +59,8 @@ export async function saveJob(draft: CareerJobDraft, id?: number, restaurantId?:
   const payload = { ...draft, restaurant_id: rid };
 
   const res = id != null
-    ? await (supabase as any).from("career_jobs").update(payload).eq("id", id).eq("restaurant_id", rid)
-    : await (supabase as any).from("career_jobs").insert([payload]);
+    ? await supabase.from("career_jobs").update(payload).eq("id", id).eq("restaurant_id", rid)
+    : await supabase.from("career_jobs").insert([payload]);
 
   if (res.error) return res.error.message;
   jobsCache.delete(rid);
@@ -75,7 +75,7 @@ export async function deleteJob(id: number, restaurantId?: string | null): Promi
   const rid = restaurantId ?? getTenantId();
   if (!rid) return;
 
-  const { error } = await (supabase as any).from("career_jobs").delete().eq("id", id).eq("restaurant_id", rid);
+  const { error } = await supabase.from("career_jobs").delete().eq("id", id).eq("restaurant_id", rid);
   if (error) throw new Error(error.message);
   jobsCache.delete(rid);
   const jobs = await loadJobs(rid);

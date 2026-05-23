@@ -16,7 +16,7 @@ type Restaurant = {
 };
 
 type CustomDomain = {
-  id: number;
+  id: string;
   domain: string;
   verified: boolean;
   restaurant_id: string;
@@ -64,7 +64,7 @@ export default function SuperAdminDashboard() {
       if (!data.session) { setChecking(false); return; }
       setAuthed(true);
       const uid = data.session.user.id;
-      const { data: saRow } = await (supabase as any)
+      const { data: saRow } = await supabase
         .from("super_admins")
         .select("user_id")
         .eq("user_id", uid)
@@ -104,7 +104,7 @@ export default function SuperAdminDashboard() {
             body: JSON.stringify({ action: "list" }),
           }).then((r) => r.json())
         : Promise.resolve({ restaurants: [] }),
-      (supabase as any).from("custom_domains").select("*").order("id"),
+      supabase.from("custom_domains").select("*").order("id"),
     ]);
 
     setRestaurants(apiRes.restaurants ?? []);
@@ -158,7 +158,7 @@ export default function SuperAdminDashboard() {
     }
 
     // No email: create without owner
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("restaurants")
       .insert([{ slug, name: newName.trim(), owner_user_id: null, active: true }]);
 
@@ -279,7 +279,7 @@ export default function SuperAdminDashboard() {
   const addDomain = async () => {
     if (!supabase || !newDomain.trim() || !newDomainRestId) return;
     setAddingDomain(true);
-    await (supabase as any).from("custom_domains").insert([{
+    await supabase.from("custom_domains").insert([{
       domain: newDomain.trim().toLowerCase(),
       restaurant_id: newDomainRestId,
       verified: true,
@@ -290,9 +290,9 @@ export default function SuperAdminDashboard() {
     void load();
   };
 
-  const deleteDomain = async (id: number) => {
+  const deleteDomain = async (id: string) => {
     if (!supabase) return;
-    await (supabase as any).from("custom_domains").delete().eq("id", id);
+    await supabase.from("custom_domains").delete().eq("id", id);
     void load();
   };
 

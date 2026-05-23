@@ -85,7 +85,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
   useEffect(() => {
     if (!supabase || plan !== "pro") { setLoadingRecord(false); return; }
     void (async () => {
-      const { data } = await (supabase as any)
+      const { data } = await supabase
         .from("custom_domains")
         .select("domain, verified, txt_token, created_at")
         .eq("restaurant_id", restaurantId)
@@ -117,7 +117,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
     }
     setSaving(true);
     const txt_token = generateTxtToken();
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("custom_domains")
       .upsert({ restaurant_id: restaurantId, domain, verified: false, txt_token }, { onConflict: "restaurant_id" });
     setSaving(false);
@@ -154,7 +154,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
   const handleRemove = async () => {
     if (!supabase) return;
     setRemoving(true);
-    await (supabase as any)
+    await supabase
       .from("custom_domains")
       .delete()
       .eq("restaurant_id", restaurantId);

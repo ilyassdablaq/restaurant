@@ -44,12 +44,12 @@ export default function ReviewsSection() {
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) { setIsLoading(false); return; }
-    (supabase as any)
+    supabase
       .from("ratings")
       .select("id, created_at, stars_overall, stars_food, stars_service, stars_atmosphere, comment")
       .order("created_at", { ascending: false })
       .limit(20)
-      .then(({ data }: any) => {
+      .then(({ data }) => {
         setRatings(data ?? []);
         setIsLoading(false);
       });

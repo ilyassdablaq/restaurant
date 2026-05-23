@@ -107,7 +107,7 @@ export default function RatingWidget() {
     setError(null);
     setIsSubmitting(true);
 
-    const { error: dbError } = await (supabase as any)
+    const { error: dbError } = await supabase
       .from("ratings")
       .insert([parsed.data]);
 

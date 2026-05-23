@@ -60,7 +60,7 @@ export async function loadTenant(): Promise<Tenant | null> {
   if (!lookup) return null;
 
   if (lookup.type === "id") {
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("restaurants")
       .select("id, slug, name")
       .eq("id", lookup.value)
@@ -76,7 +76,7 @@ export async function loadTenant(): Promise<Tenant | null> {
   }
 
   if (lookup.type === "slug") {
-    const { data } = await (supabase as any)
+    const { data } = await supabase
       .from("restaurants")
       .select("id, slug, name")
       .eq("slug", lookup.value)
@@ -92,7 +92,7 @@ export async function loadTenant(): Promise<Tenant | null> {
   }
 
   // domain lookup
-  const { data: byDomain } = await (supabase as any)
+  const { data: byDomain } = await supabase
     .from("custom_domains")
     .select("restaurant_id, restaurants(id, slug, name)")
     .eq("domain", lookup.value)

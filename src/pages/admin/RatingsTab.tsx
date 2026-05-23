@@ -62,13 +62,13 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
-    (supabase as any)
+    supabase
       .from("restaurant_settings")
       .select("value")
       .eq("restaurant_id", restaurantId)
       .eq("key", "reviewsVisible")
       .maybeSingle()
-      .then(({ data }: any) => {
+      .then(({ data }) => {
         if (data) setReviewsVisible(data.value !== "false");
       });
   }, [restaurantId]);
@@ -76,7 +76,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     setIsTogglingVisibility(true);
-    await (supabase as any)
+    await supabase
       .from("restaurant_settings")
       .upsert(
         [{ key: "reviewsVisible", value: String(visible), restaurant_id: restaurantId }],
@@ -102,7 +102,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
     const from = targetPage * PAGE_SIZE;
     const to = from + PAGE_SIZE;
 
-    const { data, error: dbError } = await (supabase as any)
+    const { data, error: dbError } = await supabase
       .from("ratings")
       .select("*")
       .eq("restaurant_id", restaurantId)
@@ -132,7 +132,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const handleDelete = async (id: number) => {
     if (!supabase) return;
     if (!window.confirm(t("admin.ratings_delete_confirm"))) return;
-    await (supabase as any).from("ratings").delete().eq("id", id);
+    await supabase.from("ratings").delete().eq("id", id);
     void load();
   };
 

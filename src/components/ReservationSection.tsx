@@ -93,11 +93,28 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
 
       submitOk = res.ok;
     } else {
-      // Fallback: direkt Supabase (kein Rate Limiting)
-      const result = await (supabase as any).from("Reservierung").insert([{ ...payload, restaurant_id: restaurantId, restaurantId: undefined }]);
+      // Fallback: direkt Supabase (kein Rate Limiting). Edge function payload uses
+      // restaurantId; the DB column is restaurant_id, so reshape it here.
+      // guests is an enum on the client ("1"..."8"|"more"); the DB column is integer.
+      // "more" represents "more than 8" — map it to 9 so the integer cast succeeds.
+      const guestsNum = vGuests === "more" ? 9 : Number(vGuests);
+      const dbRow = {
+        name: vName,
+        email: vEmail,
+        date: vDate,
+        time: vTime,
+        guests: guestsNum,
+        notes: vNotes ?? null,
+        restaurant_id: restaurantId,
+      };
+      const result = await supabase.from("Reservierung").insert([dbRow]);
       let dbError = result.error;
       if (dbError?.message?.toLowerCase().includes("does not exist")) {
-        const retry = await (supabase as any).from("reservierung").insert([payload]);
+        // Legacy databases used the lowercase table name.
+        const retry = await supabase
+          // @ts-expect-error legacy lowercase table name not in Database type
+          .from("reservierung")
+          .insert([dbRow]);
         dbError = retry.error;
       }
       submitOk = !dbError;

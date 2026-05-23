@@ -499,16 +499,16 @@ type MenuCategory = { id: string; label: string; items: MenuItem[] };
 
 async function fetchMenuData(): Promise<MenuCategory[] | null> {
   if (!hasSupabaseConfig || !supabase) return null;
-  const { data: cats, error: catErr } = await (supabase as any)
+  const { data: cats, error: catErr } = await supabase
     .from("menu_categories").select("id, label, sort_order").order("sort_order", { ascending: true });
   if (catErr || !cats?.length) return null;
-  const { data: items, error: itemErr } = await (supabase as any)
+  const { data: items, error: itemErr } = await supabase
     .from("menu_items").select("category_id, name, description, price, tags, sort_order")
     .eq("active", true).order("sort_order", { ascending: true });
-  if (itemErr) return null;
-  return (cats as any[]).map((cat) => ({
+  if (itemErr || !items) return null;
+  return cats.map((cat) => ({
     id: cat.id, label: cat.label,
-    items: (items as any[]).filter((i) => i.category_id === cat.id)
+    items: items.filter((i) => i.category_id === cat.id)
       .map((i) => ({ name: i.name, description: i.description, price: i.price, tags: i.tags ?? undefined })),
   }));
 }
@@ -675,10 +675,24 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
       if (res.status === 429) { setIsSubmitting(false); setSubmitError("Zu viele Anfragen."); return; }
       ok = res.ok;
     } else {
-      const result = await (supabase as any).from("Reservierung").insert([{ ...payload, restaurant_id: restaurantId, restaurantId: undefined }]);
+      // guests is an enum on the client ("1"..."8"|"more"); the DB column is integer.
+      const guestsNum = vGuests === "more" ? 9 : Number(vGuests);
+      const dbRow = {
+        name: vName,
+        email: vEmail,
+        date: vDate,
+        time: vTime,
+        guests: guestsNum,
+        notes: vNotes ?? null,
+        restaurant_id: restaurantId,
+      };
+      const result = await supabase.from("Reservierung").insert([dbRow]);
       let dbErr = result.error;
       if (dbErr?.message?.toLowerCase().includes("does not exist")) {
-        const retry = await (supabase as any).from("reservierung").insert([payload]);
+        const retry = await supabase
+          // @ts-expect-error legacy lowercase table name not in Database type
+          .from("reservierung")
+          .insert([dbRow]);
         dbErr = retry.error;
       }
       ok = !dbErr;

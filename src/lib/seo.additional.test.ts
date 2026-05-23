@@ -49,7 +49,8 @@ describe("restaurantJsonLd", () => {
 
   it("does not include image if not provided", () => {
     const { image: _, ...infoWithoutImage } = sampleRestaurantInfo;
-    const result = restaurantJsonLd(infoWithoutImage as any);
+    void _;
+    const result = restaurantJsonLd(infoWithoutImage);
     expect(result.image).toBeUndefined();
   });
 
