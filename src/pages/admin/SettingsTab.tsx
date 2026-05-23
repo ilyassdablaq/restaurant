@@ -517,11 +517,12 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
     setSuccessMsg(null);
     setErrorMsg(null);
 
-    // Clear legacy about fields so translations take full priority
-    const aboutFieldsToClear: (keyof RestaurantSettings)[] = [
+    // Clear legacy about fields so translations take full priority. The cast
+    // is safe: every key in this list maps to a string-typed setting.
+    const aboutFieldsToClear = [
       "aboutEyebrow","aboutTitle","aboutDescription","aboutQuote","aboutBody",
       "feature1Title","feature1Desc","feature2Title","feature2Desc","feature3Title","feature3Desc",
-    ];
+    ] as const;
     const mergedCleared = { ...merged };
     for (const k of aboutFieldsToClear) mergedCleared[k] = "";
     // Keep footerNameColor in sync with accentColor so Footer component stays consistent

@@ -16,8 +16,8 @@ export type TranslationRow = {
   value: string;
 };
 
-type TranslationMap = Record<string, Record<string, string>>;
-// Structure: cache[restaurantId][lang][section:ref_id:key] = value
+// cache[restaurantId][lang][`${section}:${ref_id}:${key}`] = value
+type TranslationMap = Record<string, string>;
 
 const cache = new Map<string, Record<SupportedLang, TranslationMap>>();
 const listeners = new Map<string, Set<() => void>>();

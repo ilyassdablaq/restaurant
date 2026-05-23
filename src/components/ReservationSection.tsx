@@ -110,12 +110,15 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
       const result = await supabase.from("Reservierung").insert([dbRow]);
       let dbError = result.error;
       if (dbError?.message?.toLowerCase().includes("does not exist")) {
-        // Legacy databases used the lowercase table name.
-        const retry = await supabase
-          // @ts-expect-error legacy lowercase table name not in Database type
-          .from("reservierung")
-          .insert([dbRow]);
-        dbError = retry.error;
+        // Legacy databases used a lowercase variant of the table name. We talk
+        // to it through a schema-untyped view of the same client.
+        const legacy = supabase as unknown as {
+          from(table: string): {
+            insert(rows: typeof dbRow[]): Promise<{ error: { message?: string } | null }>;
+          };
+        };
+        const retry = await legacy.from("reservierung").insert([dbRow]);
+        dbError = retry.error as typeof dbError;
       }
       submitOk = !dbError;
     }

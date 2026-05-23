@@ -39,6 +39,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 
   if (itemErr || !items) return null;
 
+  const VALID_TAGS = new Set<MenuTag>(["v", "vg", "spicy"]);
   return categories.map((cat) => ({
     id: cat.id,
     label: cat.label,
@@ -48,7 +49,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
         name: item.name,
         description: item.description,
         price: item.price,
-        tags: item.tags ?? undefined,
+        tags: item.tags?.filter((tag): tag is MenuTag => VALID_TAGS.has(tag as MenuTag)),
       })),
   }));
 }

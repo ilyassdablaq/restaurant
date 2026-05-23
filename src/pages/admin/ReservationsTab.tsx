@@ -113,7 +113,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     const from = targetPage * PAGE_SIZE;
     const to = from + PAGE_SIZE; // fetch one extra to detect hasMore
 
-    let response = await supabase
+    const response = await supabase
       .from("Reservierung")
       .select(columns)
       .eq("restaurant_id", restaurantId)
@@ -124,20 +124,31 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     let { data, error } = response;
 
     if (error?.message?.toLowerCase().includes("does not exist")) {
-      // Legacy databases used the lowercase table name. Fall back to that variant.
-      // The Database type only declares the canonical PascalCase table, so we
-      // re-query through the schema-untyped path for this one case.
-      response = await supabase
-        .schema("public")
-        // @ts-expect-error legacy lowercase table name not in Database type
-        .from("reservierung")
+      // Legacy databases used the lowercase variant of the table name.
+      // The Database type only declares the canonical PascalCase one;
+      // we route the fallback through a schema-untyped view of the client.
+      type LegacyBuilder = {
+        select(cols: string): {
+          eq(col: string, val: string): {
+            order(col: string, opts: { ascending: boolean }): {
+              order(col: string, opts: { ascending: boolean }): {
+                range(from: number, to: number): Promise<{ data: ReservationRow[] | null; error: typeof error }>;
+              };
+            };
+          };
+        };
+      };
+      const legacy = supabase as unknown as { from(t: string): LegacyBuilder };
+      const retry = await legacy.from("reservierung")
         .select(columns)
         .eq("restaurant_id", restaurantId)
         .order("date", { ascending: true })
         .order("time", { ascending: true })
         .range(from, to);
-      data = response.data;
-      error = response.error;
+      // Cast back into the typed query response shape — the rows are read in a
+      // single code path below that already normalises with ReservationRow.
+      data = retry.data as unknown as typeof data;
+      error = retry.error;
     }
 
     setIsLoading(false);
@@ -157,10 +168,13 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const deleteReservation = async (id: number | string) => {
     if (!hasSupabaseConfig || !supabase) return;
     setDeletingId(id);
+    // Reservierung.id is bigint (number) in the canonical schema; the union
+    // here covers legacy rows whose id was loaded as a string.
+    const numericId = typeof id === "number" ? id : Number(id);
     await supabase
       .from("Reservierung")
       .delete()
-      .eq("id", id)
+      .eq("id", numericId)
       .eq("restaurant_id", restaurantId);
     setRows(prev => prev.filter(r => r.id !== id));
     setConfirmDeleteId(null);

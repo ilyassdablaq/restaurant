@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/client";
+import type { Json } from "@/integrations/types";
 
 export type AuditAction =
   | "settings.save"
@@ -36,19 +37,24 @@ export async function logAudit({ action, restaurantId, entity, entityId, meta }:
     action,
     entity: entity ?? null,
     entity_id: entityId ?? null,
-    meta: meta ?? null,
+    // meta is a JSONB column. Cast to Json — caller is responsible for sending
+    // serialisable values; logAudit is fire-and-forget so a serialisation
+    // failure surfaces in the audit log error stream, not the user flow.
+    meta: (meta ?? null) as Json,
   });
 }
 
+// Shape returned by loadAuditLog. Mirrors the admin_audit_log table — the
+// query joins no other tables, so all columns may be null per RLS.
 export type AuditLogEntry = {
   id: number;
-  restaurant_id: string;
+  restaurant_id: string | null;
   user_id: string | null;
   action: string;
   entity: string | null;
   entity_id: string | null;
-  meta: Record<string, unknown> | null;
-  created_at: string;
+  meta: Json | null;
+  created_at: string | null;
 };
 
 export async function loadAuditLog(restaurantId: string, limit = 100): Promise<AuditLogEntry[]> {

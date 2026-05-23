@@ -612,7 +612,11 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
                       {item.tags?.map((tag) => {
                         const tg = tagIcons[tag];
                         if (!tg) return null;
-                        return <tg.icon key={tag} size={12} style={{ color: tg.color }} title={tg.label} />;
+                        return (
+                          <span key={tag} title={tg.label} style={{ display: "inline-flex" }}>
+                            <tg.icon size={12} style={{ color: tg.color }} aria-label={tg.label} />
+                          </span>
+                        );
                       })}
                     </div>
                     {itemDesc && <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.38)", margin: 0, lineHeight: 1.5 }}>{itemDesc}</p>}
@@ -689,11 +693,15 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
       const result = await supabase.from("Reservierung").insert([dbRow]);
       let dbErr = result.error;
       if (dbErr?.message?.toLowerCase().includes("does not exist")) {
-        const retry = await supabase
-          // @ts-expect-error legacy lowercase table name not in Database type
-          .from("reservierung")
-          .insert([dbRow]);
-        dbErr = retry.error;
+        // Legacy databases used a lowercase variant. Talk to it through a
+        // schema-untyped view of the same client.
+        const legacy = supabase as unknown as {
+          from(table: string): {
+            insert(rows: typeof dbRow[]): Promise<{ error: { message?: string } | null }>;
+          };
+        };
+        const retry = await legacy.from("reservierung").insert([dbRow]);
+        dbErr = retry.error as typeof dbErr;
       }
       ok = !dbErr;
     }

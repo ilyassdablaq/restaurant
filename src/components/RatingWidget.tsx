@@ -107,9 +107,17 @@ export default function RatingWidget() {
     setError(null);
     setIsSubmitting(true);
 
+    // DB column comment is text NULL; zod schema produces string | undefined.
+    // Build the insert row explicitly so the type matches column-for-column.
     const { error: dbError } = await supabase
       .from("ratings")
-      .insert([parsed.data]);
+      .insert([{
+        stars_overall: parsed.data.stars_overall,
+        stars_food: parsed.data.stars_food,
+        stars_service: parsed.data.stars_service,
+        stars_atmosphere: parsed.data.stars_atmosphere,
+        comment: parsed.data.comment ?? null,
+      }]);
 
     setIsSubmitting(false);
 

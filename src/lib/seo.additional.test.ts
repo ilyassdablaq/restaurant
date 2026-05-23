@@ -48,9 +48,8 @@ describe("restaurantJsonLd", () => {
   });
 
   it("does not include image if not provided", () => {
-    const { image: _, ...infoWithoutImage } = sampleRestaurantInfo;
-    void _;
-    const result = restaurantJsonLd(infoWithoutImage);
+    // sampleRestaurantInfo never had an image field, so no destructure needed.
+    const result = restaurantJsonLd(sampleRestaurantInfo);
     expect(result.image).toBeUndefined();
   });
 

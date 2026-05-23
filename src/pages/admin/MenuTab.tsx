@@ -16,7 +16,9 @@ import { logAudit } from "@/hooks/useAuditLog";
 
 type MenuTag = "v" | "vg" | "spicy";
 
-const emptyItem = (): Omit<MenuItemRow, "id" | "created_at"> => ({
+// restaurant_id is added by saveItem from the current tenant; the form state
+// itself only carries the user-editable fields.
+const emptyItem = (): Omit<MenuItemRow, "id" | "created_at" | "restaurant_id"> => ({
   category_id: "",
   name: "",
   description: "",
@@ -56,7 +58,7 @@ const ITEM_TR_KEYS = ["name", "description"] as const;
 
 function emptyItemTr(): ItemTranslations {
   const e = { name: "", description: "" };
-  return { de: { ...e }, en: { ...e }, fr: { ...e }, ar: { ...e } };
+  return { de: { ...e }, en: { ...e }, fr: { ...e }, ar: { ...e }, es: { ...e }, it: { ...e } };
 }
 
 function ItemForm({
@@ -324,7 +326,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
     // Build per-category label translation map
     const byCat: Record<string, Record<SupportedLang, string>> = {};
     for (const cat of loadedCats) {
-      const labels: Record<SupportedLang, string> = { de: cat.label, en: "", fr: "", ar: "" };
+      const labels: Record<SupportedLang, string> = { de: cat.label, en: "", fr: "", ar: "", es: "", it: "" };
       for (const lang of SUPPORTED_LANGS) {
         const v = tr[lang][`menu_category:${cat.id}:label`] ?? "";
         labels[lang] = v || (lang === "de" ? cat.label : "");
