@@ -97,7 +97,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
 
   if (plan !== "pro") {
     return (
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-1">
           <Globe size={16} className="text-warm-dark/40" />
           <h3 className="font-serif text-xl font-semibold">{t("admin.custom_domain_title")}</h3>
@@ -164,7 +164,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
   };
 
   return (
-    <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-1">
         <Globe size={16} className="text-accent" />
         <h3 className="font-serif text-xl font-semibold">{t("admin.custom_domain_title")}</h3>
@@ -374,15 +374,15 @@ function LocationsSection({ restaurantId }: { restaurantId: string }) {
   };
 
   return (
-    <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between mb-4">
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 mb-4">
         <div>
           <h3 className="font-serif text-xl font-semibold">Standorte</h3>
           <p className="text-xs text-warm-dark/50 mt-0.5">Mehrere Filialen oder Adressen verwalten</p>
         </div>
         <button
           onClick={() => { setShowAdd((s) => !s); setErrMsg(null); }}
-          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
+          className="flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 sm:py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
         >
           <Plus size={14} /> Standort hinzufügen
         </button>
@@ -593,13 +593,13 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         </div>
       )}
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 mb-4">
           <h3 className="font-serif text-xl font-semibold">{t("admin.settings_restaurant")}</h3>
           <button
             onClick={() => void handleSave()}
             disabled={isSaving}
-            className="flex items-center gap-2 rounded-sm bg-accent px-4 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+            className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-sm bg-accent px-4 py-2.5 sm:py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
           >
             <Save size={14} />
             {isSaving ? t("admin.settings_saving") : t("admin.settings_save")}
@@ -659,7 +659,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         </div>
       </section>
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_philosophy")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_philosophy_desc")}</p>
 
@@ -734,7 +734,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
 
       <CustomDomainSection restaurantId={restaurantId} plan={plan} />
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_contact")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">Hauptkontakt (wird im Footer und im Kontaktbereich angezeigt)</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -749,10 +749,10 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
 
       <LocationsSection restaurantId={restaurantId} />
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <h3 className="font-serif text-xl font-semibold">{t("admin.settings_hours")}</h3>
-          <button onClick={addHourRow} className="flex items-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream">
+          <button onClick={addHourRow} className="flex w-full sm:w-auto items-center justify-center gap-1 rounded-sm border border-warm-dark/20 px-3 py-2 sm:py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream">
             <Plus size={14} /> {t("admin.settings_hours_add")}
           </button>
         </div>
@@ -768,7 +768,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_hours_hint")}</p>
       </section>
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-4">{t("admin.settings_social")}</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_instagram_label")} value={form.instagramUrl} onChange={(v) => set("instagramUrl", v)} placeholder="https://instagram.com/..." />
@@ -783,7 +783,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         </div>
       </section>
 
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_legal")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_legal_desc")}</p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
