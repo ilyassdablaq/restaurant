@@ -663,14 +663,16 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_philosophy")}</h3>
         <p className="mb-4 text-xs text-warm-dark/50">{t("admin.settings_philosophy_desc")}</p>
 
-        {/* Language tabs */}
-        <div className="mb-4 flex gap-1 border-b border-warm-dark/10 pb-1">
+        {/* Language tabs — six buttons in a row don't fit on phone widths,
+            scroll horizontally inside their own container instead of
+            spilling the page. */}
+        <div className="mb-4 flex gap-1 overflow-x-auto scrollbar-none border-b border-warm-dark/10 pb-1">
           {SUPPORTED_LANGS.map((lng) => (
             <button
               key={lng}
               type="button"
               onClick={() => setAboutLang(lng)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-t-sm transition-colors ${
+              className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-t-sm transition-colors ${
                 aboutLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
               }`}
             >

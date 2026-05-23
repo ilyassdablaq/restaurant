@@ -473,7 +473,7 @@ const AdminDashboard = () => {
         noindex
         hreflang={false}
       />
-      <main className="min-h-screen bg-warm-cream text-warm-dark">
+      <main className="min-h-screen bg-warm-cream text-warm-dark overflow-x-hidden">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
           {/* Header */}
           <div className="mb-5 sm:mb-8">
