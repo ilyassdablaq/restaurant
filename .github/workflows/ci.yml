@@ -46,9 +46,19 @@ jobs:
       - name: ESLint
         run: npm run lint
 
-      # ── Unit tests ───────────────────────────────────────
-      - name: Unit tests (Vitest)
-        run: npm run test
+      # ── Unit tests with coverage gate ────────────────────
+      # Thresholds live in vitest.config.ts. Build fails if any
+      # of (lines, statements, functions, branches) drops below floor.
+      - name: Unit tests + coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage/
+          retention-days: 7
 
       # ── Production build ─────────────────────────────────
       - name: Build
@@ -144,6 +154,46 @@ jobs:
         with:
           name: playwright-report-${{ github.sha }}
           path: playwright-report/
+          retention-days: 7
+
+# ══════════════════════════════════════════════════════════════
+# JOB 3b — Lighthouse CI  (perf / a11y / SEO budgets)
+# ══════════════════════════════════════════════════════════════
+  lighthouse:
+    name: Lighthouse CI (perf budgets)
+    runs-on: ubuntu-latest
+    needs: [quality]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Download dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist
+
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.14.x
+
+      - name: Run Lighthouse
+        # Budgets live in .lighthouserc.json. Run failures here block the PR
+        # so a regression in perf / a11y / SEO is caught before merge.
+        run: lhci autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+      - name: Upload Lighthouse report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ github.sha }}
+          path: .lighthouseci/
           retention-days: 7
 
 # ══════════════════════════════════════════════════════════════
