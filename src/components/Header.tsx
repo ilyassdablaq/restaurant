@@ -15,13 +15,16 @@ const Header = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
 
+  // Stays in sync with which sections actually render on the page —
+  // see Index.tsx and the layout components.
   const navLinks = [
-    { label: t("nav.about"),                                    href: "#about" },
-    { label: s.menuSectionTitle || t("nav.menu"),               href: "#menu" },
-    { label: t("nav.gallery"),     href: "#gallery" },
-    { label: t("nav.career"),      href: "#karriere" },
-    { label: t("nav.reservation"), href: "#reservation" },
-    { label: t("nav.contact"),     href: "#contact" },
+    { label: t("nav.about"),                          href: "#about" },
+    { label: s.menuSectionTitle || t("nav.menu"),     href: "#menu" },
+    { label: t("nav.gallery"),                        href: "#gallery" },
+    ...(s.showBlogSection ? [{ label: t("nav.news"), href: "#blog" }] : []),
+    { label: t("nav.career"),                         href: "#karriere" },
+    { label: t("nav.reservation"),                    href: "#reservation" },
+    { label: t("nav.contact"),                        href: "#contact" },
   ];
 
   useEffect(() => {

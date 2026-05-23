@@ -174,7 +174,14 @@ const ElegantHero = () => {
             background: "rgba(0,0,0,0.88)", padding: "1rem 2rem 1.5rem",
           }}
         >
-          {["#about", "#menu", "#gallery", "#reservation", "#contact"].map((id) => (
+          {[
+            "#about",
+            "#menu",
+            "#gallery",
+            ...(s.showBlogSection ? ["#blog"] : []),
+            "#reservation",
+            "#contact",
+          ].map((id) => (
             <div key={id} style={{ borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
               <button
                 onClick={() => go(id)}
@@ -973,7 +980,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
         <ElegantAbout />
         {menuVisible && <ElegantMenu currency={s.currency} />}
         <GallerySection />
-        <BlogSection />
+        {s.showBlogSection && <BlogSection />}
         {careerVisible && <CareerSection />}
         {reservationVisible && <ElegantReservation demo={demo} />}
         {reviewsVisible && <ReviewsSection />}

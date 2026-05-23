@@ -57,6 +57,7 @@ const CafeNav = () => {
     { id: "#about",       label: t("nav.about")    || "About" },
     { id: "#menu",        label: t("nav.menu")     || "Menu" },
     { id: "#gallery",     label: "Gallery" },
+    ...(s.showBlogSection ? [{ id: "#blog", label: t("nav.news") || "News" }] : []),
     { id: "#reservation", label: t("hero.reserve") || "Reservation" },
     { id: "#contact",     label: t("nav.contact")  || "Contact" },
   ];
@@ -531,7 +532,7 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
         <CafeAbout />
         {menuVisible && <MenuSection currency={s.currency} />}
         <GallerySection />
-        <BlogSection />
+        {s.showBlogSection && <BlogSection />}
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}
         {reviewsVisible && <ReviewsSection />}

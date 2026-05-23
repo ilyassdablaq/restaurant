@@ -95,7 +95,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
         <AboutSection />
         {menuVisible && <MenuSection currency={s.currency} />}
         <GallerySection />
-        <BlogSection />
+        {s.showBlogSection && <BlogSection />}
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}
         {reviewsVisible && <ReviewsSection />}
