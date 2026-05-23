@@ -179,6 +179,7 @@ const ElegantHero = () => {
             "#menu",
             "#gallery",
             ...(s.showBlogSection ? ["#blog"] : []),
+            ...(s.careerVisible !== "false" ? ["#karriere"] : []),
             "#reservation",
             "#contact",
           ].map((id) => (

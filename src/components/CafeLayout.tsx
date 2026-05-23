@@ -53,11 +53,13 @@ const CafeNav = () => {
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const careerVisible = s.careerVisible !== "false";
   const links = [
     { id: "#about",       label: t("nav.about")    || "About" },
     { id: "#menu",        label: t("nav.menu")     || "Menu" },
     { id: "#gallery",     label: "Gallery" },
     ...(s.showBlogSection ? [{ id: "#blog", label: t("nav.news") || "News" }] : []),
+    ...(careerVisible ? [{ id: "#karriere", label: t("nav.career") || "Career" }] : []),
     { id: "#reservation", label: t("hero.reserve") || "Reservation" },
     { id: "#contact",     label: t("nav.contact")  || "Contact" },
   ];
