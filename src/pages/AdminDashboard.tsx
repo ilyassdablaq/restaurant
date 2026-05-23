@@ -1,6 +1,11 @@
 import { FormEvent, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2, ChefHat, Smartphone } from "lucide-react";
+import {
+  Loader2, ChefHat, Smartphone,
+  Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
+  Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
+  ArrowLeft, ChevronRight,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
@@ -21,6 +26,28 @@ import { DesignTab } from "./admin/DesignTab";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
+
+// Icon per section — shown in the iOS-style mobile drill-down list.
+const TAB_ICONS: Record<Tab, typeof Settings> = {
+  einstellungen:  Settings,
+  design:         Palette,
+  neuigkeiten:    Newspaper,
+  speisekarte:    UtensilsCrossed,
+  medien:         ImageIcon,
+  karriere:       Briefcase,
+  reservierungen: CalendarDays,
+  bewertungen:    Star,
+  abrechnung:     CreditCard,
+  konto:          UserIcon,
+};
+
+// Mobile menu groups — separated visually into rounded cards (no titles,
+// iOS Settings style). Order matches what the desktop tab row uses.
+const MOBILE_GROUPS: Tab[][] = [
+  ["einstellungen", "design", "neuigkeiten"],
+  ["speisekarte", "medien", "karriere"],
+  ["reservierungen", "bewertungen", "abrechnung", "konto"],
+];
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -47,9 +74,23 @@ const AdminDashboard = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>(tabFromHash);
 
+  // Mobile uses an iOS-Settings-style drill-down: a vertical list at the root,
+  // tap a row to enter the section, back-button to return. The flag is true
+  // when the URL has no specific tab hash — that's the "menu" state.
+  const [showMobileList, setShowMobileList] = useState<boolean>(() => {
+    const hash = window.location.hash.replace("#", "");
+    return !VALID_TABS.includes(hash as Tab);
+  });
+
   const navigateTab = (tab: Tab) => {
     setActiveTab(tab);
+    setShowMobileList(false);
     window.history.replaceState(null, "", `/admin#${tab}`);
+  };
+
+  const backToMobileList = () => {
+    setShowMobileList(true);
+    window.history.replaceState(null, "", `/admin`);
   };
 
   // Passwort-Setzen nach Invite / Recovery
@@ -466,7 +507,9 @@ const AdminDashboard = () => {
                       }}
                       aria-label={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
                       title={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
-                      className="flex items-center justify-center rounded-sm border border-warm-dark/20 p-2 text-warm-dark/70 transition-colors hover:bg-warm-dark hover:text-warm-cream"
+                      // Hidden on mobile — the device IS mobile, so a phone-shaped
+                      // popup of the same browser isn't useful.
+                      className="hidden sm:flex items-center justify-center rounded-sm border border-warm-dark/20 p-2 text-warm-dark/70 transition-colors hover:bg-warm-dark hover:text-warm-cream"
                     >
                       <Smartphone size={14} />
                     </button>
@@ -529,8 +572,59 @@ const AdminDashboard = () => {
             </section>
           ) : restaurantId ? (
             <>
-              {/* Tabs */}
-              <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
+              {/* ── Mobile: iOS-Settings-style drill-down list ────────── */}
+              {showMobileList && (
+                <div className="sm:hidden space-y-5">
+                  {MOBILE_GROUPS.map((group, gIdx) => (
+                    <div
+                      key={gIdx}
+                      className="overflow-hidden rounded-xl border border-warm-dark/12 bg-white shadow-sm"
+                    >
+                      {group.map((tab, tIdx) => {
+                        const Icon = TAB_ICONS[tab];
+                        return (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => navigateTab(tab)}
+                            className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-warm-cream/60 hover:bg-warm-cream/40 ${
+                              tIdx > 0 ? "border-t border-warm-dark/8" : ""
+                            }`}
+                          >
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                              <Icon size={17} />
+                            </span>
+                            <span className="flex-1 text-[15px] font-medium text-warm-dark">
+                              {TAB_LABELS[tab]}
+                            </span>
+                            <ChevronRight size={18} className="text-warm-dark/25" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* ── Mobile: back bar when drilled into a section ──────── */}
+              {!showMobileList && (
+                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/95 backdrop-blur-sm px-4 py-2.5 sticky top-0 z-10">
+                  <button
+                    type="button"
+                    onClick={backToMobileList}
+                    className="flex items-center gap-1.5 text-sm font-medium text-accent active:opacity-70"
+                  >
+                    <ArrowLeft size={16} />
+                    <span>{t("admin.back_to_menu", { defaultValue: "Zurück" })}</span>
+                  </button>
+                  <span className="ml-auto text-sm font-semibold text-warm-dark">
+                    {TAB_LABELS[activeTab]}
+                  </span>
+                </div>
+              )}
+
+              {/* ── Desktop tabs (hidden on mobile) ───────────────────── */}
+              <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-warm-cream/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
                   {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
@@ -548,7 +642,9 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              <div className="pb-10">
+              {/* ── Tab content ───────────────────────────────────────── */}
+              {/* Hidden on mobile while in the list view; always visible on desktop. */}
+              <div className={`pb-10 ${showMobileList ? "hidden sm:block" : ""}`}>
                 <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
