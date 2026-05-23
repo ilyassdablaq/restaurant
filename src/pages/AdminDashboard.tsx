@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { restaurantConfig } from "@/config/restaurant";
 import { setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 import { clearSettingsCache } from "@/hooks/useRestaurantSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -314,7 +313,7 @@ const AdminDashboard = () => {
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
-        <Seo title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
+        <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
         <div className="min-h-screen flex">
           {/* Left branding panel */}
           <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
@@ -468,7 +467,7 @@ const AdminDashboard = () => {
   return (
     <>
       <Seo
-        title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`}
+        title={`${t("admin.dashboard")}`}
         description="Internes Admin-Dashboard."
         path="/admin"
         noindex
@@ -476,13 +475,10 @@ const AdminDashboard = () => {
       />
       <main className="min-h-screen bg-warm-cream text-warm-dark">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
-          {/* Header — full bar on desktop and on the mobile root menu;
-              hidden on mobile once the owner drills into a section so the
-              section's own back-bar can act as the screen's title. */}
-          <div className={`mb-5 sm:mb-8 ${!showMobileList ? "hidden sm:block" : ""}`}>
+          {/* Header */}
+          <div className="mb-5 sm:mb-8">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
                 <div className="flex items-center gap-2">
                   <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
                   {restaurantPlan === "pro" && (
@@ -627,13 +623,12 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* ── Mobile: section header with back button ─────────────
-                  Acts as the screen's title bar now that the main header
-                  is hidden in this view. Stretched edge-to-edge via -mx-4,
-                  and tucked to the screen top with -mt-5 because the parent
-                  `<div className="px-4 py-5">` adds 1.25rem above it. */}
+              {/* ── Mobile: back button + section title sitting under the
+                  main header. No sticky / negative margin — it scrolls with
+                  the page like a normal subheading, keeping the main header
+                  visible above (matches the previous layout). */}
               {!showMobileList && (
-                <div className="sm:hidden -mx-4 -mt-5 mb-5 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/95 backdrop-blur-sm px-4 py-3 sticky top-0 z-20">
+                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/60 px-4 py-2.5">
                   <button
                     type="button"
                     onClick={backToMobileList}
