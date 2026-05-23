@@ -139,7 +139,7 @@
   },
   "admin": {
     "title": "Panel de administración",
-    "dashboard": "Panel de administración",
+    "dashboard": "Panel del restaurante",
     "subtitle": "Gestión de reservas, carta y ajustes",
     "to_website": "Ir al sitio web",
     "login_title": "Acceso",

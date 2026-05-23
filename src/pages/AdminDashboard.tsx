@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { restaurantConfig } from "@/config/restaurant";
 import { setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 import { clearSettingsCache } from "@/hooks/useRestaurantSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -85,11 +86,16 @@ const AdminDashboard = () => {
     setActiveTab(tab);
     setShowMobileList(false);
     window.history.replaceState(null, "", `/admin#${tab}`);
+    // Each transition resets the scroll so the next screen always lands at
+    // its own top — otherwise the section opens already scrolled down to
+    // wherever the user was in the list.
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   const backToMobileList = () => {
     setShowMobileList(true);
     window.history.replaceState(null, "", `/admin`);
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
   // Passwort-Setzen nach Invite / Recovery
@@ -308,7 +314,7 @@ const AdminDashboard = () => {
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
-        <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
+        <Seo title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
         <div className="min-h-screen flex">
           {/* Left branding panel */}
           <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
@@ -462,7 +468,7 @@ const AdminDashboard = () => {
   return (
     <>
       <Seo
-        title={`${t("admin.dashboard")}`}
+        title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`}
         description="Internes Admin-Dashboard."
         path="/admin"
         noindex
@@ -476,6 +482,7 @@ const AdminDashboard = () => {
           <div className={`mb-5 sm:mb-8 ${!showMobileList ? "hidden sm:block" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
+                <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
                 <div className="flex items-center gap-2">
                   <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
                   {restaurantPlan === "pro" && (
