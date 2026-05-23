@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { restaurantConfig } from "@/config/restaurant";
 import { setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 import { clearSettingsCache } from "@/hooks/useRestaurantSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
@@ -309,7 +308,7 @@ const AdminDashboard = () => {
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
-        <Seo title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
+        <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
         <div className="min-h-screen flex">
           {/* Left branding panel */}
           <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
@@ -463,7 +462,7 @@ const AdminDashboard = () => {
   return (
     <>
       <Seo
-        title={`${t("admin.dashboard")} – ${restaurantConfig.admin.title}`}
+        title={`${t("admin.dashboard")}`}
         description="Internes Admin-Dashboard."
         path="/admin"
         noindex
@@ -471,11 +470,12 @@ const AdminDashboard = () => {
       />
       <main className="min-h-screen bg-warm-cream text-warm-dark">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
-          {/* Header */}
-          <div className="mb-5 sm:mb-8">
+          {/* Header — full bar on desktop and on the mobile root menu;
+              hidden on mobile once the owner drills into a section so the
+              section's own back-bar can act as the screen's title. */}
+          <div className={`mb-5 sm:mb-8 ${!showMobileList ? "hidden sm:block" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-[0.15em] text-accent sm:text-sm sm:tracking-[0.2em]">{restaurantConfig.admin.title}</p>
                 <div className="flex items-center gap-2">
                   <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
                   {restaurantPlan === "pro" && (
@@ -531,10 +531,12 @@ const AdminDashboard = () => {
                   </a>
                 ))}
                 {isAuthenticated && (
+                  /* Hidden on mobile — same action lives at the bottom of the
+                     mobile drill-down list so it doesn't crowd the header. */
                   <button
                     type="button"
                     onClick={() => void handleLogout()}
-                    className="rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
+                    className="hidden sm:inline-flex rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
                   >
                     {t("admin.sign_out")}
                   </button>
@@ -603,23 +605,40 @@ const AdminDashboard = () => {
                       })}
                     </div>
                   ))}
+
+                  {/* Logout — destructive action in its own card at the very bottom,
+                      same pattern iOS uses for "Sign Out of Apple ID". */}
+                  <div className="overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
+                    <button
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="flex w-full items-center justify-center px-4 py-3.5 text-[15px] font-semibold text-red-600 transition-colors active:bg-red-50"
+                    >
+                      {t("admin.sign_out")}
+                    </button>
+                  </div>
                 </div>
               )}
 
-              {/* ── Mobile: back bar when drilled into a section ──────── */}
+              {/* ── Mobile: section header with back button ─────────────
+                  Acts as the screen's title bar now that the main header
+                  is hidden in this view. Stretched edge-to-edge via -mx-4,
+                  and tucked to the screen top with -mt-5 because the parent
+                  `<div className="px-4 py-5">` adds 1.25rem above it. */}
               {!showMobileList && (
-                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/95 backdrop-blur-sm px-4 py-2.5 sticky top-0 z-10">
+                <div className="sm:hidden -mx-4 -mt-5 mb-5 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/95 backdrop-blur-sm px-4 py-3 sticky top-0 z-20">
                   <button
                     type="button"
                     onClick={backToMobileList}
-                    className="flex items-center gap-1.5 text-sm font-medium text-accent active:opacity-70"
+                    aria-label={t("admin.back_to_menu", { defaultValue: "Zurück" })}
+                    className="flex items-center gap-1.5 text-sm font-medium text-accent active:opacity-70 min-h-[40px] -ml-2 pl-2 pr-3"
                   >
-                    <ArrowLeft size={16} />
+                    <ArrowLeft size={18} />
                     <span>{t("admin.back_to_menu", { defaultValue: "Zurück" })}</span>
                   </button>
-                  <span className="ml-auto text-sm font-semibold text-warm-dark">
+                  <h2 className="ml-auto font-serif text-base font-semibold text-warm-dark">
                     {TAB_LABELS[activeTab]}
-                  </span>
+                  </h2>
                 </div>
               )}
 

@@ -139,7 +139,7 @@
   },
   "admin": {
     "title": "Admin Panel",
-    "dashboard": "Restaurant Dashboard",
+    "dashboard": "Admin Dashboard",
     "subtitle": "Verwaltung von Reservierungen, Speisekarte und Einstellungen",
     "to_website": "Zur Website",
     "login_title": "Zugang",
