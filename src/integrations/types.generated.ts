@@ -1,16 +1,3 @@
-// AUTO-GENERATED — DO NOT EDIT BY HAND.
-//
-// This file mirrors the live Supabase schema. Regenerate with:
-//
-//   npm run gen:types
-//
-// Custom aliases and re-exports belong in ./types.ts, not here. Hand-edits
-// here are wiped on the next regeneration.
-//
-// Until `npm run gen:types` is run for the first time, this file contains
-// a best-effort copy of the schema in supabase-setup.sql. After that, it
-// reflects whatever the live database actually has.
-
 export type Json =
   | string
   | number
@@ -20,70 +7,508 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
-      restaurants: {
+      admin_audit_log: {
         Row: {
-          id: string
-          slug: string
-          name: string
-          owner_user_id: string | null
-          active: boolean
-          plan: "free" | "pro"
+          action: string
           created_at: string | null
+          entity: string | null
+          entity_id: string | null
+          id: number
+          meta: Json | null
+          restaurant_id: string | null
+          user_id: string | null
         }
         Insert: {
-          id?: string
-          slug: string
-          name?: string
-          owner_user_id?: string | null
-          active?: boolean
-          plan?: "free" | "pro"
+          action: string
           created_at?: string | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: number
+          meta?: Json | null
+          restaurant_id?: string | null
+          user_id?: string | null
         }
         Update: {
-          id?: string
-          slug?: string
-          name?: string
-          owner_user_id?: string | null
-          active?: boolean
-          plan?: "free" | "pro"
+          action?: string
           created_at?: string | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: number
+          meta?: Json | null
+          restaurant_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_log_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_customers: {
+        Row: {
+          provider: string
+          provider_customer_id: string
+          restaurant_id: string
+        }
+        Insert: {
+          provider: string
+          provider_customer_id: string
+          restaurant_id: string
+        }
+        Update: {
+          provider?: string
+          provider_customer_id?: string
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_customers_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_events: {
+        Row: {
+          event_type: string
+          id: string
+          payload: Json | null
+          processed_at: string
+          provider: string
+          provider_event_id: string | null
+        }
+        Insert: {
+          event_type: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider: string
+          provider_event_id?: string | null
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          payload?: Json | null
+          processed_at?: string
+          provider?: string
+          provider_event_id?: string | null
+        }
+        Relationships: []
+      }
+      career_jobs: {
+        Row: {
+          active: boolean
+          area: string
+          description: string
+          hours: string
+          id: number
+          restaurant_id: string | null
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          active?: boolean
+          area: string
+          description: string
+          hours: string
+          id?: number
+          restaurant_id?: string | null
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          active?: boolean
+          area?: string
+          description?: string
+          hours?: string
+          id?: number
+          restaurant_id?: string | null
+          sort_order?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "career_jobs_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consent_log: {
+        Row: {
+          accepted_at: string | null
+          consent_type: string
+          id: number
+          ip_address: string | null
+          user_agent: string | null
+          user_id: string | null
+          version: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          consent_type: string
+          id?: number
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          version?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          consent_type?: string
+          id?: number
+          ip_address?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+          version?: string
         }
         Relationships: []
       }
       custom_domains: {
         Row: {
-          id: string
-          restaurant_id: string
-          domain: string
-          verified: boolean
-          txt_token: string
           created_at: string | null
+          domain: string
+          id: number
+          restaurant_id: string
+          txt_token: string
+          verified: boolean
         }
         Insert: {
-          id?: string
-          restaurant_id: string
-          domain: string
-          verified?: boolean
-          txt_token?: string
           created_at?: string | null
+          domain: string
+          id?: number
+          restaurant_id: string
+          txt_token?: string
+          verified?: boolean
         }
         Update: {
-          id?: string
-          restaurant_id?: string
-          domain?: string
-          verified?: boolean
-          txt_token?: string
           created_at?: string | null
+          domain?: string
+          id?: number
+          restaurant_id?: string
+          txt_token?: string
+          verified?: boolean
         }
         Relationships: [
           {
             foreignKeyName: "custom_domains_restaurant_id_fkey"
             columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gallery_images: {
+        Row: {
+          created_at: string | null
+          id: number
+          restaurant_id: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: number
+          restaurant_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: number
+          restaurant_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: []
+      }
+      hero_images: {
+        Row: {
+          created_at: string | null
+          id: number
+          restaurant_id: string
+          sort_order: number
+          url: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: number
+          restaurant_id: string
+          sort_order?: number
+          url: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: number
+          restaurant_id?: string
+          sort_order?: number
+          url?: string
+        }
+        Relationships: []
+      }
+      invoices: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          id: string
+          invoice_pdf_url: string | null
+          invoice_url: string | null
+          lexoffice_voucher_id: string | null
+          period_end: string | null
+          period_start: string | null
+          provider: string
+          provider_invoice_id: string | null
+          restaurant_id: string
+          status: string
+          subscription_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_pdf_url?: string | null
+          invoice_url?: string | null
+          lexoffice_voucher_id?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          provider: string
+          provider_invoice_id?: string | null
+          restaurant_id: string
+          status?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_pdf_url?: string | null
+          invoice_url?: string | null
+          lexoffice_voucher_id?: string | null
+          period_end?: string | null
+          period_start?: string | null
+          provider?: string
+          provider_invoice_id?: string | null
+          restaurant_id?: string
+          status?: string
+          subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_categories: {
+        Row: {
+          id: string
+          label: string
+          restaurant_id: string | null
+          sort_order: number
+        }
+        Insert: {
+          id: string
+          label: string
+          restaurant_id?: string | null
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          label?: string
+          restaurant_id?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_categories_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menu_items: {
+        Row: {
+          active: boolean
+          category_id: string
+          created_at: string | null
+          description: string
+          id: number
+          name: string
+          price: string
+          restaurant_id: string | null
+          sort_order: number
+          tags: string[] | null
+        }
+        Insert: {
+          active?: boolean
+          category_id: string
+          created_at?: string | null
+          description: string
+          id?: number
+          name: string
+          price: string
+          restaurant_id?: string | null
+          sort_order?: number
+          tags?: string[] | null
+        }
+        Update: {
+          active?: boolean
+          category_id?: string
+          created_at?: string | null
+          description?: string
+          id?: number
+          name?: string
+          price?: string
+          restaurant_id?: string | null
+          sort_order?: number
+          tags?: string[] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "menu_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_items_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ratings: {
+        Row: {
+          comment: string | null
+          created_at: string | null
+          id: number
+          restaurant_id: string | null
+          stars_atmosphere: number
+          stars_food: number
+          stars_overall: number
+          stars_service: number
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string | null
+          id?: number
+          restaurant_id?: string | null
+          stars_atmosphere: number
+          stars_food: number
+          stars_overall: number
+          stars_service: number
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string | null
+          id?: number
+          restaurant_id?: string | null
+          stars_atmosphere?: number
+          stars_food?: number
+          stars_overall?: number
+          stars_service?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ratings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reservation_rate_log: {
+        Row: {
+          created_at: string | null
+          id: number
+          ip: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: number
+          ip: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: number
+          ip?: string
+        }
+        Relationships: []
+      }
+      Reservierung: {
+        Row: {
+          created_at: string
+          date: string | null
+          email: string | null
+          guests: number | null
+          id: number
+          name: string | null
+          notes: string | null
+          restaurant_id: string | null
+          time: string | null
+        }
+        Insert: {
+          created_at?: string
+          date?: string | null
+          email?: string | null
+          guests?: number | null
+          id?: number
+          name?: string | null
+          notes?: string | null
+          restaurant_id?: string | null
+          time?: string | null
+        }
+        Update: {
+          created_at?: string
+          date?: string | null
+          email?: string | null
+          guests?: number | null
+          id?: number
+          name?: string | null
+          notes?: string | null
+          restaurant_id?: string | null
+          time?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Reservierung_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
             referencedRelation: "restaurants"
             referencedColumns: ["id"]
           },
@@ -91,349 +516,213 @@ export type Database = {
       }
       restaurant_locations: {
         Row: {
-          id: string
-          restaurant_id: string
-          name: string
-          street: string
           city: string
+          created_at: string | null
+          id: string
           maps_query: string
+          name: string
           phone: string
           phone_display: string
-          sort_order: number
-          created_at: string | null
-        }
-        Insert: {
-          id?: string
           restaurant_id: string
-          name?: string
-          street?: string
-          city?: string
-          maps_query?: string
-          phone?: string
-          phone_display?: string
-          sort_order?: number
-          created_at?: string | null
+          sort_order: number
+          street: string
         }
-        Update: {
+        Insert: {
+          city?: string
+          created_at?: string | null
           id?: string
-          restaurant_id?: string
-          name?: string
-          street?: string
-          city?: string
           maps_query?: string
+          name?: string
           phone?: string
           phone_display?: string
+          restaurant_id: string
           sort_order?: number
-          created_at?: string | null
-        }
-        Relationships: []
-      }
-      super_admins: {
-        Row: {
-          user_id: string
-          created_at: string | null
-        }
-        Insert: {
-          user_id: string
-          created_at?: string | null
+          street?: string
         }
         Update: {
-          user_id?: string
+          city?: string
           created_at?: string | null
+          id?: string
+          maps_query?: string
+          name?: string
+          phone?: string
+          phone_display?: string
+          restaurant_id?: string
+          sort_order?: number
+          street?: string
         }
-        Relationships: []
-      }
-      admin_audit_log: {
-        Row: {
-          id: number
-          restaurant_id: string | null
-          user_id: string | null
-          action: string
-          entity: string | null
-          entity_id: string | null
-          meta: Json | null
-          created_at: string | null
-        }
-        Insert: {
-          id?: number
-          restaurant_id?: string | null
-          user_id?: string | null
-          action: string
-          entity?: string | null
-          entity_id?: string | null
-          meta?: Json | null
-          created_at?: string | null
-        }
-        Update: {
-          id?: number
-          restaurant_id?: string | null
-          user_id?: string | null
-          action?: string
-          entity?: string | null
-          entity_id?: string | null
-          meta?: Json | null
-          created_at?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_locations_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       restaurant_settings: {
         Row: {
-          key: string
-          value: string
-          restaurant_id: string | null
           _row_id: number
-        }
-        Insert: {
           key: string
-          value?: string
-          restaurant_id?: string | null
+          restaurant_id: string | null
+          value: string
+        }
+        Insert: {
           _row_id?: number
+          key: string
+          restaurant_id?: string | null
+          value?: string
         }
         Update: {
+          _row_id?: number
           key?: string
+          restaurant_id?: string | null
           value?: string
-          restaurant_id?: string | null
-          _row_id?: number
         }
-        Relationships: []
-      }
-      menu_categories: {
-        Row: {
-          id: string
-          label: string
-          sort_order: number
-          restaurant_id: string | null
-        }
-        Insert: {
-          id: string
-          label: string
-          sort_order?: number
-          restaurant_id?: string | null
-        }
-        Update: {
-          id?: string
-          label?: string
-          sort_order?: number
-          restaurant_id?: string | null
-        }
-        Relationships: []
-      }
-      menu_items: {
-        Row: {
-          id: number
-          created_at: string | null
-          category_id: string
-          name: string
-          description: string
-          price: string
-          tags: string[] | null
-          sort_order: number
-          active: boolean
-          restaurant_id: string | null
-        }
-        Insert: {
-          id?: number
-          created_at?: string | null
-          category_id: string
-          name: string
-          description: string
-          price: string
-          tags?: string[] | null
-          sort_order?: number
-          active?: boolean
-          restaurant_id?: string | null
-        }
-        Update: {
-          id?: number
-          created_at?: string | null
-          category_id?: string
-          name?: string
-          description?: string
-          price?: string
-          tags?: string[] | null
-          sort_order?: number
-          active?: boolean
-          restaurant_id?: string | null
-        }
-        Relationships: []
-      }
-      career_jobs: {
-        Row: {
-          id: number
-          title: string
-          description: string
-          area: string
-          hours: string
-          active: boolean
-          sort_order: number
-          restaurant_id: string | null
-        }
-        Insert: {
-          id?: number
-          title: string
-          description: string
-          area: string
-          hours: string
-          active?: boolean
-          sort_order?: number
-          restaurant_id?: string | null
-        }
-        Update: {
-          id?: number
-          title?: string
-          description?: string
-          area?: string
-          hours?: string
-          active?: boolean
-          sort_order?: number
-          restaurant_id?: string | null
-        }
-        Relationships: []
-      }
-      Reservierung: {
-        Row: {
-          id: number
-          created_at: string | null
-          name: string
-          email: string
-          date: string
-          time: string
-          guests: number
-          notes: string | null
-          restaurant_id: string | null
-        }
-        Insert: {
-          id?: number
-          created_at?: string | null
-          name: string
-          email: string
-          date: string
-          time: string
-          guests?: number
-          notes?: string | null
-          restaurant_id?: string | null
-        }
-        Update: {
-          id?: number
-          created_at?: string | null
-          name?: string
-          email?: string
-          date?: string
-          time?: string
-          guests?: number
-          notes?: string | null
-          restaurant_id?: string | null
-        }
-        Relationships: []
-      }
-      ratings: {
-        Row: {
-          id: number
-          created_at: string | null
-          stars_overall: number
-          stars_food: number
-          stars_service: number
-          stars_atmosphere: number
-          comment: string | null
-          restaurant_id: string | null
-        }
-        Insert: {
-          id?: number
-          created_at?: string | null
-          stars_overall: number
-          stars_food: number
-          stars_service: number
-          stars_atmosphere: number
-          comment?: string | null
-          restaurant_id?: string | null
-        }
-        Update: {
-          id?: number
-          created_at?: string | null
-          stars_overall?: number
-          stars_food?: number
-          stars_service?: number
-          stars_atmosphere?: number
-          comment?: string | null
-          restaurant_id?: string | null
-        }
-        Relationships: []
-      }
-      gallery_images: {
-        Row: {
-          id: number
-          restaurant_id: string
-          url: string
-          sort_order: number
-          created_at: string | null
-        }
-        Insert: {
-          id?: number
-          restaurant_id: string
-          url: string
-          sort_order?: number
-          created_at?: string | null
-        }
-        Update: {
-          id?: number
-          restaurant_id?: string
-          url?: string
-          sort_order?: number
-          created_at?: string | null
-        }
-        Relationships: []
-      }
-      hero_images: {
-        Row: {
-          id: number
-          restaurant_id: string
-          url: string
-          sort_order: number
-          created_at: string | null
-        }
-        Insert: {
-          id?: number
-          restaurant_id: string
-          url: string
-          sort_order?: number
-          created_at?: string | null
-        }
-        Update: {
-          id?: number
-          restaurant_id?: string
-          url?: string
-          sort_order?: number
-          created_at?: string | null
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_settings_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       restaurant_translations: {
         Row: {
           id: number
-          restaurant_id: string
-          lang: string
-          section: string
-          ref_id: string
           key: string
+          lang: string
+          ref_id: string
+          restaurant_id: string
+          section: string
           value: string
         }
         Insert: {
           id?: number
-          restaurant_id: string
-          lang: string
-          section: string
-          ref_id: string
           key: string
+          lang: string
+          ref_id: string
+          restaurant_id: string
+          section: string
           value?: string
         }
         Update: {
           id?: number
-          restaurant_id?: string
-          lang?: string
-          section?: string
-          ref_id?: string
           key?: string
+          lang?: string
+          ref_id?: string
+          restaurant_id?: string
+          section?: string
           value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_translations_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      restaurants: {
+        Row: {
+          active: boolean
+          created_at: string | null
+          id: string
+          name: string
+          owner_user_id: string | null
+          plan: string | null
+          slug: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string | null
+          id?: string
+          name?: string
+          owner_user_id?: string | null
+          plan?: string | null
+          slug: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string | null
+          id?: string
+          name?: string
+          owner_user_id?: string | null
+          plan?: string | null
+          slug?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          plan: string
+          provider: string
+          provider_customer_id: string | null
+          provider_subscription_id: string | null
+          restaurant_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan?: string
+          provider: string
+          provider_customer_id?: string | null
+          provider_subscription_id?: string | null
+          restaurant_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          plan?: string
+          provider?: string
+          provider_customer_id?: string | null
+          provider_subscription_id?: string | null
+          restaurant_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      super_admins: {
+        Row: {
+          created_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }

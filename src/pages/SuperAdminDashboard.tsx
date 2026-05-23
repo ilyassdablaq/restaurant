@@ -1,5 +1,6 @@
 import { useState, useEffect, FormEvent } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import type { Tables } from "@/integrations/types";
 import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail, Zap, ArrowUpCircle, BookOpen, CheckCircle, AlertTriangle } from "lucide-react";
 
 type Plan = "free" | "pro";
@@ -15,12 +16,9 @@ type Restaurant = {
   owner_email?: string | null;
 };
 
-type CustomDomain = {
-  id: string;
-  domain: string;
-  verified: boolean;
-  restaurant_id: string;
-};
+// Mirror the live custom_domains row so divergence between this local type
+// and the schema is caught by tsc instead of silently corrupting queries.
+type CustomDomain = Tables<"custom_domains">;
 
 export default function SuperAdminDashboard() {
   const [authed, setAuthed] = useState(false);
@@ -290,7 +288,7 @@ export default function SuperAdminDashboard() {
     void load();
   };
 
-  const deleteDomain = async (id: string) => {
+  const deleteDomain = async (id: number) => {
     if (!supabase) return;
     await supabase.from("custom_domains").delete().eq("id", id);
     void load();
