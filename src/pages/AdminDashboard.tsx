@@ -40,12 +40,12 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
   konto:          UserIcon,
 };
 
-// Mobile menu groups — separated visually into rounded cards (no titles,
-// iOS Settings style). Order matches what the desktop tab row uses.
-const MOBILE_GROUPS: Tab[][] = [
-  ["einstellungen", "design", "neuigkeiten"],
-  ["speisekarte", "medien", "karriere"],
-  ["reservierungen", "bewertungen", "abrechnung", "konto"],
+// Mobile menu order — single continuous list, no group separators.
+// Same sequence as the desktop tab row.
+const MOBILE_TABS: Tab[] = [
+  "einstellungen", "design", "neuigkeiten",
+  "speisekarte", "medien", "karriere",
+  "reservierungen", "bewertungen", "abrechnung", "konto",
 ];
 
 const AdminDashboard = () => {
@@ -580,34 +580,30 @@ const AdminDashboard = () => {
               {/* ── Mobile: iOS-Settings-style drill-down list ────────── */}
               {showMobileList && (
                 <div className="sm:hidden space-y-5">
-                  {MOBILE_GROUPS.map((group, gIdx) => (
-                    <div
-                      key={gIdx}
-                      className="overflow-hidden rounded-xl border border-warm-dark/12 bg-white shadow-sm"
-                    >
-                      {group.map((tab, tIdx) => {
-                        const Icon = TAB_ICONS[tab];
-                        return (
-                          <button
-                            key={tab}
-                            type="button"
-                            onClick={() => navigateTab(tab)}
-                            className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-warm-cream/60 hover:bg-warm-cream/40 ${
-                              tIdx > 0 ? "border-t border-warm-dark/8" : ""
-                            }`}
-                          >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                              <Icon size={17} />
-                            </span>
-                            <span className="flex-1 text-[15px] font-medium text-warm-dark">
-                              {TAB_LABELS[tab]}
-                            </span>
-                            <ChevronRight size={18} className="text-warm-dark/25" />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
+                  {/* One continuous card holding every section row. */}
+                  <div className="overflow-hidden rounded-xl border border-warm-dark/12 bg-white shadow-sm">
+                    {MOBILE_TABS.map((tab, idx) => {
+                      const Icon = TAB_ICONS[tab];
+                      return (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => navigateTab(tab)}
+                          className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-warm-cream/60 hover:bg-warm-cream/40 ${
+                            idx > 0 ? "border-t border-warm-dark/8" : ""
+                          }`}
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                            <Icon size={17} />
+                          </span>
+                          <span className="flex-1 text-[15px] font-medium text-warm-dark">
+                            {TAB_LABELS[tab]}
+                          </span>
+                          <ChevronRight size={18} className="text-warm-dark/25" />
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   {/* Logout — destructive action in its own card at the very bottom,
                       same pattern iOS uses for "Sign Out of Apple ID". */}
