@@ -64,13 +64,33 @@ npm run dev
 - `npm run lint` - ESLint ausfuehren (Build bricht bei `any`-Verwendung)
 - `npm run test` - Vitest einmalig ausfuehren
 - `npm run test:watch` - Vitest im Watch-Modus
+- `npm run test:coverage` - Vitest mit Coverage-Report (40%/75% Gate)
 - `npm run test:e2e` - Playwright End-to-End-Tests
+- `npm run gen:types` - Supabase `Database` Type aus Live-Schema regenerieren
+- `npm run gen:types:check` - Pruefen ob committed Types vom Live-Schema abweichen
 
 ## Supabase Setup
 
 Das vollstaendige Schema (Tabellen, Indexe, RLS-Policies, Storage-Bucket, Migrationen) liegt in [supabase-setup.sql](./supabase-setup.sql). Einmalig im Supabase SQL-Editor ausfuehren — die Datei ist idempotent und kann bei Schema-Updates erneut ausgefuehrt werden.
 
-Bei Aenderungen am Schema MUSS der `Database`-Type in [src/integrations/types.ts](./src/integrations/types.ts) entsprechend aktualisiert werden. Sonst fallen die typisierten Queries des Frontends zurueck auf `never` und der Build bricht.
+### Database-Types regenerieren
+
+Nach jeder Schema-Aenderung den TypeScript-Type aus der Live-DB neu ziehen:
+
+```bash
+# Einmalig: Personal Access Token holen unter
+#   https://supabase.com/dashboard/account/tokens
+# und in der Shell setzen:
+export SUPABASE_ACCESS_TOKEN="sbp_..."     # bash / WSL
+$env:SUPABASE_ACCESS_TOKEN = "sbp_..."     # PowerShell
+
+# Regenerate:
+npm run gen:types
+```
+
+Das ueberschreibt nur [src/integrations/types.generated.ts](./src/integrations/types.generated.ts). Custom-Aliases und Re-Exports leben in [src/integrations/types.ts](./src/integrations/types.ts) und sind hand-maintained.
+
+`npm run gen:types:check` macht das Gleiche, schreibt aber nichts und meldet stattdessen einen Schema-Drift (committed Types vs. Live-DB) — passend fuer CI-Checks.
 
 ### Sicherheitsmodell (kurz)
 
