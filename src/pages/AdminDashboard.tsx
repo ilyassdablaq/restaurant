@@ -18,9 +18,10 @@ import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
 import { BillingTab } from "./admin/BillingTab";
 import { DesignTab } from "./admin/DesignTab";
+import { PreviewTab } from "./admin/PreviewTab";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
-type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
+type Tab = "einstellungen" | "vorschau" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
 
 const AdminDashboard = () => {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"];
+  const VALID_TABS: Tab[] = ["einstellungen", "vorschau", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"];
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
@@ -249,6 +250,7 @@ const AdminDashboard = () => {
 
   const TAB_LABELS: Record<Tab, string> = {
     einstellungen: t("admin.tab_settings"),
+    vorschau: t("admin.tab_preview"),
     reservierungen: t("admin.tab_reservations"),
     speisekarte: t("admin.tab_menu"),
     karriere: t("admin.tab_career"),
@@ -511,7 +513,7 @@ const AdminDashboard = () => {
               {/* Tabs */}
               <div className="sticky top-0 z-10 -mx-4 mb-5 bg-warm-cream/95 backdrop-blur-sm px-4 sm:mx-0 sm:px-0 sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "vorschau", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => navigateTab(tab)}
@@ -537,6 +539,9 @@ const AdminDashboard = () => {
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
+                {/* Preview is mounted lazily — the iframe loads its own copy of the
+                    page and we don't want it running in the background. */}
+                {activeTab === "vorschau" && <PreviewTab restaurantSlug={restaurantSlug} />}
                 <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>
             </>
