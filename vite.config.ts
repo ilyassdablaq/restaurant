@@ -37,9 +37,6 @@ export default defineConfig(({ mode }) => ({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [
           /^\/api/,
-          /^\/admin/,
-          /^\/super-admin/,
-          /^\/register/,
           /^\/assets\//,
           /\.(?:js|mjs|css|png|jpg|jpeg|svg|ico|woff2?|webp|json)$/,
         ],
