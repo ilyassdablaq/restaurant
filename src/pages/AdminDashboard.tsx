@@ -26,7 +26,7 @@ import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
 
-// Icon per section â€” shown in the iOS-style mobile drill-down list.
+// Icon per section â€" shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
   einstellungen:  Settings,
   design:         Palette,
@@ -40,7 +40,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
   konto:          UserIcon,
 };
 
-// Mobile menu order â€” single continuous list, no group separators.
+// Mobile menu order â€" single continuous list, no group separators.
 // Same sequence as the desktop tab row.
 const MOBILE_TABS: Tab[] = [
   "einstellungen", "design", "neuigkeiten",
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
 
   // Mobile uses an iOS-Settings-style drill-down: a vertical list at the root,
   // tap a row to enter the section, back-button to return. The flag is true
-  // when the URL has no specific tab hash â€” that's the "menu" state.
+  // when the URL has no specific tab hash â€" that's the "menu" state.
   const [showMobileList, setShowMobileList] = useState<boolean>(() => {
     const hash = window.location.hash.replace("#", "");
     return !VALID_TABS.includes(hash as Tab);
@@ -86,7 +86,7 @@ const AdminDashboard = () => {
     setShowMobileList(false);
     window.history.replaceState(null, "", `/admin#${tab}`);
     // Each transition resets the scroll so the next screen always lands at
-    // its own top â€” otherwise the section opens already scrolled down to
+    // its own top â€" otherwise the section opens already scrolled down to
     // wherever the user was in the list.
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -148,7 +148,7 @@ const AdminDashboard = () => {
       // doesn't re-prompt; localStorage acts only as a fast warm cache.
       const lsKey = `ros_onboarding_${data.id}`;
       if (localStorage.getItem(lsKey)) {
-        // Already completed in this browser â€” trust the cache, skip the DB check.
+        // Already completed in this browser â€" trust the cache, skip the DB check.
       } else {
         const { data: row } = await supabase
           .from("restaurant_settings")
@@ -157,7 +157,7 @@ const AdminDashboard = () => {
           .eq("key", "onboardingCompleted")
           .maybeSingle();
         if (row?.value) {
-          // Completed in another browser â€” warm the cache and skip the wizard.
+          // Completed in another browser â€" warm the cache and skip the wizard.
           localStorage.setItem(lsKey, "1");
         } else {
           setShowOnboarding(true);
@@ -171,7 +171,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (!supabase) return;
 
-    // Detect invite token in URL hash â€” only type=invite needs password setup
+    // Detect invite token in URL hash â€" only type=invite needs password setup
     const hash = window.location.hash;
     if (hash.includes("type=invite")) {
       setIsInviteFlow(true);
@@ -267,7 +267,7 @@ const AdminDashboard = () => {
       setPasswordError(error.message);
       return;
     }
-    // Password set â€” now get session and load restaurant
+    // Password set â€" now get session and load restaurant
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       setIsInviteFlow(false);
@@ -321,87 +321,94 @@ const AdminDashboard = () => {
     design: t("admin.tab_design"),
   };
 
-  const inputCls = "w-full rounded-md border border-border/70 bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition-colors";
-  const labelCls = "block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-1.5";
-  const btnCls = "group w-full rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background tracking-wide transition-all shadow-lg shadow-foreground/15 hover:bg-foreground/90 hover:shadow-xl hover:shadow-foreground/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2";
-  const cardCls = "rounded-xl border border-border/70 bg-card p-8 shadow-xl shadow-foreground/[0.04]";
+  // Shared style tokens for login forms
+  const inputCls = "w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-foreground focus:outline-none focus:ring-2 focus:ring-foreground/10 transition-all duration-200";
+  const labelCls = "block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2";
+  const btnCls = "w-full rounded-lg bg-foreground px-4 py-3.5 text-sm font-semibold text-white tracking-wide transition-all duration-200 hover:bg-foreground/85 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+  const cardCls = "rounded-2xl border border-border/60 bg-white p-8 shadow-[0_8px_40px_rgba(0,0,0,0.08)]";
+  const eyebrowCls = "inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-4";
 
   // Full-screen unauthenticated layouts
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
-        <div className="min-h-screen flex bg-white">
-          {/* Left branding panel */}
-          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-white border-r border-border/60 px-10 py-12 xl:px-14">
-            {/* Subtle dot pattern */}
-            <div
-              aria-hidden
-              className="absolute inset-0 opacity-[0.35] pointer-events-none"
+        <div className="min-h-screen flex">
+
+          {/* ── Left panel — dark ──────────────────────────────── */}
+          <div className="relative hidden lg:flex lg:w-[44%] xl:w-[42%] flex-col justify-between overflow-hidden bg-foreground px-12 py-14 xl:px-16">
+            {/* Grid overlay */}
+            <div aria-hidden className="absolute inset-0 pointer-events-none opacity-[0.06]"
               style={{
-                backgroundImage: "radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)",
-                backgroundSize: "28px 28px",
+                backgroundImage: "linear-gradient(white 1px,transparent 1px),linear-gradient(90deg,white 1px,transparent 1px)",
+                backgroundSize: "44px 44px",
               }}
             />
-            <div aria-hidden className="absolute -top-32 right-0 w-72 h-72 rounded-full bg-accent/8 blur-[90px] pointer-events-none" />
+            {/* Accent glows */}
+            <div aria-hidden className="absolute -top-48 -right-24 w-[28rem] h-[28rem] rounded-full bg-accent/25 blur-[130px] pointer-events-none" />
+            <div aria-hidden className="absolute -bottom-36 -left-20 w-80 h-80 rounded-full bg-accent/15 blur-[90px] pointer-events-none" />
 
-            <div className="relative">
-              <Link to="/" className="group flex items-center gap-2 mb-16 w-fit">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
-                  <ChefHat size={16} />
+            <div className="relative z-10">
+              {/* Logo */}
+              <Link to="/" className="group mb-20 flex items-center gap-3 w-fit">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 group-hover:bg-accent/40 transition-colors">
+                  <ChefHat size={17} className="text-white" />
                 </div>
-                <span className="font-serif text-lg font-semibold text-foreground tracking-tight">Rest-OS</span>
+                <span className="font-serif text-xl font-semibold text-white tracking-tight">Rest-OS</span>
               </Link>
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1 text-[11px] font-medium text-accent mb-5">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+
+              {/* Eyebrow pill */}
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-[11px] font-medium text-white/60">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
                 {t("admin.brand_eyebrow")}
               </div>
-              <h2 className="font-serif text-3xl xl:text-[2.5rem] font-bold text-foreground leading-[1.1] tracking-[-0.015em] mb-6">
+
+              {/* Headline */}
+              <h2 className="font-serif text-[2.2rem] xl:text-[2.6rem] font-bold text-white leading-[1.07] tracking-[-0.02em] mb-5">
                 {t("admin.brand_headline").split("\n").map((line, i) => (
                   <span key={i}>{line}{i === 0 && <br />}</span>
                 ))}
               </h2>
-              <p className="text-muted-foreground text-sm font-light leading-relaxed mb-10 max-w-sm">
+
+              {/* Sub */}
+              <p className="text-white/45 text-sm font-light leading-relaxed mb-12 max-w-xs">
                 {t("admin.brand_desc")}
               </p>
+
+              {/* Feature checklist */}
               <div className="space-y-4">
-                {[
-                  t("admin.brand_f1"),
-                  t("admin.brand_f2"),
-                  t("admin.brand_f3"),
-                  t("admin.brand_f4"),
-                ].map((f) => (
+                {[t("admin.brand_f1"), t("admin.brand_f2"), t("admin.brand_f3"), t("admin.brand_f4")].map((f) => (
                   <div key={f} className="flex items-center gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/20">
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-accent"/></svg>
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/30">
+                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                        <path d="M1 4L3.5 6.5L9 1" stroke="hsl(var(--accent))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                     </div>
-                    <span className="text-sm text-foreground/70">{f}</span>
+                    <span className="text-sm text-white/60">{f}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <p className="relative text-xs text-muted-foreground/50">Â© {new Date().getFullYear()} Rest-OS</p>
+
+            <p className="relative z-10 text-[11px] text-white/20">&copy; {new Date().getFullYear()} Rest-OS</p>
           </div>
 
-          {/* Right form panel */}
+          {/* ── Right panel — white ────────────────────────────── */}
           <div className="flex flex-1 flex-col items-center justify-center bg-white px-6 py-12">
-            {/* Logo above the form â€” always visible, links back to landing */}
-            <Link to="/" className="group mb-8 flex items-center gap-2" aria-label="Rest-OS â€“ zur Startseite">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
-                <ChefHat size={16} />
+            {/* Mobile logo */}
+            <Link to="/" className="group mb-10 flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-foreground group-hover:bg-accent transition-colors">
+                <ChefHat size={17} className="text-white" />
               </div>
-              <span className="font-serif text-lg font-semibold text-foreground tracking-tight">Rest-OS</span>
+              <span className="font-serif text-xl font-semibold text-foreground tracking-tight">Rest-OS</span>
             </Link>
 
-            <div className="w-full max-w-sm">
+            <div className="w-full max-w-[22rem]">
               {isInviteFlow ? (
                 <div className={cardCls}>
                   <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
-                      {t("admin.invite_eyebrow")}
-                    </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.invite_title")}</h1>
+                    <p className={eyebrowCls}><span className="h-px w-5 bg-accent/60" />{t("admin.invite_eyebrow")}</p>
+                    <h1 className="font-serif text-2xl font-bold text-foreground tracking-[-0.01em]">{t("admin.invite_title")}</h1>
                     <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.invite_desc")}</p>
                   </div>
                   <form onSubmit={handleSetPassword} className="space-y-4" noValidate>
@@ -413,7 +420,7 @@ const AdminDashboard = () => {
                       <label className={labelCls}>{t("admin.invite_confirm_label")}</label>
                       <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("admin.invite_confirm_placeholder")} className={inputCls} required autoComplete="new-password" />
                     </div>
-                    {passwordError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>}
+                    {passwordError && <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>}
                     <button type="submit" disabled={passwordLoading} className={btnCls}>
                       {passwordLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.invite_submit")}
                     </button>
@@ -422,15 +429,12 @@ const AdminDashboard = () => {
               ) : forgotMode ? (
                 <div className={cardCls}>
                   <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
-                      {t("admin.forgot_eyebrow")}
-                    </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.forgot_title")}</h1>
+                    <p className={eyebrowCls}><span className="h-px w-5 bg-accent/60" />{t("admin.forgot_eyebrow")}</p>
+                    <h1 className="font-serif text-2xl font-bold text-foreground tracking-[-0.01em]">{t("admin.forgot_title")}</h1>
                     <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.forgot_desc")}</p>
                   </div>
                   {resetSent ? (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
+                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
                       <p className="font-medium">{t("admin.forgot_sent_title")}</p>
                       <p className="mt-1 text-green-600">{t("admin.forgot_sent_desc")}</p>
                     </div>
@@ -440,7 +444,7 @@ const AdminDashboard = () => {
                         <label className={labelCls}>{t("admin.forgot_email_label")}</label>
                         <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                       </div>
-                      {resetError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{resetError}</p>}
+                      {resetError && <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{resetError}</p>}
                       <button type="submit" disabled={resetLoading} className={btnCls}>
                         {resetLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.forgot_submit")}
                       </button>
@@ -454,45 +458,37 @@ const AdminDashboard = () => {
                 </div>
               ) : (
                 <div className={cardCls}>
-                  <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
-                      {t("admin.login_eyebrow")}
-                    </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.login_title")}</h1>
+                  <div className="mb-7">
+                    <p className={eyebrowCls}><span className="h-px w-5 bg-accent/60" />{t("admin.login_eyebrow")}</p>
+                    <h1 className="font-serif text-[1.85rem] font-bold text-foreground leading-tight tracking-[-0.02em]">{t("admin.login_title")}</h1>
                   </div>
-                  <form onSubmit={handleLogin} className="space-y-4" noValidate>
+                  <form onSubmit={handleLogin} className="space-y-5" noValidate>
                     <div>
                       <label className={labelCls}>{t("admin.login_email_label")}</label>
                       <input type="email" value={inputEmail} onChange={(e) => setInputEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                     </div>
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between mb-2">
                         <label className={labelCls} style={{margin:0}}>{t("admin.login_password_label")}</label>
-                        <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs font-medium text-accent hover:underline">
+                        <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-[11px] font-medium text-accent hover:underline">
                           {t("admin.login_forgot")}
                         </button>
                       </div>
-                      <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className={inputCls} required autoComplete="current-password" />
+                      <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="••••••••" className={inputCls} required autoComplete="current-password" />
                     </div>
                     <label className="flex items-center gap-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded border-border accent-[hsl(var(--accent))] cursor-pointer"
-                      />
+                      <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded border-border accent-[hsl(var(--accent))] cursor-pointer" />
                       <span className="text-sm text-muted-foreground">{t("admin.login_remember_me")}</span>
                     </label>
-                    {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
+                    {loginError && <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
                     <button type="submit" disabled={isLoginLoading} className={btnCls}>
                       {isLoginLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.login_btn")}
                     </button>
                   </form>
-                  <div className="mt-6 border-t border-border/60 pt-5 text-center">
+                  <div className="mt-6 border-t border-border/50 pt-5 text-center">
                     <p className="text-sm text-muted-foreground">
                       {t("admin.login_no_account")}{" "}
-                      <Link to="/register" className="font-semibold text-accent hover:underline">{t("admin.login_register_link")}</Link>
+                      <Link to="/register" className="font-semibold text-foreground hover:text-accent transition-colors">{t("admin.login_register_link")}</Link>
                     </p>
                   </div>
                 </div>
@@ -540,7 +536,7 @@ const AdminDashboard = () => {
                       onClick={() => {
                         // Open the public site in a narrow popup so the owner can
                         // sanity-check mobile layout without DevTools. Some browsers
-                        // ignore the size hint when popup blocking kicks in â€” the
+                        // ignore the size hint when popup blocking kicks in â€" the
                         // user can still resize the new window manually.
                         window.open(
                           `/?r=${encodeURIComponent(restaurantSlug)}`,
@@ -550,7 +546,7 @@ const AdminDashboard = () => {
                       }}
                       aria-label={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
                       title={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
-                      // Hidden on mobile â€” the device IS mobile, so a phone-shaped
+                      // Hidden on mobile â€" the device IS mobile, so a phone-shaped
                       // popup of the same browser isn't useful.
                       className="hidden sm:flex items-center justify-center rounded-sm border border-warm-dark/20 p-2 text-warm-dark/70 transition-colors hover:bg-warm-dark hover:text-warm-cream"
                     >
@@ -574,7 +570,7 @@ const AdminDashboard = () => {
                   </a>
                 ))}
                 {isAuthenticated && (
-                  /* Hidden on mobile â€” same action lives at the bottom of the
+                  /* Hidden on mobile â€" same action lives at the bottom of the
                      mobile drill-down list so it doesn't crowd the header. */
                   <button
                     type="button"
@@ -617,7 +613,7 @@ const AdminDashboard = () => {
             </section>
           ) : restaurantId ? (
             <>
-              {/* â”€â”€ Mobile: iOS-Settings-style drill-down list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+              {/* â"€â"€ Mobile: iOS-Settings-style drill-down list â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
               {showMobileList && (
                 <div className="sm:hidden space-y-5">
                   {/* One continuous card holding every section row. */}
@@ -645,7 +641,7 @@ const AdminDashboard = () => {
                     })}
                   </div>
 
-                  {/* Logout â€” destructive action in its own card at the very bottom,
+                  {/* Logout â€" destructive action in its own card at the very bottom,
                       same pattern iOS uses for "Sign Out of Apple ID". */}
                   <div className="overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
                     <button
@@ -659,8 +655,8 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* â”€â”€ Mobile: back button + section title sitting under the
-                  main header. No sticky / negative margin â€” it scrolls with
+              {/* â"€â"€ Mobile: back button + section title sitting under the
+                  main header. No sticky / negative margin â€" it scrolls with
                   the page like a normal subheading, keeping the main header
                   visible above (matches the previous layout). */}
               {!showMobileList && (
@@ -680,7 +676,7 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* â”€â”€ Desktop tabs (hidden on mobile) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+              {/* â"€â"€ Desktop tabs (hidden on mobile) â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
               <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-white/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
                   {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
@@ -699,7 +695,7 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* â”€â”€ Tab content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+              {/* â"€â"€ Tab content â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€ */}
               {/* Hidden on mobile while in the list view; always visible on desktop. */}
               <div className={`pb-10 ${showMobileList ? "hidden sm:block" : ""}`}>
                 <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
