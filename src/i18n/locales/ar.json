@@ -62,6 +62,8 @@
     "name_placeholder": "اسمك",
     "email": "البريد الإلكتروني",
     "email_placeholder": "your@email.com",
+    "phone": "هاتف",
+    "phone_placeholder": "+966 50 123 4567",
     "date": "التاريخ",
     "time": "الوقت",
     "time_placeholder": "الرجاء الاختيار",

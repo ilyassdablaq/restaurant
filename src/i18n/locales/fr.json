@@ -62,6 +62,8 @@
     "name_placeholder": "Votre nom",
     "email": "E-mail",
     "email_placeholder": "votre@email.fr",
+    "phone": "Téléphone",
+    "phone_placeholder": "+33 1 23 45 67 89",
     "date": "Date",
     "time": "Heure",
     "time_placeholder": "Veuillez choisir",

@@ -62,6 +62,8 @@
     "name_placeholder": "Il tuo nome",
     "email": "Email",
     "email_placeholder": "tua@email.it",
+    "phone": "Telefono",
+    "phone_placeholder": "+39 312 345 6789",
     "date": "Data",
     "time": "Orario",
     "time_placeholder": "Seleziona",

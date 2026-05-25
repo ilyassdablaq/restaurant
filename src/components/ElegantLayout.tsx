@@ -660,6 +660,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
   const { t } = useTranslation();
   const s = useRestaurantSettings();
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [date, setDate] = useState(""); const [time, setTime] = useState("");
   const [guests, setGuests] = useState("2"); const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -724,7 +725,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
     setIsSubmitting(false);
     if (!ok) { setSubmitError(t("reservation.error_save")); return; }
     setSubmitted(true);
-    setName(""); setEmail(""); setDate(""); setTime(""); setGuests("2"); setNotes("");
+    setName(""); setEmail(""); setPhone(""); setDate(""); setTime(""); setGuests("2"); setNotes("");
     setTimeout(() => setSubmitted(false), 3000);
   };
 
@@ -806,8 +807,8 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
                 </div>
                 <div>
                   <label style={labelStyle}>{t("reservation.phone")}</label>
-                  <input type="tel" placeholder={t("reservation.phone_placeholder") || "+49..."} value={guests}
-                    onChange={(e) => setGuests(e.target.value)} style={fieldStyle("guests")} />
+                  <input type="tel" placeholder={t("reservation.phone_placeholder", { defaultValue: "+49..." })} value={phone} autoComplete="tel"
+                    onChange={(e) => setPhone(e.target.value)} style={fieldStyle("phone")} />
                 </div>
                 <div>
                   <label style={labelStyle}>{t("reservation.guests")}</label>
@@ -840,18 +841,23 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
               </div>
 
               {submitError && <p style={{ color: "#e05a2b", fontSize: "0.8rem", marginBottom: "1rem" }}>{submitError}</p>}
+              {demo && (
+                <p style={{ color: GOLD, fontSize: "0.8rem", marginBottom: "1rem", textAlign: "center" }}>
+                  Demo-Modus — Reservierungen sind deaktiviert
+                </p>
+              )}
 
-              <button type="submit" disabled={isSubmitting} style={{
+              <button type="submit" disabled={demo || submitted || isSubmitting} style={{
                 width: "100%", padding: "1.1rem", background: "rgba(255,255,255,0.08)",
                 border: "1px solid rgba(255,255,255,0.2)", color: "#fff",
                 fontSize: "0.65rem", letterSpacing: "0.3em", textTransform: "uppercase",
-                cursor: isSubmitting ? "not-allowed" : "pointer", display: "flex",
+                cursor: demo || submitted || isSubmitting ? "not-allowed" : "pointer", display: "flex",
                 alignItems: "center", justifyContent: "center", gap: "0.65rem",
-                opacity: isSubmitting ? 0.5 : 1, transition: "all 0.2s",
+                opacity: demo || submitted || isSubmitting ? 0.5 : 1, transition: "all 0.2s",
                 fontFamily: "var(--font-sans)", marginTop: "0.5rem",
               }}>
                 <Send size={14} />
-                {isSubmitting ? t("reservation.sending") : t("reservation.submit")}
+                {isSubmitting ? t("reservation.sending") : submitted ? t("reservation.success") : t("reservation.submit")}
               </button>
             </form>
           )}

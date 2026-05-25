@@ -62,6 +62,8 @@
     "name_placeholder": "Your Name",
     "email": "Email",
     "email_placeholder": "your@email.com",
+    "phone": "Phone",
+    "phone_placeholder": "+49 123 456789",
     "date": "Date",
     "time": "Time",
     "time_placeholder": "Please select",
