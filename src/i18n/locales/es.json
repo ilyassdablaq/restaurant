@@ -62,6 +62,8 @@
     "name_placeholder": "Su nombre",
     "email": "Correo electrónico",
     "email_placeholder": "su@correo.es",
+    "phone": "Teléfono",
+    "phone_placeholder": "+34 612 34 56 78",
     "date": "Fecha",
     "time": "Hora",
     "time_placeholder": "Por favor elija",
@@ -75,6 +77,7 @@
     "submit": "Solicitar reserva",
     "submitting": "Enviando...",
     "submitted": "Solicitud enviada ✓",
+    "demo_disabled": "Modo demo — las reservas están desactivadas",
     "error_no_supabase": "Supabase no está configurado.",
     "error_save": "No se pudo guardar la reserva"
   },

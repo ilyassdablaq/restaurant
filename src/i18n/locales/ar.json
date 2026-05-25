@@ -62,6 +62,8 @@
     "name_placeholder": "اسمك",
     "email": "البريد الإلكتروني",
     "email_placeholder": "your@email.com",
+    "phone": "هاتف",
+    "phone_placeholder": "+966 50 123 4567",
     "date": "التاريخ",
     "time": "الوقت",
     "time_placeholder": "الرجاء الاختيار",
@@ -75,6 +77,7 @@
     "submit": "طلب حجز",
     "submitting": "جارٍ الإرسال...",
     "submitted": "تم إرسال الطلب ✓",
+    "demo_disabled": "وضع العرض التجريبي — الحجوزات معطلة",
     "error_no_supabase": "Supabase غير مُهيأ. يرجى التحقق من متغيرات البيئة.",
     "error_save": "تعذّر حفظ الحجز"
   },

@@ -62,6 +62,8 @@
     "name_placeholder": "Il tuo nome",
     "email": "Email",
     "email_placeholder": "tua@email.it",
+    "phone": "Telefono",
+    "phone_placeholder": "+39 312 345 6789",
     "date": "Data",
     "time": "Orario",
     "time_placeholder": "Seleziona",
@@ -75,6 +77,7 @@
     "submit": "Richiedi prenotazione",
     "submitting": "Invio in corso...",
     "submitted": "Richiesta inviata ✓",
+    "demo_disabled": "Modalità demo — le prenotazioni sono disattivate",
     "error_no_supabase": "Supabase non è configurato.",
     "error_save": "Impossibile salvare la prenotazione"
   },

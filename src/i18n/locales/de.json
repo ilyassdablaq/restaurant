@@ -62,6 +62,8 @@
     "name_placeholder": "Ihr Name",
     "email": "E-Mail",
     "email_placeholder": "ihre@email.de",
+    "phone": "Telefon",
+    "phone_placeholder": "+49 123 456 789",
     "date": "Datum",
     "time": "Uhrzeit",
     "time_placeholder": "Bitte wählen",
@@ -75,6 +77,7 @@
     "submit": "Reservierung anfragen",
     "submitting": "Wird gesendet...",
     "submitted": "Anfrage gesendet ✓",
+    "demo_disabled": "Demo-Modus — Reservierungen sind deaktiviert",
     "error_no_supabase": "Supabase ist nicht konfiguriert. Bitte Deployment-Umgebungsvariablen prüfen.",
     "error_save": "Reservierung konnte nicht gespeichert werden"
   },

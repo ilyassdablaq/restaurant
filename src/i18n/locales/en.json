@@ -62,6 +62,8 @@
     "name_placeholder": "Your Name",
     "email": "Email",
     "email_placeholder": "your@email.com",
+    "phone": "Phone",
+    "phone_placeholder": "+1 234 567 8900",
     "date": "Date",
     "time": "Time",
     "time_placeholder": "Please select",
@@ -75,6 +77,7 @@
     "submit": "Request Reservation",
     "submitting": "Sending...",
     "submitted": "Request Sent ✓",
+    "demo_disabled": "Demo mode — reservations are disabled",
     "error_no_supabase": "Supabase is not configured. Please check deployment environment variables.",
     "error_save": "Reservation could not be saved"
   },

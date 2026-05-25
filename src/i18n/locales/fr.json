@@ -62,6 +62,8 @@
     "name_placeholder": "Votre nom",
     "email": "E-mail",
     "email_placeholder": "votre@email.fr",
+    "phone": "Téléphone",
+    "phone_placeholder": "+33 1 23 45 67 89",
     "date": "Date",
     "time": "Heure",
     "time_placeholder": "Veuillez choisir",
@@ -75,6 +77,7 @@
     "submit": "Demander une réservation",
     "submitting": "Envoi en cours...",
     "submitted": "Demande envoyée ✓",
+    "demo_disabled": "Mode démo — les réservations sont désactivées",
     "error_no_supabase": "Supabase n'est pas configuré. Veuillez vérifier les variables d'environnement.",
     "error_save": "La réservation n'a pas pu être enregistrée"
   },
