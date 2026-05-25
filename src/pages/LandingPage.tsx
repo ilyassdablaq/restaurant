@@ -5,6 +5,7 @@ import {
   UserPlus, Globe, UtensilsCrossed, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap,
   Plus, LogIn, Sparkles, Check, ArrowUpRight, Clock, Users,
+  Newspaper,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -474,19 +475,6 @@ export default function LandingPage() {
 
         <div className="container mx-auto max-w-6xl">
           <div className="text-center max-w-3xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card/60 backdrop-blur-sm pl-1.5 pr-3.5 py-1 text-xs font-medium text-foreground mb-7 shadow-sm shadow-foreground/[0.03]"
-            >
-              <span className="flex items-center gap-1 rounded-full bg-accent text-accent-foreground px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                <Sparkles size={9} />
-                New
-              </span>
-              {t("landing.hero_badge")}
-            </motion.div>
-
             <motion.h1
               initial={{ opacity: 0, y: 22 }}
               animate={{ opacity: 1, y: 0 }}
@@ -720,6 +708,23 @@ export default function LandingPage() {
                 </div>
                 <h3 className="font-serif text-lg font-semibold mb-2 leading-snug">{t("landing.bento_reviews_title")}</h3>
                 <p className="text-sm text-muted-foreground font-light leading-relaxed">{t("landing.bento_reviews_desc")}</p>
+              </div>
+            </FadeUp>
+
+            {/* News & Aktionen */}
+            <FadeUp delay={0.35}>
+              <div className="group relative h-full rounded-xl border border-border/70 bg-card overflow-hidden hover:border-foreground/25 transition-all duration-300 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent/10">
+                    <Newspaper size={18} className="text-accent" />
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
+                    <span className="h-1 w-1 rounded-full bg-accent" />
+                    Live
+                  </span>
+                </div>
+                <h3 className="font-serif text-lg font-semibold mb-2 leading-snug">{t("landing.bento_news_title")}</h3>
+                <p className="text-sm text-muted-foreground font-light leading-relaxed">{t("landing.bento_news_desc")}</p>
               </div>
             </FadeUp>
 

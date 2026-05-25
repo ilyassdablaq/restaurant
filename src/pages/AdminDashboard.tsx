@@ -333,39 +333,35 @@ const AdminDashboard = () => {
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
         <div className="min-h-screen flex bg-warm-cream">
           {/* Left branding panel */}
-          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-foreground px-10 py-12 xl:px-14">
-            {/* Subtle grid + glow */}
+          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-warm-cream border-r border-border/60 px-10 py-12 xl:px-14">
+            {/* Subtle dot pattern */}
             <div
               aria-hidden
-              className="absolute inset-0 opacity-[0.04] pointer-events-none"
+              className="absolute inset-0 opacity-[0.35] pointer-events-none"
               style={{
-                backgroundImage:
-                  "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
-                backgroundSize: "48px 48px",
-                maskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
-                WebkitMaskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
+                backgroundImage: "radial-gradient(circle, hsl(var(--border)) 1px, transparent 1px)",
+                backgroundSize: "28px 28px",
               }}
             />
-            <div aria-hidden className="absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-[80px] pointer-events-none" />
-            <div aria-hidden className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-accent/10 blur-[60px] pointer-events-none" />
+            <div aria-hidden className="absolute -top-32 right-0 w-72 h-72 rounded-full bg-accent/8 blur-[90px] pointer-events-none" />
 
             <div className="relative">
               <Link to="/" className="group flex items-center gap-2 mb-16 w-fit">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-background text-foreground group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
                   <ChefHat size={16} />
                 </div>
-                <span className="font-serif text-lg font-semibold text-background tracking-tight">Rest-OS</span>
+                <span className="font-serif text-lg font-semibold text-foreground tracking-tight">Rest-OS</span>
               </Link>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-background/75 mb-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/8 px-3 py-1 text-[11px] font-medium text-accent mb-5">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 {t("admin.brand_eyebrow")}
               </div>
-              <h2 className="font-serif text-3xl xl:text-[2.5rem] font-bold text-background leading-[1.1] tracking-[-0.015em] mb-6">
+              <h2 className="font-serif text-3xl xl:text-[2.5rem] font-bold text-foreground leading-[1.1] tracking-[-0.015em] mb-6">
                 {t("admin.brand_headline").split("\n").map((line, i) => (
                   <span key={i}>{line}{i === 0 && <br />}</span>
                 ))}
               </h2>
-              <p className="text-background/60 text-sm font-light leading-relaxed mb-10 max-w-sm">
+              <p className="text-muted-foreground text-sm font-light leading-relaxed mb-10 max-w-sm">
                 {t("admin.brand_desc")}
               </p>
               <div className="space-y-4">
@@ -376,15 +372,15 @@ const AdminDashboard = () => {
                   t("admin.brand_f4"),
                 ].map((f) => (
                   <div key={f} className="flex items-center gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/25">
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-background"/></svg>
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/20">
+                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-accent"/></svg>
                     </div>
-                    <span className="text-sm text-background/75">{f}</span>
+                    <span className="text-sm text-foreground/70">{f}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <p className="relative text-xs text-background/30">© {new Date().getFullYear()} Rest-OS</p>
+            <p className="relative text-xs text-muted-foreground/50">© {new Date().getFullYear()} Rest-OS</p>
           </div>
 
           {/* Right form panel */}
