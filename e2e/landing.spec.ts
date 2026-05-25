@@ -25,12 +25,12 @@ test.describe("Landing page", () => {
     }
   });
 
-  test("features grid contains 6 cards", async ({ page }) => {
+  test("features grid contains 7 cards", async ({ page }) => {
     const featuresSection = page
       .locator("section")
       .filter({ hasText: /Alles was dein Restaurant braucht/ });
     await featuresSection.scrollIntoViewIfNeeded();
-    await expect(featuresSection.locator("h3")).toHaveCount(6);
+    await expect(featuresSection.locator("h3")).toHaveCount(7);
   });
 
   test("FAQ accordion opens and closes", async ({ page }) => {
