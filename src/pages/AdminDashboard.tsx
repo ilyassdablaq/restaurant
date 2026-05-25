@@ -144,8 +144,24 @@ const AdminDashboard = () => {
       setRestaurantSlug(data.slug);
       setRestaurantPlan(data.plan ?? "free");
       setTenantCache({ id: data.id, slug: data.slug, name: data.name });
-      if (!localStorage.getItem(`ros_onboarding_${data.id}`)) {
-        setShowOnboarding(true);
+      // Onboarding state lives in the DB so a second browser/incognito session
+      // doesn't re-prompt; localStorage acts only as a fast warm cache.
+      const lsKey = `ros_onboarding_${data.id}`;
+      if (localStorage.getItem(lsKey)) {
+        // Already completed in this browser — trust the cache, skip the DB check.
+      } else {
+        const { data: row } = await supabase
+          .from("restaurant_settings")
+          .select("value")
+          .eq("restaurant_id", data.id)
+          .eq("key", "onboardingCompleted")
+          .maybeSingle();
+        if (row?.value) {
+          // Completed in another browser — warm the cache and skip the wizard.
+          localStorage.setItem(lsKey, "1");
+        } else {
+          setShowOnboarding(true);
+        }
       }
     } else {
       setNoRestaurantError(true);

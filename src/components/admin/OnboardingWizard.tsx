@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2, ChefHat, Settings, BookOpen, ArrowRight, X } from "lucide-react";
+import { hasSupabaseConfig, supabase } from "@/integrations/client";
 
 interface OnboardingWizardProps {
   restaurantId: string;
@@ -37,8 +38,18 @@ const STEPS = [
 export function OnboardingWizard({ restaurantId, restaurantSlug, onComplete }: OnboardingWizardProps) {
   const [step, setStep] = useState(0);
 
-  const markDone = () => {
+  const markDone = async () => {
+    // Local cache for instant re-renders in the same browser
     localStorage.setItem(`ros_onboarding_${restaurantId}`, "1");
+    // Persist to DB so other browsers / incognito sessions don't re-show the wizard
+    if (hasSupabaseConfig && supabase) {
+      await supabase
+        .from("restaurant_settings")
+        .upsert(
+          { restaurant_id: restaurantId, key: "onboardingCompleted", value: "1" },
+          { onConflict: "restaurant_id,key" },
+        );
+    }
     onComplete();
   };
 
