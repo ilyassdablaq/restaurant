@@ -321,7 +321,7 @@ const AdminDashboard = () => {
     design: t("admin.tab_design"),
   };
 
-  const inputCls = "w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
+  const inputCls = "w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
   const labelCls = "block text-sm font-medium text-foreground mb-1.5";
   const btnCls = "w-full flex items-center justify-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
 

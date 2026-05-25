@@ -310,7 +310,7 @@ export default function LandingPage() {
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           {/* White overlay so text stays fully readable */}
-          <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/40 to-white/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/15 to-white/90" />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
           <div className="absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
           {/* Subtle grid lines */}
