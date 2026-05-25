@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccentColorProvider } from "@/components/AccentColorProvider";
 import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { DemoModeContext } from "@/hooks/useRestaurantSettings";
 
 // Eagerly loaded — always needed on first paint
 import LandingPage from "./pages/LandingPage.tsx";
@@ -43,7 +44,14 @@ function RootRoute() {
   const isDemo = params.get("demo") === "true";
   const hasRestaurant = params.get("r") || isDemo;
   if (!hasRestaurant) return <LandingPage />;
-  return <Index demo={isDemo} />;
+  // Wrap in DemoModeContext so the top-level useRestaurantSettings() call inside
+  // Index/ElegantLayout/CafeLayout sees demoMode=true and returns DEFAULT data
+  // instead of leaking the logged-in user's restaurant via the cached tenant.
+  return (
+    <DemoModeContext.Provider value={isDemo}>
+      <Index demo={isDemo} />
+    </DemoModeContext.Provider>
+  );
 }
 
 function AppProviders({ children }: { children: React.ReactNode }) {
