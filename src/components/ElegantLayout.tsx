@@ -784,7 +784,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
 
           {submitted ? (
             <div style={{ padding: "2rem", border: `1px solid ${GOLD}`, color: "#fff", textAlign: "center", fontSize: "0.9rem" }}>
-              {t("reservation.success")}
+              {t("reservation.submitted")}
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
@@ -857,7 +857,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
                 fontFamily: "var(--font-sans)", marginTop: "0.5rem",
               }}>
                 <Send size={14} />
-                {isSubmitting ? t("reservation.sending") : submitted ? t("reservation.success") : t("reservation.submit")}
+                {isSubmitting ? t("reservation.submitting") : submitted ? t("reservation.submitted") : t("reservation.submit")}
               </button>
             </form>
           )}
