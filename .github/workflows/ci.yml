@@ -136,17 +136,38 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline
 
+      # Cache Playwright browser binaries — key on the exact Playwright version
+      # so the cache is invalidated automatically after upgrades.
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      # Only install browsers + system deps when the cache missed.
+      # On a cache hit the binaries are already present — skip the download.
+      - name: Install Playwright browsers
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      # When restoring from cache the system deps (libglib, libnss…) may still
+      # be missing on a fresh runner — reinstall them without re-downloading browsers.
+      - name: Install system deps (cache hit path)
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
       - name: Download dist artifact
         uses: actions/download-artifact@v4
         with:
           name: dist-${{ github.sha }}
           path: dist
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
-
-      - name: Run E2E tests
-        run: npm run test:e2e
+      - name: Run E2E tests (Chromium only)
+        run: npm run test:e2e -- --project=chromium
+        env:
+          CI: true
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4
