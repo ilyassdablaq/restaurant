@@ -52,7 +52,7 @@ export default {
           foreground: "hsl(var(--sage-foreground))",
         },
         "warm-dark": "hsl(var(--warm-dark))",
-        "warm-cream": "hsl(var(--warm-cream))",
+        "warm-cream": "#ffffff",
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",

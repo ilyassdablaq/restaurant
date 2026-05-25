@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChefHat, ArrowRight, ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    document.title = "Rest-OS – Restaurant registrieren";
+    document.title = “Rest-OS – Restaurant registrieren”;
   }, []);
 
   const [email, setEmail] = useState("");
@@ -296,3 +296,4 @@ export default function RegisterPage() {
     </div>
   );
 }
+

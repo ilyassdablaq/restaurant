@@ -1,4 +1,4 @@
-import { FormEvent, useState, useEffect } from "react";
+﻿import { FormEvent, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Loader2, ChefHat, Smartphone,
@@ -26,7 +26,7 @@ import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
 type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
 
-// Icon per section — shown in the iOS-style mobile drill-down list.
+// Icon per section â€” shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
   einstellungen:  Settings,
   design:         Palette,
@@ -40,7 +40,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
   konto:          UserIcon,
 };
 
-// Mobile menu order — single continuous list, no group separators.
+// Mobile menu order â€” single continuous list, no group separators.
 // Same sequence as the desktop tab row.
 const MOBILE_TABS: Tab[] = [
   "einstellungen", "design", "neuigkeiten",
@@ -75,7 +75,7 @@ const AdminDashboard = () => {
 
   // Mobile uses an iOS-Settings-style drill-down: a vertical list at the root,
   // tap a row to enter the section, back-button to return. The flag is true
-  // when the URL has no specific tab hash — that's the "menu" state.
+  // when the URL has no specific tab hash â€” that's the "menu" state.
   const [showMobileList, setShowMobileList] = useState<boolean>(() => {
     const hash = window.location.hash.replace("#", "");
     return !VALID_TABS.includes(hash as Tab);
@@ -86,7 +86,7 @@ const AdminDashboard = () => {
     setShowMobileList(false);
     window.history.replaceState(null, "", `/admin#${tab}`);
     // Each transition resets the scroll so the next screen always lands at
-    // its own top — otherwise the section opens already scrolled down to
+    // its own top â€” otherwise the section opens already scrolled down to
     // wherever the user was in the list.
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -148,7 +148,7 @@ const AdminDashboard = () => {
       // doesn't re-prompt; localStorage acts only as a fast warm cache.
       const lsKey = `ros_onboarding_${data.id}`;
       if (localStorage.getItem(lsKey)) {
-        // Already completed in this browser — trust the cache, skip the DB check.
+        // Already completed in this browser â€” trust the cache, skip the DB check.
       } else {
         const { data: row } = await supabase
           .from("restaurant_settings")
@@ -157,7 +157,7 @@ const AdminDashboard = () => {
           .eq("key", "onboardingCompleted")
           .maybeSingle();
         if (row?.value) {
-          // Completed in another browser — warm the cache and skip the wizard.
+          // Completed in another browser â€” warm the cache and skip the wizard.
           localStorage.setItem(lsKey, "1");
         } else {
           setShowOnboarding(true);
@@ -171,7 +171,7 @@ const AdminDashboard = () => {
   useEffect(() => {
     if (!supabase) return;
 
-    // Detect invite token in URL hash — only type=invite needs password setup
+    // Detect invite token in URL hash â€” only type=invite needs password setup
     const hash = window.location.hash;
     if (hash.includes("type=invite")) {
       setIsInviteFlow(true);
@@ -256,7 +256,7 @@ const AdminDashboard = () => {
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("Die Passwörter stimmen nicht überein.");
+      setPasswordError("Die PasswÃ¶rter stimmen nicht Ã¼berein.");
       return;
     }
     if (!supabase) return;
@@ -267,7 +267,7 @@ const AdminDashboard = () => {
       setPasswordError(error.message);
       return;
     }
-    // Password set — now get session and load restaurant
+    // Password set â€” now get session and load restaurant
     const { data } = await supabase.auth.getSession();
     if (data.session) {
       setIsInviteFlow(false);
@@ -331,9 +331,9 @@ const AdminDashboard = () => {
     return (
       <>
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
-        <div className="min-h-screen flex bg-warm-cream">
+        <div className="min-h-screen flex bg-white">
           {/* Left branding panel */}
-          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-warm-cream border-r border-border/60 px-10 py-12 xl:px-14">
+          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-white border-r border-border/60 px-10 py-12 xl:px-14">
             {/* Subtle dot pattern */}
             <div
               aria-hidden
@@ -380,13 +380,13 @@ const AdminDashboard = () => {
                 ))}
               </div>
             </div>
-            <p className="relative text-xs text-muted-foreground/50">© {new Date().getFullYear()} Rest-OS</p>
+            <p className="relative text-xs text-muted-foreground/50">Â© {new Date().getFullYear()} Rest-OS</p>
           </div>
 
           {/* Right form panel */}
-          <div className="flex flex-1 flex-col items-center justify-center bg-warm-cream px-6 py-12">
-            {/* Logo above the form — always visible, links back to landing */}
-            <Link to="/" className="group mb-8 flex items-center gap-2" aria-label="Rest-OS – zur Startseite">
+          <div className="flex flex-1 flex-col items-center justify-center bg-white px-6 py-12">
+            {/* Logo above the form â€” always visible, links back to landing */}
+            <Link to="/" className="group mb-8 flex items-center gap-2" aria-label="Rest-OS â€“ zur Startseite">
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
                 <ChefHat size={16} />
               </div>
@@ -473,7 +473,7 @@ const AdminDashboard = () => {
                           {t("admin.login_forgot")}
                         </button>
                       </div>
-                      <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="••••••••" className={inputCls} required autoComplete="current-password" />
+                      <input type="password" value={inputPassword} onChange={(e) => setInputPassword(e.target.value)} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" className={inputCls} required autoComplete="current-password" />
                     </div>
                     <label className="flex items-center gap-2.5 cursor-pointer select-none">
                       <input
@@ -513,7 +513,7 @@ const AdminDashboard = () => {
         noindex
         hreflang={false}
       />
-      <main className="min-h-screen bg-warm-cream text-warm-dark overflow-x-hidden">
+      <main className="min-h-screen bg-white text-warm-dark overflow-x-hidden">
         <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
           {/* Header */}
           <div className="mb-5 sm:mb-8">
@@ -523,7 +523,7 @@ const AdminDashboard = () => {
                   <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
                   {restaurantPlan === "pro" && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                      ⚡ Pro
+                      âš¡ Pro
                     </span>
                   )}
                 </div>
@@ -540,7 +540,7 @@ const AdminDashboard = () => {
                       onClick={() => {
                         // Open the public site in a narrow popup so the owner can
                         // sanity-check mobile layout without DevTools. Some browsers
-                        // ignore the size hint when popup blocking kicks in — the
+                        // ignore the size hint when popup blocking kicks in â€” the
                         // user can still resize the new window manually.
                         window.open(
                           `/?r=${encodeURIComponent(restaurantSlug)}`,
@@ -550,7 +550,7 @@ const AdminDashboard = () => {
                       }}
                       aria-label={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
                       title={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
-                      // Hidden on mobile — the device IS mobile, so a phone-shaped
+                      // Hidden on mobile â€” the device IS mobile, so a phone-shaped
                       // popup of the same browser isn't useful.
                       className="hidden sm:flex items-center justify-center rounded-sm border border-warm-dark/20 p-2 text-warm-dark/70 transition-colors hover:bg-warm-dark hover:text-warm-cream"
                     >
@@ -574,7 +574,7 @@ const AdminDashboard = () => {
                   </a>
                 ))}
                 {isAuthenticated && (
-                  /* Hidden on mobile — same action lives at the bottom of the
+                  /* Hidden on mobile â€” same action lives at the bottom of the
                      mobile drill-down list so it doesn't crowd the header. */
                   <button
                     type="button"
@@ -617,7 +617,7 @@ const AdminDashboard = () => {
             </section>
           ) : restaurantId ? (
             <>
-              {/* ── Mobile: iOS-Settings-style drill-down list ────────── */}
+              {/* â”€â”€ Mobile: iOS-Settings-style drill-down list â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
               {showMobileList && (
                 <div className="sm:hidden space-y-5">
                   {/* One continuous card holding every section row. */}
@@ -629,7 +629,7 @@ const AdminDashboard = () => {
                           key={tab}
                           type="button"
                           onClick={() => navigateTab(tab)}
-                          className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-warm-cream/60 hover:bg-warm-cream/40 ${
+                          className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-white/60 hover:bg-white/40 ${
                             idx > 0 ? "border-t border-warm-dark/8" : ""
                           }`}
                         >
@@ -645,7 +645,7 @@ const AdminDashboard = () => {
                     })}
                   </div>
 
-                  {/* Logout — destructive action in its own card at the very bottom,
+                  {/* Logout â€” destructive action in its own card at the very bottom,
                       same pattern iOS uses for "Sign Out of Apple ID". */}
                   <div className="overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
                     <button
@@ -659,20 +659,20 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* ── Mobile: back button + section title sitting under the
-                  main header. No sticky / negative margin — it scrolls with
+              {/* â”€â”€ Mobile: back button + section title sitting under the
+                  main header. No sticky / negative margin â€” it scrolls with
                   the page like a normal subheading, keeping the main header
                   visible above (matches the previous layout). */}
               {!showMobileList && (
-                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-warm-cream/60 px-4 py-2.5">
+                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-white/60 px-4 py-2.5">
                   <button
                     type="button"
                     onClick={backToMobileList}
-                    aria-label={t("admin.back_to_menu", { defaultValue: "Zurück" })}
+                    aria-label={t("admin.back_to_menu", { defaultValue: "ZurÃ¼ck" })}
                     className="flex items-center gap-1.5 text-sm font-medium text-accent active:opacity-70 min-h-[40px] -ml-2 pl-2 pr-3"
                   >
                     <ArrowLeft size={18} />
-                    <span>{t("admin.back_to_menu", { defaultValue: "Zurück" })}</span>
+                    <span>{t("admin.back_to_menu", { defaultValue: "ZurÃ¼ck" })}</span>
                   </button>
                   <h2 className="ml-auto font-serif text-base font-semibold text-warm-dark">
                     {TAB_LABELS[activeTab]}
@@ -680,8 +680,8 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* ── Desktop tabs (hidden on mobile) ───────────────────── */}
-              <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-warm-cream/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
+              {/* â”€â”€ Desktop tabs (hidden on mobile) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+              <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-white/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
                   {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
                     <button
@@ -699,7 +699,7 @@ const AdminDashboard = () => {
                 </div>
               </div>
 
-              {/* ── Tab content ───────────────────────────────────────── */}
+              {/* â”€â”€ Tab content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
               {/* Hidden on mobile while in the list view; always visible on desktop. */}
               <div className={`pb-10 ${showMobileList ? "hidden sm:block" : ""}`}>
                 <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
@@ -722,3 +722,4 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+
