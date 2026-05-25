@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import heroBg from "@/assets/Landingspage.png";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
@@ -458,6 +459,15 @@ export default function LandingPage() {
       <section className="relative overflow-hidden pt-32 sm:pt-36 pb-20 sm:pb-28 px-4 sm:px-6">
         {/* Background composition */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
+          {/* Hero background image */}
+          <img
+            src={heroBg}
+            alt=""
+            aria-hidden
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          {/* White overlay so text stays fully readable */}
+          <div className="absolute inset-0 bg-white/80" />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
           <div className="absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
           {/* Subtle grid lines */}

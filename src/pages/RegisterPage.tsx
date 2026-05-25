@@ -102,9 +102,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-warm-cream font-sans" dir={isRtl ? "rtl" : "ltr"}>
+    <div className="min-h-screen bg-white font-sans" dir={isRtl ? "rtl" : "ltr"}>
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-warm-cream/95 backdrop-blur-sm border-b border-border/40">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border/40">
         <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
           <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <ChefHat size={20} className="text-accent" />
