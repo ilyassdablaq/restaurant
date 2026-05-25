@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import heroBg from "@/assets/Landingspage.png";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -14,9 +14,9 @@ import { useTranslation } from "react-i18next";
 const LANGS = [
   { code: "de", label: "Deutsch" },
   { code: "en", label: "English" },
-  { code: "fr", label: "FranÃ§ais" },
-  { code: "ar", label: "Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©" },
-  { code: "es", label: "EspaÃ±ol" },
+  { code: "fr", label: "Français" },
+  { code: "ar", label: "العربية" },
+  { code: "es", label: "Español" },
   { code: "it", label: "Italiano" },
 ];
 
@@ -25,7 +25,7 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-/* â”€â”€ Reusable scroll-triggered fade-up wrapper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Reusable scroll-triggered fade-up wrapper ─────────────────────── */
 function FadeUp({
   children,
   delay = 0,
@@ -126,7 +126,7 @@ export default function LandingPage() {
   const currentLang = LANGS.find((l) => l.code === i18n.language?.slice(0, 2)) ?? LANGS[0];
 
   useEffect(() => {
-    document.title = "Rest-OS â€“ Restaurant-Plattform";
+    document.title = "Rest-OS – Restaurant-Plattform";
   }, []);
 
   useEffect(() => {
@@ -166,7 +166,7 @@ export default function LandingPage() {
   };
 
   const stats = [
-    { num: "0 â‚¬", label: t("landing.stat_free"),  icon: Zap },
+    { num: "0 €", label: t("landing.stat_free"),  icon: Zap },
     { num: "6",   label: t("landing.stat_langs"), icon: Globe },
     { num: "<10", label: t("landing.stat_setup"), icon: Clock },
     { num: "100%", label: t("landing.stat_dsgvo"), icon: ShieldCheck },
@@ -175,7 +175,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white font-sans text-foreground antialiased" dir={isRtl ? "rtl" : "ltr"}>
 
-      {/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Header ──────────────────────────────────────────────── */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
@@ -298,7 +298,7 @@ export default function LandingPage() {
         </AnimatePresence>
       </header>
 
-      {/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Hero ────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden pt-32 sm:pt-36 pb-20 sm:pb-28 px-4 sm:px-6">
         {/* Background composition */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
@@ -309,8 +309,21 @@ export default function LandingPage() {
             aria-hidden
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          {/* Gradient overlay: bottom fades to white, top stays semi-transparent */}
+          {/* White overlay so text stays fully readable */}
           <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/40 to-white/95" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
+          <div className="absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
+          {/* Subtle grid lines */}
+          <div
+            className="absolute inset-0 opacity-[0.025]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--foreground)) 1px, transparent 1px)",
+              backgroundSize: "56px 56px",
+              maskImage: "radial-gradient(ellipse at center top, black 30%, transparent 75%)",
+              WebkitMaskImage: "radial-gradient(ellipse at center top, black 30%, transparent 75%)",
+            }}
+          />
         </div>
 
         <div className="container mx-auto max-w-6xl">
@@ -381,7 +394,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ Trust Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Trust Bar ──────────────────────────────────────────── */}
       <FadeUp>
         <section className="border-y border-border/50 bg-secondary/15 py-10 px-4 sm:px-6">
           <div className="container mx-auto max-w-5xl">
@@ -411,7 +424,7 @@ export default function LandingPage() {
         </section>
       </FadeUp>
 
-      {/* â”€â”€ Bento Features â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Bento Features ────────────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6">
         <div className="container mx-auto max-w-6xl">
           <FadeUp className="text-center mb-14 sm:mb-16">
@@ -435,9 +448,9 @@ export default function LandingPage() {
                   <div className="absolute inset-0 opacity-[0.06]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)", backgroundSize: "12px 12px" }} />
                   <div className="relative h-full flex flex-col justify-end">
                     {[
-                      { time: "18:30", name: "M. Becker Â· 2", accent: false },
-                      { time: "19:00", name: "Familie Klein Â· 4", accent: true },
-                      { time: "20:15", name: "T. Schmidt Â· 2", accent: false },
+                      { time: "18:30", name: "M. Becker · 2", accent: false },
+                      { time: "19:00", name: "Familie Klein · 4", accent: true },
+                      { time: "20:15", name: "T. Schmidt · 2", accent: false },
                     ].map((r, i) => (
                       <motion.div
                         key={i}
@@ -568,7 +581,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ Stats strip (inline, dezent) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Stats strip (inline, dezent) ──────────────────────── */}
       <FadeUp>
         <section className="border-y border-border/60 bg-secondary/15 py-10 sm:py-12 px-4 sm:px-6">
           <div className="container mx-auto max-w-5xl">
@@ -594,7 +607,7 @@ export default function LandingPage() {
         </section>
       </FadeUp>
 
-      {/* â”€â”€ Templates Showcase â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Templates Showcase ────────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6">
         <div className="container mx-auto max-w-6xl">
           <FadeUp className="text-center mb-14 sm:mb-16">
@@ -609,7 +622,7 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-            {/* â”€â”€ Restaurant â”€â”€ */}
+            {/* ── Restaurant ── */}
             <FadeUp delay={0}>
               <a
                 href="/?demo=true&template=restaurant"
@@ -623,7 +636,7 @@ export default function LandingPage() {
                       <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.08)" }} />
                     </div>
                     <div className="flex gap-3">
-                      {["Menu","Ãœber","Kontakt"].map(l => (
+                      {["Menu","Über","Kontakt"].map(l => (
                         <span key={l} className="text-[7px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>{l}</span>
                       ))}
                     </div>
@@ -634,7 +647,7 @@ export default function LandingPage() {
                     <div className="absolute bottom-4 left-4">
                       <div className="w-8 h-px mb-2" style={{ background: "rgba(130,180,130,0.6)" }} />
                       <div className="font-serif font-bold text-white mb-1" style={{ fontSize: 15, letterSpacing: "-0.01em" }}>Restaurant</div>
-                      <div className="text-[7px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.4)" }}>Klassisch Â· Elegant</div>
+                      <div className="text-[7px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.4)" }}>Klassisch · Elegant</div>
                     </div>
                     <div className="absolute bottom-4 right-4 flex flex-col gap-1">
                       <div className="h-4 w-14 rounded-sm" style={{ background: "rgba(120,160,120,0.7)" }} />
@@ -658,7 +671,7 @@ export default function LandingPage() {
               </a>
             </FadeUp>
 
-            {/* â”€â”€ CafÃ© â”€â”€ */}
+            {/* ── Café ── */}
             <FadeUp delay={0.1}>
               <a
                 href="/?demo=true&template=cafe"
@@ -668,7 +681,7 @@ export default function LandingPage() {
                   <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "#162b1e", borderBottom: "1px solid rgba(201,162,39,0.15)" }}>
                     <div className="rounded-full border px-2 py-0.5 text-[6px] uppercase tracking-widest" style={{ borderColor: "rgba(201,162,39,0.5)", color: "rgba(201,162,39,0.8)" }}>Reservierung</div>
                     <div className="text-center">
-                      <div className="text-[8px] font-serif uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.85)" }}>CafÃ© Name</div>
+                      <div className="text-[8px] font-serif uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.85)" }}>Café Name</div>
                       <div className="text-[5px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.35)" }}>Coffee House</div>
                     </div>
                     <div style={{ color: "rgba(201,162,39,0.7)" }}>
@@ -690,7 +703,7 @@ export default function LandingPage() {
                 </div>
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="font-serif text-lg font-semibold text-foreground">CafÃ©</span>
+                    <span className="font-serif text-lg font-semibold text-foreground">Café</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_cafe_label")}</span>
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
@@ -704,7 +717,7 @@ export default function LandingPage() {
               </a>
             </FadeUp>
 
-            {/* â”€â”€ Elegant â”€â”€ */}
+            {/* ── Elegant ── */}
             <FadeUp delay={0.2}>
               <a
                 href="/?demo=true&template=elegant"
@@ -735,7 +748,7 @@ export default function LandingPage() {
                       <div key={i} className="flex-1 flex items-end p-1.5 relative overflow-hidden" style={{ background: p.bg, borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                         <div className="flex items-center gap-1">
                           <span className="text-[6px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.55)" }}>{p.label}</span>
-                          <span style={{ fontSize: 7, color: "rgba(255,255,255,0.3)" }}>â†’</span>
+                          <span style={{ fontSize: 7, color: "rgba(255,255,255,0.3)" }}>→</span>
                         </div>
                       </div>
                     ))}
@@ -761,7 +774,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ How It Works (3 Steps) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── How It Works (3 Steps) ────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6 bg-secondary/20 border-y border-border/60">
         <div className="container mx-auto max-w-6xl">
           <FadeUp className="text-center mb-14 sm:mb-16">
@@ -795,7 +808,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ Use Cases â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Use Cases ─────────────────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6">
         <div className="container mx-auto max-w-6xl">
           <FadeUp className="text-center mb-14 sm:mb-16">
@@ -811,7 +824,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               { icon: UtensilsCrossed, title: t("landing.usecase_restaurant_title"), desc: t("landing.usecase_restaurant_desc"), bullets: ["Speisekarte", "Reservierungen", "Galerie"] },
-              { icon: ChefHat,         title: t("landing.usecase_cafe_title"),       desc: t("landing.usecase_cafe_desc"),       bullets: ["AtmosphÃ¤re", "TagesmenÃ¼", "Mobile First"] },
+              { icon: ChefHat,         title: t("landing.usecase_cafe_title"),       desc: t("landing.usecase_cafe_desc"),       bullets: ["Atmosphäre", "Tagesmenü", "Mobile First"] },
               { icon: Sparkles,        title: t("landing.usecase_finedining_title"), desc: t("landing.usecase_finedining_desc"), bullets: ["Editorial Hero", "Premium UX", "Mehrsprachig"] },
             ].map(({ icon: Icon, title, desc, bullets }, i) => (
               <FadeUp key={title} delay={i * 0.1}>
@@ -836,7 +849,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ Domain / Slug Finder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Domain / Slug Finder ──────────────────────────────── */}
       <FadeUp>
         <section className="mx-4 sm:mx-6 mb-24 sm:mb-32 rounded-2xl overflow-hidden">
           <div className="relative bg-foreground px-6 sm:px-12 lg:px-16 py-16 sm:py-24 overflow-hidden">
@@ -901,7 +914,7 @@ export default function LandingPage() {
         </section>
       </FadeUp>
 
-      {/* â”€â”€ FAQ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── FAQ ────────────────────────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6 border-t border-border/60">
         <div className="container mx-auto max-w-3xl">
           <FadeUp className="text-center mb-12">
@@ -937,7 +950,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* â”€â”€ Final CTA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Final CTA ─────────────────────────────────────────── */}
       <section className="px-4 sm:px-6 pb-24 sm:pb-32">
         <FadeUp>
           <div className="container mx-auto max-w-5xl">
@@ -977,7 +990,7 @@ export default function LandingPage() {
         </FadeUp>
       </section>
 
-      {/* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+      {/* ── Footer ─────────────────────────────────────────────── */}
       <footer className="border-t border-border/60 bg-secondary/15 pt-16 pb-10 px-4 sm:px-6">
         <div className="container mx-auto max-w-6xl">
           <div className="grid grid-cols-2 sm:grid-cols-12 gap-8 mb-12">
@@ -1032,7 +1045,7 @@ export default function LandingPage() {
           </div>
 
           <div className="border-t border-border/60 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>Â© {new Date().getFullYear()} Rest-OS. {t("landing.footer_rights")}</p>
+            <p>© {new Date().getFullYear()} Rest-OS. {t("landing.footer_rights")}</p>
             <div className="flex items-center gap-1.5">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
@@ -1046,4 +1059,3 @@ export default function LandingPage() {
     </div>
   );
 }
-
