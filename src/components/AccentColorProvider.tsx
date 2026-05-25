@@ -25,6 +25,10 @@ function hexToHsl(hex: string): string | null {
 
 const ADMIN_BG = "#f5efe6";
 const ADMIN_BG_HSL = "30 43% 93%";
+// Admin chrome (save buttons, active tabs, badges) keeps the default sage
+// accent so it doesn't repaint every time the user picks a different
+// template color in the design tab.
+const ADMIN_ACCENT_HSL = "150 15% 40%";
 
 export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean }) {
   const s = useRestaurantSettings();
@@ -35,16 +39,21 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
     document.documentElement.style.setProperty("--background", ADMIN_BG_HSL);
     document.documentElement.style.setProperty("--card", ADMIN_BG_HSL);
     document.documentElement.style.setProperty("--warm-cream", ADMIN_BG_HSL);
+    document.documentElement.style.setProperty("--accent", ADMIN_ACCENT_HSL);
+    document.documentElement.style.setProperty("--ring", ADMIN_ACCENT_HSL);
     document.body.style.backgroundColor = ADMIN_BG;
     return () => {
       document.documentElement.style.removeProperty("--background");
       document.documentElement.style.removeProperty("--card");
       document.documentElement.style.removeProperty("--warm-cream");
+      document.documentElement.style.removeProperty("--accent");
+      document.documentElement.style.removeProperty("--ring");
       document.body.style.backgroundColor = "";
     };
   }, [adminMode]);
 
   useEffect(() => {
+    if (adminMode) return; // Admin chrome bleibt auf festem Accent
     const color = s.accentColor?.trim() || s.footerNameColor?.trim();
     if (color) {
       const hsl = hexToHsl(color);
@@ -53,7 +62,7 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
         document.documentElement.style.setProperty("--ring", hsl);
       }
     }
-  }, [s.accentColor, s.footerNameColor]);
+  }, [s.accentColor, s.footerNameColor, adminMode]);
 
   useEffect(() => {
     if (adminMode) return; // Admin-Hintergrund bleibt fix
