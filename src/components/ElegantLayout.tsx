@@ -766,7 +766,10 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
       </div>
 
       {/* Right: form — flex column fills full height */}
-      <div style={{ flex: 1, background: DARK, display: "flex", flexDirection: "column", justifyContent: "center", padding: "4rem 3.5rem" }}>
+      <div
+        className="px-5 py-12 sm:px-10 sm:py-16 md:px-14 md:py-20"
+        style={{ flex: 1, background: DARK, display: "flex", flexDirection: "column", justifyContent: "center" }}
+      >
         <div style={{ width: "100%", maxWidth: 600 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem" }}>
             <div style={{ width: 24, height: 1, background: GOLD, opacity: 0.6 }} />
@@ -784,7 +787,9 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1.25rem", marginBottom: "1.25rem" }}>
+              <div
+                className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5"
+              >
                 <div>
                   <label style={labelStyle}>{t("reservation.name")}</label>
                   <input type="text" placeholder={t("reservation.name_placeholder")} value={name} autoComplete="name"
