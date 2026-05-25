@@ -112,37 +112,44 @@ const ElegantHero = () => {
       }}
     >
       {/* ── Overlaid Nav ─────────────────────────────────────────────────── */}
-      <nav style={{
-        position: "absolute", top: 0, left: 0, right: 0, zIndex: 30,
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "1.25rem 2rem",
-        background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 100%)",
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+      <nav
+        className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between gap-3 px-4 py-3 md:px-8 md:py-5"
+        style={{
+          background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, transparent 100%)",
+        }}
+      >
+        <div className="flex items-center gap-3 md:gap-5 min-w-0 flex-1">
           <button
             onClick={() => setNavOpen(!navOpen)} aria-label="Menu"
-            style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.8)", display: "flex", padding: 0 }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.8)", display: "flex", padding: 0, flexShrink: 0 }}
           >
             {navOpen ? <X size={18} /> : <AlignJustify size={18} />}
           </button>
 
-          <span style={{
-            fontFamily: "var(--font-serif)",
-            fontSize: "0.85rem", letterSpacing: "0.25em",
-            color: "#fff", fontWeight: 600,
-            textTransform: "uppercase",
-          }}>{s.name}</span>
+          <span
+            className="truncate"
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "0.85rem", letterSpacing: "0.25em",
+              color: "#fff", fontWeight: 600,
+              textTransform: "uppercase",
+              minWidth: 0,
+            }}
+          >{s.name}</span>
 
-          <span style={{ width: 1, height: 14, background: "rgba(255,255,255,0.2)" }} />
+          {/* Inline secondary nav — desktop only; mobile uses the slide-down dropdown */}
+          <span className="hidden md:block" style={{ width: 1, height: 14, background: "rgba(255,255,255,0.2)", flexShrink: 0 }} />
 
           {["#menu", "#about"].map((id) => (
             <button
               key={id}
               onClick={() => go(id)}
+              className="hidden md:inline-block"
               style={{
                 background: "none", border: "none", cursor: "pointer",
                 color: "rgba(255,255,255,0.6)", fontSize: "0.6rem",
                 letterSpacing: "0.2em", textTransform: "uppercase",
+                flexShrink: 0,
               }}
             >
               {id.replace("#", "")}
@@ -154,10 +161,11 @@ const ElegantHero = () => {
           onClick={() => go("#reservation")}
           style={{
             border: "1px solid rgba(255,255,255,0.45)",
-            color: "#fff", padding: "0.375rem 1.1rem",
-            fontSize: "0.6rem", letterSpacing: "0.2em",
+            color: "#fff", padding: "0.375rem 0.9rem",
+            fontSize: "0.55rem", letterSpacing: "0.2em",
             textTransform: "uppercase", borderRadius: 9999,
             background: "transparent", cursor: "pointer",
+            flexShrink: 0, whiteSpace: "nowrap",
           }}
         >
           {t("hero.reserve")}

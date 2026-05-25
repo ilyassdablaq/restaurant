@@ -71,16 +71,15 @@ const CafeNav = () => {
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
         borderBottom: `1px solid ${C.border}`,
       }}>
-        <div style={{
-          display: "flex", alignItems: "center", justifyContent: "space-between",
-          padding: "0.875rem 1.5rem", position: "relative",
-        }}>
+        <div
+          className="flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5"
+        >
           {/* Left: Reservation pill */}
           <button
             onClick={() => go("#reservation")}
+            className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[0.55rem] sm:text-[0.6rem]"
             style={{
               border: `1px solid ${ACCENT}`, color: ACCENT,
-              padding: "0.35rem 0.9rem", fontSize: "0.6rem",
               letterSpacing: "0.22em", textTransform: "uppercase",
               borderRadius: 9999, background: "transparent",
               cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
@@ -89,18 +88,24 @@ const CafeNav = () => {
             {t("hero.reserve")}
           </button>
 
-          {/* Center: Brand */}
-          <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", textAlign: "center", pointerEvents: "none" }}>
-            <p style={{
-              fontFamily: "var(--font-serif)", fontSize: "0.95rem",
-              letterSpacing: "0.32em", color: ACCENT,
-              textTransform: "uppercase", fontWeight: 600,
-              lineHeight: 1.2, margin: 0,
-            }}>{s.name}</p>
-            <p style={{
-              fontSize: "0.5rem", letterSpacing: "0.28em",
-              color: C.textFaint, textTransform: "uppercase", margin: 0,
-            }}>{s.tagline || "Coffee House"}</p>
+          {/* Center: Brand — flex item so it shares row space and truncates instead of overlapping */}
+          <div className="flex-1 min-w-0 text-center px-2" style={{ pointerEvents: "none" }}>
+            <p
+              className="truncate text-[0.78rem] sm:text-[0.95rem]"
+              style={{
+                fontFamily: "var(--font-serif)",
+                letterSpacing: "0.28em", color: ACCENT,
+                textTransform: "uppercase", fontWeight: 600,
+                lineHeight: 1.2, margin: 0,
+              }}
+            >{s.name}</p>
+            <p
+              className="hidden sm:block truncate"
+              style={{
+                fontSize: "0.5rem", letterSpacing: "0.28em",
+                color: C.textFaint, textTransform: "uppercase", margin: 0,
+              }}
+            >{s.tagline || "Coffee House"}</p>
           </div>
 
           {/* Right: Hamburger */}
