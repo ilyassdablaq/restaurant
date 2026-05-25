@@ -6,7 +6,7 @@ import {
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
   ArrowLeft, ChevronRight,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 import { clearSettingsCache } from "@/hooks/useRestaurantSettings";
@@ -321,32 +321,51 @@ const AdminDashboard = () => {
     design: t("admin.tab_design"),
   };
 
-  const inputCls = "w-full rounded-md border border-warm-dark/20 bg-white px-4 py-3 text-sm text-warm-dark placeholder:text-warm-dark/30 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10 transition-colors";
-  const labelCls = "block text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/50 mb-1.5";
-  const btnCls = "w-full rounded-md bg-[#1a2e20] px-4 py-3 text-sm font-semibold text-warm-cream tracking-wide transition-all hover:bg-[#243d2b] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2";
+  const inputCls = "w-full rounded-md border border-border/70 bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition-colors";
+  const labelCls = "block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-1.5";
+  const btnCls = "group w-full rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background tracking-wide transition-all shadow-lg shadow-foreground/15 hover:bg-foreground/90 hover:shadow-xl hover:shadow-foreground/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2";
+  const cardCls = "rounded-xl border border-border/70 bg-card p-8 shadow-xl shadow-foreground/[0.04]";
 
   // Full-screen unauthenticated layouts
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
-        <div className="min-h-screen flex">
+        <div className="min-h-screen flex bg-warm-cream">
           {/* Left branding panel */}
-          <div className="hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between bg-[#1a2e20] px-10 py-12 xl:px-14">
-            <div>
-              <a href="https://restaurant-six-gules.vercel.app" className="flex items-center gap-3 mb-16 hover:opacity-80 transition-opacity">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">
-                  <ChefHat size={18} className="text-warm-cream" />
+          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-foreground px-10 py-12 xl:px-14">
+            {/* Subtle grid + glow */}
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-[0.04] pointer-events-none"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
+                backgroundSize: "48px 48px",
+                maskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
+                WebkitMaskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
+              }}
+            />
+            <div aria-hidden className="absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-[80px] pointer-events-none" />
+            <div aria-hidden className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-accent/10 blur-[60px] pointer-events-none" />
+
+            <div className="relative">
+              <Link to="/" className="group flex items-center gap-2 mb-16 w-fit">
+                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-background text-foreground group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
+                  <ChefHat size={16} />
                 </div>
-                <span className="font-serif text-lg font-semibold text-warm-cream tracking-wide">Rest-OS</span>
-              </a>
-              <p className="text-xs uppercase tracking-[0.2em] text-warm-cream/40 mb-4">{t("admin.brand_eyebrow")}</p>
-              <h2 className="font-serif text-3xl xl:text-4xl font-bold text-warm-cream leading-tight mb-6">
+                <span className="font-serif text-lg font-semibold text-background tracking-tight">Rest-OS</span>
+              </Link>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-background/75 mb-5">
+                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                {t("admin.brand_eyebrow")}
+              </div>
+              <h2 className="font-serif text-3xl xl:text-[2.5rem] font-bold text-background leading-[1.1] tracking-[-0.015em] mb-6">
                 {t("admin.brand_headline").split("\n").map((line, i) => (
                   <span key={i}>{line}{i === 0 && <br />}</span>
                 ))}
               </h2>
-              <p className="text-warm-cream/60 text-sm leading-relaxed mb-10">
+              <p className="text-background/60 text-sm font-light leading-relaxed mb-10 max-w-sm">
                 {t("admin.brand_desc")}
               </p>
               <div className="space-y-4">
@@ -357,34 +376,37 @@ const AdminDashboard = () => {
                   t("admin.brand_f4"),
                 ].map((f) => (
                   <div key={f} className="flex items-center gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/30">
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#fff8f0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/25">
+                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-background"/></svg>
                     </div>
-                    <span className="text-sm text-warm-cream/70">{f}</span>
+                    <span className="text-sm text-background/75">{f}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <p className="text-xs text-warm-cream/25">© 2026 Rest-OS</p>
+            <p className="relative text-xs text-background/30">© {new Date().getFullYear()} Rest-OS</p>
           </div>
 
           {/* Right form panel */}
           <div className="flex flex-1 flex-col items-center justify-center bg-warm-cream px-6 py-12">
-            {/* Mobile logo */}
-            <a href="https://restaurant-six-gules.vercel.app" className="mb-8 flex items-center gap-2 lg:hidden hover:opacity-80 transition-opacity">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a2e20]">
-                <ChefHat size={16} className="text-warm-cream" />
+            {/* Logo above the form — always visible, links back to landing */}
+            <Link to="/" className="group mb-8 flex items-center gap-2" aria-label="Rest-OS – zur Startseite">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
+                <ChefHat size={16} />
               </div>
-              <span className="font-serif text-base font-semibold text-warm-dark">Rest-OS</span>
-            </a>
+              <span className="font-serif text-lg font-semibold text-foreground tracking-tight">Rest-OS</span>
+            </Link>
 
             <div className="w-full max-w-sm">
               {isInviteFlow ? (
-                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                <div className={cardCls}>
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.invite_eyebrow")}</p>
-                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.invite_title")}</h1>
-                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.invite_desc")}</p>
+                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
+                      <span className="h-px w-5 bg-accent/60" />
+                      {t("admin.invite_eyebrow")}
+                    </p>
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.invite_title")}</h1>
+                    <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.invite_desc")}</p>
                   </div>
                   <form onSubmit={handleSetPassword} className="space-y-4" noValidate>
                     <div>
@@ -402,11 +424,14 @@ const AdminDashboard = () => {
                   </form>
                 </div>
               ) : forgotMode ? (
-                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                <div className={cardCls}>
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.forgot_eyebrow")}</p>
-                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.forgot_title")}</h1>
-                    <p className="mt-2 text-sm text-warm-dark/50">{t("admin.forgot_desc")}</p>
+                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
+                      <span className="h-px w-5 bg-accent/60" />
+                      {t("admin.forgot_eyebrow")}
+                    </p>
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.forgot_title")}</h1>
+                    <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.forgot_desc")}</p>
                   </div>
                   {resetSent ? (
                     <div className="rounded-md border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
@@ -425,17 +450,20 @@ const AdminDashboard = () => {
                       </button>
                     </form>
                   )}
-                  <p className="mt-5 text-center text-sm text-warm-dark/50">
+                  <p className="mt-6 text-center text-sm text-muted-foreground">
                     <button type="button" onClick={() => { setForgotMode(false); setResetSent(false); setResetError(null); }} className="font-medium text-accent hover:underline">
                       {t("admin.forgot_back")}
                     </button>
                   </p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-warm-dark/10 bg-white p-8 shadow-sm">
+                <div className={cardCls}>
                   <div className="mb-6">
-                    <p className="text-xs uppercase tracking-[0.15em] text-accent font-semibold mb-2">{t("admin.login_eyebrow")}</p>
-                    <h1 className="font-serif text-2xl font-bold text-warm-dark">{t("admin.login_title")}</h1>
+                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
+                      <span className="h-px w-5 bg-accent/60" />
+                      {t("admin.login_eyebrow")}
+                    </p>
+                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.login_title")}</h1>
                   </div>
                   <form onSubmit={handleLogin} className="space-y-4" noValidate>
                     <div>
@@ -445,7 +473,7 @@ const AdminDashboard = () => {
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
                         <label className={labelCls} style={{margin:0}}>{t("admin.login_password_label")}</label>
-                        <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs text-accent hover:underline">
+                        <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs font-medium text-accent hover:underline">
                           {t("admin.login_forgot")}
                         </button>
                       </div>
@@ -456,19 +484,19 @@ const AdminDashboard = () => {
                         type="checkbox"
                         checked={rememberMe}
                         onChange={(e) => setRememberMe(e.target.checked)}
-                        className="w-4 h-4 rounded border-warm-dark/30 accent-[var(--accent)] cursor-pointer"
+                        className="w-4 h-4 rounded border-border accent-[hsl(var(--accent))] cursor-pointer"
                       />
-                      <span className="text-sm text-warm-dark/70">{t("admin.login_remember_me")}</span>
+                      <span className="text-sm text-muted-foreground">{t("admin.login_remember_me")}</span>
                     </label>
                     {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
                     <button type="submit" disabled={isLoginLoading} className={btnCls}>
                       {isLoginLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.login_btn")}
                     </button>
                   </form>
-                  <div className="mt-6 border-t border-warm-dark/8 pt-5 text-center">
-                    <p className="text-sm text-warm-dark/50">
+                  <div className="mt-6 border-t border-border/60 pt-5 text-center">
+                    <p className="text-sm text-muted-foreground">
                       {t("admin.login_no_account")}{" "}
-                      <a href="/register" className="font-semibold text-accent hover:underline">{t("admin.login_register_link")}</a>
+                      <Link to="/register" className="font-semibold text-accent hover:underline">{t("admin.login_register_link")}</Link>
                     </p>
                   </div>
                 </div>
