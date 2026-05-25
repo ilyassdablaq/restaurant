@@ -321,94 +321,59 @@ const AdminDashboard = () => {
     design: t("admin.tab_design"),
   };
 
-  const inputCls = "w-full rounded-md border border-border/70 bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 transition-colors";
-  const labelCls = "block text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-1.5";
-  const btnCls = "group w-full rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background tracking-wide transition-all shadow-lg shadow-foreground/15 hover:bg-foreground/90 hover:shadow-xl hover:shadow-foreground/20 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center justify-center gap-2";
-  const cardCls = "rounded-xl border border-border/70 bg-card p-8 shadow-xl shadow-foreground/[0.04]";
+  const inputCls = "w-full rounded-sm border border-border bg-background px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
+  const labelCls = "block text-sm font-medium text-foreground mb-1.5";
+  const btnCls = "w-full flex items-center justify-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
 
   // Full-screen unauthenticated layouts
   if (isInviteFlow || (!isAuthenticated && sessionChecked)) {
     return (
       <>
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
-        <div className="min-h-screen flex bg-white">
-          {/* Left branding panel */}
-          <div className="relative hidden lg:flex lg:w-5/12 xl:w-2/5 flex-col justify-between overflow-hidden bg-foreground px-10 py-12 xl:px-14">
-            {/* Subtle grid + glow */}
-            <div
-              aria-hidden
-              className="absolute inset-0 opacity-[0.04] pointer-events-none"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
-                backgroundSize: "48px 48px",
-                maskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
-                WebkitMaskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
-              }}
-            />
-            <div aria-hidden className="absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-[80px] pointer-events-none" />
-            <div aria-hidden className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-accent/10 blur-[60px] pointer-events-none" />
-
-            <div className="relative">
-              <Link to="/" className="group flex items-center gap-2 mb-16 w-fit">
-                <div className="flex h-8 w-8 items-center justify-center rounded-md bg-background text-foreground group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                  <ChefHat size={16} />
-                </div>
-                <span className="font-serif text-lg font-semibold text-background tracking-tight">Rest-OS</span>
+        <div className="min-h-screen bg-white font-sans">
+          {/* Header */}
+          <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border/40">
+            <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
+              <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <ChefHat size={20} className="text-accent" />
+                <span className="font-serif text-base sm:text-lg font-semibold text-foreground tracking-wide">
+                  Rest-OS
+                </span>
               </Link>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-background/75 mb-5">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                {t("admin.brand_eyebrow")}
-              </div>
-              <h2 className="font-serif text-3xl xl:text-[2.5rem] font-bold text-background leading-[1.1] tracking-[-0.015em] mb-6">
-                {t("admin.brand_headline").split("\n").map((line, i) => (
-                  <span key={i}>{line}{i === 0 && <br />}</span>
-                ))}
-              </h2>
-              <p className="text-background/60 text-sm font-light leading-relaxed mb-10 max-w-sm">
-                {t("admin.brand_desc")}
-              </p>
-              <div className="space-y-4">
-                {[
-                  t("admin.brand_f1"),
-                  t("admin.brand_f2"),
-                  t("admin.brand_f3"),
-                  t("admin.brand_f4"),
-                ].map((f) => (
-                  <div key={f} className="flex items-center gap-3">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/25">
-                      <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-background"/></svg>
-                    </div>
-                    <span className="text-sm text-background/75">{f}</span>
-                  </div>
-                ))}
+              <div className="flex items-center gap-4">
+                <LanguageSwitcher />
+                <Link
+                  to="/register"
+                  className="hidden sm:flex items-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+                >
+                  {t("admin.login_register_link")}
+                </Link>
               </div>
             </div>
-            <p className="relative text-xs text-background/30">© {new Date().getFullYear()} Rest-OS</p>
-          </div>
+          </header>
 
-          {/* Right form panel */}
-          <div className="flex flex-1 flex-col items-center justify-center bg-white px-6 py-12">
-            {/* Logo above the form — always visible, links back to landing */}
-            <Link to="/" className="group mb-8 flex items-center gap-2" aria-label="Rest-OS – zur Startseite">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-foreground text-background group-hover:bg-accent transition-colors">
-                <ChefHat size={16} />
-              </div>
-              <span className="font-serif text-lg font-semibold text-foreground tracking-tight">Rest-OS</span>
-            </Link>
+          <main className="pt-24 pb-16 px-4 sm:px-6">
+            <div className="container mx-auto max-w-md">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
+              >
+                <ArrowLeft size={14} />
+                {t("register.back")}
+              </Link>
 
-            <div className="w-full max-w-sm">
               {isInviteFlow ? (
-                <div className={cardCls}>
-                  <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
+                <>
+                  <div className="mb-8">
+                    <p className="text-accent text-xs uppercase tracking-[0.2em] font-medium mb-2">
                       {t("admin.invite_eyebrow")}
                     </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.invite_title")}</h1>
-                    <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.invite_desc")}</p>
+                    <h1 className="font-serif text-3xl font-bold text-foreground mb-2">
+                      {t("admin.invite_title")}
+                    </h1>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{t("admin.invite_desc")}</p>
                   </div>
-                  <form onSubmit={handleSetPassword} className="space-y-4" noValidate>
+                  <form onSubmit={handleSetPassword} className="space-y-5" noValidate>
                     <div>
                       <label className={labelCls}>{t("admin.invite_new_label")}</label>
                       <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={t("admin.invite_new_placeholder")} className={inputCls} required autoComplete="new-password" minLength={8} />
@@ -417,34 +382,35 @@ const AdminDashboard = () => {
                       <label className={labelCls}>{t("admin.invite_confirm_label")}</label>
                       <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder={t("admin.invite_confirm_placeholder")} className={inputCls} required autoComplete="new-password" />
                     </div>
-                    {passwordError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{passwordError}</p>}
+                    {passwordError && <p className="rounded-sm border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{passwordError}</p>}
                     <button type="submit" disabled={passwordLoading} className={btnCls}>
                       {passwordLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.invite_submit")}
                     </button>
                   </form>
-                </div>
+                </>
               ) : forgotMode ? (
-                <div className={cardCls}>
-                  <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
+                <>
+                  <div className="mb-8">
+                    <p className="text-accent text-xs uppercase tracking-[0.2em] font-medium mb-2">
                       {t("admin.forgot_eyebrow")}
                     </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.forgot_title")}</h1>
-                    <p className="mt-2 text-sm text-muted-foreground font-light leading-relaxed">{t("admin.forgot_desc")}</p>
+                    <h1 className="font-serif text-3xl font-bold text-foreground mb-2">
+                      {t("admin.forgot_title")}
+                    </h1>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{t("admin.forgot_desc")}</p>
                   </div>
                   {resetSent ? (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
+                    <div className="rounded-sm border border-green-200 bg-green-50 px-4 py-4 text-sm text-green-700">
                       <p className="font-medium">{t("admin.forgot_sent_title")}</p>
                       <p className="mt-1 text-green-600">{t("admin.forgot_sent_desc")}</p>
                     </div>
                   ) : (
-                    <form onSubmit={handleForgotPassword} className="space-y-4" noValidate>
+                    <form onSubmit={handleForgotPassword} className="space-y-5" noValidate>
                       <div>
                         <label className={labelCls}>{t("admin.forgot_email_label")}</label>
                         <input type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                       </div>
-                      {resetError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{resetError}</p>}
+                      {resetError && <p className="rounded-sm border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{resetError}</p>}
                       <button type="submit" disabled={resetLoading} className={btnCls}>
                         {resetLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.forgot_submit")}
                       </button>
@@ -455,24 +421,25 @@ const AdminDashboard = () => {
                       {t("admin.forgot_back")}
                     </button>
                   </p>
-                </div>
+                </>
               ) : (
-                <div className={cardCls}>
-                  <div className="mb-6">
-                    <p className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-accent font-semibold mb-3">
-                      <span className="h-px w-5 bg-accent/60" />
+                <>
+                  <div className="mb-8">
+                    <p className="text-accent text-xs uppercase tracking-[0.2em] font-medium mb-2">
                       {t("admin.login_eyebrow")}
                     </p>
-                    <h1 className="font-serif text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.01em]">{t("admin.login_title")}</h1>
+                    <h1 className="font-serif text-3xl font-bold text-foreground mb-2">
+                      {t("admin.login_title")}
+                    </h1>
                   </div>
-                  <form onSubmit={handleLogin} className="space-y-4" noValidate>
+                  <form onSubmit={handleLogin} className="space-y-5" noValidate>
                     <div>
                       <label className={labelCls}>{t("admin.login_email_label")}</label>
                       <input type="email" value={inputEmail} onChange={(e) => setInputEmail(e.target.value)} placeholder={t("admin.login_email_placeholder")} className={inputCls} required autoComplete="email" />
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <label className={labelCls} style={{margin:0}}>{t("admin.login_password_label")}</label>
+                        <label className="text-sm font-medium text-foreground">{t("admin.login_password_label")}</label>
                         <button type="button" onClick={() => { setForgotMode(true); setResetEmail(inputEmail); }} className="text-xs font-medium text-accent hover:underline">
                           {t("admin.login_forgot")}
                         </button>
@@ -488,21 +455,19 @@ const AdminDashboard = () => {
                       />
                       <span className="text-sm text-muted-foreground">{t("admin.login_remember_me")}</span>
                     </label>
-                    {loginError && <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-700">{loginError}</p>}
+                    {loginError && <p className="rounded-sm border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{loginError}</p>}
                     <button type="submit" disabled={isLoginLoading} className={btnCls}>
                       {isLoginLoading ? <Loader2 size={16} className="animate-spin" /> : t("admin.login_btn")}
                     </button>
                   </form>
-                  <div className="mt-6 border-t border-border/60 pt-5 text-center">
-                    <p className="text-sm text-muted-foreground">
-                      {t("admin.login_no_account")}{" "}
-                      <Link to="/register" className="font-semibold text-accent hover:underline">{t("admin.login_register_link")}</Link>
-                    </p>
-                  </div>
-                </div>
+                  <p className="mt-6 text-center text-xs text-muted-foreground">
+                    {t("admin.login_no_account")}{" "}
+                    <Link to="/register" className="font-medium text-accent hover:underline">{t("admin.login_register_link")}</Link>
+                  </p>
+                </>
               )}
             </div>
-          </div>
+          </main>
         </div>
       </>
     );
