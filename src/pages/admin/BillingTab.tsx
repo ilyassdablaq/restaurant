@@ -2,7 +2,10 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Zap, CheckCircle, XCircle, Loader2, ExternalLink, FileText, AlertTriangle, RefreshCw } from "lucide-react";
+import {
+  CheckCircle, XCircle, Loader2, ExternalLink, AlertTriangle,
+  RefreshCw, Sparkles, Download, ArrowRight, Check,
+} from "lucide-react";
 import { supabase } from "@/integrations/client";
 import { useSubscription, type Invoice } from "@/hooks/useSubscription";
 
@@ -31,25 +34,64 @@ export const STATUS_CLS: Record<string, string> = {
   pending:    "bg-gray-100 text-gray-600",
 };
 
-function StatusBadge({ status }: { status: string }) {
+const STATUS_DOT: Record<string, string> = {
+  active:     "bg-emerald-500",
+  trialing:   "bg-blue-500",
+  past_due:   "bg-amber-500",
+  canceled:   "bg-red-500",
+  incomplete: "bg-gray-400",
+  pending:    "bg-gray-400",
+};
+
+function StatusPill({ status }: { status: string }) {
   const { t } = useTranslation();
-  const key = `admin.billing_status_${status}` as const;
-  const label = t(key, { defaultValue: status });
-  const cls = STATUS_CLS[status] ?? "bg-gray-100 text-gray-600";
+  const label = t(`admin.billing_status_${status}` as never, { defaultValue: status });
+  const dot = STATUS_DOT[status] ?? "bg-gray-400";
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
-      {label}
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-warm-dark/5 px-2.5 py-1 text-xs font-medium text-warm-dark/80">
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+      {label as string}
     </span>
   );
 }
 
-function ProviderBadge({ provider }: { provider: "stripe" | "paypal" }) {
+function ProviderLogo({ provider }: { provider: "stripe" | "paypal" }) {
+  if (provider === "stripe") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-warm-dark/70">
+        <svg width="14" height="14" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#635BFF" />
+          <path d="M13.3 12.7c0-1 .9-1.4 2.3-1.4 2 0 4.6.7 6.4 1.8V8.4C20.1 7.5 18.1 7 16 7c-4.4 0-7.3 2.3-7.3 6.1 0 6 8.3 5 8.3 7.6 0 1.2-1 1.6-2.5 1.6-2.2 0-5-.9-7-2.1v4.7c2.2 1 4.4 1.4 7 1.4 4.5 0 7.6-2.2 7.6-6.1-.1-6.4-8.8-5.3-8.8-7.5z" fill="white" />
+        </svg>
+        <span className="text-xs font-medium">Stripe</span>
+      </span>
+    );
+  }
   return (
-    <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium bg-warm-dark/8 text-warm-dark/60">
-      {provider === "stripe" ? "Stripe" : "PayPal"}
+    <span className="inline-flex items-center gap-1.5 text-warm-dark/70">
+      <svg width="14" height="14" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="6" fill="#FFC439" />
+        <path d="M22.7 11.6c-.6-1-1.8-1.6-3.6-1.6h-4.6c-.4 0-.7.3-.8.6L11.9 19c0 .3.2.6.5.6h2.4l.6-3.9v.2c0-.4.4-.6.7-.6h1.5c2.9 0 5.2-1.2 5.9-4.6V11c-.2-.2-.5-.3-.8-.4z" fill="#003087" />
+      </svg>
+      <span className="text-xs font-medium">PayPal</span>
     </span>
   );
 }
+
+// ── Feature lists used by the plan-comparison cards ──
+const FREE_FEATURES = [
+  { label: "Restaurant-Website", on: true },
+  { label: "Speisekarte & Reservierungen", on: true },
+  { label: "Mehrsprachig (DE/EN/FR/AR)", on: true },
+  { label: "Eigene Domain", on: false },
+  { label: "Prioritäts-Support", on: false },
+];
+const PRO_FEATURES = [
+  { label: "Alles aus Free", on: true },
+  { label: "Eigene Domain", on: true },
+  { label: "Prioritäts-Support", on: true },
+  { label: "Alle zukünftigen Pro-Features", on: true },
+];
 
 export function BillingTab() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -182,14 +224,6 @@ export function BillingTab() {
     }
   };
 
-  const sectionCls = "rounded-xl border border-warm-dark/10 bg-white p-6";
-  const labelCls = "text-xs uppercase tracking-[0.12em] font-semibold text-warm-dark/40";
-  const valueCls = "mt-1 text-sm font-medium text-warm-dark";
-
-  const isPro = data?.plan === "pro";
-  const sub = data?.subscription;
-  const isSubActive = sub?.status === "active" || sub?.status === "trialing";
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -213,245 +247,299 @@ export function BillingTab() {
     );
   }
 
-  return (
-    <div className="space-y-5">
+  const isPro = data?.plan === "pro";
+  const sub = data?.subscription;
+  const isSubActive = sub?.status === "active" || sub?.status === "trialing";
+  const invoices = data?.invoices ?? [];
 
-      {/* Success / canceled banners */}
+  const cardCls = "rounded-2xl border border-warm-dark/10 bg-white shadow-sm";
+
+  return (
+    <div className="space-y-6 max-w-5xl">
+
+      {/* ─── Action banners ────────────────────────────────── */}
       {(billingSuccess || paypalVerified) && (
-        <div className="flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
-          <CheckCircle size={18} className="mt-0.5 shrink-0 text-green-600" />
+        <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <CheckCircle size={18} className="mt-0.5 shrink-0 text-emerald-600" />
           <div>
-            <p className="text-sm font-semibold text-green-800">Upgrade erfolgreich!</p>
-            <p className="text-sm text-green-700">Dein Account ist jetzt auf dem Pro-Plan. Danke!</p>
+            <p className="text-sm font-semibold text-emerald-900">Upgrade erfolgreich</p>
+            <p className="text-sm text-emerald-800/80">Dein Account ist jetzt auf dem Pro-Plan.</p>
           </div>
         </div>
       )}
       {billingCanceled && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <XCircle size={18} className="mt-0.5 shrink-0 text-amber-600" />
-          <p className="text-sm text-amber-800">Zahlung abgebrochen. Dein Account bleibt auf dem Free-Plan.</p>
+          <p className="text-sm text-amber-900">Zahlung abgebrochen. Dein Account bleibt auf dem Free-Plan.</p>
         </div>
       )}
       {verifyingPayPal && (
-        <div className="flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4">
           <Loader2 size={16} className="animate-spin text-blue-600" />
-          <p className="text-sm text-blue-800">PayPal-Zahlung wird verifiziert…</p>
+          <p className="text-sm text-blue-900">PayPal-Zahlung wird verifiziert…</p>
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      {/* ─── Hero: Aktueller Plan ─────────────────────────── */}
+      <section className={`${cardCls} overflow-hidden`}>
+        <div className="p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-5">
+            {/* Left: plan name + meta */}
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.14em] font-semibold text-warm-dark/40 mb-2">
+                Aktueller Plan
+              </p>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h2 className="font-serif text-3xl font-bold text-warm-dark leading-none">
+                  {isPro ? "Pro" : "Free"}
+                </h2>
+                {isPro && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                    <Sparkles size={11} /> Pro
+                  </span>
+                )}
+                {sub && <StatusPill status={sub.status} />}
+              </div>
+              <p className="mt-2 text-sm text-warm-dark/55 max-w-md leading-relaxed">
+                {isPro
+                  ? "Alle Pro-Funktionen sind freigeschaltet. Vielen Dank für deine Unterstützung."
+                  : "Du nutzt die kostenlose Version mit allen Basis-Funktionen für Restaurants."}
+              </p>
+            </div>
 
-      {/* Current plan */}
-      <div className={sectionCls}>
-        <div className="flex items-center gap-2 mb-5">
-          <CreditCard size={16} className="text-accent" />
-          <h2 className="font-semibold text-warm-dark">Aktuelles Abonnement</h2>
-        </div>
-
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <p className={labelCls}>Plan</p>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-warm-dark">{isPro ? "Pro" : "Free"}</span>
-              {isPro && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                  <Zap size={10} /> Pro
-                </span>
+            {/* Right: price */}
+            <div className="shrink-0 text-left sm:text-right">
+              <p className="text-3xl font-bold text-warm-dark leading-none tabular-nums">
+                {isPro ? `€${PRO_PRICE_EUR}` : "€0"}
+                <span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
+              </p>
+              {sub?.current_period_end && (
+                <p className="mt-2 text-xs text-warm-dark/55">
+                  {sub.cancel_at_period_end ? "Endet am" : "Verlängert sich am"}{" "}
+                  <span className="font-medium text-warm-dark/80">{formatDate(sub.current_period_end)}</span>
+                </p>
               )}
             </div>
           </div>
 
-          {sub && (
-            <div className="space-y-1">
-              <p className={labelCls}>Status</p>
-              <div className="flex items-center gap-2">
-                <StatusBadge status={sub.status} />
-                <ProviderBadge provider={sub.provider} />
-              </div>
+          {/* Cancellation warning */}
+          {sub?.cancel_at_period_end && (
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
+              <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
+              <p className="text-xs text-amber-900 leading-relaxed">
+                Dein Abo wird zum <strong>{formatDate(sub.current_period_end)}</strong> nicht verlängert.
+                Du kannst es bis dahin im Kundenportal reaktivieren.
+              </p>
             </div>
           )}
 
-          {sub?.current_period_end && (
-            <div className="space-y-1">
-              <p className={labelCls}>{sub.cancel_at_period_end ? "Endet am" : "Nächste Verlängerung"}</p>
-              <p className={valueCls}>{formatDate(sub.current_period_end)}</p>
-            </div>
+          {/* Free state: prominent upgrade CTA in hero */}
+          {!isPro && (
+            <a
+              href="#plans"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("plans")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-warm-dark px-5 py-2.5 text-sm font-medium text-warm-cream hover:bg-warm-dark/85 transition-colors"
+            >
+              Pläne vergleichen
+              <ArrowRight size={14} />
+            </a>
           )}
         </div>
 
-        {sub?.cancel_at_period_end && (
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-            <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-600" />
-            <p className="text-xs text-amber-800">
-              Dein Abo wird zum <strong>{formatDate(sub.current_period_end)}</strong> nicht verlängert.
-              Du kannst es im Kundenportal wieder reaktivieren.
-            </p>
-          </div>
-        )}
-
-        {/* Manage / cancel buttons */}
-        {isSubActive && (
-          <div className="mt-5 flex flex-wrap gap-2">
-            {sub?.provider === "stripe" && (
-              <button
-                type="button"
-                onClick={() => void handleManageStripe()}
-                disabled={portalLoading}
-                className="flex items-center gap-2 rounded-md border border-warm-dark/20 px-4 py-2 text-sm font-medium text-warm-dark hover:bg-secondary transition-colors disabled:opacity-50"
-              >
-                {portalLoading ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
-                Abo verwalten (Stripe Portal)
-              </button>
+        {/* Footer: subscription details + manage actions (Pro only) */}
+        {isPro && sub && (
+          <div className="border-t border-warm-dark/8 bg-warm-cream/30 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-xs text-warm-dark/60">
+              <span>Zahlung über</span>
+              <ProviderLogo provider={sub.provider} />
+            </div>
+            {isSubActive && (
+              <div className="flex items-center gap-2 flex-wrap">
+                {sub.provider === "stripe" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleManageStripe()}
+                    disabled={portalLoading}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-warm-dark/15 bg-white px-3.5 py-2 text-xs font-medium text-warm-dark hover:bg-warm-dark/5 transition-colors disabled:opacity-50"
+                  >
+                    {portalLoading ? <Loader2 size={12} className="animate-spin" /> : <ExternalLink size={12} />}
+                    Zahlungen verwalten
+                  </button>
+                )}
+                <a
+                  href="mailto:support@restaurantos.app?subject=Abo k%C3%BCndigen"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-warm-dark/15 bg-white px-3.5 py-2 text-xs font-medium text-warm-dark/70 hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition-colors"
+                >
+                  Abo kündigen
+                </a>
+              </div>
             )}
-            <a
-              href={`mailto:support@restaurantos.app?subject=Abo kündigen`}
-              className="flex items-center gap-2 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
-            >
-              Abo kündigen
-            </a>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Upgrade section — only shown on Free plan */}
+      {/* ─── Plan comparison (Free only) ─────────────────── */}
       {!isPro && (
-        <div className={sectionCls}>
-          <div className="flex items-center gap-2 mb-4">
-            <Zap size={16} className="text-amber-500" />
-            <h2 className="font-semibold text-warm-dark">Auf Pro upgraden</h2>
+        <section id="plans" className="space-y-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-sm font-semibold text-warm-dark/80">Verfügbare Pläne</h3>
+            <p className="text-xs text-warm-dark/45">Jederzeit kündbar · keine Mindestlaufzeit</p>
           </div>
-
-          <ul className="mb-5 space-y-2">
-            {[
-              "Eigene Domain",
-              "Prioritäts-Support",
-              "Alle zukünftigen Pro-Features",
-            ].map((f) => (
-              <li key={f} className="flex items-center gap-2 text-sm text-warm-dark/80">
-                <CheckCircle size={14} className="shrink-0 text-green-600" />
-                {f}
-              </li>
-            ))}
-          </ul>
-
-          <p className="mb-5 text-2xl font-bold text-warm-dark">
-            €{PRO_PRICE_EUR}<span className="text-base font-normal text-warm-dark/50"> / Monat</span>
-          </p>
 
           {actionError && (
-            <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
               {actionError}
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            {/* Stripe */}
-            <button
-              type="button"
-              onClick={() => void handleStripeCheckout()}
-              disabled={!!checkoutLoading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md bg-[#635BFF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#5851e5] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {checkoutLoading === "stripe" ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <svg width="15" height="15" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                  <rect width="32" height="32" rx="6" fill="white" fillOpacity="0.15" />
-                  <path d="M13.3 12.7c0-1 .9-1.4 2.3-1.4 2 0 4.6.7 6.4 1.8V8.4C20.1 7.5 18.1 7 16 7c-4.4 0-7.3 2.3-7.3 6.1 0 6 8.3 5 8.3 7.6 0 1.2-1 1.6-2.5 1.6-2.2 0-5-.9-7-2.1v4.7c2.2 1 4.4 1.4 7 1.4 4.5 0 7.6-2.2 7.6-6.1-.1-6.4-8.8-5.3-8.8-7.5z" fill="white" />
-                </svg>
-              )}
-              Mit Stripe zahlen
-            </button>
+          <div className="grid gap-4 md:grid-cols-2">
 
-            {/* PayPal */}
-            <button
-              type="button"
-              onClick={() => void handlePayPalCheckout()}
-              disabled={!!checkoutLoading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-md bg-[#FFC439] px-5 py-3 text-sm font-semibold text-[#003087] hover:bg-[#f0b429] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {checkoutLoading === "paypal" ? (
-                <Loader2 size={15} className="animate-spin" />
-              ) : (
-                <svg width="15" height="15" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                  <path d="M25.3 9.1C24.5 7.8 23 7 20.4 7H12.8c-.6 0-1.1.4-1.2 1L8.9 22.5c-.1.5.3 1 .8 1h4l1-6.3v.2c.1-.6.6-1 1.2-1h2.5c4.9 0 8.7-2 9.8-7.7 0-.1 0-.2.1-.3-.3-.2-.7-.3-1-.3z" fill="#003087" />
-                  <path d="M26.4 9.4c-.1.1-.1.2-.1.3-1.1 5.7-4.9 7.7-9.8 7.7h-2.5c-.6 0-1.1.4-1.2 1l-1.3 8.4c-.1.4.2.8.7.8H16c.5 0 1-.4 1.1-.9l.9-5.5c.1-.5.6-.9 1.1-.9h.7c4.3 0 7.6-1.7 8.6-6.7.4-2-.1-3.7-1.3-4.7-.2-.1-.5-.2-.7-.2z" fill="#009cde" />
-                </svg>
-              )}
-              Mit PayPal zahlen
-            </button>
+            {/* Free card — current */}
+            <div className={`${cardCls} p-6 flex flex-col`}>
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <h4 className="text-base font-semibold text-warm-dark">Free</h4>
+                <span className="inline-flex items-center gap-1 rounded-full border border-warm-dark/15 bg-warm-dark/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-warm-dark/60">
+                  Aktueller Plan
+                </span>
+              </div>
+              <p className="mt-2 text-3xl font-bold text-warm-dark tabular-nums">
+                €0<span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
+              </p>
+              <p className="mt-1.5 text-xs text-warm-dark/55">Für den Start — keine Kreditkarte nötig.</p>
+              <ul className="my-6 space-y-2.5 flex-1">
+                {FREE_FEATURES.map((f) => (
+                  <li key={f.label} className="flex items-start gap-2 text-sm">
+                    {f.on ? (
+                      <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" strokeWidth={2.5} />
+                    ) : (
+                      <span className="mt-0.5 shrink-0 inline-block h-[15px] w-[15px] text-center">
+                        <span className="inline-block h-[1.5px] w-[10px] bg-warm-dark/30 mt-[6px] rounded-full" />
+                      </span>
+                    )}
+                    <span className={f.on ? "text-warm-dark/80" : "text-warm-dark/35 line-through"}>
+                      {f.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Pro card — upgrade */}
+            <div className={`${cardCls} relative p-6 flex flex-col ring-1 ring-accent/30`}>
+              <span className="absolute -top-2.5 right-5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-800 shadow-sm">
+                <Sparkles size={10} /> Empfohlen
+              </span>
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="text-base font-semibold text-warm-dark">Pro</h4>
+              </div>
+              <p className="mt-2 text-3xl font-bold text-warm-dark tabular-nums">
+                €{PRO_PRICE_EUR}<span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
+              </p>
+              <p className="mt-1.5 text-xs text-warm-dark/55">Für professionelle Restaurants mit eigener Domain.</p>
+              <ul className="my-6 space-y-2.5 flex-1">
+                {PRO_FEATURES.map((f) => (
+                  <li key={f.label} className="flex items-start gap-2 text-sm">
+                    <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" strokeWidth={2.5} />
+                    <span className="text-warm-dark/80">{f.label}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="space-y-2 mt-auto">
+                <button
+                  type="button"
+                  onClick={() => void handleStripeCheckout()}
+                  disabled={!!checkoutLoading}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#635BFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#5249ff] transition-colors disabled:opacity-60"
+                >
+                  {checkoutLoading === "stripe"
+                    ? <Loader2 size={14} className="animate-spin" />
+                    : <span aria-hidden="true">→</span>}
+                  Mit Kreditkarte upgraden
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handlePayPalCheckout()}
+                  disabled={!!checkoutLoading}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-warm-dark/15 bg-white px-5 py-2.5 text-sm font-semibold text-warm-dark hover:bg-warm-dark/5 transition-colors disabled:opacity-60"
+                >
+                  {checkoutLoading === "paypal" ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                      <path d="M25.3 9.1C24.5 7.8 23 7 20.4 7H12.8c-.6 0-1.1.4-1.2 1L8.9 22.5c-.1.5.3 1 .8 1h4l1-6.3v.2c.1-.6.6-1 1.2-1h2.5c4.9 0 8.7-2 9.8-7.7 0-.1 0-.2.1-.3-.3-.2-.7-.3-1-.3z" fill="#003087" />
+                      <path d="M26.4 9.4c-.1.1-.1.2-.1.3-1.1 5.7-4.9 7.7-9.8 7.7h-2.5c-.6 0-1.1.4-1.2 1l-1.3 8.4c-.1.4.2.8.7.8H16c.5 0 1-.4 1.1-.9l.9-5.5c.1-.5.6-.9 1.1-.9h.7c4.3 0 7.6-1.7 8.6-6.7.4-2-.1-3.7-1.3-4.7-.2-.1-.5-.2-.7-.2z" fill="#009cde" />
+                    </svg>
+                  )}
+                  Mit PayPal upgraden
+                </button>
+              </div>
+            </div>
+
           </div>
-
-          <p className="mt-3 text-xs text-warm-dark/40 text-center">
-            Keine Mindestlaufzeit · Jederzeit kündbar
-          </p>
-        </div>
+        </section>
       )}
 
-      </div>{/* end plan grid */}
+      {/* ─── Invoices ───────────────────────────────────── */}
+      {invoices.length > 0 && (
+        <section className={cardCls}>
+          <header className="flex items-center justify-between px-6 sm:px-8 py-4 border-b border-warm-dark/8">
+            <h3 className="text-sm font-semibold text-warm-dark">Rechnungen</h3>
+            <span className="text-xs text-warm-dark/45">{invoices.length} Einträge</span>
+          </header>
 
-      {/* Invoice history */}
-      {(data?.invoices?.length ?? 0) > 0 && (
-        <div className={sectionCls}>
-          <div className="flex items-center gap-2 mb-4">
-            <FileText size={16} className="text-accent" />
-            <h2 className="font-semibold text-warm-dark">Rechnungshistorie</h2>
-          </div>
-
-          <div className="overflow-x-auto -mx-2">
+          <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-warm-dark/8">
-                  <th className="pb-2 px-2 text-left text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/40">Datum</th>
-                  <th className="pb-2 px-2 text-left text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/40">Zeitraum</th>
-                  <th className="pb-2 px-2 text-right text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/40">Betrag</th>
-                  <th className="pb-2 px-2 text-right text-xs font-semibold uppercase tracking-[0.1em] text-warm-dark/40">Rechnung</th>
+                <tr className="text-left">
+                  <th className="px-6 sm:px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Datum</th>
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40 hidden sm:table-cell">Zeitraum</th>
+                  <th className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Betrag</th>
+                  <th className="px-6 sm:px-8 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Beleg</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-warm-dark/6">
-                {(data?.invoices ?? []).map((inv: Invoice) => (
-                  <tr key={inv.id}>
-                    <td className="py-3 px-2 text-warm-dark/70">{formatDate(inv.created_at)}</td>
-                    <td className="py-3 px-2 text-warm-dark/50 text-xs">
-                      {inv.period_start && inv.period_end
-                        ? `${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`
-                        : "—"}
-                    </td>
-                    <td className="py-3 px-2 text-right font-medium text-warm-dark">
-                      {formatCents(inv.amount_cents, inv.currency)}
-                    </td>
-                    <td className="py-3 px-2 text-right">
-                      {inv.invoice_pdf_url ? (
-                        <a
-                          href={inv.invoice_pdf_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-accent hover:underline text-xs"
-                        >
-                          PDF <ExternalLink size={11} />
-                        </a>
-                      ) : inv.invoice_url ? (
-                        <a
-                          href={inv.invoice_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-accent hover:underline text-xs"
-                        >
-                          Ansehen <ExternalLink size={11} />
-                        </a>
-                      ) : (
-                        <span className="text-warm-dark/30 text-xs">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {invoices.map((inv: Invoice) => {
+                  const downloadHref = inv.invoice_pdf_url ?? inv.invoice_url ?? null;
+                  return (
+                    <tr key={inv.id} className="hover:bg-warm-cream/30 transition-colors">
+                      <td className="px-6 sm:px-8 py-4 text-warm-dark/80 whitespace-nowrap">{formatDate(inv.created_at)}</td>
+                      <td className="px-3 py-4 text-warm-dark/50 text-xs hidden sm:table-cell whitespace-nowrap">
+                        {inv.period_start && inv.period_end
+                          ? `${formatDate(inv.period_start)} – ${formatDate(inv.period_end)}`
+                          : "—"}
+                      </td>
+                      <td className="px-3 py-4 text-right font-medium text-warm-dark tabular-nums whitespace-nowrap">
+                        {formatCents(inv.amount_cents, inv.currency)}
+                      </td>
+                      <td className="px-6 sm:px-8 py-4 text-right">
+                        {downloadHref ? (
+                          <a
+                            href={downloadHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Rechnung vom ${formatDate(inv.created_at)} herunterladen`}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-warm-dark/12 bg-white px-2.5 py-1.5 text-xs font-medium text-warm-dark hover:bg-warm-dark/5 transition-colors"
+                          >
+                            <Download size={12} />
+                            PDF
+                          </a>
+                        ) : (
+                          <span className="text-warm-dark/30 text-xs">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
 
     </div>
   );
 }
-
