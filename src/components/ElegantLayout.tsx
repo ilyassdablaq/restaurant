@@ -843,7 +843,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
               {submitError && <p style={{ color: "#e05a2b", fontSize: "0.8rem", marginBottom: "1rem" }}>{submitError}</p>}
               {demo && (
                 <p style={{ color: GOLD, fontSize: "0.8rem", marginBottom: "1rem", textAlign: "center" }}>
-                  Demo-Modus — Reservierungen sind deaktiviert
+                  {t("reservation.demo_disabled")}
                 </p>
               )}
 
