@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    document.title = “Rest-OS – Restaurant registrieren”;
+    document.title = "Rest-OS - Restaurant registrieren";
   }, []);
 
   const [email, setEmail] = useState("");

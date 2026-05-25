@@ -146,7 +146,7 @@ const Seo = ({
 
     // JSON-LD
     setJsonLd(jsonLd);
-  }, [fullTitle, description, canonical, ogImage, type, noindex, lang, path, hreflang, jsonLd]);
+  }, [title, fullTitle, description, canonical, ogImage, type, noindex, lang, path, hreflang, jsonLd]);
 
   return null;
 };
