@@ -309,21 +309,8 @@ export default function LandingPage() {
             aria-hidden
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-          {/* White overlay so text stays fully readable */}
-          <div className="absolute inset-0 bg-white/80" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
-          <div className="absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
-          {/* Subtle grid lines */}
-          <div
-            className="absolute inset-0 opacity-[0.025]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, hsl(var(--foreground)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--foreground)) 1px, transparent 1px)",
-              backgroundSize: "56px 56px",
-              maskImage: "radial-gradient(ellipse at center top, black 30%, transparent 75%)",
-              WebkitMaskImage: "radial-gradient(ellipse at center top, black 30%, transparent 75%)",
-            }}
-          />
+          {/* Gradient overlay: bottom fades to white, top stays semi-transparent */}
+          <div className="absolute inset-0 bg-gradient-to-b from-white/55 via-white/40 to-white/95" />
         </div>
 
         <div className="container mx-auto max-w-6xl">
