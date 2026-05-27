@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, lazy, Suspense } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
@@ -9,39 +9,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-// framer-motion lazy — keeps it out of the critical-path bundle
-const MotionDiv = lazy(() => import("framer-motion").then(m => ({ default: m.motion.div })));
-const MotionH1  = lazy(() => import("framer-motion").then(m => ({ default: m.motion.h1 })));
-const MotionP   = lazy(() => import("framer-motion").then(m => ({ default: m.motion.p })));
-const LazyAnimatePresence = lazy(() => import("framer-motion").then(m => ({ default: m.AnimatePresence })));
-
-// AnimatePresence wrapped in Suspense — required because it's lazy
-function AnimatePresence(props: React.ComponentProps<typeof LazyAnimatePresence>) {
-  return (
-    <Suspense fallback={<>{props.children}</>}>
-      <LazyAnimatePresence {...props} />
-    </Suspense>
-  );
-}
-
-// Thin wrappers — each element type needs its own lazy + Suspense
-const motion = {
-  div: (props: React.ComponentProps<typeof MotionDiv>) => (
-    <Suspense fallback={<div className={props.className as string}>{props.children}</div>}>
-      <MotionDiv {...props} />
-    </Suspense>
-  ),
-  h1: (props: React.ComponentProps<typeof MotionH1>) => (
-    <Suspense fallback={<h1 className={props.className as string}>{props.children}</h1>}>
-      <MotionH1 {...props} />
-    </Suspense>
-  ),
-  p: (props: React.ComponentProps<typeof MotionP>) => (
-    <Suspense fallback={<p className={props.className as string}>{props.children}</p>}>
-      <MotionP {...props} />
-    </Suspense>
-  ),
-};
+// No framer-motion on LandingPage — all animations are pure CSS for fast mobile loading
 
 const LANGS = [
   { code: "de", label: "Deutsch" },
@@ -115,25 +83,20 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
         <span className="font-medium text-foreground text-base leading-snug group-hover:text-accent transition-colors">
           {question}
         </span>
-        <motion.div animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.25 }} className="shrink-0">
-          <Plus size={18} className="text-muted-foreground group-hover:text-accent transition-colors" />
-        </motion.div>
+        <Plus
+          size={18}
+          className="text-muted-foreground group-hover:text-accent shrink-0"
+          style={{ transform: open ? "rotate(45deg)" : "rotate(0deg)", transition: "transform 0.25s ease" }}
+        />
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <p className="pb-5 pr-10 text-sm text-muted-foreground leading-relaxed">
-              {answer}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* CSS grid trick: animates height 0 → auto cleanly */}
+      <div style={{ display: "grid", gridTemplateRows: open ? "1fr" : "0fr", transition: "grid-template-rows 0.3s cubic-bezier(0.22,1,0.36,1)" }}>
+        <div className="overflow-hidden">
+          <p className="pb-5 pr-10 text-sm text-muted-foreground leading-relaxed">
+            {answer}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -151,11 +114,9 @@ function toSlug(value: string) {
 function HeroPreview() {
   const { t } = useTranslation();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 32 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    <div
       className="relative mx-auto w-full max-w-5xl"
+      style={{ animation: "fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.5s both" }}
     >
       {/* Glow */}
       <div
@@ -208,13 +169,7 @@ function HeroPreview() {
                 { name: t("landing.preview_dish_1"), desc: t("landing.preview_dish_1_desc"), price: "14,50 €" },
                 { name: t("landing.preview_dish_2"), desc: t("landing.preview_dish_2_desc"), price: "18,00 €" },
               ].map((d, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 1.1 + i * 0.15, duration: 0.5 }}
-                  className="flex items-baseline gap-3"
-                >
+                <div key={i} className="flex items-baseline gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
                       <p className="font-serif text-[15px] font-semibold text-foreground truncate">{d.name}</p>
@@ -223,7 +178,7 @@ function HeroPreview() {
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{d.desc}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -246,11 +201,8 @@ function HeroPreview() {
                 { time: "20:15", name: "T. Schmidt", seats: 2 },
                 { time: "21:00", name: "L. Fischer", seats: 4 },
               ].map((r, i) => (
-                <motion.div
+                <div
                   key={i}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.2 + i * 0.08, duration: 0.4 }}
                   className="flex items-center justify-between rounded-md border border-border/50 bg-card/70 px-3 py-2.5"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -263,7 +215,7 @@ function HeroPreview() {
                     <Users size={11} />
                     {r.seats}
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -271,12 +223,7 @@ function HeroPreview() {
       </div>
 
       {/* Floating badge bottom-left */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-        className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8"
-      >
+      <div className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8">
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
           <Globe size={14} className="text-accent" />
         </div>
@@ -284,15 +231,10 @@ function HeroPreview() {
           <p className="text-[11px] font-semibold text-foreground leading-none">6 Sprachen</p>
           <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Automatisch erkannt</p>
         </div>
-      </motion.div>
+      </div>
 
       {/* Floating badge top-right */}
-      <motion.div
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.55, duration: 0.6 }}
-        className="hidden md:flex absolute -top-4 -right-4 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8"
-      >
+      <div className="hidden md:flex absolute -top-4 -right-4 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8">
         <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
           <Zap size={14} className="text-accent" />
         </div>
@@ -300,8 +242,8 @@ function HeroPreview() {
           <p className="text-[11px] font-semibold text-foreground leading-none">Live in 10 min</p>
           <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Ohne Code</p>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -409,29 +351,24 @@ export default function LandingPage() {
                 <Globe size={14} />
                 {currentLang.label}
               </button>
-              <AnimatePresence>
-                {langOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute top-full mt-2 right-0 z-50 bg-card border border-border/70 rounded-lg shadow-2xl shadow-foreground/10 py-1.5 min-w-[160px] overflow-hidden"
-                  >
-                    {LANGS.map((lang) => (
-                      <button
-                        key={lang.code}
-                        onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
-                        className={`w-full text-left px-3.5 py-2 text-sm transition-colors hover:bg-secondary/70 ${
-                          currentLang.code === lang.code ? "text-accent font-semibold" : "text-foreground"
-                        }`}
-                      >
-                        {lang.label}
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {langOpen && (
+                <div
+                  className="absolute top-full mt-2 right-0 z-50 bg-card border border-border/70 rounded-lg shadow-2xl shadow-foreground/10 py-1.5 min-w-[160px] overflow-hidden"
+                  style={{ animation: "fadeUp 0.15s ease both" }}
+                >
+                  {LANGS.map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => { i18n.changeLanguage(lang.code); setLangOpen(false); }}
+                      className={`w-full text-left px-3.5 py-2 text-sm transition-colors hover:bg-secondary/70 ${
+                        currentLang.code === lang.code ? "text-accent font-semibold" : "text-foreground"
+                      }`}
+                    >
+                      {lang.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <Link to="/admin" className="px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               {t("landing.admin_login")}
@@ -452,50 +389,50 @@ export default function LandingPage() {
         </div>
 
         {/* Mobile menu */}
-        <AnimatePresence>
-          {menuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden overflow-hidden border-t border-border/40 bg-white/95 backdrop-blur-xl"
-            >
-              <div className="px-4 py-5 flex flex-col gap-1.5">
-                {[
-                  { to: "/platform/about",   label: t("landing.footer_about") },
-                  { to: "/platform/pricing", label: t("landing.footer_price") },
-                  { to: "/platform/faq",     label: t("landing.footer_faq") },
-                  { to: "/platform/jobs",    label: t("landing.footer_jobs") },
-                ].map((l) => (
-                  <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className="px-3 py-3 text-base font-medium text-foreground rounded-md hover:bg-secondary/60 transition-colors">
-                    {l.label}
-                  </Link>
+        {/* CSS grid trick: animates height 0 → auto without JS */}
+        <div
+          className="md:hidden border-t border-border/40 bg-white/95 backdrop-blur-xl overflow-hidden"
+          style={{
+            display: "grid",
+            gridTemplateRows: menuOpen ? "1fr" : "0fr",
+            transition: "grid-template-rows 0.25s cubic-bezier(0.22,1,0.36,1)"
+          }}
+        >
+          <div className="overflow-hidden">
+            <div className="px-4 py-5 flex flex-col gap-1.5">
+              {[
+                { to: "/platform/about",   label: t("landing.footer_about") },
+                { to: "/platform/pricing", label: t("landing.footer_price") },
+                { to: "/platform/faq",     label: t("landing.footer_faq") },
+                { to: "/platform/jobs",    label: t("landing.footer_jobs") },
+              ].map((l) => (
+                <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className="px-3 py-3 text-base font-medium text-foreground rounded-md hover:bg-secondary/60 transition-colors">
+                  {l.label}
+                </Link>
+              ))}
+              <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-border/40">
+                {LANGS.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => { i18n.changeLanguage(lang.code); }}
+                    className={`rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
+                      currentLang.code === lang.code ? "border-accent bg-accent/10 text-accent" : "border-border/60 text-foreground hover:bg-secondary/60"
+                    }`}
+                  >
+                    {lang.label}
+                  </button>
                 ))}
-                <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-border/40">
-                  {LANGS.map((lang) => (
-                    <button
-                      key={lang.code}
-                      onClick={() => { i18n.changeLanguage(lang.code); }}
-                      className={`rounded-md border px-2 py-2 text-xs font-medium transition-colors ${
-                        currentLang.code === lang.code ? "border-accent bg-accent/10 text-accent" : "border-border/60 text-foreground hover:bg-secondary/60"
-                      }`}
-                    >
-                      {lang.label}
-                    </button>
-                  ))}
-                </div>
-                <Link to="/admin" onClick={() => setMenuOpen(false)} className="mt-3 flex items-center justify-center gap-2 rounded-md border border-border/70 px-4 py-3 text-sm font-medium text-foreground">
-                  {t("landing.admin_login")}
-                </Link>
-                <Link to="/register" onClick={() => setMenuOpen(false)} className="flex items-center justify-center gap-2 rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background">
-                  <UserPlus size={15} />
-                  {t("landing.register_btn")}
-                </Link>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <Link to="/admin" onClick={() => setMenuOpen(false)} className="mt-3 flex items-center justify-center gap-2 rounded-md border border-border/70 px-4 py-3 text-sm font-medium text-foreground">
+                {t("landing.admin_login")}
+              </Link>
+              <Link to="/register" onClick={() => setMenuOpen(false)} className="flex items-center justify-center gap-2 rounded-md bg-foreground px-4 py-3 text-sm font-semibold text-background">
+                <UserPlus size={15} />
+                {t("landing.register_btn")}
+              </Link>
+            </div>
+          </div>
+        </div>
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
@@ -519,31 +456,25 @@ export default function LandingPage() {
 
         <div className="container mx-auto max-w-6xl">
           <div className="text-center max-w-3xl mx-auto">
-            <motion.h1
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            <h1
               className="font-serif text-[2.5rem] sm:text-6xl lg:text-7xl font-bold leading-[1.02] tracking-[-0.02em] text-foreground"
+              style={{ animation: "fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) 0.2s both" }}
             >
               {t("landing.hero_headline_1")}
               <br />
               <span className="italic text-accent">{t("landing.hero_headline_2")}</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35 }}
+            <p
               className="mt-6 sm:mt-8 text-base sm:text-lg text-muted-foreground font-light leading-relaxed max-w-2xl mx-auto"
+              style={{ animation: "fadeUp 0.6s ease 0.35s both" }}
             >
               {t("landing.hero_subtitle")}
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.46 }}
+            <div
               className="mt-9 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3"
+              style={{ animation: "fadeUp 0.55s ease 0.46s both" }}
             >
               <Link
                 to="/register"
@@ -559,16 +490,14 @@ export default function LandingPage() {
                 {t("landing.hero_cta_secondary")}
                 <ArrowUpRight size={15} className="text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
-            </motion.div>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
+            <p
               className="mt-6 text-xs text-muted-foreground"
+              style={{ animation: "fadeUp 0.5s ease 0.6s both" }}
             >
               {t("landing.hero_microcopy")}
-            </motion.p>
+            </p>
 
             {!isInstalled && deferredPrompt && (
               <button
@@ -647,12 +576,8 @@ export default function LandingPage() {
                       { time: "19:00", name: "Familie Klein · 4", accent: true },
                       { time: "20:15", name: "T. Schmidt · 2", accent: false },
                     ].map((r, i) => (
-                      <motion.div
+                      <div
                         key={i}
-                        initial={{ opacity: 0, x: -8 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: i * 0.1, duration: 0.4 }}
                         className={`mt-2 flex items-center gap-3 rounded-lg border px-3 py-2.5 backdrop-blur-sm ${
                           r.accent
                             ? "border-accent/40 bg-accent/15 text-background"
@@ -662,7 +587,7 @@ export default function LandingPage() {
                         <p className="font-serif text-sm font-bold tabular-nums">{r.time}</p>
                         <p className="text-xs flex-1 truncate">{r.name}</p>
                         <CalendarDays size={13} className="opacity-60" />
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -781,21 +706,14 @@ export default function LandingPage() {
         <section className="border-y border-border/60 bg-secondary/15 py-10 sm:py-12 px-4 sm:px-6">
           <div className="container mx-auto max-w-5xl">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-8">
-              {stats.map(({ num, label, icon: Icon }, i) => (
-                <motion.div
-                  key={num + label}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.06, duration: 0.5 }}
-                  className="flex items-center gap-3.5"
-                >
+              {stats.map(({ num, label, icon: Icon }) => (
+                <div key={num + label} className="flex items-center gap-3.5">
                   <Icon size={22} className="text-accent shrink-0" strokeWidth={1.5} />
                   <div>
                     <p className="font-serif text-2xl sm:text-3xl font-bold text-foreground leading-none tracking-tight">{num}</p>
                     <p className="mt-1.5 text-xs text-muted-foreground font-medium">{label}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
