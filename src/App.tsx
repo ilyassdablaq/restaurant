@@ -9,11 +9,9 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DemoModeContext } from "@/hooks/useRestaurantSettings";
 
-// Eagerly loaded — always needed on first paint
-import LandingPage from "./pages/LandingPage.tsx";
-import NotFound from "./pages/NotFound.tsx";
-
-// Lazy — only loaded when the user navigates to that route
+// Lazy — all routes loaded on demand, nothing in the critical bundle
+const LandingPage        = lazy(() => import("./pages/LandingPage.tsx"));
+const NotFound           = lazy(() => import("./pages/NotFound.tsx"));
 const Index              = lazy(() => import("./pages/Index.tsx"));
 const AdminDashboard     = lazy(() => import("./pages/AdminDashboard.tsx"));
 const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard.tsx"));

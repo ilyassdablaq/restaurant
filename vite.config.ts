@@ -68,9 +68,11 @@ export default defineConfig(({ mode }) => ({
     reportCompressedSize: false,
     rollupOptions: {
       output: {
-        // Split heavy vendor libs into their own chunks for better caching & smaller initial JS.
+        // Split vendor libs — each chunk cached independently by the browser.
         manualChunks: {
+          // Core React runtime — tiny, always needed
           "react-vendor": ["react", "react-dom", "react-router-dom"],
+          // UI primitives — loaded with AdminDashboard / restaurant pages
           "ui-radix": [
             "@radix-ui/react-dialog",
             "@radix-ui/react-dropdown-menu",
@@ -78,11 +80,17 @@ export default defineConfig(({ mode }) => ({
             "@radix-ui/react-tabs",
             "@radix-ui/react-tooltip",
           ],
+          // Animation — only on LandingPage, lazy-loaded
           "framer-motion": ["framer-motion"],
+          // i18n runtime only; locale JSON files are separate async chunks
           "i18n": ["i18next", "react-i18next", "i18next-browser-languagedetector"],
+          // Heavy libs only needed after login
           "supabase": ["@supabase/supabase-js"],
           "query": ["@tanstack/react-query"],
+          // Icons — split so tree-shaking works per page
           "icons": ["lucide-react"],
+          // Sentry — async import in main.tsx, never blocks first paint
+          "sentry": ["@sentry/react"],
         },
       },
     },
