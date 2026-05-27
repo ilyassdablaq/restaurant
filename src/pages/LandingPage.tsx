@@ -4,7 +4,7 @@ import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
   UserPlus, Globe, UtensilsCrossed, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap,
-  Plus, LogIn, Sparkles, Check, ArrowUpRight, Clock,
+  Plus, LogIn, Sparkles, Check, ArrowUpRight, Clock, Users,
   Newspaper,
 } from "lucide-react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
@@ -42,8 +42,8 @@ function FadeUp({
     <motion.div
       ref={ref}
       initial={{ opacity: 0, y }}
-      animate={{ opacity: inView ? 1 : 0, y: inView ? 0 : y }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -103,6 +103,163 @@ function toSlug(value: string) {
     .replace(/^-|-$/g, "");
 }
 
+/* ── Browser-frame "live preview" mockup ────────────────────────── */
+function HeroPreview() {
+  const { t } = useTranslation();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 32 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.9, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto w-full max-w-5xl"
+    >
+      {/* Glow */}
+      <div
+        aria-hidden
+        className="absolute -inset-x-12 -top-12 -bottom-8 -z-10 rounded-[2rem] bg-gradient-to-b from-accent/8 via-accent/4 to-transparent blur-2xl"
+      />
+
+      {/* Browser chrome */}
+      <div className="relative rounded-xl border border-border/70 bg-card shadow-2xl shadow-foreground/8 overflow-hidden">
+        {/* Top bar */}
+        <div className="flex items-center gap-3 border-b border-border/60 bg-secondary/40 px-4 py-3">
+          <div className="flex gap-1.5">
+            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
+          </div>
+          <div className="flex-1 flex justify-center">
+            <div className="flex items-center gap-1.5 rounded-md bg-background/80 border border-border/60 px-3 py-1 text-[11px] text-muted-foreground font-mono">
+              <ShieldCheck size={10} className="text-accent" />
+              {t("landing.preview_browser_url")}
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+            </span>
+            {t("landing.preview_status_live")}
+          </span>
+        </div>
+
+        {/* Content: 2-column dashboard-like preview */}
+        <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] divide-x divide-border/60">
+          {/* Left: Menu */}
+          <div className="p-6 sm:p-8 bg-white">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-accent mb-1">
+                  {t("landing.preview_menu_section")}
+                </p>
+                <h3 className="font-serif text-2xl font-bold text-foreground">
+                  {t("landing.preview_menu_title")}
+                </h3>
+              </div>
+              <UtensilsCrossed size={18} className="text-muted-foreground" />
+            </div>
+
+            <div className="space-y-4">
+              {[
+                { name: t("landing.preview_dish_1"), desc: t("landing.preview_dish_1_desc"), price: "14,50 €" },
+                { name: t("landing.preview_dish_2"), desc: t("landing.preview_dish_2_desc"), price: "18,00 €" },
+              ].map((d, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 1.1 + i * 0.15, duration: 0.5 }}
+                  className="flex items-baseline gap-3"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-2">
+                      <p className="font-serif text-[15px] font-semibold text-foreground truncate">{d.name}</p>
+                      <span className="flex-1 border-b border-dotted border-border/80 translate-y-[-3px]" />
+                      <p className="font-serif text-[15px] font-semibold text-foreground tabular-nums">{d.price}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{d.desc}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Reservation card */}
+          <div className="p-6 sm:p-8 bg-secondary/30">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="font-serif text-base font-semibold text-foreground">
+                {t("landing.preview_reservation_title")}
+              </h3>
+              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
+                {t("landing.preview_reservation_pill")}
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {[
+                { time: "18:30", name: "M. Becker", seats: 2 },
+                { time: "19:00", name: "Familie Klein", seats: 4 },
+                { time: "20:15", name: "T. Schmidt", seats: 2 },
+                { time: "21:00", name: "L. Fischer", seats: 4 },
+              ].map((r, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.2 + i * 0.08, duration: 0.4 }}
+                  className="flex items-center justify-between rounded-md border border-border/50 bg-card/70 px-3 py-2.5"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex flex-col items-center justify-center w-10 shrink-0 leading-none">
+                      <p className="font-serif text-[13px] font-bold text-foreground tabular-nums">{r.time}</p>
+                    </div>
+                    <p className="text-xs font-medium text-foreground truncate">{r.name}</p>
+                  </div>
+                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
+                    <Users size={11} />
+                    {r.seats}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Floating badge bottom-left */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
+        className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8"
+      >
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
+          <Globe size={14} className="text-accent" />
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold text-foreground leading-none">6 Sprachen</p>
+          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Automatisch erkannt</p>
+        </div>
+      </motion.div>
+
+      {/* Floating badge top-right */}
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.55, duration: 0.6 }}
+        className="hidden md:flex absolute -top-4 -right-4 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8"
+      >
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
+          <Zap size={14} className="text-accent" />
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold text-foreground leading-none">Live in 10 min</p>
+          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Ohne Code</p>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
 
 const BENTO = [
   { key: "menu",        icon: UtensilsCrossed, span: "md:col-span-2" },
@@ -381,6 +538,10 @@ export default function LandingPage() {
             )}
           </div>
 
+          {/* Browser preview */}
+          <div className="mt-16 sm:mt-20">
+            <HeroPreview />
+          </div>
         </div>
       </section>
 
