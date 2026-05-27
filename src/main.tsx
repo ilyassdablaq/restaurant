@@ -2,16 +2,13 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { ErrorBoundary } from "./components/ErrorBoundary.tsx";
 import "./index.css";
-import { initI18n } from "./i18n/index.ts";
+import "./i18n";
 
-// Init i18n first (loads only the detected locale, ~45 KB instead of ~290 KB)
-initI18n().then(() => {
-  createRoot(document.getElementById("root")!).render(
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  );
-});
+createRoot(document.getElementById("root")!).render(
+  <ErrorBoundary>
+    <App />
+  </ErrorBoundary>
+);
 
 // Sentry loaded async — never blocks first paint
 const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
