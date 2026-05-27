@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, Smartphone, ArrowRight, Download, Menu, X,
@@ -7,8 +7,20 @@ import {
   Plus, LogIn, Sparkles, Check, ArrowUpRight, Clock, Users,
   Newspaper,
 } from "lucide-react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
+
+// framer-motion lazy — keeps it out of the critical-path bundle
+const MotionDiv = lazy(() => import("framer-motion").then(m => ({ default: m.motion.div })));
+const AnimatePresence = lazy(() => import("framer-motion").then(m => ({ default: m.AnimatePresence })));
+
+// Thin wrapper so existing motion.div JSX keeps working without changes
+const motion = {
+  div: (props: React.ComponentProps<typeof MotionDiv>) => (
+    <Suspense fallback={<div className={props.className as string}>{props.children}</div>}>
+      <MotionDiv {...props} />
+    </Suspense>
+  ),
+};
 
 const LANGS = [
   { code: "de", label: "Deutsch" },
@@ -24,30 +36,41 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-/* ── Reusable scroll-triggered fade-up wrapper ─────────────────────── */
+/* ── Reusable scroll-triggered fade-up wrapper — pure CSS, no JS lib ── */
 function FadeUp({
   children,
   delay = 0,
   className = "",
-  y = 24,
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
-  y?: number;
+  y?: number; // kept for API compat, unused
 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 0.1 });
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(20px)",
+        transition: `opacity 0.55s ease ${delay}s, transform 0.55s ease ${delay}s`,
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

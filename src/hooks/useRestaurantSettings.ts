@@ -1,4 +1,4 @@
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { getTenantId, loadTenant } from "./useTenant";
@@ -320,7 +320,10 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
 export { DEFAULT as defaultSettings };
 
 /** Wrap any layout in this provider to force demo/placeholder data everywhere */
-export const DemoModeContext = createContext(false);
+// Re-exported from context/DemoModeContext so lazy-loaded pages (Index, CafeLayout…)
+// keep their existing import path, while App.tsx imports directly and avoids pulling
+// Supabase into the landing-page critical path.
+export { DemoModeContext } from "@/context/DemoModeContext";
 
 export function clearSettingsCache(restaurantId: string) {
   settingsCache.delete(restaurantId);

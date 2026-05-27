@@ -4,10 +4,14 @@ import { BrowserRouter, Route, Routes, useSearchParams, useLocation } from "reac
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AccentColorProvider } from "@/components/AccentColorProvider";
+// AccentColorProvider imports useRestaurantSettings → Supabase.
+// Only needed on restaurant/admin pages — lazy so it never touches the landing-page bundle.
+const AccentColorProvider = lazy(() =>
+  import("@/components/AccentColorProvider").then(m => ({ default: m.AccentColorProvider }))
+);
 import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { DemoModeContext } from "@/hooks/useRestaurantSettings";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 // LandingPage eager — it IS the first screen, lazy would delay the back-button too
 import LandingPage from "./pages/LandingPage.tsx";
@@ -65,7 +69,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   const showTheme = isAdmin || isRestaurant;
   return (
     <>
-      {showTheme && <AccentColorProvider adminMode={isAdmin} />}
+      {showTheme && <Suspense fallback={null}><AccentColorProvider adminMode={isAdmin} /></Suspense>}
       {!showTheme && !isPlatformPage && <ThemeReset />}
       {children}
     </>
