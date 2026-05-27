@@ -9,9 +9,11 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DemoModeContext } from "@/hooks/useRestaurantSettings";
 
-// Lazy — all routes loaded on demand, nothing in the critical bundle
-const LandingPage        = lazy(() => import("./pages/LandingPage.tsx"));
-const NotFound           = lazy(() => import("./pages/NotFound.tsx"));
+// LandingPage eager — it IS the first screen, lazy would delay the back-button too
+import LandingPage from "./pages/LandingPage.tsx";
+import NotFound from "./pages/NotFound.tsx";
+
+// Lazy — only loaded when user navigates there
 const Index              = lazy(() => import("./pages/Index.tsx"));
 const AdminDashboard     = lazy(() => import("./pages/AdminDashboard.tsx"));
 const SuperAdminDashboard = lazy(() => import("./pages/SuperAdminDashboard.tsx"));

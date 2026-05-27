@@ -2,40 +2,74 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
+// de always bundled — it's the fallback, must be available synchronously
 import de from "./locales/de.json";
-import en from "./locales/en.json";
-import fr from "./locales/fr.json";
-import ar from "./locales/ar.json";
-import es from "./locales/es.json";
-import it from "./locales/it.json";
 
+const supportedLngs = ["de", "en", "fr", "ar", "es", "it"] as const;
+type SupportedLng = typeof supportedLngs[number];
+
+const localeMap: Record<SupportedLng, () => Promise<{ default: Record<string, unknown> }>> = {
+  de: async () => ({ default: de as Record<string, unknown> }),
+  en: () => import("./locales/en.json"),
+  fr: () => import("./locales/fr.json"),
+  ar: () => import("./locales/ar.json"),
+  es: () => import("./locales/es.json"),
+  it: () => import("./locales/it.json"),
+};
+
+function getSafeLng(): SupportedLng {
+  try {
+    const stored = localStorage.getItem("i18nextLng")?.slice(0, 2);
+    const nav = navigator.language?.slice(0, 2);
+    const candidate = stored ?? nav ?? "de";
+    return supportedLngs.includes(candidate as SupportedLng) ? (candidate as SupportedLng) : "de";
+  } catch {
+    return "de";
+  }
+}
+
+const safeLng = getSafeLng();
+
+// Init synchronously with German (always available)
+// If user needs another language, load it and re-init
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      de: { translation: de },
-      en: { translation: en },
-      fr: { translation: fr },
-      ar: { translation: ar },
-      es: { translation: es },
-      it: { translation: it },
-    },
+    resources: { de: { translation: de as Record<string, unknown> } },
+    lng: "de",
     fallbackLng: "de",
-    supportedLngs: ["de", "en", "fr", "ar", "es", "it"],
-    detection: {
-      order: ["localStorage", "navigator"],
-      caches: ["localStorage"],
-    },
-    interpolation: {
-      escapeValue: false,
-    },
+    supportedLngs: [...supportedLngs],
+    detection: { order: ["localStorage", "navigator"], caches: ["localStorage"] },
+    interpolation: { escapeValue: false },
   });
 
-i18n.on("languageChanged", (lng) => {
-  document.documentElement.lang = lng === "ar" ? "ar-u-nu-latn" : lng;
-  document.documentElement.dir = lng === "ar" ? "rtl" : "ltr";
+// Load the actual user language async (if not German)
+if (safeLng !== "de") {
+  localeMap[safeLng]().then(({ default: translations }) => {
+    i18n.addResourceBundle(safeLng, "translation", translations);
+    i18n.changeLanguage(safeLng);
+  }).catch(() => {
+    // fallback: stay on German
+  });
+}
+
+// Lazy-load additional locales when user switches language
+i18n.on("languageChanged", async (lng) => {
+  const safe: SupportedLng = supportedLngs.includes(lng as SupportedLng) ? (lng as SupportedLng) : "de";
+  if (!i18n.hasResourceBundle(safe, "translation")) {
+    try {
+      const { default: t } = await localeMap[safe]();
+      i18n.addResourceBundle(safe, "translation", t);
+    } catch {
+      // stay on current language
+    }
+  }
+  document.documentElement.lang = safe === "ar" ? "ar-u-nu-latn" : safe;
+  document.documentElement.dir = safe === "ar" ? "rtl" : "ltr";
 });
 
-export function initI18n() { return Promise.resolve(); }
+document.documentElement.lang = safeLng === "ar" ? "ar-u-nu-latn" : safeLng;
+document.documentElement.dir = safeLng === "ar" ? "rtl" : "ltr";
+
 export default i18n;
