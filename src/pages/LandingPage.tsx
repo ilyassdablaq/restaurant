@@ -11,6 +11,8 @@ import { useTranslation } from "react-i18next";
 
 // framer-motion lazy — keeps it out of the critical-path bundle
 const MotionDiv = lazy(() => import("framer-motion").then(m => ({ default: m.motion.div })));
+const MotionH1  = lazy(() => import("framer-motion").then(m => ({ default: m.motion.h1 })));
+const MotionP   = lazy(() => import("framer-motion").then(m => ({ default: m.motion.p })));
 const LazyAnimatePresence = lazy(() => import("framer-motion").then(m => ({ default: m.AnimatePresence })));
 
 // AnimatePresence wrapped in Suspense — required because it's lazy
@@ -22,11 +24,21 @@ function AnimatePresence(props: React.ComponentProps<typeof LazyAnimatePresence>
   );
 }
 
-// Thin wrapper so existing motion.div JSX keeps working without changes
+// Thin wrappers — each element type needs its own lazy + Suspense
 const motion = {
   div: (props: React.ComponentProps<typeof MotionDiv>) => (
     <Suspense fallback={<div className={props.className as string}>{props.children}</div>}>
       <MotionDiv {...props} />
+    </Suspense>
+  ),
+  h1: (props: React.ComponentProps<typeof MotionH1>) => (
+    <Suspense fallback={<h1 className={props.className as string}>{props.children}</h1>}>
+      <MotionH1 {...props} />
+    </Suspense>
+  ),
+  p: (props: React.ComponentProps<typeof MotionP>) => (
+    <Suspense fallback={<p className={props.className as string}>{props.children}</p>}>
+      <MotionP {...props} />
     </Suspense>
   ),
 };
