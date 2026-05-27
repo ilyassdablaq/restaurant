@@ -11,7 +11,16 @@ import { useTranslation } from "react-i18next";
 
 // framer-motion lazy — keeps it out of the critical-path bundle
 const MotionDiv = lazy(() => import("framer-motion").then(m => ({ default: m.motion.div })));
-const AnimatePresence = lazy(() => import("framer-motion").then(m => ({ default: m.AnimatePresence })));
+const LazyAnimatePresence = lazy(() => import("framer-motion").then(m => ({ default: m.AnimatePresence })));
+
+// AnimatePresence wrapped in Suspense — required because it's lazy
+function AnimatePresence(props: React.ComponentProps<typeof LazyAnimatePresence>) {
+  return (
+    <Suspense fallback={<>{props.children}</>}>
+      <LazyAnimatePresence {...props} />
+    </Suspense>
+  );
+}
 
 // Thin wrapper so existing motion.div JSX keeps working without changes
 const motion = {
