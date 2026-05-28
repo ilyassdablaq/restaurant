@@ -5,6 +5,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 // de always bundled — it's the fallback, must be available synchronously
 import de from "./locales/de.json";
 
+// de/en/ar: available on landing page; fr/es/it: restaurant pages + admin only
 const supportedLngs = ["de", "en", "fr", "ar", "es", "it"] as const;
 type SupportedLng = typeof supportedLngs[number];
 

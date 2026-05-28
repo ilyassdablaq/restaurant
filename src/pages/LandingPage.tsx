@@ -14,10 +14,7 @@ import { useTranslation } from "react-i18next";
 const LANGS = [
   { code: "de", label: "Deutsch" },
   { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
   { code: "ar", label: "العربية" },
-  { code: "es", label: "Español" },
-  { code: "it", label: "Italiano" },
 ];
 
 type BeforeInstallPromptEvent = Event & {
@@ -41,9 +38,15 @@ function FadeUp({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Already in viewport on mount → show immediately, no flash
+    if (el.getBoundingClientRect().top < window.innerHeight + 50) {
+      setVisible(true);
+      return;
+    }
+    // Pre-fire 300px before entering viewport so content is never invisible when user scrolls to it
     const obs = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
-      { threshold: 0.1 }
+      { threshold: 0, rootMargin: "0px 0px 300px 0px" }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -290,7 +293,7 @@ export default function LandingPage() {
       </header>
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-32 sm:pt-36 pb-20 sm:pb-28 px-4 sm:px-6">
+      <section className="relative overflow-hidden min-h-[100svh] flex items-center px-4 sm:px-6 pt-20 sm:pt-24 pb-16 sm:pb-20">
         {/* Background composition */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
@@ -308,7 +311,7 @@ export default function LandingPage() {
           />
         </div>
 
-        <div className="container mx-auto max-w-6xl">
+        <div className="container mx-auto max-w-6xl w-full">
           <div className="text-center max-w-3xl mx-auto">
             <h1
               className="font-serif text-[2.5rem] sm:text-6xl lg:text-7xl font-bold leading-[1.02] tracking-[-0.02em] text-foreground"
