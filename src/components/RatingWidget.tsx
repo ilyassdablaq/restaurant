@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Star, MessageCircle, X, Send, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { getTenantId } from "@/hooks/useTenant";
 import { z } from "zod";
 
 const ratingSchema = z.object({
@@ -107,11 +108,11 @@ export default function RatingWidget() {
     setError(null);
     setIsSubmitting(true);
 
-    // DB column comment is text NULL; zod schema produces string | undefined.
-    // Build the insert row explicitly so the type matches column-for-column.
+    const restaurantId = getTenantId();
     const { error: dbError } = await supabase
       .from("ratings")
       .insert([{
+        restaurant_id: restaurantId,
         stars_overall: parsed.data.stars_overall,
         stars_food: parsed.data.stars_food,
         stars_service: parsed.data.stars_service,

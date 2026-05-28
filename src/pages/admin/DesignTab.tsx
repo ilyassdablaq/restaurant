@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2 } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TemplateKey = "restaurant" | "cafe" | "elegant";
+type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern";
 
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
   restaurant: {
@@ -28,6 +28,13 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
     bgColor: "#f5efe6",
     buttonStyle: "square",
     ornamentStyle: "lines",
+  },
+  modern: {
+    template: "modern",
+    accentColor: "#111111",
+    bgColor: "#ffffff",
+    buttonStyle: "square",
+    ornamentStyle: "none",
   },
 };
 
@@ -99,7 +106,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       }
       return { ...prev, ...preset };
     });
-    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant" }[tpl];
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern" }[tpl];
     toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
   };
 
@@ -163,6 +170,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       badge: "Lines",
       icon: <Sparkles size={22} className={activeTemplate === "elegant" ? "text-accent" : "text-warm-dark/50"} />,
     },
+    {
+      key: "modern",
+      label: "Modern",
+      desc: "Minimalist · Clean · Editorial",
+      swatches: ["#111111", "#ffffff"],
+      badge: "Minimal",
+      icon: <Minimize2 size={22} className={activeTemplate === "modern" ? "text-accent" : "text-warm-dark/50"} />,
+    },
   ];
 
   const sectionCls = "rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm";
@@ -216,7 +231,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         <p className="mb-5 text-xs text-warm-dark/50">
           Wähle eine Vorlage als Ausgangspunkt. Farben und Stile bleiben danach frei anpassbar.
         </p>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {TEMPLATES.map((tpl) => {
             const active = activeTemplate === tpl.key;
             return (

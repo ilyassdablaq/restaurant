@@ -563,7 +563,7 @@ export default function LandingPage() {
             </p>
           </FadeUp>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
 
             {/* ── Restaurant ── */}
             <FadeUp delay={0}>
@@ -704,6 +704,63 @@ export default function LandingPage() {
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
                     {t("landing.tpl_elegant_desc")}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                    {t("landing.templates_demo")}
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </a>
+            </FadeUp>
+
+            {/* ── Modern ── */}
+            <FadeUp delay={0.3}>
+              <a
+                href="/?demo=true&template=modern"
+                className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden" style={{ background: "#ffffff", height: 240 }}>
+                  {/* Minimal white mockup */}
+                  <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2.5" style={{ borderBottom: "1px solid #e5e5e5" }}>
+                    <span className="font-serif font-bold text-[8px] uppercase tracking-widest" style={{ color: "#111" }}>NAME</span>
+                    <div className="flex gap-3">
+                      {["Menu","About","Res."].map(l => (
+                        <span key={l} className="text-[5px] uppercase tracking-widest" style={{ color: "#999" }}>{l}</span>
+                      ))}
+                    </div>
+                    <div className="text-[5px] uppercase tracking-widest px-2 py-1" style={{ background: "#111", color: "#fff" }}>Book</div>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 flex" style={{ top: 37 }}>
+                    {/* Text half */}
+                    <div className="flex-1 flex flex-col justify-center pl-4 pr-2">
+                      <div className="w-4 h-px mb-2" style={{ background: "#aaa" }} />
+                      <div className="font-serif font-bold leading-none mb-1.5" style={{ fontSize: 16, color: "#111", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+                        RESTAURANT
+                      </div>
+                      <div className="font-serif font-bold leading-none" style={{ fontSize: 16, color: "#111", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+                        NAME
+                      </div>
+                      <div className="w-6 h-px mt-2" style={{ background: "#111" }} />
+                      <p className="mt-2 text-[5px] leading-relaxed" style={{ color: "#999", maxWidth: 80 }}>Seasonal · Minimal · Clean</p>
+                      <div className="mt-2 flex gap-1.5">
+                        <div className="text-[5px] uppercase tracking-widest px-2 py-0.5" style={{ background: "#111", color: "#fff" }}>Reserve</div>
+                        <div className="text-[5px] uppercase tracking-widest px-2 py-0.5 border" style={{ borderColor: "#ddd", color: "#666" }}>Menu</div>
+                      </div>
+                    </div>
+                    {/* Image half — gray placeholder */}
+                    <div className="flex-1 relative" style={{ background: "#f0f0f0" }}>
+                      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#e8e8e8,#d0d0d0)" }} />
+                      <div className="absolute top-1 right-1 bottom-1 left-4 border border-dashed" style={{ borderColor: "#ccc", opacity: 0.5 }} />
+                    </div>
+                  </div>
+                </div>
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Modern</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Neu</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
+                    Klares Editorial-Design mit viel Weißraum — ideal für moderne Restaurants.
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                     {t("landing.templates_demo")}

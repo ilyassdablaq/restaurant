@@ -161,7 +161,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           <div className="section-accent-bar" />
           <h2 className="font-serif text-3xl md:text-5xl font-bold">{t("reservation.title")}</h2>
           <p className="text-warm-cream/60 mt-4 font-light">
-            {t("reservation.call")}: <a href={`tel:${s.phone}`} className="text-accent hover:underline">{s.phoneDisplay}</a>
+            {t("reservation.call")}: <a href={`tel:${s.phone}`} className="hover:underline" style={{ color: s.reservationTextColor?.trim() || "#ffffff" }}>{s.phoneDisplay}</a>
           </p>
         </motion.div>
 
