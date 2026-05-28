@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ChefHat, Smartphone, ArrowRight, Download, Menu, X,
+  ChefHat, ArrowRight, Download, Menu, X,
   UserPlus, Globe, UtensilsCrossed, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap,
-  Plus, LogIn, Sparkles, Check, ArrowUpRight, Clock, Users,
+  Plus, LogIn, ArrowUpRight, Clock,
   Newspaper,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -109,152 +109,6 @@ function toSlug(value: string) {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 }
-
-/* ── Browser-frame "live preview" mockup ────────────────────────── */
-function HeroPreview() {
-  const { t } = useTranslation();
-  return (
-    <div
-      className="relative mx-auto w-full max-w-5xl"
-      style={{ animation: "fadeUp 0.9s cubic-bezier(0.22,1,0.36,1) 0.5s both" }}
-    >
-      {/* Glow */}
-      <div
-        aria-hidden
-        className="absolute -inset-x-12 -top-12 -bottom-8 -z-10 rounded-[2rem] bg-gradient-to-b from-accent/8 via-accent/4 to-transparent blur-2xl"
-      />
-
-      {/* Browser chrome */}
-      <div className="relative rounded-xl border border-border/70 bg-card shadow-2xl shadow-foreground/8 overflow-hidden">
-        {/* Top bar */}
-        <div className="flex items-center gap-3 border-b border-border/60 bg-secondary/40 px-4 py-3">
-          <div className="flex gap-1.5">
-            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-            <div className="h-2.5 w-2.5 rounded-full bg-foreground/15" />
-          </div>
-          <div className="flex-1 flex justify-center">
-            <div className="flex items-center gap-1.5 rounded-md bg-background/80 border border-border/60 px-3 py-1 text-[11px] text-muted-foreground font-mono">
-              <ShieldCheck size={10} className="text-accent" />
-              {t("landing.preview_browser_url")}
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-            </span>
-            {t("landing.preview_status_live")}
-          </span>
-        </div>
-
-        {/* Content: 2-column dashboard-like preview */}
-        <div className="grid grid-cols-1 md:grid-cols-[1.4fr_1fr] divide-x divide-border/60">
-          {/* Left: Menu */}
-          <div className="p-6 sm:p-8 bg-white">
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-accent mb-1">
-                  {t("landing.preview_menu_section")}
-                </p>
-                <h3 className="font-serif text-2xl font-bold text-foreground">
-                  {t("landing.preview_menu_title")}
-                </h3>
-              </div>
-              <UtensilsCrossed size={18} className="text-muted-foreground" />
-            </div>
-
-            <div className="space-y-4">
-              {[
-                { name: t("landing.preview_dish_1"), desc: t("landing.preview_dish_1_desc"), price: "14,50 €" },
-                { name: t("landing.preview_dish_2"), desc: t("landing.preview_dish_2_desc"), price: "18,00 €" },
-              ].map((d, i) => (
-                <div key={i} className="flex items-baseline gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline gap-2">
-                      <p className="font-serif text-[15px] font-semibold text-foreground truncate">{d.name}</p>
-                      <span className="flex-1 border-b border-dotted border-border/80 translate-y-[-3px]" />
-                      <p className="font-serif text-[15px] font-semibold text-foreground tabular-nums">{d.price}</p>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{d.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: Reservation card */}
-          <div className="p-6 sm:p-8 bg-secondary/30">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="font-serif text-base font-semibold text-foreground">
-                {t("landing.preview_reservation_title")}
-              </h3>
-              <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">
-                {t("landing.preview_reservation_pill")}
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {[
-                { time: "18:30", name: "M. Becker", seats: 2 },
-                { time: "19:00", name: "Familie Klein", seats: 4 },
-                { time: "20:15", name: "T. Schmidt", seats: 2 },
-                { time: "21:00", name: "L. Fischer", seats: 4 },
-              ].map((r, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between rounded-md border border-border/50 bg-card/70 px-3 py-2.5"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex flex-col items-center justify-center w-10 shrink-0 leading-none">
-                      <p className="font-serif text-[13px] font-bold text-foreground tabular-nums">{r.time}</p>
-                    </div>
-                    <p className="text-xs font-medium text-foreground truncate">{r.name}</p>
-                  </div>
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground tabular-nums">
-                    <Users size={11} />
-                    {r.seats}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Floating badge bottom-left */}
-      <div className="hidden sm:flex absolute -bottom-5 -left-5 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
-          <Globe size={14} className="text-accent" />
-        </div>
-        <div>
-          <p className="text-[11px] font-semibold text-foreground leading-none">6 Sprachen</p>
-          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Automatisch erkannt</p>
-        </div>
-      </div>
-
-      {/* Floating badge top-right */}
-      <div className="hidden md:flex absolute -top-4 -right-4 items-center gap-2.5 rounded-lg border border-border/70 bg-card px-3.5 py-2.5 shadow-xl shadow-foreground/8">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-accent/15">
-          <Zap size={14} className="text-accent" />
-        </div>
-        <div>
-          <p className="text-[11px] font-semibold text-foreground leading-none">Live in 10 min</p>
-          <p className="text-[10px] text-muted-foreground leading-none mt-0.5">Ohne Code</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const BENTO = [
-  { key: "menu",        icon: UtensilsCrossed, span: "md:col-span-2" },
-  { key: "reservation", icon: CalendarDays,    span: "md:col-span-2 md:row-span-2" },
-  { key: "lang",        icon: Languages,       span: "md:col-span-2" },
-  { key: "career",      icon: Briefcase,       span: "md:col-span-2" },
-  { key: "gallery",     icon: Images,          span: "md:col-span-2" },
-  { key: "reviews",     icon: Star,            span: "md:col-span-2" },
-] as const;
 
 export default function LandingPage() {
   const { t, i18n } = useTranslation();
@@ -511,42 +365,8 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Browser preview */}
-          <div className="mt-16 sm:mt-20">
-            <HeroPreview />
-          </div>
         </div>
       </section>
-
-      {/* ── Trust Bar ──────────────────────────────────────────── */}
-      <FadeUp>
-        <section className="border-y border-border/50 bg-secondary/15 py-10 px-4 sm:px-6">
-          <div className="container mx-auto max-w-5xl">
-            <div className="flex flex-col items-center gap-5 text-center">
-              <p className="text-[11px] uppercase tracking-[0.22em] font-semibold text-muted-foreground">
-                {t("landing.trust_eyebrow")}
-              </p>
-              <p className="text-sm sm:text-base text-foreground font-light max-w-2xl leading-relaxed">
-                {t("landing.trust_text")}
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-2">
-                {[
-                  { icon: ShieldCheck, label: "DSGVO" },
-                  { icon: Globe, label: "EU-Hosting" },
-                  { icon: Smartphone, label: "PWA" },
-                  { icon: Zap, label: "99,9 % Uptime" },
-                  { icon: Check, label: "Open Source Stack" },
-                ].map(({ icon: Icon, label }) => (
-                  <div key={label} className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <Icon size={13} className="text-accent" />
-                    {label}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      </FadeUp>
 
       {/* ── Bento Features ────────────────────────────────────── */}
       <section className="py-24 sm:py-32 px-4 sm:px-6">
@@ -914,47 +734,6 @@ export default function LandingPage() {
                   </div>
                   <h3 className="font-serif text-xl font-semibold mb-3 leading-snug">{s.title}</h3>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed">{s.desc}</p>
-                </div>
-              </FadeUp>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Use Cases ─────────────────────────────────────────── */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6">
-        <div className="container mx-auto max-w-6xl">
-          <FadeUp className="text-center mb-14 sm:mb-16">
-            <Eyebrow>{t("landing.usecase_eyebrow")}</Eyebrow>
-            <h2 className="mt-4 font-serif text-3xl sm:text-5xl font-bold text-foreground leading-[1.05] tracking-[-0.015em] max-w-2xl mx-auto">
-              {t("landing.usecase_title")}
-            </h2>
-            <p className="mt-5 text-base text-muted-foreground font-light leading-relaxed max-w-xl mx-auto">
-              {t("landing.usecase_desc")}
-            </p>
-          </FadeUp>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[
-              { icon: UtensilsCrossed, title: t("landing.usecase_restaurant_title"), desc: t("landing.usecase_restaurant_desc"), bullets: ["Speisekarte", "Reservierungen", "Galerie"] },
-              { icon: ChefHat,         title: t("landing.usecase_cafe_title"),       desc: t("landing.usecase_cafe_desc"),       bullets: ["Atmosphäre", "Tagesmenü", "Mobile First"] },
-              { icon: Sparkles,        title: t("landing.usecase_finedining_title"), desc: t("landing.usecase_finedining_desc"), bullets: ["Editorial Hero", "Premium UX", "Mehrsprachig"] },
-            ].map(({ icon: Icon, title, desc, bullets }, i) => (
-              <FadeUp key={title} delay={i * 0.1}>
-                <div className="group h-full rounded-xl border border-border/70 bg-card p-6 sm:p-7 hover:border-foreground/25 hover:shadow-lg hover:shadow-foreground/[0.04] transition-all duration-300">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent/10 mb-5">
-                    <Icon size={19} className="text-accent" />
-                  </div>
-                  <h3 className="font-serif text-xl font-semibold mb-2.5 leading-snug">{title}</h3>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed mb-5">{desc}</p>
-                  <ul className="space-y-2 pt-5 border-t border-border/50">
-                    {bullets.map((b) => (
-                      <li key={b} className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                        <Check size={13} className="text-accent shrink-0" strokeWidth={2.5} />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </FadeUp>
             ))}

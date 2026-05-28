@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { getTenantId, loadTenant } from "./useTenant";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 // ── Domain sub-types ──────────────────────────────────────────────────────────
 // Each domain groups related fields. RestaurantSettings is their intersection,
