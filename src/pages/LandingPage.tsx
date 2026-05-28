@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, ArrowRight, Download, Menu, X,
@@ -35,14 +35,20 @@ function FadeUp({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  useEffect(() => {
+
+  // useLayoutEffect runs BEFORE the browser paints → no single-frame flash of opacity:0
+  // This is critical for elements already in viewport (e.g. after navigating back)
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // Already in viewport on mount → show immediately, no flash
     if (el.getBoundingClientRect().top < window.innerHeight + 50) {
       setVisible(true);
-      return;
     }
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
     // Pre-fire 300px before entering viewport so content is never invisible when user scrolls to it
     const obs = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) { setVisible(true); obs.disconnect(); } },
@@ -50,7 +56,8 @@ function FadeUp({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, []);
+  }, [visible]);
+
   return (
     <div
       ref={ref}
@@ -58,7 +65,7 @@ function FadeUp({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0)" : "translateY(20px)",
-        transition: `opacity 0.55s ease ${delay}s, transform 0.55s ease ${delay}s`,
+        transition: visible ? `opacity 0.55s ease ${delay}s, transform 0.55s ease ${delay}s` : "none",
       }}
     >
       {children}
@@ -296,8 +303,8 @@ export default function LandingPage() {
       <section className="relative overflow-hidden min-h-[100svh] flex items-center px-4 sm:px-6 pt-20 sm:pt-24 pb-16 sm:pb-20">
         {/* Background composition */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
-          <div className="absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
+          <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
+          <div className="hidden sm:block absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
           {/* Subtle grid lines */}
           <div
             className="absolute inset-0 opacity-[0.025]"
@@ -760,8 +767,8 @@ export default function LandingPage() {
                 WebkitMaskImage: "radial-gradient(ellipse at top, black 30%, transparent 75%)",
               }}
             />
-            <div aria-hidden className="absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/25 blur-[80px]" />
-            <div aria-hidden className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-accent/15 blur-[60px]" />
+            <div aria-hidden className="hidden sm:block absolute -top-32 -right-24 w-80 h-80 rounded-full bg-accent/25 blur-[80px]" />
+            <div aria-hidden className="hidden sm:block absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-accent/15 blur-[60px]" />
 
             <div className="relative z-10 max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-background/80 mb-6">
@@ -851,7 +858,7 @@ export default function LandingPage() {
           <div className="container mx-auto max-w-5xl">
             <div className="relative overflow-hidden rounded-2xl border border-border/70 bg-white px-6 sm:px-12 lg:px-20 py-20 sm:py-28 text-center">
               {/* subtle glow */}
-              <div aria-hidden className="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-accent/10 blur-[100px]" />
+              <div aria-hidden className="hidden sm:block absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-accent/10 blur-[100px]" />
               <div aria-hidden className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)", backgroundSize: "16px 16px" }} />
 
               <div className="relative">
