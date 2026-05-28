@@ -141,26 +141,28 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
         </div>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Mobile drawer — full-screen overlay so hero never bleeds through */}
       {open && (
         <div style={{
-          position: "fixed", top: 64, left: 0, right: 0, zIndex: 49,
-          background: C.bg, borderBottom: `1px solid ${C.border}`,
-          padding: "0.5rem 2.5rem 1.5rem",
+          position: "fixed", top: 64, left: 0, right: 0, bottom: 0, zIndex: 49,
+          background: C.bg,
+          overflowY: "auto",
+          display: "flex", flexDirection: "column",
+          padding: "0.5rem 2.5rem 2rem",
         }}>
           {links.map(({ id, label }) => (
             <button key={id} onClick={() => go(id)} style={{
               display: "block", width: "100%", textAlign: "left",
               background: "none", border: "none", cursor: "pointer",
-              padding: "0.7rem 0", borderBottom: `1px solid ${C.border}`,
+              padding: "0.9rem 0", borderBottom: `1px solid ${C.border}`,
               fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", color: C.text,
             }}>{label}</button>
           ))}
           <button onClick={() => go("#reservation")} style={{
-            marginTop: "1rem",
+            marginTop: "1.5rem",
             display: "block", width: "100%", textAlign: "center",
             background: C.text, color: C.bg, border: "none", cursor: "pointer",
-            padding: "0.75rem", fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase",
+            padding: "0.9rem", fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase",
           }}>{t("hero.reserve")}</button>
         </div>
       )}
