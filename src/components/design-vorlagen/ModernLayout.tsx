@@ -678,11 +678,11 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const careerVisible   = s.careerVisible   !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible     = s.menuVisible     !== "false";
-  const hasHeroImg      = heroImages.length > 0 || !!s.heroImageUrl;
+  const hasHeroImg      = demo || heroImages.length > 0 || !!s.heroImageUrl;
 
   return (
     <DemoModeContext.Provider value={demo}>
-      <div style={{ background: C.bg }}>
+      <div style={{ background: C.bg, ["--accent" as string]: demo ? "0 0% 7%" : undefined }}>
         <ModernNav overlayMode={hasHeroImg} />
         <ModernHero />
         <ModernAbout />
