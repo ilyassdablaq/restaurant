@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Calendar, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useDemoMode } from "@/context/DemoModeContext";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -189,6 +190,7 @@ const CAFE_LABELS: Record<string, { eyebrow: string; title: string; cta: string 
 const BlogSection = () => {
   const { i18n } = useTranslation();
   const s = useRestaurantSettings();
+  const isDemo = useDemoMode();
   const { template, newsPostsJson, showBlogSection } = s;
   if (!showBlogSection) return null;
   const isCafe = template === "cafe";
@@ -198,11 +200,19 @@ const BlogSection = () => {
   let posts: Post[];
   try {
     const parsed = newsPostsJson ? JSON.parse(newsPostsJson) : null;
-    posts = Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      posts = parsed;
+    } else if (isDemo) {
+      posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+    } else {
+      return null;
+    }
   } catch {
-    posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+    if (isDemo) {
+      posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+    } else {
+      return null;
+    }
   }
 
   if (posts.length === 0) return null;
