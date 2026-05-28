@@ -719,38 +719,54 @@ export default function LandingPage() {
                 href="/?demo=true&template=modern"
                 className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
-                <div className="relative overflow-hidden" style={{ background: "#ffffff", height: 240 }}>
-                  {/* Minimal white mockup */}
-                  <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2.5" style={{ borderBottom: "1px solid #e5e5e5" }}>
-                    <span className="font-serif font-bold text-[8px] uppercase tracking-widest" style={{ color: "#111" }}>NAME</span>
-                    <div className="flex gap-3">
-                      {["Menu","About","Res."].map(l => (
-                        <span key={l} className="text-[5px] uppercase tracking-widest" style={{ color: "#999" }}>{l}</span>
+                <div className="relative overflow-hidden" style={{ height: 240, background: "#1a1a1a" }}>
+                  {/* Fullscreen photo simulation */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#2a2a2a 0%,#1a1a1a 50%,#111 100%)" }} />
+                  {/* Photo texture lines */}
+                  <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.04) 4px,rgba(255,255,255,.04) 5px)" }} />
+                  {/* Dark gradient overlay — heavier at bottom */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,.1) 40%, rgba(0,0,0,.75) 100%)" }} />
+
+                  {/* Transparent nav */}
+                  <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2">
+                    <span className="font-serif font-bold text-[7px] uppercase tracking-widest" style={{ color: "#fff" }}>NAME</span>
+                    <div className="flex gap-2.5">
+                      {["Menu","About","Kontakt"].map(l => (
+                        <span key={l} className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,.65)" }}>{l}</span>
                       ))}
                     </div>
-                    <div className="text-[5px] uppercase tracking-widest px-2 py-1" style={{ background: "#111", color: "#fff" }}>Book</div>
+                    <div className="text-[4.5px] uppercase tracking-widest px-2 py-0.5" style={{ border: "1px solid rgba(255,255,255,.45)", color: "#fff" }}>Reservieren</div>
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 flex" style={{ top: 37 }}>
-                    {/* Text half */}
-                    <div className="flex-1 flex flex-col justify-center pl-4 pr-2">
-                      <div className="w-4 h-px mb-2" style={{ background: "#aaa" }} />
-                      <div className="font-serif font-bold leading-none mb-1.5" style={{ fontSize: 16, color: "#111", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+
+                  {/* Tagline pill */}
+                  <div className="absolute flex justify-center left-0 right-0" style={{ top: 32 }}>
+                    <div className="px-2 py-0.5" style={{ border: "1px solid rgba(255,255,255,.25)" }}>
+                      <span className="text-[4px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,.7)" }}>Fine Dining · Seasonal</span>
+                    </div>
+                  </div>
+
+                  {/* Bottom content — name + buttons */}
+                  <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between px-3 pb-3">
+                    <div>
+                      <div className="font-serif font-bold leading-none" style={{ fontSize: 20, color: "#fff", letterSpacing: "-0.025em", textShadow: "0 1px 8px rgba(0,0,0,.4)" }}>
                         RESTAURANT
                       </div>
-                      <div className="font-serif font-bold leading-none" style={{ fontSize: 16, color: "#111", textTransform: "uppercase", letterSpacing: "-0.02em" }}>
+                      <div className="font-serif font-bold leading-none" style={{ fontSize: 20, color: "#fff", letterSpacing: "-0.025em", textShadow: "0 1px 8px rgba(0,0,0,.4)" }}>
                         NAME
                       </div>
-                      <div className="w-6 h-px mt-2" style={{ background: "#111" }} />
-                      <p className="mt-2 text-[5px] leading-relaxed" style={{ color: "#999", maxWidth: 80 }}>Seasonal · Minimal · Clean</p>
-                      <div className="mt-2 flex gap-1.5">
-                        <div className="text-[5px] uppercase tracking-widest px-2 py-0.5" style={{ background: "#111", color: "#fff" }}>Reserve</div>
-                        <div className="text-[5px] uppercase tracking-widest px-2 py-0.5 border" style={{ borderColor: "#ddd", color: "#666" }}>Menu</div>
+                      <div className="flex gap-1.5 mt-2">
+                        <div className="text-[4.5px] uppercase tracking-widest px-2 py-1 font-bold" style={{ background: "#fff", color: "#111" }}>Reservieren →</div>
+                        <div className="text-[4.5px] uppercase tracking-widest px-2 py-1" style={{ border: "1px solid rgba(255,255,255,.5)", color: "#fff" }}>Speisekarte</div>
                       </div>
                     </div>
-                    {/* Image half — gray placeholder */}
-                    <div className="flex-1 relative" style={{ background: "#f0f0f0" }}>
-                      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#e8e8e8,#d0d0d0)" }} />
-                      <div className="absolute top-1 right-1 bottom-1 left-4 border border-dashed" style={{ borderColor: "#ccc", opacity: 0.5 }} />
+                    {/* Address + scroll indicator */}
+                    <div className="text-right">
+                      <p className="text-[4px] mb-1" style={{ color: "rgba(255,255,255,.5)" }}>Musterstraße 1</p>
+                      <p className="text-[4px]" style={{ color: "rgba(255,255,255,.5)" }}>12345 Stadt</p>
+                      <div className="flex items-center justify-end gap-1 mt-1.5">
+                        <span className="text-[4px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,.35)" }}>Scroll</span>
+                        <div style={{ width: 1, height: 10, background: "rgba(255,255,255,.25)" }} />
+                      </div>
                     </div>
                   </div>
                 </div>
