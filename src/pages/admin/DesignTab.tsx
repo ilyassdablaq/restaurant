@@ -31,7 +31,7 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
   },
   modern: {
     template: "modern",
-    accentColor: "#2d6a4f",
+    accentColor: "#111111",
     bgColor: "#ffffff",
     buttonStyle: "square",
     ornamentStyle: "none",
