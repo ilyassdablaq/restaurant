@@ -23,7 +23,7 @@ function hexBrightness(hex: string) {
 }
 
 function useModernColors(bgHex: string) {
-  const bg = bgHex || "#ffffff";
+  const bg = bgHex || "#111111";
   const light = hexBrightness(bg) > 128;
   return {
     bg,
@@ -416,6 +416,7 @@ const ModernAbout = () => {
 // ── Hours strip ───────────────────────────────────────────────────────────────
 const ModernHours = () => {
   const s = useRestaurantSettings();
+  const { t } = useTranslation();
   const C = useModernColors(s.bgColor);
   const hours = parsedHours(s.hoursJson);
   if (!hours.length) return null;
@@ -432,7 +433,7 @@ const ModernHours = () => {
           fontSize: "clamp(1.6rem, 3vw, 2.4rem)",
           fontWeight: 700, color: C.bg, margin: 0, letterSpacing: "-0.02em",
         }}>
-          Öffnungszeiten
+          {t("contact.hours_title") || "Öffnungszeiten"}
         </h3>
         <div style={{ display: "flex", gap: "2.5rem", flexWrap: "wrap" }}>
           {hours.map((h, i) => (
@@ -491,7 +492,7 @@ const ModernFooter = () => {
         }}>
           <div>
             <p style={{ fontSize: "0.62rem", letterSpacing: "0.28em", textTransform: "uppercase", color: ACCENT, marginBottom: "1rem" }}>
-              Reservierung
+              {t("nav.reservation") || "Reservierung"}
             </p>
             <h2 style={{
               fontFamily: "var(--font-serif)",
@@ -500,7 +501,7 @@ const ModernFooter = () => {
               letterSpacing: "-0.025em", lineHeight: 1.05,
               margin: 0, maxWidth: 500,
             }}>
-              Reservieren Sie<br />Ihren Tisch
+              {t("reservation.title") || "Reservieren Sie Ihren Tisch"}
             </h2>
           </div>
           <button
@@ -602,7 +603,7 @@ const ModernFooter = () => {
           {/* Hours col */}
           <div>
             <p style={{ fontSize: "0.6rem", letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(255,255,255,.35)", marginBottom: "1.25rem" }}>
-              Öffnungszeiten
+              {t("contact.hours_title") || "Öffnungszeiten"}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
               {hours.map((h, i) => (
@@ -617,7 +618,7 @@ const ModernFooter = () => {
           {/* Navigation col */}
           <div>
             <p style={{ fontSize: "0.6rem", letterSpacing: "0.22em", textTransform: "uppercase", color: "rgba(255,255,255,.35)", marginBottom: "1.25rem" }}>
-              Navigation
+              {t("nav.title") || "Navigation"}
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
               {[
@@ -649,7 +650,7 @@ const ModernFooter = () => {
           alignItems: "center", flexWrap: "wrap", gap: "0.75rem",
         }}>
           <p style={{ fontSize: "0.68rem", color: "rgba(255,255,255,.2)", margin: 0 }}>
-            © {new Date().getFullYear()} {s.name}. Alle Rechte vorbehalten.
+            © {new Date().getFullYear()} {s.name}. {t("contact.rights") || "Alle Rechte vorbehalten."}
           </p>
           <Link to="/impressum" style={{
             fontSize: "0.68rem", color: "rgba(255,255,255,.2)",

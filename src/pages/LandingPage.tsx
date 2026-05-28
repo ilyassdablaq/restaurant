@@ -563,13 +563,13 @@ export default function LandingPage() {
             </p>
           </FadeUp>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
 
             {/* ── Restaurant ── */}
-            <FadeUp delay={0}>
+            <FadeUp delay={0} className="h-full">
               <a
                 href="/?demo=true&template=restaurant"
-                className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ background: "#f5f5f0", height: 240 }}>
                   <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3" style={{ background: "#1c1a17", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
@@ -603,7 +603,7 @@ export default function LandingPage() {
                     <span className="font-serif text-lg font-semibold text-foreground">Restaurant</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_restaurant_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
                     {t("landing.tpl_restaurant_desc")}
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
@@ -615,10 +615,10 @@ export default function LandingPage() {
             </FadeUp>
 
             {/* ── Café ── */}
-            <FadeUp delay={0.1}>
+            <FadeUp delay={0.1} className="h-full">
               <a
                 href="/?demo=true&template=cafe"
-                className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ background: "#162b1e", height: 240 }}>
                   <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "#162b1e", borderBottom: "1px solid rgba(201,162,39,0.15)" }}>
@@ -649,7 +649,7 @@ export default function LandingPage() {
                     <span className="font-serif text-lg font-semibold text-foreground">Café</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_cafe_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
                     {t("landing.tpl_cafe_desc")}
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
@@ -661,10 +661,10 @@ export default function LandingPage() {
             </FadeUp>
 
             {/* ── Elegant ── */}
-            <FadeUp delay={0.2}>
+            <FadeUp delay={0.2} className="h-full">
               <a
                 href="/?demo=true&template=elegant"
-                className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ height: 240 }}>
                   <div className="absolute top-0 left-0 bottom-0" style={{ right: "27%", background: "linear-gradient(135deg,#1a1510 0%,#2d2418 100%)" }}>
@@ -702,7 +702,7 @@ export default function LandingPage() {
                     <span className="font-serif text-lg font-semibold text-foreground">Elegant</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_elegant_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
                     {t("landing.tpl_elegant_desc")}
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
@@ -714,10 +714,10 @@ export default function LandingPage() {
             </FadeUp>
 
             {/* ── Modern ── */}
-            <FadeUp delay={0.3}>
+            <FadeUp delay={0.3} className="h-full">
               <a
                 href="/?demo=true&template=modern"
-                className="group flex flex-col rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ height: 240, background: "#1a1a1a" }}>
                   {/* Fullscreen photo simulation */}
@@ -775,7 +775,7 @@ export default function LandingPage() {
                     <span className="font-serif text-lg font-semibold text-foreground">Modern</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Neu</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1">
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
                     Klares Editorial-Design mit viel Weißraum — ideal für moderne Restaurants.
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
