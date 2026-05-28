@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -169,14 +169,17 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
 };
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
+const MODERN_DEMO_IMG = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80&auto=format&fit=crop";
+
 const ModernHero = () => {
   const s = useRestaurantSettings();
   const { images: heroImages } = useHeroImages();
   const { t } = useTranslation();
+  const demo = useContext(DemoModeContext);
   const C = useModernColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
 
-  const heroImg = heroImages.length > 0 ? heroImages[0].url : s.heroImageUrl;
+  const heroImg = heroImages.length > 0 ? heroImages[0].url : (s.heroImageUrl || (demo ? MODERN_DEMO_IMG : ""));
   const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
 
   // ── Fullscreen image hero ─────────────────────────────────────────────────
