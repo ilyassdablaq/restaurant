@@ -23,7 +23,7 @@ function hexBrightness(hex: string) {
 }
 
 function useModernColors(bgHex: string) {
-  const bg = bgHex || "#111111";
+  const bg = bgHex || "#ffffff";
   const light = hexBrightness(bg) > 128;
   return {
     bg,
