@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId, loadTenant } from "./useTenant";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 export type SupportedLang = "de" | "en" | "fr" | "ar" | "es" | "it";
 export const SUPPORTED_LANGS: SupportedLang[] = ["de", "en", "fr", "ar", "es", "it"];
@@ -117,12 +118,14 @@ export function useTranslations(restaurantId?: string | null): {
   translations: Record<SupportedLang, TranslationMap>;
   isLoaded: boolean;
 } {
+  const demo = useContext(DemoModeContext);
   const effectiveId = restaurantId ?? getTenantId();
-  const cached = effectiveId ? cache.get(effectiveId) : null;
+  const cached = !demo && effectiveId ? cache.get(effectiveId) : null;
   const [translations, setTranslations] = useState<Record<SupportedLang, TranslationMap>>(cached ?? emptyLangMap());
   const [isLoaded, setIsLoaded] = useState(!!cached);
 
   useEffect(() => {
+    if (demo) { setTranslations(emptyLangMap()); setIsLoaded(true); return; }
     if (!effectiveId) {
       // Tenant not yet known — wait for it (same pattern as useRestaurantSettings)
       loadTenant().then((t) => {
@@ -144,7 +147,7 @@ export function useTranslations(restaurantId?: string | null): {
     }
 
     return () => { set.delete(handler); };
-  }, [effectiveId]);
+  }, [effectiveId, demo]);
 
   return { translations, isLoaded };
 }

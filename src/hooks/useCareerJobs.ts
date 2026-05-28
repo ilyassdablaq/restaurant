@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "./useTenant";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 export type CareerJob = {
   id: number;
@@ -83,12 +84,14 @@ export async function deleteJob(id: number, restaurantId?: string | null): Promi
 }
 
 export function useCareerJobs(restaurantId?: string | null): { jobs: CareerJob[]; error: string | null } {
+  const demo = useContext(DemoModeContext);
   const rid = restaurantId ?? getTenantId();
-  const cached = rid ? jobsCache.get(rid) : null;
+  const cached = !demo && rid ? jobsCache.get(rid) : null;
   const [jobs, setJobs] = useState<CareerJob[]>(cached ?? DEFAULT_JOBS);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (demo) { setJobs(DEFAULT_JOBS); return; }
     if (!rid) return;
     const listeners = getListeners(rid);
     listeners.add(setJobs);
@@ -98,7 +101,7 @@ export function useCareerJobs(restaurantId?: string | null): { jobs: CareerJob[]
         .catch((err) => setError(err instanceof Error ? err.message : "Unknown error"));
     }
     return () => { listeners.delete(setJobs); };
-  }, [rid]);
+  }, [rid, demo]);
 
   return { jobs, error };
 }

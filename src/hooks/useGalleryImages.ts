@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId, loadTenant } from "./useTenant";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 export type GalleryImage = {
   id: number;
@@ -56,6 +57,7 @@ export async function updateGalleryOrder(id: number, sortOrder: number): Promise
 }
 
 export function useGalleryImages(restaurantId?: string | null) {
+  const demo = useContext(DemoModeContext);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +65,7 @@ export function useGalleryImages(restaurantId?: string | null) {
   const effectiveId = restaurantId ?? getTenantId();
 
   const load = useCallback(async () => {
+    if (demo) { setImages([]); setIsLoading(false); return; }
     const rid = effectiveId ?? (await loadTenant())?.id ?? null;
     if (!rid) { setIsLoading(false); return; }
     setError(null);
@@ -74,7 +77,7 @@ export function useGalleryImages(restaurantId?: string | null) {
     } finally {
       setIsLoading(false);
     }
-  }, [effectiveId]);
+  }, [effectiveId, demo]);
 
   useEffect(() => { void load(); }, [load]);
 

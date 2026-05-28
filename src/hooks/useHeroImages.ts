@@ -1,6 +1,7 @@
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId, loadTenant } from "./useTenant";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
+import { DemoModeContext } from "@/context/DemoModeContext";
 
 export type HeroImage = {
   id: number;
@@ -49,18 +50,20 @@ export async function deleteHeroImage(id: number): Promise<void> {
 }
 
 export function useHeroImages(restaurantId?: string | null) {
+  const demo = useContext(DemoModeContext);
   const [images, setImages] = useState<HeroImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const effectiveId = restaurantId ?? getTenantId();
 
   const load = useCallback(async () => {
+    if (demo) { setImages([]); setIsLoading(false); return; }
     const rid = effectiveId ?? (await loadTenant())?.id ?? null;
     if (!rid) { setIsLoading(false); return; }
     const data = await loadHeroImages(rid);
     setImages(data);
     setIsLoading(false);
-  }, [effectiveId]);
+  }, [effectiveId, demo]);
 
   useEffect(() => { void load(); }, [load]);
 
