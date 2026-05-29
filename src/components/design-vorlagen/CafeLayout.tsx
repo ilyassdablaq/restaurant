@@ -508,10 +508,10 @@ const CafeFooter = () => {
           {/* Bottom */}
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs pt-6"
             style={{ borderTop: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.2)" }}>
-            <p>© {new Date().getFullYear()} {s.name}</p>
+            <p>{s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights") || "Alle Rechte vorbehalten."}`}</p>
             <div className="flex gap-5">
-              <Link to="/impressum" className="transition-opacity hover:opacity-60">Impressum</Link>
-              <Link to="/datenschutz" className="transition-opacity hover:opacity-60">Datenschutz</Link>
+              <Link to="/impressum" className="transition-opacity hover:opacity-60">{t("contact.imprint") || "Impressum"}</Link>
+              <Link to="/datenschutz" className="transition-opacity hover:opacity-60">{t("contact.privacy") || "Datenschutz"}</Link>
             </div>
           </div>
         </motion.div>

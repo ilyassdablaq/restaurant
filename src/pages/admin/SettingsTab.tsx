@@ -656,6 +656,17 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
             />
             <p className="mt-1 text-xs text-warm-dark/40">{t("admin.settings_footer_subtitle_hint")}</p>
           </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs font-medium text-warm-dark/70">Copyright-Text (Footer)</label>
+            <input
+              type="text"
+              value={form.footerCopyright}
+              onChange={(e) => set("footerCopyright", e.target.value)}
+              placeholder={`© ${new Date().getFullYear()} ${form.name || "Restaurant"}. Alle Rechte vorbehalten.`}
+              className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            <p className="mt-1 text-xs text-warm-dark/40">Leer lassen für den automatischen Standard (© Jahr Name. Alle Rechte vorbehalten.)</p>
+          </div>
         </div>
       </section>
 

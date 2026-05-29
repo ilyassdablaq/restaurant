@@ -969,10 +969,10 @@ const ElegantFooter = () => {
             className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs"
             style={{ borderTop: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.2)" }}
           >
-            <p>© {new Date().getFullYear()} {s.name}</p>
+            <p>{s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights") || "Alle Rechte vorbehalten."}`}</p>
             <div className="flex gap-6">
-              <Link to="/impressum" className="hover:opacity-60 transition-opacity">Impressum</Link>
-              <Link to="/datenschutz" className="hover:opacity-60 transition-opacity">Datenschutz</Link>
+              <Link to="/impressum" className="hover:opacity-60 transition-opacity">{t("contact.imprint") || "Impressum"}</Link>
+              <Link to="/datenschutz" className="hover:opacity-60 transition-opacity">{t("contact.privacy") || "Datenschutz"}</Link>
             </div>
           </div>
         </motion.div>

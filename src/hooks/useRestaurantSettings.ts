@@ -103,6 +103,7 @@ export type DesignSettings = {
   headingFont: string;       // CSS font-family for headings
   footerSubtitle: string;
   footerNameColor: string;
+  footerCopyright: string;
   reservationBgColor: string;
   reservationTextColor: string;
   aboutBgColor: string;
@@ -164,6 +165,7 @@ const DEFAULT: RestaurantSettings = {
   currency: "€",
   footerSubtitle:    "Pizza · Pasta · Grill · Bar",
   footerNameColor:   "#4d7060",
+  footerCopyright:   "",
   heroSubtitle:      "Pizza · Pasta · Grill · Bar",
   heroDescription:   "",
   aboutEyebrow:      "",
@@ -256,6 +258,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,
+    footerCopyright:   map["footerCopyright"]   ?? DEFAULT.footerCopyright,
     heroSubtitle:      map["heroSubtitle"]      ?? DEFAULT.heroSubtitle,
     heroDescription:   map["heroDescription"]   ?? DEFAULT.heroDescription,
     aboutEyebrow:      map["aboutEyebrow"]      ?? DEFAULT.aboutEyebrow,

@@ -612,15 +612,19 @@ const ModernFooter = () => {
           alignItems: "center", flexWrap: "wrap", gap: "0.75rem",
         }}>
           <p style={{ fontSize: "0.68rem", color: "rgba(255,255,255,.2)", margin: 0 }}>
-            © {new Date().getFullYear()} {s.name}. {t("contact.rights") || "Alle Rechte vorbehalten."}
+            {s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights") || "Alle Rechte vorbehalten."}`}
           </p>
-          <Link to="/impressum" style={{
-            fontSize: "0.68rem", color: "rgba(255,255,255,.2)",
-            textDecoration: "none", transition: "color .2s",
-          }}
-          onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,.55)")}
-          onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,.2)")}
-          >Impressum</Link>
+          <div style={{ display: "flex", gap: "1.25rem" }}>
+            {[
+              { to: "/impressum",  label: t("contact.imprint")  || "Impressum" },
+              { to: "/datenschutz", label: t("contact.privacy") || "Datenschutz" },
+            ].map(({ to, label }) => (
+              <Link key={to} to={to} style={{ fontSize: "0.68rem", color: "rgba(255,255,255,.2)", textDecoration: "none", transition: "color .2s" }}
+                onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,.55)")}
+                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,.2)")}
+              >{label}</Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

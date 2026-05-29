@@ -324,8 +324,11 @@ const ContactFooter = () => {
           </div>
 
           <div className="mt-8 pt-6 border-t border-warm-cream/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-            <p>© {new Date().getFullYear()} {s.name}. {t("contact.rights")}</p>
-            <p className="text-warm-cream/40">{s.city}</p>
+            <p>{s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights")}`}</p>
+            <div className="flex gap-4 text-warm-cream/40">
+              <Link to="/impressum" className="hover:text-warm-cream transition-colors">{t("contact.imprint") || "Impressum"}</Link>
+              <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy") || "Datenschutz"}</Link>
+            </div>
           </div>
         </div>
       </footer>
