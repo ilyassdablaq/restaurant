@@ -190,34 +190,128 @@
 .ornament-divider {
   display: none;
 }
+
+/* All non-none ornaments show the divider */
 :root[data-ornament="lines"] .ornament-divider,
-:root[data-ornament="oriental"] .ornament-divider {
+:root[data-ornament="oriental"] .ornament-divider,
+:root[data-ornament="dots"] .ornament-divider,
+:root[data-ornament="floral"] .ornament-divider,
+:root[data-ornament="geometric"] .ornament-divider,
+:root[data-ornament="wave"] .ornament-divider,
+:root[data-ornament="stars"] .ornament-divider {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   justify-content: center;
   margin-bottom: 1rem;
 }
-.ornament-divider::before,
-.ornament-divider::after {
+
+/* ── lines: simple double gradient line ── */
+:root[data-ornament="lines"] .ornament-divider::before,
+:root[data-ornament="lines"] .ornament-divider::after {
   content: '';
   flex: 1;
   max-width: 80px;
   height: 1px;
   background: linear-gradient(to right, transparent, hsl(var(--accent)));
 }
-.ornament-divider::after {
+:root[data-ornament="lines"] .ornament-divider::after {
   background: linear-gradient(to left, transparent, hsl(var(--accent)));
 }
 
-/* Oriental ornament: adds ✦ glyph via a span inside .ornament-divider */
+/* ── oriental: lines + ✦ symbol ── */
+:root[data-ornament="oriental"] .ornament-divider::before,
+:root[data-ornament="oriental"] .ornament-divider::after {
+  content: '';
+  flex: 1;
+  max-width: 80px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, hsl(var(--accent)));
+}
+:root[data-ornament="oriental"] .ornament-divider::after {
+  background: linear-gradient(to left, transparent, hsl(var(--accent)));
+}
 :root[data-ornament="oriental"] .ornament-symbol {
   display: inline-block;
   color: hsl(var(--accent));
   font-size: 1rem;
   line-height: 1;
 }
-:root:not([data-ornament="oriental"]) .ornament-symbol {
+
+/* ── dots: repeating dot pattern ── */
+:root[data-ornament="dots"] .ornament-divider::before {
+  content: '· · · ◆ · · ·';
+  color: hsl(var(--accent));
+  letter-spacing: 0.4em;
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+/* ── floral: flower glyph flanked by lines ── */
+:root[data-ornament="floral"] .ornament-divider::before,
+:root[data-ornament="floral"] .ornament-divider::after {
+  content: '';
+  flex: 1;
+  max-width: 64px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, hsl(var(--accent) / 0.5));
+}
+:root[data-ornament="floral"] .ornament-divider::after {
+  background: linear-gradient(to left, transparent, hsl(var(--accent) / 0.5));
+}
+:root[data-ornament="floral"] .ornament-symbol {
+  display: inline-block;
+  color: hsl(var(--accent));
+  font-size: 1.1rem;
+  line-height: 1;
+}
+:root[data-ornament="floral"] .ornament-symbol::before {
+  content: '✿';
+}
+
+/* ── geometric: diamond chain ── */
+:root[data-ornament="geometric"] .ornament-divider::before {
+  content: '◇ ◆ ◇ ◆ ◇';
+  color: hsl(var(--accent));
+  letter-spacing: 0.5em;
+  font-size: 0.55rem;
+  opacity: 0.75;
+}
+
+/* ── wave: tilde wave ── */
+:root[data-ornament="wave"] .ornament-divider::before {
+  content: '∿∿∿∿∿∿∿∿∿∿∿';
+  color: hsl(var(--accent));
+  letter-spacing: 0.1em;
+  font-size: 0.9rem;
+  opacity: 0.6;
+}
+
+/* ── stars: star row ── */
+:root[data-ornament="stars"] .ornament-divider::before,
+:root[data-ornament="stars"] .ornament-divider::after {
+  content: '';
+  flex: 1;
+  max-width: 60px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, hsl(var(--accent) / 0.4));
+}
+:root[data-ornament="stars"] .ornament-divider::after {
+  background: linear-gradient(to left, transparent, hsl(var(--accent) / 0.4));
+}
+:root[data-ornament="stars"] .ornament-symbol {
+  display: inline-block;
+  color: hsl(var(--accent));
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  line-height: 1;
+}
+:root[data-ornament="stars"] .ornament-symbol::before {
+  content: '★ ✦ ★';
+}
+
+/* Hide the default ✦ symbol for non-oriental/star styles */
+:root:not([data-ornament="oriental"]):not([data-ornament="stars"]):not([data-ornament="floral"]) .ornament-symbol {
   display: none;
 }
 
@@ -231,7 +325,12 @@
   background: hsl(var(--accent));
 }
 :root[data-ornament="lines"] .section-accent-bar,
-:root[data-ornament="oriental"] .section-accent-bar {
+:root[data-ornament="oriental"] .section-accent-bar,
+:root[data-ornament="dots"] .section-accent-bar,
+:root[data-ornament="floral"] .section-accent-bar,
+:root[data-ornament="geometric"] .section-accent-bar,
+:root[data-ornament="wave"] .section-accent-bar,
+:root[data-ornament="stars"] .section-accent-bar {
   display: block;
 }
 

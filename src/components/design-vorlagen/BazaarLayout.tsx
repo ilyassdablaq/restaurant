@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
-import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, ArrowRight, Star, ShoppingBag } from "lucide-react";
+import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
@@ -495,8 +495,6 @@ const BazaarMenu = () => {
 
   const [menuData, setMenuData] = useState<MenuCategory[]>([]);
   const [activeTab, setActiveTab] = useState("");
-  const [cartCount, setCartCount] = useState(0);
-  const [addedItem, setAddedItem] = useState<string | null>(null);
 
   useEffect(() => {
     if (demo) { setMenuData(DEMO_MENU); setActiveTab(DEMO_MENU[0]?.id ?? ""); return; }
@@ -507,12 +505,6 @@ const BazaarMenu = () => {
       setActiveTab(d[0]?.id ?? "");
     });
   }, [demo]);
-
-  const addToCart = (name: string) => {
-    setCartCount(c => c + 1);
-    setAddedItem(name);
-    setTimeout(() => setAddedItem(null), 1500);
-  };
 
   const activeCategory = menuData.find(c => c.id === activeTab) ?? menuData[0];
 
@@ -555,25 +547,7 @@ const BazaarMenu = () => {
               );
             })}
           </div>
-          {cartCount > 0 && (
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: C.gold }}>
-              <ShoppingBag size={16} />
-              <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{cartCount} gewählt</span>
-            </div>
-          )}
         </div>
-
-        {/* Toast notification */}
-        {addedItem && (
-          <div style={{
-            position: "fixed", bottom: "2rem", right: "2rem", zIndex: 100,
-            background: C.gold, color: "#1a0e00",
-            padding: "0.75rem 1.5rem", fontSize: "0.8rem", fontWeight: 700,
-            boxShadow: "0 8px 32px rgba(0,0,0,.3)",
-          }}>
-            ✓ {addedItem} hinzugefügt
-          </div>
-        )}
 
         {/* Grid of dish cards */}
         {activeCategory && (
@@ -638,21 +612,7 @@ const BazaarMenu = () => {
                       <div style={{ width: 16, height: 1, background: C.gold, flexShrink: 0 }} />
                       <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1.05rem", fontWeight: 700, color: C.text, margin: 0, lineHeight: 1.25 }}>{name}</h3>
                     </div>
-                    <p style={{ fontSize: "0.8rem", color: C.textMuted, lineHeight: 1.65, margin: "0 0 1rem" }}>{desc}</p>
-                    <button onClick={() => addToCart(name)} style={{
-                      width: "100%", padding: "0.65rem",
-                      background: "transparent",
-                      border: `1px solid ${C.border}`,
-                      color: C.gold, cursor: "pointer",
-                      fontSize: "0.62rem", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 700,
-                      display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem",
-                      transition: "all .2s",
-                    }}
-                    onMouseEnter={e => { const el = e.currentTarget; el.style.background = C.gold; el.style.color = "#1a0e00"; el.style.borderColor = C.gold; }}
-                    onMouseLeave={e => { const el = e.currentTarget; el.style.background = "transparent"; el.style.color = C.gold; el.style.borderColor = C.border; }}
-                    >
-                      <ShoppingBag size={12} /> Auswählen
-                    </button>
+                    <p style={{ fontSize: "0.8rem", color: C.textMuted, lineHeight: 1.65, margin: 0 }}>{desc}</p>
                   </div>
                 </div>
               );
@@ -867,7 +827,6 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
         <BazaarNav overlayMode={hasHeroImg} />
         <BazaarHero />
         <BazaarAbout />
-        <BazaarHours />
         <BazaarMenu />
         <BazaarGallery />
 
