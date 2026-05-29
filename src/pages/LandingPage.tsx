@@ -563,7 +563,7 @@ export default function LandingPage() {
             </p>
           </FadeUp>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 items-stretch">
 
             {/* ── Restaurant ── */}
             <FadeUp delay={0} className="h-full">
@@ -777,6 +777,85 @@ export default function LandingPage() {
                   </div>
                   <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
                     Klares Editorial-Design mit viel Weißraum — ideal für moderne Restaurants.
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                    {t("landing.templates_demo")}
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </a>
+            </FadeUp>
+
+            {/* ── Bazaar ── */}
+            <FadeUp delay={0.4} className="h-full">
+              <a
+                href="/?demo=true&template=bazaar"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden" style={{ height: 240, background: "#1a0e00" }}>
+                  {/* Geometric dot pattern */}
+                  <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(201,132,58,.25) 1px, transparent 0)", backgroundSize: "18px 18px" }} />
+                  {/* Warm gradient */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(201,132,58,.12) 0%, transparent 60%, rgba(201,132,58,.08) 100%)" }} />
+
+                  {/* Geometric border top */}
+                  <div className="absolute top-0 left-0 right-0 h-3 overflow-hidden">
+                    <svg width="100%" height="12" viewBox="0 0 400 12" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gd" x="0" y="0" width="40" height="12" patternUnits="userSpaceOnUse"><polygon points="20,0 40,6 20,12 0,6" fill="none" stroke="rgba(201,132,58,.55)" strokeWidth="0.8"/><circle cx="20" cy="6" r="1.5" fill="rgba(201,132,58,.7)"/></pattern></defs><rect width="100%" height="12" fill="url(#gd)"/></svg>
+                  </div>
+
+                  {/* Nav */}
+                  <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-3">
+                    <span className="font-serif font-bold text-[7px] uppercase tracking-widest" style={{ color: "#f5e6c8" }}>النسيم</span>
+                    <div className="flex gap-2">
+                      {["Menu","About","Kontakt"].map(l => <span key={l} className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(245,230,200,.55)" }}>{l}</span>)}
+                    </div>
+                    <div className="text-[4.5px] uppercase tracking-widest px-1.5 py-0.5 font-bold" style={{ background: "rgba(201,132,58,1)", color: "#1a0e00" }}>Reservieren</div>
+                  </div>
+
+                  {/* Hero text */}
+                  <div className="absolute left-0 right-0 flex flex-col items-center" style={{ top: 50 }}>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div style={{ width: 20, height: "0.5px", background: "rgba(201,132,58,.7)" }} />
+                      <span className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(201,132,58,.9)", letterSpacing: "0.3em" }}>Fine Cuisine · Authentic</span>
+                      <div style={{ width: 20, height: "0.5px", background: "rgba(201,132,58,.7)" }} />
+                    </div>
+                    <div className="font-serif font-bold text-center" style={{ fontSize: 18, color: "#f5e6c8", letterSpacing: "-0.02em", lineHeight: 1 }}>Restaurant</div>
+                    <div className="font-serif font-bold text-center" style={{ fontSize: 18, color: "#f5e6c8", letterSpacing: "-0.02em", lineHeight: 1 }}>Name</div>
+                    {/* Star divider */}
+                    <div className="flex items-center gap-2 mt-2">
+                      <div style={{ width: 16, height: "0.5px", background: "rgba(201,132,58,.4)" }} />
+                      <svg width="8" height="8" viewBox="0 0 20 20" fill="rgba(201,132,58,.6)"><path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z"/></svg>
+                      <div style={{ width: 16, height: "0.5px", background: "rgba(201,132,58,.4)" }} />
+                    </div>
+                  </div>
+
+                  {/* E-commerce menu cards */}
+                  <div className="absolute left-3 right-3 grid grid-cols-3 gap-1.5" style={{ top: 128 }}>
+                    {[
+                      { name: "Tajine", price: "18,50" },
+                      { name: "Couscous", price: "14,90" },
+                      { name: "Pastilla", price: "22,00" },
+                    ].map((dish) => (
+                      <div key={dish.name} style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(201,132,58,.2)", padding: "0.35rem 0.4rem" }}>
+                        <div style={{ width: "100%", height: 28, background: "rgba(201,132,58,.12)", marginBottom: "0.3rem" }} />
+                        <p className="font-serif text-center" style={{ fontSize: 5.5, color: "#f5e6c8", marginBottom: "0.2rem" }}>{dish.name}</p>
+                        <p className="text-center font-bold" style={{ fontSize: 5.5, color: "rgba(201,132,58,.9)" }}>{dish.price} €</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Bottom geometric border */}
+                  <div className="absolute bottom-0 left-0 right-0 h-3 overflow-hidden">
+                    <svg width="100%" height="12" viewBox="0 0 400 12" preserveAspectRatio="xMidYMid slice"><use href="#gd"/><rect width="100%" height="12" fill="url(#gd)"/></svg>
+                  </div>
+                </div>
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Bazaar</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Neu</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
+                    Orientalisches Luxus-Design mit Gold-Akzenten und E-Commerce Speisekarte mit Produktbildern.
                   </p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                     {t("landing.templates_demo")}

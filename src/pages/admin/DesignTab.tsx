@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2 } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern";
+type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar";
 
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
   restaurant: {
@@ -33,6 +33,13 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
     template: "modern",
     accentColor: "#111111",
     bgColor: "#ffffff",
+    buttonStyle: "square",
+    ornamentStyle: "none",
+  },
+  bazaar: {
+    template: "bazaar",
+    accentColor: "#c9843a",
+    bgColor: "#1a0e00",
     buttonStyle: "square",
     ornamentStyle: "none",
   },
@@ -106,7 +113,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       }
       return { ...prev, ...preset };
     });
-    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern" }[tpl];
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar" }[tpl];
     toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
   };
 
@@ -178,6 +185,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       badge: "Minimal",
       icon: <Minimize2 size={22} className={activeTemplate === "modern" ? "text-accent" : "text-warm-dark/50"} />,
     },
+    {
+      key: "bazaar",
+      label: "Bazaar",
+      desc: "Orientalisch · Gold · E-Commerce Menü",
+      swatches: ["#c9843a", "#1a0e00"],
+      badge: "Luxe",
+      icon: <Gem size={22} className={activeTemplate === "bazaar" ? "text-accent" : "text-warm-dark/50"} />,
+    },
   ];
 
   const sectionCls = "rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm";
@@ -231,7 +246,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         <p className="mb-5 text-xs text-warm-dark/50">
           Wähle eine Vorlage als Ausgangspunkt. Farben und Stile bleiben danach frei anpassbar.
         </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           {TEMPLATES.map((tpl) => {
             const active = activeTemplate === tpl.key;
             return (

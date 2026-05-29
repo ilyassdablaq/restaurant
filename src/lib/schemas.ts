@@ -61,7 +61,7 @@ export const settingsSchema = z.object({
   hrNummer: z.string().max(30).optional().default(""),
   steuernummer: z.string().max(30).optional().default(""),
   ustId: z.string().max(20).optional().default(""),
-  template: z.enum(["restaurant", "cafe", "elegant", "modern"]).optional().default("restaurant"),
+  template: z.enum(["restaurant", "cafe", "elegant", "modern", "bazaar"]).optional().default("restaurant"),
 });
 
 export type SettingsData = z.infer<typeof settingsSchema>;
