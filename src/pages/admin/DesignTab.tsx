@@ -603,23 +603,113 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
           {/* Ornament */}
           <div>
             <label className={labelCls}>{t("admin.settings_ornament_style")}</label>
-            <div className="flex gap-3 flex-wrap">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {([
-                { value: "none",     label: t("admin.settings_ornament_none"),     icon: "—" },
-                { value: "lines",    label: t("admin.settings_ornament_lines"),    icon: "── ── ──" },
-                { value: "oriental", label: t("admin.settings_ornament_oriental"), icon: "── ✦ ──" },
+                {
+                  value: "none",
+                  label: "Keiner",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20"><line x1="0" y1="10" x2="80" y2="10" stroke="#9ca3af" strokeWidth="1" strokeDasharray="4 3"/></svg>
+                  ),
+                },
+                {
+                  value: "lines",
+                  label: "Linien",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      <line x1="0" y1="6" x2="80" y2="6" stroke="currentColor" strokeWidth="1.2" opacity="0.5"/>
+                      <line x1="0" y1="14" x2="80" y2="14" stroke="currentColor" strokeWidth="0.5" opacity="0.3"/>
+                    </svg>
+                  ),
+                },
+                {
+                  value: "oriental",
+                  label: "Orientalisch",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      <line x1="0" y1="10" x2="28" y2="10" stroke="currentColor" strokeWidth="0.8" opacity="0.5"/>
+                      <polygon points="40,3 43,10 40,17 37,10" fill="currentColor" opacity="0.7"/>
+                      <line x1="52" y1="10" x2="80" y2="10" stroke="currentColor" strokeWidth="0.8" opacity="0.5"/>
+                      <circle cx="40" cy="10" r="1.5" fill="currentColor" opacity="0.8"/>
+                    </svg>
+                  ),
+                },
+                {
+                  value: "dots",
+                  label: "Punkte",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      {[8,20,32,40,48,60,72].map((x, i) => (
+                        <circle key={i} cx={x} cy="10" r={i === 3 ? 2.5 : 1.5} fill="currentColor" opacity={i === 3 ? 0.8 : 0.4}/>
+                      ))}
+                    </svg>
+                  ),
+                },
+                {
+                  value: "floral",
+                  label: "Floral",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      <line x1="0" y1="10" x2="22" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.4"/>
+                      <g transform="translate(40,10)" fill="currentColor" opacity="0.75">
+                        <circle cx="0" cy="-5" r="2"/><circle cx="5" cy="0" r="2"/><circle cx="0" cy="5" r="2"/><circle cx="-5" cy="0" r="2"/>
+                        <circle cx="0" cy="0" r="1.5"/>
+                      </g>
+                      <line x1="58" y1="10" x2="80" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.4"/>
+                    </svg>
+                  ),
+                },
+                {
+                  value: "geometric",
+                  label: "Geometrisch",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      {[0,1,2,3].map(i => (
+                        <polygon key={i} points={`${10+i*20},4 ${18+i*20},10 ${10+i*20},16 ${2+i*20},10`}
+                          fill="none" stroke="currentColor" strokeWidth="0.8" opacity={0.5}/>
+                      ))}
+                    </svg>
+                  ),
+                },
+                {
+                  value: "wave",
+                  label: "Welle",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      <path d="M0,10 C10,4 20,16 30,10 C40,4 50,16 60,10 C70,4 80,16 80,10"
+                        fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.6"/>
+                    </svg>
+                  ),
+                },
+                {
+                  value: "stars",
+                  label: "Sterne",
+                  preview: (
+                    <svg width="80" height="20" viewBox="0 0 80 20">
+                      <line x1="0" y1="10" x2="14" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.35"/>
+                      {[20,40,60].map((cx, i) => (
+                        <g key={i} transform={`translate(${cx},10)`} fill="currentColor" opacity={i===1?0.8:0.45}>
+                          <polygon points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"/>
+                        </g>
+                      ))}
+                      <line x1="66" y1="10" x2="80" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.35"/>
+                    </svg>
+                  ),
+                },
               ] as const).map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => set("ornamentStyle", opt.value)}
-                  className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors min-w-[80px] ${
+                  className={`flex flex-col items-center gap-2 rounded-md border p-3 text-xs transition-all hover:border-accent/40 ${
                     form.ornamentStyle === opt.value
                       ? "border-accent bg-accent/5 font-semibold text-accent"
-                      : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                      : "border-warm-dark/15 text-warm-dark/60"
                   }`}
                 >
-                  <span className="font-mono text-sm tracking-widest text-warm-dark/50">{opt.icon}</span>
+                  <span className={form.ornamentStyle === opt.value ? "text-accent" : "text-warm-dark/50"}>
+                    {opt.preview}
+                  </span>
                   <span>{opt.label}</span>
                 </button>
               ))}
