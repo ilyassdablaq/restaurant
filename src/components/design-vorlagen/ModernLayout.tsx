@@ -648,7 +648,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
 
   return (
     <DemoModeContext.Provider value={demo}>
-      <div style={{ background: C.bg, ["--accent" as string]: demo ? "0 0% 7%" : undefined }}>
+      <div style={{ background: C.bg }}>
         <ModernNav overlayMode={hasHeroImg} />
         <ModernHero />
         <ModernAbout />
@@ -682,7 +682,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
 
         {reservationVisible && (
           <ModernSection id="reservation" label={t("hero.reserve") || "Reservierung"}
-            bg={s.reservationBgColor || C.bgAlt} color={s.reservationTextColor || C.text}>
+            bg={s.reservationBgColor || C.bg} color={s.reservationTextColor || C.text}>
             <ReservationSection />
           </ModernSection>
         )}

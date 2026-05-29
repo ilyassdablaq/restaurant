@@ -406,7 +406,7 @@ const BazaarAbout = () => {
   const text  = tr("description") || s.aboutDescription || t("about.description") || "";
 
   return (
-    <section id="about" style={{ background: C.sectionAlt, padding: "7rem 2.5rem", position: "relative", overflow: "hidden" }}>
+    <section id="about" style={{ background: C.bg, padding: "7rem 2.5rem", position: "relative", overflow: "hidden" }}>
       {/* Islamic star tiling background */}
       <div style={{ position: "absolute", inset: 0, opacity: 0.04, pointerEvents: "none" }}>
         <svg width="100%" height="100%">
@@ -816,7 +816,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
         <BazaarGallery />
 
         {s.showBlogSection && (
-          <section id="blog" style={{ background: C.sectionAlt, padding: "7rem 2.5rem" }}>
+          <section id="blog" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
             <GeometricBorder color={C.gold} opacity={0.3} />
             <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
               <BlogSection />
@@ -834,7 +834,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
         )}
 
         {reservationVisible && (
-          <section id="reservation" style={{ background: C.sectionAlt, padding: "0" }}>
+          <section id="reservation" style={{ background: C.bg, padding: "0" }}>
             <ReservationSection demo={demo} />
           </section>
         )}

@@ -300,7 +300,7 @@ const CafeAbout = () => {
   ];
 
   return (
-    <section id="about" ref={ref} data-custom-text={s.aboutTextColor ? "1" : undefined} style={{ background: s.aboutBgColor || (C.bgAlt ? undefined : C.bg), ...(s.aboutTextColor ? { color: s.aboutTextColor } : {}) }} className="overflow-hidden">
+    <section id="about" ref={ref} data-custom-text={s.aboutTextColor ? "1" : undefined} style={{ background: s.aboutBgColor || C.bg, ...(s.aboutTextColor ? { color: s.aboutTextColor } : {}) }} className="overflow-hidden">
       <div className="grid md:grid-cols-2" style={{ minHeight: 560 }}>
         {/* Text */}
         <motion.div
