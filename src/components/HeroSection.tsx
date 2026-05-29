@@ -8,6 +8,75 @@ import { CoffeeBeans } from "@/components/CoffeeBeans";
 
 const SLIDE_INTERVAL = 5000;
 
+const HeroContent = ({ slides, isCafe }: { slides: string[]; isCafe: boolean }) => {
+  const { t } = useTranslation();
+  const s = useRestaurantSettings();
+  const scrollTo = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+
+  const onDark = slides.length > 0 || isCafe;
+  const textPrimary   = onDark ? "text-warm-cream"    : "text-foreground";
+  const textSecondary = onDark ? "text-warm-cream/70" : "text-foreground/60";
+  const textBody      = onDark ? "text-warm-cream/80" : "text-foreground/70";
+  const btnSecondary  = onDark
+    ? "border border-warm-cream/40 text-warm-cream hover:bg-warm-cream/10"
+    : "border border-foreground/20 text-foreground hover:bg-foreground/5";
+
+  return (
+    <div className="relative z-10 text-center px-4 max-w-4xl">
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className={`${textSecondary} text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans`}
+      >
+        {s.heroSubtitle || t("hero.subtitle")}
+      </motion.p>
+
+      <motion.h1
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.2 }}
+        className={`font-serif text-4xl sm:text-5xl md:text-7xl font-bold ${textPrimary} leading-tight mb-6`}
+      >
+        {s.tagline} – {s.name}
+      </motion.h1>
+
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.4 }}
+        className={`${textBody} text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light`}
+      >
+        {s.heroDescription || t("hero.description")}
+      </motion.p>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.6 }}
+        className="flex flex-col sm:flex-row gap-4 justify-center"
+      >
+        <button
+          type="button"
+          onClick={() => scrollTo("#reservation")}
+          aria-label={t("hero.reserve")}
+          className="btn-template px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
+        >
+          {t("hero.reserve")}
+        </button>
+        <button
+          type="button"
+          onClick={() => scrollTo("#menu")}
+          aria-label={t("hero.view_menu")}
+          className={`btn-template px-8 py-3.5 ${btnSecondary} font-medium tracking-wide text-sm uppercase rounded-sm transition-all duration-300`}
+        >
+          {t("hero.view_menu")}
+        </button>
+      </motion.div>
+    </div>
+  );
+};
+
 const HeroSection = () => {
   const s = useRestaurantSettings();
   const { images: heroImages } = useHeroImages();
@@ -68,10 +137,6 @@ const HeroSection = () => {
   const stopHover = () => {
     setHoverZone(null);
     if (hoverTimer.current) { clearInterval(hoverTimer.current); hoverTimer.current = null; }
-  };
-
-  const scrollTo = (id: string) => {
-    document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -155,70 +220,7 @@ const HeroSection = () => {
         </>
       )}
 
-      {/* Texte: auf Foto/dunklem Hintergrund cremefarben, auf weißem Hintergrund dunkel */}
-      {(() => {
-        const onDark = slides.length > 0 || isCafe;
-        const textPrimary   = onDark ? "text-warm-cream"    : "text-foreground";
-        const textSecondary = onDark ? "text-warm-cream/70" : "text-foreground/60";
-        const textBody      = onDark ? "text-warm-cream/80" : "text-foreground/70";
-        const btnSecondary  = onDark
-          ? "border border-warm-cream/40 text-warm-cream hover:bg-warm-cream/10"
-          : "border border-foreground/20 text-foreground hover:bg-foreground/5";
-        return (
-      <div className="relative z-10 text-center px-4 max-w-4xl">
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className={`${textSecondary} text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans`}
-        >
-          {s.heroSubtitle || t("hero.subtitle")}
-        </motion.p>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className={`font-serif text-4xl sm:text-5xl md:text-7xl font-bold ${textPrimary} leading-tight mb-6`}
-        >
-          {s.tagline} – {s.name}
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className={`${textBody} text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light`}
-        >
-          {s.heroDescription || t("hero.description")}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <button
-            type="button"
-            onClick={() => scrollTo("#reservation")}
-            aria-label={t("hero.reserve")}
-            className="btn-template px-8 py-3.5 bg-accent text-accent-foreground font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-accent/90 transition-all duration-300"
-          >
-            {t("hero.reserve")}
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTo("#menu")}
-            aria-label={t("hero.view_menu")}
-            className={`btn-template px-8 py-3.5 ${btnSecondary} font-medium tracking-wide text-sm uppercase rounded-sm transition-all duration-300`}
-          >
-            {t("hero.view_menu")}
-          </button>
-        </motion.div>
-      </div>
-        );
-      })()}
+      <HeroContent slides={slides} isCafe={isCafe} />
 
       <motion.div
         animate={{ y: [0, 8, 0] }}
