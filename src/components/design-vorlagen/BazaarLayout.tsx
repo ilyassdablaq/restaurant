@@ -17,26 +17,92 @@ import RatingWidget from "../RatingWidget";
 // ── Demo image ────────────────────────────────────────────────────────────────
 const DEMO_HERO = "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80&auto=format&fit=crop";
 
-// ── Ornament SVG patterns ─────────────────────────────────────────────────────
-const GeometricBorder = ({ color = "currentColor", opacity = 0.18 }: { color?: string; opacity?: number }) => (
-  <svg width="100%" height="12" viewBox="0 0 400 12" preserveAspectRatio="xMidYMid slice" aria-hidden>
+// ── Orientalische Ornamente ───────────────────────────────────────────────────
+
+// Islamisches 8-Stern-Bordürenmuster — wiederholt sich horizontal
+const GeometricBorder = ({ color = "currentColor", opacity = 0.22 }: { color?: string; opacity?: number }) => (
+  <svg width="100%" height="20" viewBox="0 0 80 20" preserveAspectRatio="xMidYMid slice" aria-hidden>
     <defs>
-      <pattern id="geo" x="0" y="0" width="40" height="12" patternUnits="userSpaceOnUse">
-        <polygon points="20,0 40,6 20,12 0,6" fill="none" stroke={color} strokeWidth="0.8" opacity={opacity} />
-        <circle cx="20" cy="6" r="1.5" fill={color} opacity={opacity * 1.5} />
+      <pattern id="islamic-border" x="0" y="0" width="80" height="20" patternUnits="userSpaceOnUse">
+        {/* Horizontal lines */}
+        <line x1="0" y1="0" x2="80" y2="0" stroke={color} strokeWidth="0.6" opacity={opacity * 0.6}/>
+        <line x1="0" y1="20" x2="80" y2="20" stroke={color} strokeWidth="0.6" opacity={opacity * 0.6}/>
+        {/* 8-pointed star centered */}
+        <g transform="translate(40,10)" opacity={opacity}>
+          <polygon points="0,-7 1.5,-1.5 7,0 1.5,1.5 0,7 -1.5,1.5 -7,0 -1.5,-1.5" fill={color}/>
+          <polygon points="0,-7 1.5,-1.5 7,0 1.5,1.5 0,7 -1.5,1.5 -7,0 -1.5,-1.5" fill="none" stroke={color} strokeWidth="0.4" transform="rotate(22.5)"/>
+          <circle cx="0" cy="0" r="1.2" fill={color}/>
+        </g>
+        {/* Small diamonds at edges */}
+        <polygon points="0,10 3,7 6,10 3,13" fill={color} opacity={opacity * 0.8}/>
+        <polygon points="74,10 77,7 80,10 77,13" fill={color} opacity={opacity * 0.8}/>
+        {/* Arabesque vine dots */}
+        <circle cx="20" cy="10" r="1" fill={color} opacity={opacity * 0.5}/>
+        <circle cx="60" cy="10" r="1" fill={color} opacity={opacity * 0.5}/>
+        <circle cx="14" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
+        <circle cx="26" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
+        <circle cx="54" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
+        <circle cx="66" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
       </pattern>
     </defs>
-    <rect width="100%" height="12" fill="url(#geo)" />
+    <rect width="100%" height="20" fill="url(#islamic-border)"/>
   </svg>
 );
 
+// Aufwändiger Mitteltrenner mit Arabeske-Medaillon
 const StarDivider = ({ color = "currentColor" }: { color?: string }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", margin: "1rem 0" }}>
-    <div style={{ flex: 1, height: 1, background: `${color}22` }} />
-    <svg width="20" height="20" viewBox="0 0 20 20" fill={color} opacity={0.5}>
-      <path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z" />
+  <div style={{ display: "flex", alignItems: "center", gap: "1rem", margin: "1.25rem 0" }}>
+    {/* Left arabesque chain */}
+    <svg height="14" style={{ flex: 1 }} viewBox="0 0 200 14" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="chain-l" x="0" y="0" width="28" height="14" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="7" x2="28" y2="7" stroke={color} strokeWidth="0.5" opacity="0.25"/>
+          <polygon points="14,3 17,7 14,11 11,7" fill="none" stroke={color} strokeWidth="0.7" opacity="0.45"/>
+          <circle cx="14" cy="7" r="1" fill={color} opacity="0.35"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="14" fill={`url(#chain-l)`}/>
     </svg>
-    <div style={{ flex: 1, height: 1, background: `${color}22` }} />
+    {/* Central 8-pointed star medallion */}
+    <svg width="32" height="32" viewBox="0 0 32 32" style={{ flexShrink: 0 }}>
+      <circle cx="16" cy="16" r="14" fill="none" stroke={color} strokeWidth="0.7" opacity="0.35"/>
+      <circle cx="16" cy="16" r="10" fill="none" stroke={color} strokeWidth="0.5" opacity="0.25"/>
+      <g transform="translate(16,16)" opacity="0.7" fill={color}>
+        <polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2"/>
+        <polygon points="0,-9 2,-2 9,0 2,2 0,9 -2,2 -9,0 -2,-2" transform="rotate(22.5)" opacity="0.5"/>
+        <circle cx="0" cy="0" r="2" fill={color}/>
+      </g>
+    </svg>
+    {/* Right arabesque chain */}
+    <svg height="14" style={{ flex: 1 }} viewBox="0 0 200 14" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="chain-r" x="0" y="0" width="28" height="14" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="7" x2="28" y2="7" stroke={color} strokeWidth="0.5" opacity="0.25"/>
+          <polygon points="14,3 17,7 14,11 11,7" fill="none" stroke={color} strokeWidth="0.7" opacity="0.45"/>
+          <circle cx="14" cy="7" r="1" fill={color} opacity="0.35"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="14" fill={`url(#chain-r)`}/>
+    </svg>
+  </div>
+);
+
+// Arabisches Halbmedaillon für Sektions-Eyebrows
+const ArabesqueEyebrow = ({ label, color }: { label: string; color: string }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
+    <svg width="24" height="24" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+      <g transform="translate(12,12)" fill={color} opacity="0.7">
+        <polygon points="0,-10 2.2,-2.2 10,0 2.2,2.2 0,10 -2.2,2.2 -10,0 -2.2,-2.2"/>
+        <circle cx="0" cy="0" r="2.5"/>
+      </g>
+    </svg>
+    <span style={{ fontSize: "0.58rem", letterSpacing: "0.36em", textTransform: "uppercase", color }}>{label}</span>
+    <svg width="24" height="24" viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+      <g transform="translate(12,12)" fill={color} opacity="0.7">
+        <polygon points="0,-10 2.2,-2.2 10,0 2.2,2.2 0,10 -2.2,2.2 -10,0 -2.2,-2.2"/>
+        <circle cx="0" cy="0" r="2.5"/>
+      </g>
+    </svg>
   </div>
 );
 
@@ -340,8 +406,23 @@ const BazaarAbout = () => {
   const text  = tr("description") || s.aboutDescription || t("about.description") || "";
 
   return (
-    <section id="about" style={{ background: C.sectionAlt, padding: "7rem 2.5rem" }}>
-      <GeometricBorder color={C.gold} opacity={0.3} />
+    <section id="about" style={{ background: C.sectionAlt, padding: "7rem 2.5rem", position: "relative", overflow: "hidden" }}>
+      {/* Islamic star tiling background */}
+      <div style={{ position: "absolute", inset: 0, opacity: 0.04, pointerEvents: "none" }}>
+        <svg width="100%" height="100%">
+          <defs>
+            <pattern id="islamic-tile" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+              <g transform="translate(30,30)" fill="none" stroke="#c9843a" strokeWidth="0.8">
+                <polygon points="0,-28 7.3,-7.3 28,0 7.3,7.3 0,28 -7.3,7.3 -28,0 -7.3,-7.3"/>
+                <polygon points="0,-28 7.3,-7.3 28,0 7.3,7.3 0,28 -7.3,7.3 -28,0 -7.3,-7.3" transform="rotate(22.5)" opacity="0.5"/>
+                <circle cx="0" cy="0" r="4"/>
+              </g>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#islamic-tile)"/>
+        </svg>
+      </div>
+      <GeometricBorder color={C.gold} opacity={0.35} />
       <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           {/* Image */}
@@ -356,28 +437,35 @@ const BazaarAbout = () => {
               )}
             </div>
           ) : (
-            <div style={{ width: "100%", aspectRatio: "4/5", background: `${C.gold}14`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-              <div style={{ position: "absolute", top: -8, left: -8, width: 32, height: 32, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}` }} />
-              <div style={{ position: "absolute", bottom: -8, right: -8, width: 32, height: 32, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}` }} />
-              <svg width="60" height="60" viewBox="0 0 60 60" fill="none" opacity={0.2}>
-                <circle cx="30" cy="30" r="28" stroke={C.gold} strokeWidth="1.5" />
-                <circle cx="30" cy="30" r="20" stroke={C.gold} strokeWidth="1" />
-                <path d="M30 2 L32 28 L30 30 L28 28 Z" fill={C.gold} />
-                <path d="M58 30 L32 32 L30 30 L32 28 Z" fill={C.gold} />
-                <path d="M30 58 L28 32 L30 30 L32 32 Z" fill={C.gold} />
-                <path d="M2 30 L28 28 L30 30 L28 32 Z" fill={C.gold} />
+            <div style={{ width: "100%", aspectRatio: "4/5", background: `${C.gold}0a`, border: `1px solid ${C.gold}22`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+              <div style={{ position: "absolute", top: -8, left: -8, width: 40, height: 40, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+              <div style={{ position: "absolute", top: -8, right: -8, width: 40, height: 40, borderTop: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
+              <div style={{ position: "absolute", bottom: -8, left: -8, width: 40, height: 40, borderBottom: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+              <div style={{ position: "absolute", bottom: -8, right: -8, width: 40, height: 40, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
+              {/* Islamic rosette */}
+              <svg width="160" height="160" viewBox="0 0 160 160" fill="none" opacity={0.25}>
+                <g transform="translate(80,80)">
+                  <circle cx="0" cy="0" r="70" stroke={C.gold} strokeWidth="1"/>
+                  <circle cx="0" cy="0" r="55" stroke={C.gold} strokeWidth="0.6" strokeDasharray="3 4"/>
+                  <circle cx="0" cy="0" r="38" stroke={C.gold} strokeWidth="0.8"/>
+                  {[0,45,90,135,180,225,270,315].map((a,i) => (
+                    <g key={i} transform={`rotate(${a})`}>
+                      <line x1="0" y1="-38" x2="0" y2="-70" stroke={C.gold} strokeWidth="0.8"/>
+                      <polygon points="0,-68 4,-56 0,-44 -4,-56" fill={C.gold}/>
+                    </g>
+                  ))}
+                  <polygon points="0,-36 9.3,-9.3 36,0 9.3,9.3 0,36 -9.3,9.3 -36,0 -9.3,-9.3" stroke={C.gold} strokeWidth="1" fill="none"/>
+                  <polygon points="0,-36 9.3,-9.3 36,0 9.3,9.3 0,36 -9.3,9.3 -36,0 -9.3,-9.3" stroke={C.gold} strokeWidth="0.5" fill="none" transform="rotate(22.5)"/>
+                  <circle cx="0" cy="0" r="8" stroke={C.gold} strokeWidth="1"/>
+                  <circle cx="0" cy="0" r="3" fill={C.gold}/>
+                </g>
               </svg>
             </div>
           )}
 
           {/* Text */}
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
-              <div style={{ width: 32, height: 1, background: C.gold }} />
-              <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>
-                {t("nav.about") || "Über uns"}
-              </span>
-            </div>
+            <ArabesqueEyebrow label={t("nav.about") || "Über uns"} color={C.gold} />
             <h2 style={{
               fontFamily: "var(--font-serif)",
               fontSize: "clamp(2rem, 4vw, 3.2rem)",
@@ -440,12 +528,8 @@ const BazaarMenu = () => {
       <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: "3.5rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", justifyContent: "center", marginBottom: "1rem" }}>
-            <div style={{ width: 40, height: 1, background: C.gold }} />
-            <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>
-              {t("nav.menu") || "Speisekarte"}
-            </span>
-            <div style={{ width: 40, height: 1, background: C.gold }} />
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <ArabesqueEyebrow label={t("nav.menu") || "Speisekarte"} color={C.gold} />
           </div>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2.2rem, 4vw, 3.5rem)", fontWeight: 700, color: C.text, margin: 0, letterSpacing: "-0.02em" }}>
             {s.menuSectionTitle || t("menu.title") || "Unsere Küche"}
@@ -603,22 +687,36 @@ const BazaarHours = () => {
   if (!hours.length) return null;
 
   return (
-    <section style={{ background: C.sectionAlt, padding: "4rem 2.5rem" }}>
-      <GeometricBorder color={C.gold} opacity={0.3} />
-      <div style={{ maxWidth: 1280, margin: "2rem auto 0", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "2rem" }}>
-        <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.6rem, 3vw, 2.4rem)", fontWeight: 700, color: C.text, margin: 0, letterSpacing: "-0.02em" }}>
-          {t("contact.hours_title") || "Öffnungszeiten"}
-        </h3>
+    <section style={{ background: C.footerBg, padding: "3.5rem 2.5rem", position: "relative", overflow: "hidden" }}>
+      {/* Subtle star pattern */}
+      <div style={{ position: "absolute", inset: 0, opacity: 0.05, pointerEvents: "none" }}>
+        <svg width="100%" height="100%"><defs><pattern id="hrs-tile" x="0" y="0" width="48" height="48" patternUnits="userSpaceOnUse"><g transform="translate(24,24)" fill="none" stroke="#c9843a" strokeWidth="0.7"><polygon points="0,-22 5.7,-5.7 22,0 5.7,5.7 0,22 -5.7,5.7 -22,0 -5.7,-5.7"/><polygon points="0,-22 5.7,-5.7 22,0 5.7,5.7 0,22 -5.7,5.7 -22,0 -5.7,-5.7" transform="rotate(22.5)" opacity="0.4"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#hrs-tile)"/></svg>
+      </div>
+      <GeometricBorder color={C.gold} opacity={0.45} />
+      <div style={{ maxWidth: 1280, margin: "1.5rem auto 0", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "2rem", position: "relative" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          {/* Arabesque icon */}
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <g transform="translate(18,18)" fill={C.gold} opacity="0.7">
+              <polygon points="0,-16 4.1,-4.1 16,0 4.1,4.1 0,16 -4.1,4.1 -16,0 -4.1,-4.1"/>
+              <polygon points="0,-16 4.1,-4.1 16,0 4.1,4.1 0,16 -4.1,4.1 -16,0 -4.1,-4.1" transform="rotate(22.5)" opacity="0.4"/>
+              <circle cx="0" cy="0" r="3" fill={C.gold}/>
+            </g>
+          </svg>
+          <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.4rem, 2.5vw, 2rem)", fontWeight: 700, color: "#f5e6c8", margin: 0, letterSpacing: "-0.02em" }}>
+            {t("contact.hours_title") || "Öffnungszeiten"}
+          </h3>
+        </div>
         <div style={{ display: "flex", gap: "2.5rem", flexWrap: "wrap" }}>
           {hours.map((h, i) => (
-            <div key={i} style={{ textAlign: "center" }}>
-              <p style={{ fontSize: "0.55rem", letterSpacing: "0.2em", textTransform: "uppercase", color: C.gold, marginBottom: "0.4rem" }}>{h.day}</p>
-              <p style={{ fontSize: "0.85rem", color: C.text, fontWeight: 500 }}>{h.time}</p>
+            <div key={i} style={{ textAlign: "center", padding: "0.5rem 1rem", border: `1px solid ${C.gold}22`, background: `${C.gold}08` }}>
+              <p style={{ fontSize: "0.52rem", letterSpacing: "0.22em", textTransform: "uppercase", color: C.gold, marginBottom: "0.4rem" }}>{h.day}</p>
+              <p style={{ fontSize: "0.85rem", color: "#f5e6c8", fontWeight: 500, margin: 0 }}>{h.time}</p>
             </div>
           ))}
         </div>
       </div>
-      <div style={{ marginTop: "2rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
+      <div style={{ marginTop: "2rem" }}><GeometricBorder color={C.gold} opacity={0.45} /></div>
     </section>
   );
 };
@@ -641,10 +739,8 @@ const BazaarGallery = () => {
       <GeometricBorder color={C.gold} opacity={0.3} />
       <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
         <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", justifyContent: "center", marginBottom: "1rem" }}>
-            <div style={{ width: 40, height: 1, background: C.gold }} />
-            <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>{t("nav.gallery") || "Galerie"}</span>
-            <div style={{ width: 40, height: 1, background: C.gold }} />
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <ArabesqueEyebrow label={t("nav.gallery") || "Galerie"} color={C.gold} />
           </div>
           <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, color: C.text, margin: 0 }}>
             {t("gallery.title") || "Einblicke"}
