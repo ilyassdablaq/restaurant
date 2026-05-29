@@ -46,14 +46,31 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
 };
 
 const ACCENT_SWATCHES = [
-  { label: "Salbei",      color: "#4d7060" },
-  { label: "Smaragd",     color: "#1a6b4a" },
-  { label: "Gold",        color: "#c9a84c" },
-  { label: "Terrakotta",  color: "#c0622b" },
-  { label: "Bordeaux",    color: "#8b1a2e" },
-  { label: "Indigo",      color: "#3730a3" },
-  { label: "Türkis",      color: "#0e7490" },
-  { label: "Lila",        color: "#7c3aed" },
+  // Neutrale
+  { label: "Schwarz",     color: "#111111", group: "Neutral" },
+  { label: "Anthrazit",   color: "#374151", group: "Neutral" },
+  { label: "Warm Grau",   color: "#6b7280", group: "Neutral" },
+  // Grün
+  { label: "Salbei",      color: "#4d7060", group: "Grün" },
+  { label: "Smaragd",     color: "#1a6b4a", group: "Grün" },
+  { label: "Olive",       color: "#4a5e2a", group: "Grün" },
+  { label: "Minze",       color: "#0d9488", group: "Grün" },
+  // Warm
+  { label: "Gold",        color: "#c9a84c", group: "Warm" },
+  { label: "Amber",       color: "#d97706", group: "Warm" },
+  { label: "Kupfer",      color: "#c9843a", group: "Warm" },
+  { label: "Terrakotta",  color: "#c0622b", group: "Warm" },
+  { label: "Siena",       color: "#a0522d", group: "Warm" },
+  // Rot & Pink
+  { label: "Bordeaux",    color: "#8b1a2e", group: "Rot" },
+  { label: "Rubin",       color: "#be123c", group: "Rot" },
+  { label: "Rose",        color: "#e11d74", group: "Rot" },
+  // Blau & Lila
+  { label: "Indigo",      color: "#3730a3", group: "Blau" },
+  { label: "Ozean",       color: "#0369a1", group: "Blau" },
+  { label: "Türkis",      color: "#0e7490", group: "Blau" },
+  { label: "Lila",        color: "#7c3aed", group: "Blau" },
+  { label: "Aubergine",   color: "#581c87", group: "Blau" },
 ];
 
 const BG_SWATCHES = [
@@ -327,20 +344,35 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
               />
             </div>
-            <div className="mt-3 flex gap-2 flex-wrap">
-              {ACCENT_SWATCHES.map(({ label, color }) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => set("accentColor", color)}
-                  title={label}
-                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
-                    form.accentColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
-                  }`}
-                >
-                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20" style={{ background: color }} />
-                  {label}
-                </button>
+            <div className="mt-3 space-y-2">
+              {["Neutral", "Grün", "Warm", "Rot", "Blau"].map(group => (
+                <div key={group}>
+                  <p className="text-[10px] text-warm-dark/40 uppercase tracking-widest mb-1.5">{group}</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {ACCENT_SWATCHES.filter(s => s.group === group).map(({ label, color }) => (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() => set("accentColor", color)}
+                        title={label}
+                        className="relative group/swatch"
+                      >
+                        <span
+                          className={`flex h-8 w-8 rounded-full border-2 transition-transform hover:scale-110 ${
+                            form.accentColor === color
+                              ? "border-warm-dark/70 scale-110 shadow-md"
+                              : "border-transparent hover:border-warm-dark/30"
+                          }`}
+                          style={{ background: color }}
+                        />
+                        {/* Tooltip */}
+                        <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-warm-dark/80 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover/swatch:opacity-100 transition-opacity">
+                          {label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
