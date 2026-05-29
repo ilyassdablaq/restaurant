@@ -485,49 +485,6 @@ const ModernFooter = () => {
   return (
     <footer id="contact" style={{ background: C.footerBg, color: "#f0f0f0" }}>
 
-      {/* ── CTA banner ── */}
-      <div style={{
-        borderBottom: "1px solid rgba(255,255,255,.07)",
-        padding: "5rem 2.5rem",
-      }}>
-        <div style={{
-          maxWidth: 1280, margin: "0 auto",
-          display: "flex", alignItems: "center",
-          justifyContent: "space-between", flexWrap: "wrap", gap: "2rem",
-        }}>
-          <div>
-            <p style={{ fontSize: "0.62rem", letterSpacing: "0.28em", textTransform: "uppercase", color: ACCENT, marginBottom: "1rem" }}>
-              {t("nav.reservation") || "Reservierung"}
-            </p>
-            <h2 style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "clamp(2rem, 5vw, 3.5rem)",
-              fontWeight: 700, color: "#ffffff",
-              letterSpacing: "-0.025em", lineHeight: 1.05,
-              margin: 0, maxWidth: 500,
-            }}>
-              {t("reservation.title") || "Reservieren Sie Ihren Tisch"}
-            </h2>
-          </div>
-          <button
-            onClick={() => go("#reservation")}
-            style={{
-              background: "#ffffff", color: "#111",
-              border: "none", cursor: "pointer",
-              fontSize: "0.7rem", letterSpacing: "0.14em",
-              textTransform: "uppercase", fontWeight: 700,
-              padding: "1rem 2.8rem",
-              display: "flex", alignItems: "center", gap: 10,
-              flexShrink: 0, transition: "opacity .2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.opacity = ".85")}
-            onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
-          >
-            {t("hero.reserve")} <ArrowUpRight size={14} />
-          </button>
-        </div>
-      </div>
-
       {/* ── Info grid ── */}
       <div style={{ padding: "4rem 2.5rem 0" }}>
         <div style={{

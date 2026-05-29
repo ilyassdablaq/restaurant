@@ -205,7 +205,7 @@ const BazaarNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
   );
 };
 
-// ── Hero ──────────────────────────────────────────────────────────────────────
+// ── Hero — Splitscreen: left photo | right dark panel ────────────────────────
 const BazaarHero = () => {
   const s = useRestaurantSettings();
   const { images: heroImages } = useHeroImages();
@@ -216,107 +216,113 @@ const BazaarHero = () => {
   const heroImg = heroImages[0]?.url || s.heroImageUrl || (demo ? DEMO_HERO : "");
   const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
 
-  if (heroImg) {
-    return (
-      <section id="home" style={{ position: "relative", height: "100svh", minHeight: 600, overflow: "hidden" }}>
-        <img src={heroImg} alt={s.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        {/* Dark warm overlay */}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(15,8,0,.55) 0%, rgba(15,8,0,.2) 40%, rgba(15,8,0,.75) 100%)" }} />
-        {/* Geometric overlay pattern */}
-        <div style={{ position: "absolute", inset: 0, opacity: 0.06,
+  return (
+    <section id="home" style={{ display: "flex", minHeight: "100svh", paddingTop: 64 }}>
+
+      {/* ── Left: photo ── */}
+      <div className="hidden md:block" style={{ position: "relative", flex: "0 0 55%", overflow: "hidden" }}>
+        {heroImg ? (
+          <img src={heroImg} alt={s.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg, #2a1500 0%, #1a0e00 100%)",
+            backgroundImage: "radial-gradient(circle at 1px 1px, rgba(201,132,58,.15) 1px, transparent 0)",
+            backgroundSize: "28px 28px",
+          }} />
+        )}
+        {/* Right-side vignette so text panel blends */}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 60%, #0f0800 100%)" }} />
+        {/* Ornament corners */}
+        <div style={{ position: "absolute", top: 24, left: 24, width: 40, height: 40, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+        <div style={{ position: "absolute", bottom: 24, left: 24, width: 40, height: 40, borderBottom: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+      </div>
+
+      {/* ── Right: dark content panel ── */}
+      <div style={{
+        flex: 1, background: "#0f0800",
+        display: "flex", flexDirection: "column", justifyContent: "center",
+        padding: "4rem 3rem 4rem 4rem",
+        position: "relative", overflow: "hidden",
+      }}>
+        {/* Dot pattern background */}
+        <div style={{ position: "absolute", inset: 0, opacity: 0.07,
           backgroundImage: "radial-gradient(circle at 1px 1px, #c9843a 1px, transparent 0)",
-          backgroundSize: "32px 32px",
+          backgroundSize: "20px 20px",
         }} />
+        {/* Vertical gold line accent */}
+        <div style={{ position: "absolute", left: 0, top: "15%", bottom: "15%", width: 2, background: `linear-gradient(to bottom, transparent, ${C.gold}, transparent)` }} />
 
-        {/* Top ornament bar */}
-        <div style={{ position: "absolute", top: 64, left: 0, right: 0, zIndex: 2 }}>
-          <GeometricBorder color="#c9843a" opacity={0.5} />
-        </div>
+        <div style={{ position: "relative", zIndex: 1, maxWidth: 480 }}>
+          {/* Arabic-style ornament */}
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "2rem" }}>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill={C.gold} opacity={0.8}>
+              <path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z"/>
+            </svg>
+            <span style={{ fontSize: "0.58rem", letterSpacing: "0.38em", textTransform: "uppercase", color: C.gold }}>
+              {s.tagline || "Authentic · Traditional · Refined"}
+            </span>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill={C.gold} opacity={0.8}>
+              <path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z"/>
+            </svg>
+          </div>
 
-        {/* Content */}
-        <div style={{
-          position: "absolute", inset: 0, zIndex: 3,
-          display: "flex", flexDirection: "column", justifyContent: "flex-end",
-          maxWidth: 1280, margin: "0 auto", padding: "0 2.5rem 5rem",
-          left: 0, right: 0,
-        }}>
-          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "2rem" }}>
-            <div>
-              {/* Eyebrow */}
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
-                <div style={{ width: 32, height: 1, background: C.gold }} />
-                <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>{s.tagline || "Fine Cuisine · Authentic Flavors"}</span>
-                <div style={{ width: 32, height: 1, background: C.gold }} />
-              </div>
-              <h1 style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: "clamp(3rem, 8vw, 6.5rem)",
-                fontWeight: 700, lineHeight: 0.95,
-                letterSpacing: "-0.02em", color: "#f5e6c8",
-                margin: 0, textShadow: "0 2px 30px rgba(0,0,0,.4)",
-              }}>{s.name || "Restaurant"}</h1>
-              <div style={{ display: "flex", gap: "1rem", marginTop: "2rem", flexWrap: "wrap" }}>
-                <button onClick={() => go("#reservation")} style={{
-                  background: C.gold, color: "#1a0e00",
-                  border: "none", cursor: "pointer",
-                  fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700,
-                  padding: "0.9rem 2.2rem", display: "flex", alignItems: "center", gap: 8,
-                }}>{t("hero.reserve") || "Tisch reservieren"} <ArrowRight size={13} /></button>
-                <button onClick={() => go("#menu")} style={{
-                  background: "transparent", color: "#f5e6c8",
-                  border: "1px solid rgba(201,132,58,.5)", cursor: "pointer",
-                  fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase",
-                  padding: "0.9rem 2.2rem",
-                }}>{t("nav.menu") || "Speisekarte"}</button>
+          {/* Restaurant name */}
+          <h1 style={{
+            fontFamily: "var(--font-serif)",
+            fontSize: "clamp(2.8rem, 5vw, 5rem)",
+            fontWeight: 700, lineHeight: 1.0,
+            letterSpacing: "-0.02em", color: "#f5e6c8",
+            margin: "0 0 1.5rem",
+          }}>{s.name || "Restaurant"}</h1>
+
+          {/* Gold divider with star */}
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
+            <div style={{ flex: 1, height: 1, background: `linear-gradient(to right, ${C.gold}88, transparent)` }} />
+            <svg width="12" height="12" viewBox="0 0 20 20" fill={C.gold} opacity={0.6}>
+              <path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z"/>
+            </svg>
+            <div style={{ flex: 1, height: 1, background: `linear-gradient(to left, ${C.gold}88, transparent)` }} />
+          </div>
+
+          {/* Description */}
+          <p style={{ fontSize: "0.95rem", color: "rgba(245,230,200,.6)", lineHeight: 1.85, marginBottom: "2.5rem" }}>
+            {s.heroDescription || t("hero.description") || "Erleben Sie authentische Aromen in einem unvergesslichen Ambiente voller Wärme und Tradition."}
+          </p>
+
+          {/* Address */}
+          {(s.street || s.city) && (
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "2.5rem" }}>
+              <div style={{ width: 1, height: 28, background: `${C.gold}55` }} />
+              <div>
+                {s.street && <p style={{ fontSize: "0.7rem", color: "rgba(245,230,200,.45)", letterSpacing: "0.06em", margin: 0 }}>{s.street}</p>}
+                {s.city   && <p style={{ fontSize: "0.7rem", color: "rgba(245,230,200,.45)", letterSpacing: "0.06em", margin: 0 }}>{s.city}</p>}
               </div>
             </div>
-            {/* Address */}
-            <div style={{ textAlign: "right" }}>
-              {s.street && <p style={{ fontSize: "0.7rem", color: "rgba(245,230,200,.6)", letterSpacing: "0.08em", marginBottom: "0.2rem" }}>{s.street}</p>}
-              {s.city && <p style={{ fontSize: "0.7rem", color: "rgba(245,230,200,.6)", letterSpacing: "0.08em" }}>{s.city}</p>}
-            </div>
+          )}
+
+          {/* CTAs */}
+          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+            <button onClick={() => go("#reservation")} style={{
+              background: C.gold, color: "#1a0e00",
+              border: "none", cursor: "pointer",
+              fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700,
+              padding: "0.9rem 2.2rem", display: "flex", alignItems: "center", gap: 8,
+            }}>{t("hero.reserve") || "Tisch reservieren"} <ArrowRight size={13} /></button>
+            <button onClick={() => go("#menu")} style={{
+              background: "transparent", color: "#f5e6c8",
+              border: `1px solid rgba(201,132,58,.4)`, cursor: "pointer",
+              fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase",
+              padding: "0.9rem 2.2rem",
+            }}>{t("nav.menu") || "Speisekarte"}</button>
           </div>
         </div>
 
-        {/* Bottom ornament */}
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, zIndex: 4 }}>
-          <GeometricBorder color="#c9843a" opacity={0.4} />
-        </div>
-      </section>
-    );
-  }
-
-  // Typography fallback
-  return (
-    <section id="home" style={{ background: C.bg, minHeight: "100svh", paddingTop: 76, display: "flex", flexDirection: "column" }}>
-      <GeometricBorder color={C.gold} opacity={0.4} />
-      <div style={{ flex: 1, maxWidth: 1280, width: "100%", margin: "0 auto", padding: "5rem 2.5rem", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem" }}>
-          <div style={{ width: 40, height: 1, background: C.gold }} />
-          <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>{s.tagline || "Fine Cuisine"}</span>
-          <div style={{ width: 40, height: 1, background: C.gold }} />
-        </div>
-        <h1 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(3.5rem, 9vw, 8rem)", fontWeight: 700, lineHeight: 0.9, letterSpacing: "-0.025em", color: C.text, marginBottom: "2rem" }}>
-          {s.name || "Restaurant"}
-        </h1>
-        <StarDivider color={C.gold} />
-        <p style={{ fontSize: "1.05rem", color: C.textMuted, lineHeight: 1.8, maxWidth: 460, marginBottom: "2.5rem", marginTop: "0.5rem" }}>
-          {s.heroDescription || t("hero.description") || "Authentische Küche voller Aromen und Traditionen."}
-        </p>
-        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-          <button onClick={() => document.querySelector("#reservation")?.scrollIntoView({ behavior: "smooth" })} style={{
-            background: C.gold, color: "#1a0e00", border: "none", cursor: "pointer",
-            fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700,
-            padding: "0.9rem 2.4rem", display: "flex", alignItems: "center", gap: 8,
-          }}>{t("hero.reserve") || "Reservieren"} <ArrowRight size={13} /></button>
-          <button onClick={() => document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" })} style={{
-            background: "transparent", color: C.text, border: `1px solid ${C.border}`, cursor: "pointer",
-            fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase",
-            padding: "0.9rem 2.4rem",
-          }}>{t("nav.menu") || "Speisekarte"}</button>
-        </div>
+        {/* Mobile: show image as bg if available */}
+        {heroImg && (
+          <div className="md:hidden" style={{ position: "absolute", inset: 0, zIndex: 0 }}>
+            <img src={heroImg} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", opacity: 0.15 }} />
+          </div>
+        )}
       </div>
-      <GeometricBorder color={C.gold} opacity={0.4} />
     </section>
   );
 };
@@ -676,26 +682,6 @@ const BazaarFooter = () => {
   return (
     <footer id="contact" style={{ background: C.footerBg, color: "#f5e6c8" }}>
       <GeometricBorder color={C.gold} opacity={0.45} />
-
-      {/* CTA Banner */}
-      <div style={{ borderBottom: "1px solid rgba(201,132,58,.12)", padding: "5rem 2.5rem" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "2rem" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
-              <div style={{ width: 32, height: 1, background: C.gold }} />
-              <span style={{ fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: C.gold }}>{t("nav.reservation") || "Reservierung"}</span>
-            </div>
-            <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(1.8rem, 4vw, 3rem)", fontWeight: 700, color: "#f5e6c8", letterSpacing: "-0.02em", lineHeight: 1.1, margin: 0 }}>
-              {t("reservation.title") || "Reservieren Sie Ihren Tisch"}
-            </h2>
-          </div>
-          <button onClick={() => go("#reservation")} style={{
-            background: C.gold, color: "#1a0e00", border: "none", cursor: "pointer",
-            fontSize: "0.68rem", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700,
-            padding: "1rem 2.6rem", display: "flex", alignItems: "center", gap: 10, flexShrink: 0,
-          }}>{t("hero.reserve") || "Jetzt reservieren"} <ArrowRight size={14} /></button>
-        </div>
-      </div>
 
       {/* Info grid */}
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: "4rem 2.5rem 2rem" }}>
