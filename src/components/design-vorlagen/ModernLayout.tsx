@@ -404,14 +404,17 @@ const ModernAbout = () => {
               }}>{aboutText}</p>
             )}
           </div>
-          {about1 && (
-            <div style={{ display: "grid", gridTemplateColumns: about2 ? "1fr 1fr" : "1fr", gap: "1rem" }}>
-              <img src={about1} alt="" style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover" }} />
-              {about2 && (
-                <img src={about2} alt="" style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", marginTop: "2.5rem" }} />
-              )}
-            </div>
-          )}
+          <div style={{ display: "grid", gridTemplateColumns: (about1 && about2) ? "1fr 1fr" : "1fr", gap: "1rem" }}>
+            <img
+              src={about1 || "https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=800&q=80&auto=format&fit=crop"}
+              alt=""
+              style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover" }}
+              loading="lazy" decoding="async"
+            />
+            {about2 && (
+              <img src={about2} alt="" style={{ width: "100%", aspectRatio: "3/4", objectFit: "cover", marginTop: "2.5rem" }} loading="lazy" decoding="async" />
+            )}
+          </div>
         </div>
       </div>
     </section>

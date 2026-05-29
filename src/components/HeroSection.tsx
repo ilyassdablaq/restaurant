@@ -16,12 +16,15 @@ const HeroSection = () => {
   const heroVideo = s.heroVideoUrl?.trim();
   const isCafe = s.template === "cafe";
 
-  // Build slide list: DB images first, then fall back to single heroImageUrl (no static asset)
+  const RESTAURANT_DEMO_HERO = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80&auto=format&fit=crop";
+  const CAFE_DEMO_HERO       = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop";
+
+  // Build slide list: DB images first, then heroImageUrl, then demo fallback
   const slides: string[] = heroImages.length > 0
     ? heroImages.map((i) => i.url)
     : s.heroImageUrl
       ? [s.heroImageUrl]
-      : [];
+      : [isCafe ? CAFE_DEMO_HERO : RESTAURANT_DEMO_HERO];
 
   const heroGradient = isCafe
     ? "bg-gradient-to-br from-amber-950 via-stone-800 to-stone-900"

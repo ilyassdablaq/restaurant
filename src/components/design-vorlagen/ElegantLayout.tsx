@@ -15,6 +15,15 @@ import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 
+// Zusammenpassendes Fine-Dining Set — alle Bilder: dunkle Atmosphäre, Kerzenlicht, weißes Porzellan
+const ELEGANT_FALLBACK = [
+  "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=85&auto=format&fit=crop", // 0: Gastraum mit gedeckten Tischen & Kerzen → Hero
+  "https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=1200&q=85&auto=format&fit=crop", // 1: Stimmungsvolles Licht über Restauranttisch → About
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200&q=85&auto=format&fit=crop", // 2: Elegant angerichtetes Gericht auf weißem Teller → Menu
+  "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=1200&q=85&auto=format&fit=crop", // 3: Kerzenlicht-Tisch für zwei → Reservation
+  "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=1200&q=85&auto=format&fit=crop", // 4: Weinservice / Sommelier → Story
+];
+
 // ── Image pool: sammelt alle verfügbaren Bilder und weist Slots zu ───────────
 function useElegantImages() {
   const s = useRestaurantSettings();
@@ -38,7 +47,9 @@ function useElegantImages() {
    s.gallery5Url, s.gallery6Url, s.gallery7Url, s.gallery8Url,
    s.gallery9Url, s.gallery10Url].forEach(add);
 
-  const get = (idx: number) => pool[idx] ?? pool[pool.length - 1] ?? "";
+  // Wenn kein Bild hochgeladen → kohärentes Fine-Dining Fallback-Set
+  const get = (idx: number) =>
+    pool[idx] ?? pool[pool.length - 1] ?? ELEGANT_FALLBACK[idx] ?? ELEGANT_FALLBACK[0];
 
   return {
     heroMain:    get(0),  // Hero linke Hauptfläche

@@ -571,8 +571,17 @@ export default function LandingPage() {
                 href="/?demo=true&template=restaurant"
                 className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
-                <div className="relative overflow-hidden" style={{ background: "#f5f5f0", height: 240 }}>
-                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3" style={{ background: "#1c1a17", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+                <div className="relative overflow-hidden" style={{ background: "#1c1a17", height: 240 }}>
+                  {/* Real photo: warm candlelit restaurant table */}
+                  <img
+                    src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80&auto=format&fit=crop"
+                    alt="Restaurant Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {/* Simulated browser chrome */}
+                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "rgba(28,26,23,0.85)", borderBottom: "1px solid rgba(255,255,255,0.06)", backdropFilter: "blur(4px)" }}>
                     <div className="flex gap-1.5">
                       <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.2)" }} />
                       <div className="w-2 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.12)" }} />
@@ -580,17 +589,16 @@ export default function LandingPage() {
                     </div>
                     <div className="flex gap-3">
                       {["Menu","Über","Kontakt"].map(l => (
-                        <span key={l} className="text-[7px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.4)" }}>{l}</span>
+                        <span key={l} className="text-[7px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.55)" }}>{l}</span>
                       ))}
                     </div>
                     <div className="w-12 h-3.5 rounded-full" style={{ background: "rgba(120,160,120,0.6)" }} />
                   </div>
-                  <div className="absolute inset-0 top-9" style={{ background: "linear-gradient(160deg, #2c2520 0%, #4a3828 40%, #3d2e20 100%)" }}>
-                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 60%)" }} />
+                  <div className="absolute inset-0 top-9 z-[1]" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.1) 55%, transparent 100%)" }}>
                     <div className="absolute bottom-4 left-4">
                       <div className="w-8 h-px mb-2" style={{ background: "rgba(130,180,130,0.6)" }} />
                       <div className="font-serif font-bold text-white mb-1" style={{ fontSize: 15, letterSpacing: "-0.01em" }}>Restaurant</div>
-                      <div className="text-[7px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.4)" }}>Klassisch · Elegant</div>
+                      <div className="text-[7px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.5)" }}>Klassisch · Elegant</div>
                     </div>
                     <div className="absolute bottom-4 right-4 flex flex-col gap-1">
                       <div className="h-4 w-14 rounded-sm" style={{ background: "rgba(120,160,120,0.7)" }} />
@@ -621,27 +629,28 @@ export default function LandingPage() {
                 className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ background: "#162b1e", height: 240 }}>
-                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "#162b1e", borderBottom: "1px solid rgba(201,162,39,0.15)" }}>
+                  {/* Real photo: latte art in a cozy café */}
+                  <img
+                    src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80&auto=format&fit=crop"
+                    alt="Café Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute top-0 left-0 right-0 h-9 flex items-center justify-between px-3 z-10" style={{ background: "rgba(22,43,30,0.82)", borderBottom: "1px solid rgba(201,162,39,0.2)", backdropFilter: "blur(4px)" }}>
                     <div className="rounded-full border px-2 py-0.5 text-[6px] uppercase tracking-widest" style={{ borderColor: "rgba(201,162,39,0.5)", color: "rgba(201,162,39,0.8)" }}>Reservierung</div>
                     <div className="text-center">
-                      <div className="text-[8px] font-serif uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.85)" }}>Café Name</div>
-                      <div className="text-[5px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.35)" }}>Coffee House</div>
+                      <div className="text-[8px] font-serif uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.9)" }}>Café Name</div>
+                      <div className="text-[5px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.45)" }}>Coffee House</div>
                     </div>
                     <div style={{ color: "rgba(201,162,39,0.7)" }}>
                       <svg width="12" height="9" viewBox="0 0 12 9"><line x1="0" y1="1.5" x2="12" y2="1.5" stroke="currentColor" strokeWidth="1.5"/><line x1="0" y1="4.5" x2="12" y2="4.5" stroke="currentColor" strokeWidth="1.5"/><line x1="0" y1="7.5" x2="12" y2="7.5" stroke="currentColor" strokeWidth="1.5"/></svg>
                     </div>
                   </div>
-                  <div className="absolute inset-0 top-9 flex flex-col items-center justify-center overflow-hidden">
-                    {["COFFEE","COFFEE","COFFEE","COFFEE"].map((w, i) => (
-                      <div key={i} className="font-serif font-bold select-none whitespace-nowrap" style={{ fontSize: 30, letterSpacing: "0.06em", color: "rgba(201,162,39,0.1)", lineHeight: 0.88 }}>{w}</div>
-                    ))}
-                  </div>
-                  <div className="absolute inset-0 top-9 flex items-center justify-center">
-                    <div style={{ width: 56, height: 74, background: "rgba(201,162,39,0.12)", border: "1px solid rgba(201,162,39,0.2)", borderRadius: 1 }} />
-                  </div>
-                  <div className="absolute bottom-3 left-3 right-3 flex justify-between">
-                    <span className="text-[6px] italic" style={{ color: "rgba(201,162,39,0.5)" }}>Freshly roasted specialty coffee</span>
-                    <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.4)" }}>Since 1995</span>
+                  <div className="absolute inset-0 top-9 z-[1]" style={{ background: "linear-gradient(to top, rgba(22,43,30,0.88) 0%, rgba(0,0,0,0.05) 55%, transparent 100%)" }} />
+                  <div className="absolute bottom-3 left-3 right-3 z-[2] flex justify-between">
+                    <span className="text-[6px] italic" style={{ color: "rgba(201,162,39,0.7)" }}>Freshly roasted specialty coffee</span>
+                    <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(201,162,39,0.55)" }}>Since 1995</span>
                   </div>
                 </div>
                 <div className="p-5 flex flex-col flex-1">
@@ -667,31 +676,42 @@ export default function LandingPage() {
                 className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ height: 240 }}>
-                  <div className="absolute top-0 left-0 bottom-0" style={{ right: "27%", background: "linear-gradient(135deg,#1a1510 0%,#2d2418 100%)" }}>
-                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 60%)" }} />
-                    <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2">
+                  {/* Left panel: real photo — fine dining table with candles */}
+                  <div className="absolute top-0 left-0 bottom-0" style={{ right: "27%" }}>
+                    <img
+                      src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=80&auto=format&fit=crop"
+                      alt="Elegant Vorlage"
+                      className="absolute inset-0 w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.15) 60%, transparent 100%)" }} />
+                    <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 100%)" }}>
                       <div className="flex items-center gap-2">
-                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><line x1="0" y1="1" x2="10" y2="1" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/><line x1="0" y1="4" x2="10" y2="4" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/><line x1="0" y1="7" x2="10" y2="7" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2"/></svg>
-                        <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.7)" }}>Name</span>
+                        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><line x1="0" y1="1" x2="10" y2="1" stroke="rgba(255,255,255,0.6)" strokeWidth="1.2"/><line x1="0" y1="4" x2="10" y2="4" stroke="rgba(255,255,255,0.6)" strokeWidth="1.2"/><line x1="0" y1="7" x2="10" y2="7" stroke="rgba(255,255,255,0.6)" strokeWidth="1.2"/></svg>
+                        <span className="text-[6px] uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.8)" }}>Name</span>
                       </div>
-                      <div className="rounded-full border px-1.5 py-0.5 text-[5px] uppercase tracking-widest" style={{ borderColor: "rgba(255,255,255,0.3)", color: "rgba(255,255,255,0.6)" }}>Book a Table</div>
+                      <div className="rounded-full border px-1.5 py-0.5 text-[5px] uppercase tracking-widest" style={{ borderColor: "rgba(255,255,255,0.4)", color: "rgba(255,255,255,0.75)" }}>Book a Table</div>
                     </div>
                     <div className="absolute bottom-3 left-3">
                       <div className="font-serif font-bold text-white" style={{ fontSize: 17, letterSpacing: "-0.01em", lineHeight: 0.9, textTransform: "uppercase" }}>RESTAURANT</div>
                       <div className="font-serif font-bold text-white" style={{ fontSize: 17, letterSpacing: "-0.01em", lineHeight: 0.9, textTransform: "uppercase" }}>NAME</div>
-                      <div className="w-5 h-px mt-2" style={{ background: "rgba(140,100,60,0.8)" }} />
+                      <div className="w-5 h-px mt-2" style={{ background: "rgba(200,160,80,0.9)" }} />
                     </div>
                   </div>
-                  <div className="absolute top-0 right-0 bottom-0 flex flex-col" style={{ left: "73%", borderLeft: "1px solid rgba(255,255,255,0.07)" }}>
+                  {/* Right panels: 3 stacked mini-photos matching the same dark fine-dining mood */}
+                  <div className="absolute top-0 right-0 bottom-0 flex flex-col" style={{ left: "73%", borderLeft: "1px solid rgba(255,255,255,0.1)" }}>
                     {[
-                      { label: "Menu", bg: "#1a1510" },
-                      { label: "Reserv.", bg: "#201a14" },
-                      { label: "About", bg: "#1a1814" },
+                      { label: "Menu",    src: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&q=70&auto=format&fit=crop" },
+                      { label: "Reserv.", src: "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=200&q=70&auto=format&fit=crop" },
+                      { label: "About",  src: "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=200&q=70&auto=format&fit=crop" },
                     ].map((p, i) => (
-                      <div key={i} className="flex-1 flex items-end p-1.5 relative overflow-hidden" style={{ background: p.bg, borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
-                        <div className="flex items-center gap-1">
-                          <span className="text-[6px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.55)" }}>{p.label}</span>
-                          <span style={{ fontSize: 7, color: "rgba(255,255,255,0.3)" }}>→</span>
+                      <div key={i} className="flex-1 relative overflow-hidden" style={{ borderTop: i > 0 ? "1px solid rgba(255,255,255,0.07)" : "none" }}>
+                        <img src={p.src} alt={p.label} className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
+                        <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.52)" }} />
+                        <div className="absolute bottom-1.5 left-1.5 flex items-center gap-1">
+                          <span className="text-[6px] uppercase tracking-wider" style={{ color: "rgba(255,255,255,0.7)" }}>{p.label}</span>
+                          <span style={{ fontSize: 7, color: "rgba(255,255,255,0.4)" }}>→</span>
                         </div>
                       </div>
                     ))}
@@ -720,12 +740,16 @@ export default function LandingPage() {
                 className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ height: 240, background: "#1a1a1a" }}>
-                  {/* Fullscreen photo simulation */}
-                  <div className="absolute inset-0" style={{ background: "linear-gradient(135deg,#2a2a2a 0%,#1a1a1a 50%,#111 100%)" }} />
-                  {/* Photo texture lines */}
-                  <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.04) 4px,rgba(255,255,255,.04) 5px)" }} />
+                  {/* Real photo: minimalist plated dish on dark background */}
+                  <img
+                    src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80&auto=format&fit=crop"
+                    alt="Modern Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   {/* Dark gradient overlay — heavier at bottom */}
-                  <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,.1) 40%, rgba(0,0,0,.75) 100%)" }} />
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.25) 0%, rgba(0,0,0,.08) 40%, rgba(0,0,0,.78) 100%)" }} />
 
                   {/* Transparent nav */}
                   <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-3 py-2">
@@ -793,10 +817,16 @@ export default function LandingPage() {
                 className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
               >
                 <div className="relative overflow-hidden" style={{ height: 240, background: "#1a0e00" }}>
-                  {/* Geometric dot pattern */}
-                  <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, rgba(201,132,58,.25) 1px, transparent 0)", backgroundSize: "18px 18px" }} />
-                  {/* Warm gradient */}
-                  <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(201,132,58,.12) 0%, transparent 60%, rgba(201,132,58,.08) 100%)" }} />
+                  {/* Real photo: Moroccan/oriental dish with spices */}
+                  <img
+                    src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80&auto=format&fit=crop"
+                    alt="Bazaar Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {/* Warm golden overlay to keep the oriental mood */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, rgba(26,14,0,0.55) 0%, rgba(26,14,0,0.2) 60%, rgba(26,14,0,0.6) 100%)" }} />
 
                   {/* Geometric border top */}
                   <div className="absolute top-0 left-0 right-0 h-3 overflow-hidden">

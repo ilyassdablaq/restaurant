@@ -207,44 +207,25 @@ const CafeHero = () => {
 
       {/* Centered portrait image */}
       <div style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
-        {heroImg ? (
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
-            style={{
-              width: "clamp(160px, 26vw, 320px)",
-              aspectRatio: "3/4",
-              overflow: "hidden",
-              boxShadow: "0 48px 96px rgba(0,0,0,0.55), 0 12px 32px rgba(0,0,0,0.35)",
-            }}
-          >
-            <img
-              src={heroImg}
-              alt={s.name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              fetchPriority="high"
-              loading="eager"
-            />
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.9 }}
-            style={{
-              width: "clamp(160px, 26vw, 320px)",
-              aspectRatio: "3/4",
-              background: "rgba(255,255,255,0.04)",
-              border: `1px solid ${C.border}`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-            }}
-          >
-            <p style={{ color: ACCENT, opacity: 0.35, fontSize: "0.6rem", letterSpacing: "0.3em", textTransform: "uppercase" }}>
-              {s.name}
-            </p>
-          </motion.div>
-        )}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1, ease: "easeOut" }}
+          style={{
+            width: "clamp(160px, 26vw, 320px)",
+            aspectRatio: "3/4",
+            overflow: "hidden",
+            boxShadow: "0 48px 96px rgba(0,0,0,0.55), 0 12px 32px rgba(0,0,0,0.35)",
+          }}
+        >
+          <img
+            src={heroImg || "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=640&q=80&auto=format&fit=crop"}
+            alt={s.name}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            fetchPriority="high"
+            loading="eager"
+          />
+        </motion.div>
       </div>
 
       {/* Bottom row */}

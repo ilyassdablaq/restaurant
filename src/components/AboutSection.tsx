@@ -98,9 +98,19 @@ const AboutSection = () => {
                   className="rounded-sm w-full h-64 object-cover"
                 />
               ) : (
-                <div className={`rounded-sm w-full h-64 flex items-center justify-center border-2 border-dashed border-accent/20 ${isCafe ? "bg-gradient-to-br from-amber-50 to-stone-100" : "bg-gradient-to-br from-stone-100 to-zinc-100"}`}>
-                  {isCafe ? <Coffee size={32} className="text-accent/30" /> : <Wheat size={32} className="text-accent/30" />}
-                </div>
+                <img
+                  src={
+                    isCafe
+                      ? "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=640&q=80&auto=format&fit=crop"
+                      : "https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=640&q=80&auto=format&fit=crop"
+                  }
+                  alt={isCafe ? "Café Atmosphäre" : "Restaurant Atmosphäre"}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  className="rounded-sm w-full h-64 object-cover"
+                />
               )}
               {s.about2Url ? (
                 <img
@@ -113,9 +123,19 @@ const AboutSection = () => {
                   className="rounded-sm w-full h-64 object-cover mt-8"
                 />
               ) : (
-                <div className={`rounded-sm w-full h-64 mt-8 flex items-center justify-center border-2 border-dashed border-accent/20 ${isCafe ? "bg-gradient-to-br from-stone-100 to-amber-50" : "bg-gradient-to-br from-zinc-100 to-stone-100"}`}>
-                  {isCafe ? <Cake size={32} className="text-accent/30" /> : <Flame size={32} className="text-accent/30" />}
-                </div>
+                <img
+                  src={
+                    isCafe
+                      ? "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=640&q=80&auto=format&fit=crop"
+                      : "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=640&q=80&auto=format&fit=crop"
+                  }
+                  alt={isCafe ? "Kaffee & Gebäck" : "Frische Zutaten"}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                  className="rounded-sm w-full h-64 object-cover mt-8"
+                />
               )}
             </div>
             <div className="md:pl-12">

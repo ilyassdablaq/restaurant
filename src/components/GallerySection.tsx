@@ -1,10 +1,28 @@
 import { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { X, ChevronLeft, ChevronRight, UtensilsCrossed, Coffee } from "lucide-react";
+import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useGalleryImages } from "@/hooks/useGalleryImages";
 import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
+
+const RESTAURANT_DEMO_IMAGES = [
+  "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1551218808-94e220e084d2?w=800&q=80&auto=format&fit=crop",
+];
+
+const CAFE_DEMO_IMAGES = [
+  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=800&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800&q=80&auto=format&fit=crop",
+];
 
 const GallerySection = () => {
   const { t } = useTranslation();
@@ -85,22 +103,23 @@ const GallerySection = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
+              {(isCafe ? CAFE_DEMO_IMAGES : RESTAURANT_DEMO_IMAGES).map((src, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={inView ? { opacity: 1, scale: 1 } : {}}
                   transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className={`aspect-[4/3] rounded-sm flex flex-col items-center justify-center gap-2 border-2 border-dashed border-accent/20 ${
-                    isCafe
-                      ? "bg-gradient-to-br from-amber-50 to-stone-100"
-                      : "bg-gradient-to-br from-stone-100 to-zinc-100"
-                  }`}
+                  className="overflow-hidden rounded-sm aspect-[4/3]"
                 >
-                  {isCafe
-                    ? <Coffee size={28} className="text-accent/30" />
-                    : <UtensilsCrossed size={28} className="text-accent/30" />}
-                  <span className="text-xs text-muted-foreground/50">Foto {i + 1}</span>
+                  <img
+                    src={src}
+                    alt={`Galerie Foto ${i + 1}`}
+                    width="800"
+                    height="600"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 hover:scale-110"
+                  />
                 </motion.div>
               ))}
             </div>

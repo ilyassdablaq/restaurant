@@ -426,42 +426,20 @@ const BazaarAbout = () => {
       <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           {/* Image */}
-          {(s.about1Url || s.about2Url) ? (
-            <div style={{ position: "relative" }}>
-              <img src={s.about1Url || s.about2Url} alt="" style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover" }} />
-              {/* Gold corner ornaments */}
-              <div style={{ position: "absolute", top: -8, left: -8, width: 32, height: 32, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}` }} />
-              <div style={{ position: "absolute", bottom: -8, right: -8, width: 32, height: 32, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}` }} />
-              {s.about2Url && (
-                <img src={s.about2Url} alt="" style={{ position: "absolute", bottom: "-2rem", right: "-2rem", width: "45%", aspectRatio: "1/1", objectFit: "cover", border: `3px solid ${C.sectionAlt}` }} />
-              )}
-            </div>
-          ) : (
-            <div style={{ width: "100%", aspectRatio: "4/5", background: `${C.gold}0a`, border: `1px solid ${C.gold}22`, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-              <div style={{ position: "absolute", top: -8, left: -8, width: 40, height: 40, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
-              <div style={{ position: "absolute", top: -8, right: -8, width: 40, height: 40, borderTop: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
-              <div style={{ position: "absolute", bottom: -8, left: -8, width: 40, height: 40, borderBottom: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
-              <div style={{ position: "absolute", bottom: -8, right: -8, width: 40, height: 40, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
-              {/* Islamic rosette */}
-              <svg width="160" height="160" viewBox="0 0 160 160" fill="none" opacity={0.25}>
-                <g transform="translate(80,80)">
-                  <circle cx="0" cy="0" r="70" stroke={C.gold} strokeWidth="1"/>
-                  <circle cx="0" cy="0" r="55" stroke={C.gold} strokeWidth="0.6" strokeDasharray="3 4"/>
-                  <circle cx="0" cy="0" r="38" stroke={C.gold} strokeWidth="0.8"/>
-                  {[0,45,90,135,180,225,270,315].map((a,i) => (
-                    <g key={i} transform={`rotate(${a})`}>
-                      <line x1="0" y1="-38" x2="0" y2="-70" stroke={C.gold} strokeWidth="0.8"/>
-                      <polygon points="0,-68 4,-56 0,-44 -4,-56" fill={C.gold}/>
-                    </g>
-                  ))}
-                  <polygon points="0,-36 9.3,-9.3 36,0 9.3,9.3 0,36 -9.3,9.3 -36,0 -9.3,-9.3" stroke={C.gold} strokeWidth="1" fill="none"/>
-                  <polygon points="0,-36 9.3,-9.3 36,0 9.3,9.3 0,36 -9.3,9.3 -36,0 -9.3,-9.3" stroke={C.gold} strokeWidth="0.5" fill="none" transform="rotate(22.5)"/>
-                  <circle cx="0" cy="0" r="8" stroke={C.gold} strokeWidth="1"/>
-                  <circle cx="0" cy="0" r="3" fill={C.gold}/>
-                </g>
-              </svg>
-            </div>
-          )}
+          <div style={{ position: "relative" }}>
+            <img
+              src={s.about1Url || s.about2Url || "https://images.unsplash.com/photo-1547592180-85f173990554?w=800&q=80&auto=format&fit=crop"}
+              alt=""
+              style={{ width: "100%", aspectRatio: "4/5", objectFit: "cover" }}
+              loading="lazy" decoding="async"
+            />
+            {/* Gold corner ornaments */}
+            <div style={{ position: "absolute", top: -8, left: -8, width: 32, height: 32, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}` }} />
+            <div style={{ position: "absolute", bottom: -8, right: -8, width: 32, height: 32, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}` }} />
+            {s.about2Url && (
+              <img src={s.about2Url} alt="" style={{ position: "absolute", bottom: "-2rem", right: "-2rem", width: "45%", aspectRatio: "1/1", objectFit: "cover", border: `3px solid ${C.sectionAlt}` }} loading="lazy" decoding="async" />
+            )}
+          </div>
 
           {/* Text */}
           <div>
