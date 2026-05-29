@@ -1,9 +1,9 @@
 import { motion } from "framer-motion";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useContext } from "react";
 import { CoffeeBeans } from "@/components/CoffeeBeans";
 
 const SLIDE_INTERVAL = 5000;
@@ -16,15 +16,16 @@ const HeroSection = () => {
   const heroVideo = s.heroVideoUrl?.trim();
   const isCafe = s.template === "cafe";
 
-  const RESTAURANT_DEMO_HERO = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80&auto=format&fit=crop";
-  const CAFE_DEMO_HERO       = "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop";
+  const demo = useContext(DemoModeContext);
 
-  // Build slide list: DB images first, then heroImageUrl, then demo fallback
+  // Build slide list: DB images first, then heroImageUrl, then demo fallback (nur Café im Demo)
   const slides: string[] = heroImages.length > 0
     ? heroImages.map((i) => i.url)
     : s.heroImageUrl
       ? [s.heroImageUrl]
-      : [isCafe ? CAFE_DEMO_HERO : RESTAURANT_DEMO_HERO];
+      : demo && isCafe
+        ? ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop"]
+        : [];
 
   const heroGradient = isCafe
     ? "bg-gradient-to-br from-amber-950 via-stone-800 to-stone-900"
@@ -138,11 +139,14 @@ const HeroSection = () => {
             </>
           )}
         </>
-      ) : (
+      ) : isCafe ? (
         <div className={`absolute inset-0 ${heroGradient}`} aria-hidden="true" />
+      ) : (
+        /* Restaurant ohne Bild: weißer Hintergrund */
+        <div className="absolute inset-0 bg-white" aria-hidden="true" />
       )}
 
-      <div className="image-overlay" />
+      {slides.length > 0 && <div className="image-overlay" />}
 
       {isCafe && (
         <>
@@ -151,12 +155,22 @@ const HeroSection = () => {
         </>
       )}
 
+      {/* Texte: auf Foto/dunklem Hintergrund cremefarben, auf weißem Hintergrund dunkel */}
+      {(() => {
+        const onDark = slides.length > 0 || isCafe;
+        const textPrimary   = onDark ? "text-warm-cream"    : "text-foreground";
+        const textSecondary = onDark ? "text-warm-cream/70" : "text-foreground/60";
+        const textBody      = onDark ? "text-warm-cream/80" : "text-foreground/70";
+        const btnSecondary  = onDark
+          ? "border border-warm-cream/40 text-warm-cream hover:bg-warm-cream/10"
+          : "border border-foreground/20 text-foreground hover:bg-foreground/5";
+        return (
       <div className="relative z-10 text-center px-4 max-w-4xl">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-warm-cream/70 text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans"
+          className={`${textSecondary} text-sm md:text-base uppercase tracking-[0.3em] mb-4 font-sans`}
         >
           {s.heroSubtitle || t("hero.subtitle")}
         </motion.p>
@@ -165,7 +179,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-warm-cream leading-tight mb-6"
+          className={`font-serif text-4xl sm:text-5xl md:text-7xl font-bold ${textPrimary} leading-tight mb-6`}
         >
           {s.tagline} – {s.name}
         </motion.h1>
@@ -174,7 +188,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-warm-cream/80 text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light"
+          className={`${textBody} text-base md:text-lg max-w-2xl mx-auto mb-10 font-sans font-light`}
         >
           {s.heroDescription || t("hero.description")}
         </motion.p>
@@ -197,12 +211,14 @@ const HeroSection = () => {
             type="button"
             onClick={() => scrollTo("#menu")}
             aria-label={t("hero.view_menu")}
-            className="btn-template px-8 py-3.5 border border-warm-cream/40 text-warm-cream font-medium tracking-wide text-sm uppercase rounded-sm hover:bg-warm-cream/10 transition-all duration-300"
+            className={`btn-template px-8 py-3.5 ${btnSecondary} font-medium tracking-wide text-sm uppercase rounded-sm transition-all duration-300`}
           >
             {t("hero.view_menu")}
           </button>
         </motion.div>
       </div>
+        );
+      })()}
 
       <motion.div
         animate={{ y: [0, 8, 0] }}

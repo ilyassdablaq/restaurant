@@ -347,23 +347,12 @@ const CafeAbout = () => {
           className="relative order-1 md:order-2"
           style={{ minHeight: 320 }}
         >
-          {s.about1Url ? (
-            <img src={s.about1Url} alt={s.name}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="lazy" decoding="async" />
-          ) : s.about2Url ? (
-            <img src={s.about2Url} alt={s.name}
-              className="absolute inset-0 w-full h-full object-cover"
-              loading="lazy" decoding="async" />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center" style={{ background: C.bgAlt || C.bg }}>
-              <div style={{ opacity: 0.15, textAlign: "center" }}>
-                <div style={{ width: 48, height: 1, background: ACCENT, margin: "0 auto 0.75rem" }} />
-                <p style={{ fontSize: "0.6rem", letterSpacing: "0.3em", textTransform: "uppercase", color: ACCENT }}>{s.name}</p>
-                <div style={{ width: 48, height: 1, background: ACCENT, margin: "0.75rem auto 0" }} />
-              </div>
-            </div>
-          )}
+          <img
+            src={s.about1Url || s.about2Url || "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1200&q=80&auto=format&fit=crop"}
+            alt={s.name}
+            className="absolute inset-0 w-full h-full object-cover"
+            loading="lazy" decoding="async"
+          />
           {/* Thin accent line on left edge */}
           <div className="absolute inset-y-0 left-0 w-px hidden md:block" style={{ background: ACCENT, opacity: 0.2 }} />
         </motion.div>
