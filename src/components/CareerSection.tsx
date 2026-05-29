@@ -1,12 +1,14 @@
 import "./CareerSection.css";
 import { useTranslation } from "react-i18next";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useCareerJobs } from "@/hooks/useCareerJobs";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
+import { useContext } from "react";
 
 const CareerSection = () => {
   const { t, i18n } = useTranslation();
   const s = useRestaurantSettings();
+  const demo = useContext(DemoModeContext);
   const { jobs } = useCareerJobs();
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
@@ -55,12 +57,18 @@ const CareerSection = () => {
                     <span>{t("career.location")}: {s.city}</span>
                   </li>
                 </ul>
-                <a
-                  className="career-card__button"
-                  href={`mailto:${s.email}?subject=${encodeURIComponent(t("career.subject") + " " + jobTitle)}`}
-                >
-                  {t("career.apply")}
-                </a>
+                {demo ? (
+                  <span className="career-card__button" style={{ opacity: 0.45, cursor: "not-allowed" }}>
+                    {t("career.apply")}
+                  </span>
+                ) : (
+                  <a
+                    className="career-card__button"
+                    href={`mailto:${s.email}?subject=${encodeURIComponent(t("career.subject") + " " + jobTitle)}`}
+                  >
+                    {t("career.apply")}
+                  </a>
+                )}
               </article>
               );
             })}
