@@ -135,20 +135,23 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
     setTimeout(() => setSubmitted(false), 3000);
   };
 
-  const inputCls = (field: string) =>
-    `w-full px-4 py-3 bg-warm-cream/5 border rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none transition-colors ${
-      getError(fieldErrors, field)
-        ? "border-red-400 focus:border-red-400"
-        : "border-warm-cream/15 focus:border-accent"
-    }`;
-
   const today = new Date().toISOString().split("T")[0];
 
-  const reservationBg = s.reservationBgColor?.trim() || "#000000";
+  const reservationBg = s.reservationBgColor?.trim() || "";
   const reservationText = s.reservationTextColor?.trim() || "";
+  const hasDarkBg = reservationBg && reservationBg !== "#ffffff" && reservationBg !== "#fff";
+
+  const inputCls = (field: string) =>
+    hasDarkBg
+      ? `w-full px-4 py-3 bg-warm-cream/5 border rounded-sm text-warm-cream placeholder:text-warm-cream/30 focus:outline-none transition-colors ${
+          getError(fieldErrors, field) ? "border-red-400 focus:border-red-400" : "border-warm-cream/15 focus:border-accent"
+        }`
+      : `w-full px-4 py-3 bg-secondary/40 border rounded-sm text-foreground placeholder:text-foreground/30 focus:outline-none transition-colors ${
+          getError(fieldErrors, field) ? "border-red-400 focus:border-red-400" : "border-border focus:border-accent"
+        }`;
 
   return (
-    <section id="reservation" className="section-padding text-warm-cream" data-custom-text={reservationText ? "1" : undefined} style={{ backgroundColor: reservationBg, ...(reservationText ? { color: reservationText } : {}) }} ref={ref}>
+    <section id="reservation" className={`section-padding ${hasDarkBg ? "text-warm-cream" : "text-foreground"}`} data-custom-text={reservationText ? "1" : undefined} style={{ ...(reservationBg ? { backgroundColor: reservationBg } : {}), ...(reservationText ? { color: reservationText } : {}) }} ref={ref}>
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -160,8 +163,8 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
           <div className="section-accent-bar" />
           <h2 className="font-serif text-3xl md:text-5xl font-bold">{t("reservation.title")}</h2>
-          <p className="text-warm-cream/60 mt-4 font-light">
-            {t("reservation.call")}: <a href={`tel:${s.phone}`} className="hover:underline" style={{ color: s.reservationTextColor?.trim() || "#ffffff" }}>{s.phoneDisplay}</a>
+          <p className={`mt-4 font-light ${hasDarkBg ? "text-warm-cream/60" : "text-foreground/60"}`}>
+            {t("reservation.call")}: <a href={`tel:${s.phone}`} className="hover:underline text-accent">{s.phoneDisplay}</a>
           </p>
         </motion.div>
 
@@ -174,7 +177,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           className="grid md:grid-cols-2 gap-5"
         >
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.name")}</label>
+            <label className={`text-sm font-medium ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}>{t("reservation.name")}</label>
             <input
               type="text"
               placeholder={t("reservation.name_placeholder")}
@@ -187,7 +190,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.email")}</label>
+            <label className={`text-sm font-medium ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}>{t("reservation.email")}</label>
             <input
               type="email"
               placeholder={t("reservation.email_placeholder")}
@@ -200,7 +203,7 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Calendar size={14} /> {t("reservation.date")}</label>
+            <label className={`text-sm font-medium flex items-center gap-2 ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}><Calendar size={14} /> {t("reservation.date")}</label>
             <input
               type="date"
               value={date}
@@ -212,50 +215,56 @@ const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Clock size={14} /> {t("reservation.time")}</label>
+            <label className={`text-sm font-medium flex items-center gap-2 ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}><Clock size={14} /> {t("reservation.time")}</label>
             <div className="relative">
               <select
                 value={time}
                 onChange={(e) => { setTime(e.target.value); setFieldErrors((p) => ({ ...p, time: undefined })); }}
                 dir="ltr"
-                className={`w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border rounded-sm text-warm-cream focus:outline-none transition-colors ${
-                  getError(fieldErrors, "time") ? "border-red-400" : "border-warm-cream/30 focus:border-accent"
+                className={`w-full appearance-none px-4 pr-10 py-3 border rounded-sm focus:outline-none transition-colors ${
+                  hasDarkBg
+                    ? `bg-warm-dark/70 text-warm-cream ${getError(fieldErrors, "time") ? "border-red-400" : "border-warm-cream/30 focus:border-accent"}`
+                    : `bg-secondary/40 text-foreground ${getError(fieldErrors, "time") ? "border-red-400" : "border-border focus:border-accent"}`
                 }`}
               >
-                <option className="bg-warm-dark text-warm-cream" value="">{t("reservation.time_placeholder")}</option>
+                <option value="">{t("reservation.time_placeholder")}</option>
                 {["12:00","12:30","13:00","13:30","14:00","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"].map((tm) => (
-                  <option className="bg-warm-dark text-warm-cream" key={tm} value={tm}>
+                  <option key={tm} value={tm}>
                     {tm}{t("reservation.time_suffix") ? ` ${t("reservation.time_suffix")}` : ""}
                   </option>
                 ))}
               </select>
-              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
+              <ChevronDown size={16} className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${hasDarkBg ? "text-warm-cream/80" : "text-foreground/50"}`} />
             </div>
-            {getError(fieldErrors, "time") && <p className="text-xs text-red-300">{getError(fieldErrors, "time")}</p>}
+            {getError(fieldErrors, "time") && <p className="text-xs text-red-400">{getError(fieldErrors, "time")}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium flex items-center gap-2"><Users size={14} /> {t("reservation.guests")}</label>
+            <label className={`text-sm font-medium flex items-center gap-2 ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}><Users size={14} /> {t("reservation.guests")}</label>
             <div className="relative">
               <select
                 value={guests}
                 onChange={(e) => setGuests(e.target.value)}
                 dir="ltr"
-                className="w-full appearance-none px-4 pr-10 py-3 bg-warm-dark/70 border border-warm-cream/30 rounded-sm text-warm-cream focus:outline-none focus:border-accent transition-colors"
+                className={`w-full appearance-none px-4 pr-10 py-3 border rounded-sm focus:outline-none focus:border-accent transition-colors ${
+                  hasDarkBg
+                    ? "bg-warm-dark/70 border-warm-cream/30 text-warm-cream"
+                    : "bg-secondary/40 border-border text-foreground"
+                }`}
               >
                 {[1,2,3,4,5,6,7,8].map((n) => (
-                  <option className="bg-warm-dark text-warm-cream" key={n} value={n}>
+                  <option key={n} value={n}>
                     {n} {n === 1 ? t("reservation.guest_singular") : t("reservation.guest_plural")}
                   </option>
                 ))}
-                <option className="bg-warm-dark text-warm-cream" value="more">{t("reservation.guest_more")}</option>
+                <option value="more">{t("reservation.guest_more")}</option>
               </select>
-              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-warm-cream/80" />
+              <ChevronDown size={16} className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${hasDarkBg ? "text-warm-cream/80" : "text-foreground/50"}`} />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm text-warm-cream/70 font-medium">{t("reservation.notes")}</label>
+            <label className={`text-sm font-medium ${hasDarkBg ? "text-warm-cream/70" : "text-foreground/70"}`}>{t("reservation.notes")}</label>
             <input
               type="text"
               placeholder={t("reservation.notes_placeholder")}
