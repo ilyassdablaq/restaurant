@@ -306,16 +306,24 @@ const BazaarHero = () => {
       <div style={{
         flex: 1, background: "#0f0800",
         display: "flex", flexDirection: "column", justifyContent: "center",
-        padding: "4rem 3rem 4rem 4rem",
+        padding: "clamp(5rem, 10vw, 4rem) clamp(1.5rem, 6vw, 4rem) clamp(5rem, 10vw, 4rem) clamp(1.5rem, 6vw, 4rem)",
         position: "relative", overflow: "hidden",
       }}>
-        {/* Dot pattern background */}
-        <div style={{ position: "absolute", inset: 0, opacity: 0.07,
+        {/* Dot pattern — auf Mobile stärker sichtbar */}
+        <div style={{ position: "absolute", inset: 0,
           backgroundImage: "radial-gradient(circle at 1px 1px, #c9843a 1px, transparent 0)",
           backgroundSize: "20px 20px",
-        }} />
-        {/* Vertical gold line accent */}
-        <div style={{ position: "absolute", left: 0, top: "15%", bottom: "15%", width: 2, background: `linear-gradient(to bottom, transparent, ${C.gold}, transparent)` }} />
+        }} className="opacity-[0.18] md:opacity-[0.07]" />
+        {/* Ecken-Ornamente — nur Mobile */}
+        <div className="md:hidden" style={{ position: "absolute", top: 20, left: 20, width: 36, height: 36, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+        <div className="md:hidden" style={{ position: "absolute", top: 20, right: 20, width: 36, height: 36, borderTop: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
+        <div className="md:hidden" style={{ position: "absolute", bottom: 20, left: 20, width: 36, height: 36, borderBottom: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
+        <div className="md:hidden" style={{ position: "absolute", bottom: 20, right: 20, width: 36, height: 36, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
+        {/* Horizontale Gold-Linien oben/unten — nur Mobile */}
+        <div className="md:hidden" style={{ position: "absolute", top: 0, left: 0, right: 0 }}><GeometricBorder color={C.gold} opacity={0.55} /></div>
+        <div className="md:hidden" style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}><GeometricBorder color={C.gold} opacity={0.55} /></div>
+        {/* Vertical gold line accent — Desktop */}
+        <div className="hidden md:block" style={{ position: "absolute", left: 0, top: "15%", bottom: "15%", width: 2, background: `linear-gradient(to bottom, transparent, ${C.gold}, transparent)` }} />
 
         <div style={{ position: "relative", zIndex: 1, maxWidth: 480 }}>
           {/* Arabic-style ornament */}
