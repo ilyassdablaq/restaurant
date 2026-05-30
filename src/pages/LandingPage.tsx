@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { openCookieSettings } from "@/components/CookieBanner";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, ArrowRight, Download, Menu, X,
@@ -1124,6 +1125,15 @@ export default function LandingPage() {
                 <li><Link to="/platform/impressum"   className="hover:text-foreground transition-colors">{t("landing.footer_impressum")}</Link></li>
                 <li><Link to="/platform/datenschutz" className="hover:text-foreground transition-colors">{t("landing.footer_datenschutz")}</Link></li>
                 <li><Link to="/platform/agb"         className="hover:text-foreground transition-colors">{t("landing.footer_agb")}</Link></li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={openCookieSettings}
+                    className="hover:text-foreground transition-colors text-left"
+                  >
+                    {t("landing.footer_cookies")}
+                  </button>
+                </li>
               </ul>
             </div>
           </div>

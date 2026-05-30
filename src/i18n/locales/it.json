@@ -540,6 +540,7 @@
     "footer_impressum": "Note legali",
     "footer_datenschutz": "Informativa privacy",
     "footer_agb": "Termini e condizioni",
+    "footer_cookies": "Impostazioni cookie",
     "footer_response_time": "Risposta generalmente entro 24h",
     "register_btn": "Inizia gratis",
     "stat_free": "Inizio gratuito",
@@ -769,6 +770,19 @@
     "text": "Questo sito utilizza solo cookie tecnicamente necessari. Maggiori informazioni nella nostra",
     "link": "Informativa sulla privacy",
     "btn": "Capito"
+  },
+  "cookie_consent": {
+    "title": "Rispettiamo la tua privacy.",
+    "intro": "Utilizziamo cookie tecnicamente necessari per il funzionamento del sito. Con il tuo consenso, usiamo anche strumenti statistici anonimi (Vercel Analytics) e il Meta Pixel. Puoi modificare la tua scelta in qualsiasi momento nell'",
+    "privacy_link": "Informativa sulla privacy",
+    "necessary_title": "Necessari",
+    "necessary_desc": "Cookie di sessione per login e sicurezza. Questi cookie sono tecnicamente indispensabili e non possono essere disattivati.",
+    "statistics_title": "Statistiche (Vercel Analytics)",
+    "statistics_desc": "Misurazione anonima della portata – nessun tracciamento cross-site, nessuna personalizzazione. Ci aiuta a migliorare il sito.",
+    "marketing_title": "Marketing (Meta Pixel)",
+    "marketing_desc": "Misura le conversioni su Facebook e Instagram per valutare le nostre campagne pubblicitarie. Senza il tuo consenso nessun pixel né cookie di Meta viene caricato.",
+    "save_btn": "Salva selezione",
+    "accept_all_btn": "Accetta tutto"
   },
   "rating": {
     "btn": "Lascia una recensione",

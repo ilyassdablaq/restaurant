@@ -545,6 +545,7 @@
     "footer_impressum": "Impressum",
     "footer_datenschutz": "Datenschutz",
     "footer_agb": "AGB",
+    "footer_cookies": "Cookie-Einstellungen",
     "footer_response_time": "Antwort i.d.R. innerhalb 24h",
     "register_btn": "Kostenlos starten",
     "stat_free": "Kostenloser Start",
@@ -839,6 +840,19 @@
     "text": "Diese Website verwendet ausschließlich technisch notwendige Cookies. Mehr Infos in unserer",
     "link": "Datenschutzerklärung",
     "btn": "Verstanden"
+  },
+  "cookie_consent": {
+    "title": "Wir respektieren deine Privatsphäre.",
+    "intro": "Wir nutzen technisch notwendige Cookies, damit die Webseite funktioniert. Mit deiner Zustimmung setzen wir zusätzlich anonyme Statistik-Tools (Vercel Analytics) und den Meta Pixel ein. Du kannst deine Auswahl jederzeit in der",
+    "privacy_link": "Datenschutzerklärung",
+    "necessary_title": "Notwendig",
+    "necessary_desc": "Sitzungs-Cookies für Login & Sicherheit. Diese Cookies sind technisch erforderlich und können nicht deaktiviert werden.",
+    "statistics_title": "Statistik (Vercel Analytics)",
+    "statistics_desc": "Anonyme Reichweitenmessung – kein Tracking über Webseiten hinweg, keine Personalisierung. Hilft uns, die Webseite zu verbessern.",
+    "marketing_title": "Marketing (Meta Pixel)",
+    "marketing_desc": "Misst Conversions auf Facebook & Instagram, damit wir unsere Werbekampagnen sinnvoll auswerten können. Ohne deine Zustimmung wird kein Pixel und kein Cookie von Meta geladen.",
+    "save_btn": "Auswahl speichern",
+    "accept_all_btn": "Alle akzeptieren"
   },
   "rating": {
     "btn": "Bewertung abgeben",

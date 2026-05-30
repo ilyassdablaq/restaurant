@@ -544,6 +544,7 @@
     "footer_impressum": "Legal Notice",
     "footer_datenschutz": "Privacy Policy",
     "footer_agb": "Terms of Service",
+    "footer_cookies": "Cookie Settings",
     "footer_response_time": "Response usually within 24h",
     "register_btn": "Get started free",
     "stat_free": "Free to Start",
@@ -838,6 +839,19 @@
     "text": "This website uses only technically necessary cookies. More info in our",
     "link": "Privacy Policy",
     "btn": "Got it"
+  },
+  "cookie_consent": {
+    "title": "We respect your privacy.",
+    "intro": "We use technically necessary cookies to make the website work. With your consent, we additionally use anonymous statistics tools (Vercel Analytics) and the Meta Pixel. You can change your selection at any time in the",
+    "privacy_link": "Privacy Policy",
+    "necessary_title": "Necessary",
+    "necessary_desc": "Session cookies for login & security. These cookies are technically required and cannot be disabled.",
+    "statistics_title": "Statistics (Vercel Analytics)",
+    "statistics_desc": "Anonymous reach measurement – no cross-site tracking, no personalisation. Helps us improve the website.",
+    "marketing_title": "Marketing (Meta Pixel)",
+    "marketing_desc": "Measures conversions on Facebook & Instagram so we can evaluate our ad campaigns. Without your consent no pixel and no Meta cookie is loaded.",
+    "save_btn": "Save selection",
+    "accept_all_btn": "Accept all"
   },
   "rating": {
     "btn": "Leave a Review",

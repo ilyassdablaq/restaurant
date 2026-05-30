@@ -539,6 +539,7 @@
     "footer_impressum": "Mentions légales",
     "footer_datenschutz": "Politique de confidentialité",
     "footer_agb": "CGU",
+    "footer_cookies": "Paramètres des cookies",
     "footer_response_time": "Réponse généralement sous 24h",
     "register_btn": "Commencer gratuitement",
     "stat_free": "Démarrage gratuit",
@@ -833,6 +834,19 @@
     "text": "Ce site utilise uniquement des cookies techniquement nécessaires. Plus d'infos dans notre",
     "link": "Politique de confidentialité",
     "btn": "Compris"
+  },
+  "cookie_consent": {
+    "title": "Nous respectons votre vie privée.",
+    "intro": "Nous utilisons des cookies techniquement nécessaires au fonctionnement du site. Avec votre consentement, nous utilisons également des outils statistiques anonymes (Vercel Analytics) et le Meta Pixel. Vous pouvez modifier votre choix à tout moment dans la",
+    "privacy_link": "Politique de confidentialité",
+    "necessary_title": "Nécessaires",
+    "necessary_desc": "Cookies de session pour la connexion et la sécurité. Ces cookies sont techniquement indispensables et ne peuvent pas être désactivés.",
+    "statistics_title": "Statistiques (Vercel Analytics)",
+    "statistics_desc": "Mesure d'audience anonyme – pas de suivi inter-sites, pas de personnalisation. Nous aide à améliorer le site.",
+    "marketing_title": "Marketing (Meta Pixel)",
+    "marketing_desc": "Mesure les conversions sur Facebook et Instagram pour évaluer nos campagnes publicitaires. Sans votre consentement, aucun pixel ni cookie Meta n'est chargé.",
+    "save_btn": "Enregistrer la sélection",
+    "accept_all_btn": "Tout accepter"
   },
   "rating": {
     "btn": "Laisser un avis",
