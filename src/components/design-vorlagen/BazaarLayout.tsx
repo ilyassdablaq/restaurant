@@ -306,22 +306,27 @@ const BazaarHero = () => {
       <div style={{
         flex: 1, background: "#0f0800",
         display: "flex", flexDirection: "column", justifyContent: "center",
-        padding: "clamp(5rem, 10vw, 4rem) clamp(1.5rem, 6vw, 4rem) clamp(5rem, 10vw, 4rem) clamp(1.5rem, 6vw, 4rem)",
+        padding: "4rem 3rem 4rem 4rem",
         position: "relative", overflow: "hidden",
       }}>
-        {/* Dot pattern — auf Mobile stärker sichtbar */}
-        <div style={{ position: "absolute", inset: 0,
+        {/* Dot pattern background */}
+        <div style={{ position: "absolute", inset: 0, opacity: 0.07,
           backgroundImage: "radial-gradient(circle at 1px 1px, #c9843a 1px, transparent 0)",
           backgroundSize: "20px 20px",
-        }} className="opacity-[0.18] md:opacity-[0.07]" />
-        {/* Ecken-Ornamente — nur Mobile */}
-        <div className="md:hidden" style={{ position: "absolute", top: 20, left: 20, width: 36, height: 36, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
-        <div className="md:hidden" style={{ position: "absolute", top: 20, right: 20, width: 36, height: 36, borderTop: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
-        <div className="md:hidden" style={{ position: "absolute", bottom: 20, left: 20, width: 36, height: 36, borderBottom: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}`, opacity: 0.7 }} />
-        <div className="md:hidden" style={{ position: "absolute", bottom: 20, right: 20, width: 36, height: 36, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}`, opacity: 0.7 }} />
-        {/* Horizontale Gold-Linien oben/unten — nur Mobile */}
-        <div className="md:hidden" style={{ position: "absolute", top: 0, left: 0, right: 0 }}><GeometricBorder color={C.gold} opacity={0.55} /></div>
-        <div className="md:hidden" style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}><GeometricBorder color={C.gold} opacity={0.55} /></div>
+        }} />
+        {/* 5-eckige Sterne in den Ecken — nur Mobile */}
+        {[
+          { top: 20,    left: 20,   bottom: "auto", right: "auto" },
+          { top: 20,    right: 20,  bottom: "auto", left: "auto"  },
+          { bottom: 20, left: 20,   top: "auto",    right: "auto" },
+          { bottom: 20, right: 20,  top: "auto",    left: "auto"  },
+        ].map((pos, i) => (
+          <svg key={i} className="md:hidden" width="28" height="28" viewBox="0 0 20 20"
+            style={{ position: "absolute", ...pos, opacity: 0.55 }}
+            fill={C.gold}>
+            <path d="M10 1l2.39 7.26H20l-6.18 4.49 2.36 7.26L10 15.52l-6.18 4.49 2.36-7.26L0 8.26h7.61z"/>
+          </svg>
+        ))}
         {/* Vertical gold line accent — Desktop */}
         <div className="hidden md:block" style={{ position: "absolute", left: 0, top: "15%", bottom: "15%", width: 2, background: `linear-gradient(to bottom, transparent, ${C.gold}, transparent)` }} />
 
