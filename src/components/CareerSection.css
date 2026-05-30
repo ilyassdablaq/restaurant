@@ -1,7 +1,5 @@
+/* ── Helles Theme (Standard: Restaurant, Modern) ── */
 .career {
-  --career-bg: radial-gradient(circle at 8% 12%, hsl(18 78% 92%) 0%, transparent 38%),
-    radial-gradient(circle at 88% 24%, hsl(145 26% 90%) 0%, transparent 42%),
-    linear-gradient(150deg, hsl(42 42% 97%) 0%, hsl(34 34% 95%) 54%, hsl(24 56% 94%) 100%);
   --career-surface: hsl(0 0% 100% / 0.9);
   --career-border: hsl(150 12% 82%);
   --career-shadow: 0 18px 40px -28px hsl(0 0% 0% / 0.45);
@@ -9,8 +7,19 @@
   --career-accent-hover: hsl(var(--accent) / 0.85);
   --career-text: hsl(0 0% 14%);
   --career-muted: hsl(0 0% 36%);
+  --career-header-bg: hsl(0 0% 100% / 0.55);
+  --career-header-border: hsl(0 0% 100% / 0.7);
+}
 
-  background: var(--section-bg, var(--page-bg, var(--career-bg)));
+/* ── Dunkles Theme (Café, Elegant, Bazaar) ── */
+.career[data-dark="true"] {
+  --career-surface: rgba(255, 255, 255, 0.05);
+  --career-border: rgba(255, 255, 255, 0.1);
+  --career-shadow: 0 18px 40px -28px hsl(0 0% 0% / 0.6);
+  --career-text: rgba(245, 240, 232, 0.9);
+  --career-muted: rgba(245, 240, 232, 0.5);
+  --career-header-bg: rgba(255, 255, 255, 0.04);
+  --career-header-border: rgba(255, 255, 255, 0.08);
 }
 
 .career__container {
@@ -18,8 +27,8 @@
 }
 
 .career__header {
-  background: hsl(0 0% 100% / 0.55);
-  border: 1px solid hsl(0 0% 100% / 0.7);
+  background: var(--career-header-bg);
+  border: 1px solid var(--career-header-border);
   border-radius: 1rem;
   box-shadow: var(--career-shadow);
   padding: 1.5rem;
