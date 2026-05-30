@@ -94,6 +94,7 @@ export type VisibilitySettings = {
 };
 
 export type DesignSettings = {
+  visibleTags: string;   // JSON-Array: ["v","vg","spicy",...] — leer = alle anzeigen
   accentColor: string;
   bgColor: string;
   sectionBgColor: string;
@@ -194,6 +195,7 @@ const DEFAULT: RestaurantSettings = {
   gallery10Url:      "",
   about1Url:         "",
   about2Url:         "",
+  visibleTags:       "",   // leer = alle Tags sichtbar
   accentColor:       "",
   bgColor:           "",
   sectionBgColor:    "",
@@ -287,6 +289,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     gallery10Url:      map["gallery10Url"]      ?? DEFAULT.gallery10Url,
     about1Url:         map["about1Url"]         ?? DEFAULT.about1Url,
     about2Url:         map["about2Url"]         ?? DEFAULT.about2Url,
+    visibleTags:       map["visibleTags"]       ?? DEFAULT.visibleTags,
     accentColor:       map["accentColor"]       ?? DEFAULT.accentColor,
     bgColor:           map["bgColor"]           ?? DEFAULT.bgColor,
     sectionBgColor:    map["sectionBgColor"]    ?? DEFAULT.sectionBgColor,

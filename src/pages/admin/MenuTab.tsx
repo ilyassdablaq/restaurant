@@ -5,7 +5,7 @@ import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { menuItemSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, loadSettings, saveSettings } from "@/hooks/useRestaurantSettings";
 import {
   loadTranslations, saveTranslations, deleteTranslations,
   SUPPORTED_LANGS, type SupportedLang,
@@ -13,8 +13,8 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { logAudit } from "@/hooks/useAuditLog";
-
-type MenuTag = "v" | "vg" | "spicy";
+import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { Eye, EyeOff } from "lucide-react";
 
 // restaurant_id is added by saveItem from the current tenant; the form state
 // itself only carries the user-editable fields.
@@ -111,11 +111,13 @@ function ItemForm({
     onSave(parsed.data as ItemFormState, tr);
   };
 
-  const TAG_LABELS: Record<MenuTag, string> = {
-    v: t("admin.menu_tag_v"),
-    vg: t("admin.menu_tag_vg"),
-    spicy: t("admin.menu_tag_spicy"),
-  };
+  const visibleTagKeys: MenuTag[] = (() => {
+    try {
+      const parsed = JSON.parse(s.visibleTags || "[]");
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed as MenuTag[] : ALL_MENU_TAGS.map(t => t.key);
+    } catch { return ALL_MENU_TAGS.map(t => t.key); }
+  })();
+  const availableTags = ALL_MENU_TAGS.filter(td => visibleTagKeys.includes(td.key));
 
   const err = (field: string) => fieldErrors[field];
   const inputCls = (field: string) =>
@@ -206,20 +208,21 @@ function ItemForm({
       <div>
         <label className="mb-2 block text-xs font-medium text-warm-dark/70">{t("admin.menu_tags")}</label>
         <div className="flex flex-wrap items-center gap-2">
-          {(Object.entries(TAG_LABELS) as [MenuTag, string][]).map(([tag, label]) => {
-            const active = (form.tags ?? []).includes(tag);
+          {availableTags.map((td) => {
+            const active = ((form.tags ?? []) as MenuTag[]).includes(td.key);
             return (
               <button
-                key={tag}
+                key={td.key}
                 type="button"
-                onClick={() => toggleTag(tag)}
-                className={`rounded-sm border px-4 py-2 text-xs font-medium transition-colors min-h-[40px] ${
+                onClick={() => toggleTag(td.key)}
+                className={`rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors min-h-[36px] flex items-center gap-1.5 ${
                   active
                     ? "border-accent bg-accent text-accent-foreground"
                     : "border-warm-dark/20 text-warm-dark/60 hover:border-accent"
                 }`}
               >
-                {label}
+                <span>{td.emoji}</span>
+                {t(td.labelKey as never, { defaultValue: td.key })}
               </button>
             );
           })}
@@ -253,6 +256,64 @@ function ItemForm({
         </button>
       </div>
     </div>
+  );
+}
+
+function TagVisibilityPanel({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation();
+  const s = useRestaurantSettings(restaurantId);
+  const [saving, setSaving] = useState(false);
+
+  const currentVisible: MenuTag[] = (() => {
+    try {
+      const p = JSON.parse(s.visibleTags || "[]");
+      return Array.isArray(p) && p.length > 0 ? p as MenuTag[] : ALL_MENU_TAGS.map(td => td.key);
+    } catch { return ALL_MENU_TAGS.map(td => td.key); }
+  })();
+
+  const toggleTag = async (key: MenuTag) => {
+    const next = currentVisible.includes(key)
+      ? currentVisible.filter(k => k !== key)
+      : [...currentVisible, key];
+    setSaving(true);
+    const all = await loadSettings(restaurantId);
+    // leer = alle sichtbar (Standardzustand)
+    const value = next.length === ALL_MENU_TAGS.length ? "" : JSON.stringify(next);
+    await saveSettings(restaurantId, { ...all, visibleTags: value });
+    setSaving(false);
+  };
+
+  return (
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-2 mb-3">
+        <Eye size={16} className="text-accent" />
+        <h3 className="font-serif text-lg font-semibold">{t("admin.tag_visibility_title", { defaultValue: "Sichtbare Tags im Menü" })}</h3>
+        {saving && <span className="ml-auto text-xs text-warm-dark/40">{t("admin.saving", { defaultValue: "Speichern…" })}</span>}
+      </div>
+      <p className="text-xs text-warm-dark/50 mb-4">{t("admin.tag_visibility_desc", { defaultValue: "Wähle welche Tags auf deiner Website angezeigt werden. Nicht ausgewählte Tags sind nur im Admin sichtbar." })}</p>
+      <div className="flex flex-wrap gap-2">
+        {ALL_MENU_TAGS.map((td) => {
+          const active = currentVisible.includes(td.key);
+          return (
+            <button
+              key={td.key}
+              type="button"
+              onClick={() => void toggleTag(td.key)}
+              disabled={saving}
+              className={`flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                active
+                  ? "border-accent bg-accent/10 text-accent"
+                  : "border-warm-dark/15 text-warm-dark/35 line-through"
+              }`}
+            >
+              <span>{td.emoji}</span>
+              {t(td.labelKey as never, { defaultValue: td.key })}
+              {active ? <Eye size={11} /> : <EyeOff size={11} />}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -528,6 +589,8 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
           </span>
         </p>
       </section>
+
+      <TagVisibilityPanel restaurantId={restaurantId} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">

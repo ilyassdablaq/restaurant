@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useRef } from "react";
-import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, ArrowRight } from "lucide-react";
+import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, ArrowRight, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
@@ -8,7 +8,7 @@ import { useGalleryImages } from "@/hooks/useGalleryImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
-import { defaultMenuData, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import ReservationSection from "../ReservationSection";
@@ -135,7 +135,7 @@ async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory
   if (!cats?.length) return null;
   const { data: items } = await supabase.from("menu_items").select("category_id,name,description,price,tags,image_url,sort_order").eq("restaurant_id", restaurantId).eq("active", true).order("sort_order");
   if (!items) return null;
-  const VALID: Set<MenuTag> = new Set(["v","vg","spicy"]);
+  const VALID: Set<MenuTag> = new Set(ALL_MENU_TAGS.map(td => td.key));
   return cats.map((c) => ({
     id: c.id, label: c.label,
     items: items.filter((i) => i.category_id === c.id).map((i) => ({
@@ -486,11 +486,26 @@ const BazaarMenu = () => {
 
   const activeCategory = menuData.find(c => c.id === activeTab) ?? menuData[0];
 
-  const tagIcons = {
-    v:     { icon: Leaf,  label: t("menu.vegetarian"), color: C.gold },
-    vg:    { icon: Vegan, label: t("menu.vegan"),       color: C.gold },
-    spicy: { icon: Flame, label: t("menu.spicy"),       color: "#e05c2a" },
+  const tagIcons: Record<MenuTag, { icon: React.ElementType; label: string; color: string }> = {
+    v:            { icon: Leaf,      label: t("menu.tag_v",            { defaultValue: "Vegetarisch" }), color: C.gold },
+    vg:           { icon: Vegan,     label: t("menu.tag_vg",           { defaultValue: "Vegan" }),       color: C.gold },
+    halal:        { icon: Droplets,  label: t("menu.tag_halal",        { defaultValue: "Halal" }),       color: C.gold },
+    gluten_free:  { icon: Wheat,     label: t("menu.tag_gluten_free",  { defaultValue: "Glutenfrei" }), color: C.gold },
+    lactose_free: { icon: Droplets,  label: t("menu.tag_lactose_free", { defaultValue: "Laktosefrei" }),color: C.gold },
+    sugar_free:   { icon: Sparkles,  label: t("menu.tag_sugar_free",   { defaultValue: "Zuckerfrei" }), color: C.gold },
+    spicy:        { icon: Flame,     label: t("menu.tag_spicy",        { defaultValue: "Scharf" }),      color: "#e05c2a" },
+    hot:          { icon: CoffeeHot, label: t("menu.tag_hot",          { defaultValue: "Heiß" }),        color: "#e07a2b" },
+    cold:         { icon: Snowflake, label: t("menu.tag_cold",         { defaultValue: "Kalt" }),        color: "#6ab4d8" },
+    iced:         { icon: Snowflake, label: t("menu.tag_iced",         { defaultValue: "Eiskalt" }),     color: "#7ec8e3" },
+    new:          { icon: Sparkles,  label: t("menu.tag_new",          { defaultValue: "Neu" }),          color: C.gold },
+    popular:      { icon: Heart,     label: t("menu.tag_popular",      { defaultValue: "Beliebt" }),     color: "#e05a7a" },
   };
+  const visibleTagKeys: Set<MenuTag> = (() => {
+    try {
+      const p = JSON.parse(s.visibleTags || "[]");
+      return new Set(Array.isArray(p) && p.length > 0 ? p as MenuTag[] : ALL_MENU_TAGS.map(td => td.key));
+    } catch { return new Set(ALL_MENU_TAGS.map(td => td.key)); }
+  })();
 
   return (
     <section id="menu" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
@@ -559,10 +574,10 @@ const BazaarMenu = () => {
                       </div>
                     )}
                     {/* Tags overlay */}
-                    {item.tags && item.tags.length > 0 && (
+                    {item.tags && item.tags.filter(tag => visibleTagKeys.has(tag as MenuTag)).length > 0 && (
                       <div style={{ position: "absolute", top: "0.6rem", left: "0.6rem", display: "flex", gap: "0.3rem" }}>
-                        {item.tags.map(tag => {
-                          const tg = tagIcons[tag as keyof typeof tagIcons];
+                        {item.tags.filter(tag => visibleTagKeys.has(tag as MenuTag)).map(tag => {
+                          const tg = tagIcons[tag as MenuTag];
                           if (!tg) return null;
                           return (
                             <span key={tag} title={tg.label} style={{
@@ -598,17 +613,18 @@ const BazaarMenu = () => {
           </div>
         )}
 
-        {/* Legend */}
+        {/* Legend — nur sichtbare Tags */}
         <div style={{ display: "flex", justifyContent: "center", gap: "1.5rem", marginTop: "3rem", flexWrap: "wrap" }}>
-          {[
-            { icon: Leaf,  label: t("menu.vegetarian"), color: C.gold },
-            { icon: Vegan, label: t("menu.vegan"),       color: C.gold },
-            { icon: Flame, label: t("menu.spicy"),       color: "#e05c2a" },
-          ].map(({ icon: Icon, label, color }) => (
-            <span key={label} style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem", color: C.textFaint }}>
-              <Icon size={12} color={color} /> {label}
+          {ALL_MENU_TAGS.filter(td => visibleTagKeys.has(td.key)).map((td) => {
+            const tg = tagIcons[td.key];
+            if (!tg) return null;
+            const Icon = tg.icon;
+            return (
+            <span key={td.key} style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.72rem", color: C.textFaint }}>
+              <Icon size={12} color={tg.color} /> {tg.label}
             </span>
-          ))}
+            );
+          })}
         </div>
       </div>
       <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>

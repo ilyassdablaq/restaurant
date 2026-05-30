@@ -1,6 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
-import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, Send } from "lucide-react";
+import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, Send, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles } from "lucide-react";
+import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
@@ -556,11 +557,26 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
   }, []);
 
   const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
-  const tagIcons: Record<string, { icon: typeof Leaf; color: string; label: string }> = {
-    v:     { icon: Leaf,  color: GOLD,    label: t("menu.vegetarian") },
-    vg:    { icon: Vegan, color: GOLD,    label: t("menu.vegan") },
-    spicy: { icon: Flame, color: "#e05a2b", label: t("menu.spicy") },
+  const tagIcons: Record<MenuTag, { icon: React.ElementType; color: string; label: string }> = {
+    v:            { icon: Leaf,      color: GOLD,      label: t("menu.tag_v",            { defaultValue: "Vegetarisch" }) },
+    vg:           { icon: Vegan,     color: GOLD,      label: t("menu.tag_vg",           { defaultValue: "Vegan" }) },
+    halal:        { icon: Droplets,  color: GOLD,      label: t("menu.tag_halal",        { defaultValue: "Halal" }) },
+    gluten_free:  { icon: Wheat,     color: GOLD,      label: t("menu.tag_gluten_free",  { defaultValue: "Glutenfrei" }) },
+    lactose_free: { icon: Droplets,  color: GOLD,      label: t("menu.tag_lactose_free", { defaultValue: "Laktosefrei" }) },
+    sugar_free:   { icon: Sparkles,  color: GOLD,      label: t("menu.tag_sugar_free",   { defaultValue: "Zuckerfrei" }) },
+    spicy:        { icon: Flame,     color: "#e05a2b", label: t("menu.tag_spicy",        { defaultValue: "Scharf" }) },
+    hot:          { icon: CoffeeHot, color: "#e07a2b", label: t("menu.tag_hot",          { defaultValue: "Heiß" }) },
+    cold:         { icon: Snowflake, color: "#6ab4d8", label: t("menu.tag_cold",         { defaultValue: "Kalt" }) },
+    iced:         { icon: Snowflake, color: "#7ec8e3", label: t("menu.tag_iced",         { defaultValue: "Eiskalt" }) },
+    new:          { icon: Sparkles,  color: GOLD,      label: t("menu.tag_new",          { defaultValue: "Neu" }) },
+    popular:      { icon: Heart,     color: "#e05a7a", label: t("menu.tag_popular",      { defaultValue: "Beliebt" }) },
   };
+  const visibleTagKeys: Set<MenuTag> = (() => {
+    try {
+      const p = JSON.parse(s.visibleTags || "[]");
+      return new Set(Array.isArray(p) && p.length > 0 ? p as MenuTag[] : ALL_MENU_TAGS.map(td => td.key));
+    } catch { return new Set(ALL_MENU_TAGS.map(td => td.key)); }
+  })();
 
   const { menuImg } = useElegantImages();
 
@@ -635,8 +651,8 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
                       <h3 style={{ fontFamily: "var(--font-serif)", fontSize: "1rem", color: "#fff", margin: 0, letterSpacing: "0.06em", textTransform: "uppercase" }}>
                         {itemName}
                       </h3>
-                      {item.tags?.map((tag) => {
-                        const tg = tagIcons[tag];
+                      {item.tags?.filter(tag => visibleTagKeys.has(tag as MenuTag)).map((tag) => {
+                        const tg = tagIcons[tag as MenuTag];
                         if (!tg) return null;
                         return (
                           <span key={tag} title={tg.label} style={{ display: "inline-flex" }}>

@@ -60,7 +60,40 @@ export const restaurantConfig = {
 
 // ─── Menü-Typen ──────────────────────────────────────────────
 
-export type MenuTag = "v" | "vg" | "spicy";
+export type MenuTag =
+  | "v"           // Vegetarisch
+  | "vg"          // Vegan
+  | "halal"       // Halal
+  | "gluten_free" // Glutenfrei
+  | "lactose_free"// Laktosefrei
+  | "sugar_free"  // Zuckerfrei
+  | "spicy"       // Scharf
+  | "hot"         // Heiß
+  | "cold"        // Kalt
+  | "iced"        // Eiskalt
+  | "new"         // Neu
+  | "popular";    // Beliebt
+
+export type MenuTagDef = {
+  key: MenuTag;
+  emoji: string;
+  labelKey: string; // i18n-Schlüssel
+};
+
+export const ALL_MENU_TAGS: MenuTagDef[] = [
+  { key: "v",            emoji: "🌿", labelKey: "menu.tag_v" },
+  { key: "vg",           emoji: "🌱", labelKey: "menu.tag_vg" },
+  { key: "halal",        emoji: "☪",  labelKey: "menu.tag_halal" },
+  { key: "gluten_free",  emoji: "🌾", labelKey: "menu.tag_gluten_free" },
+  { key: "lactose_free", emoji: "🥛", labelKey: "menu.tag_lactose_free" },
+  { key: "sugar_free",   emoji: "🍬", labelKey: "menu.tag_sugar_free" },
+  { key: "spicy",        emoji: "🌶", labelKey: "menu.tag_spicy" },
+  { key: "hot",          emoji: "☕", labelKey: "menu.tag_hot" },
+  { key: "cold",         emoji: "❄",  labelKey: "menu.tag_cold" },
+  { key: "iced",         emoji: "🧊", labelKey: "menu.tag_iced" },
+  { key: "new",          emoji: "✨", labelKey: "menu.tag_new" },
+  { key: "popular",      emoji: "❤",  labelKey: "menu.tag_popular" },
+];
 
 export type MenuItemConfig = {
   name: string;

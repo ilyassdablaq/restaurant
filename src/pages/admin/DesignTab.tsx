@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Eye, EyeOff } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 
 type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar";
 
@@ -717,6 +718,51 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
             <p className="mt-2 text-xs text-warm-dark/40">{t("admin.settings_ornament_hint")}</p>
           </div>
         </div>
+      </section>
+
+      {/* ── Sichtbare Tags ── */}
+      <section className={sectionCls}>
+        <div className="flex items-center gap-2 mb-1">
+          <Eye size={16} className="text-accent" />
+          <h3 className="font-serif text-xl font-semibold">{t("admin.tag_visibility_title", { defaultValue: "Sichtbare Tags im Menü" })}</h3>
+        </div>
+        <p className="text-xs text-warm-dark/50 mb-4">{t("admin.tag_visibility_desc", { defaultValue: "Aktiviere nur die Tags die zu deinem Konzept passen. Deaktivierte Tags erscheinen nicht auf deiner Website." })}</p>
+        <div className="flex flex-wrap gap-2">
+          {(() => {
+            const currentVisible: MenuTag[] = (() => {
+              try {
+                const p = JSON.parse((form.visibleTags as string) || "[]");
+                return Array.isArray(p) && p.length > 0 ? p as MenuTag[] : ALL_MENU_TAGS.map(td => td.key);
+              } catch { return ALL_MENU_TAGS.map(td => td.key); }
+            })();
+            return ALL_MENU_TAGS.map((td) => {
+              const active = currentVisible.includes(td.key);
+              return (
+                <button
+                  key={td.key}
+                  type="button"
+                  onClick={() => {
+                    const next = active
+                      ? currentVisible.filter(k => k !== td.key)
+                      : [...currentVisible, td.key];
+                    const value = next.length === ALL_MENU_TAGS.length ? "" : JSON.stringify(next);
+                    set("visibleTags" as keyof RestaurantSettings, value);
+                  }}
+                  className={`flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-warm-dark/15 text-warm-dark/30 line-through"
+                  }`}
+                >
+                  <span>{td.emoji}</span>
+                  {t(td.labelKey as never, { defaultValue: td.key })}
+                  {active ? <Eye size={11} /> : <EyeOff size={11} />}
+                </button>
+              );
+            });
+          })()}
+        </div>
+        <p className="mt-3 text-xs text-warm-dark/40">{t("admin.tag_visibility_hint", { defaultValue: "Tipp: Für ein Café aktiviere z.B. Heiß, Kalt, Eiskalt, Vegan. Für ein Restaurant Halal, Scharf, Vegetarisch." })}</p>
       </section>
 
       {/* ── Sprachen ── */}
