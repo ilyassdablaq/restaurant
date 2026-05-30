@@ -20,34 +20,26 @@ const DEMO_HERO = "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1
 // ── Orientalische Ornamente ───────────────────────────────────────────────────
 
 // Islamisches 8-Stern-Bordürenmuster — wiederholt sich horizontal
-const GeometricBorder = ({ color = "currentColor", opacity = 0.22 }: { color?: string; opacity?: number }) => (
-  <svg width="100%" height="20" viewBox="0 0 80 20" preserveAspectRatio="xMidYMid slice" aria-hidden>
-    <defs>
-      <pattern id="islamic-border" x="0" y="0" width="80" height="20" patternUnits="userSpaceOnUse">
-        {/* Horizontal lines */}
-        <line x1="0" y1="0" x2="80" y2="0" stroke={color} strokeWidth="0.6" opacity={opacity * 0.6}/>
-        <line x1="0" y1="20" x2="80" y2="20" stroke={color} strokeWidth="0.6" opacity={opacity * 0.6}/>
-        {/* 8-pointed star centered */}
-        <g transform="translate(40,10)" opacity={opacity}>
-          <polygon points="0,-7 1.5,-1.5 7,0 1.5,1.5 0,7 -1.5,1.5 -7,0 -1.5,-1.5" fill={color}/>
-          <polygon points="0,-7 1.5,-1.5 7,0 1.5,1.5 0,7 -1.5,1.5 -7,0 -1.5,-1.5" fill="none" stroke={color} strokeWidth="0.4" transform="rotate(22.5)"/>
-          <circle cx="0" cy="0" r="1.2" fill={color}/>
-        </g>
-        {/* Small diamonds at edges */}
-        <polygon points="0,10 3,7 6,10 3,13" fill={color} opacity={opacity * 0.8}/>
-        <polygon points="74,10 77,7 80,10 77,13" fill={color} opacity={opacity * 0.8}/>
-        {/* Arabesque vine dots */}
-        <circle cx="20" cy="10" r="1" fill={color} opacity={opacity * 0.5}/>
-        <circle cx="60" cy="10" r="1" fill={color} opacity={opacity * 0.5}/>
-        <circle cx="14" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
-        <circle cx="26" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
-        <circle cx="54" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
-        <circle cx="66" cy="10" r="0.5" fill={color} opacity={opacity * 0.35}/>
-      </pattern>
-    </defs>
-    <rect width="100%" height="20" fill="url(#islamic-border)"/>
-  </svg>
-);
+let _borderIdCounter = 0;
+const GeometricBorder = ({ color = "currentColor", opacity = 0.22 }: { color?: string; opacity?: number }) => {
+  const id = `sb-${++_borderIdCounter}`;
+  return (
+    <svg width="100%" height="20" viewBox="0 0 200 20" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <pattern id={id} x="0" y="0" width="40" height="20" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="10" x2="40" y2="10" stroke={color} strokeWidth="0.6" opacity={opacity * 0.5}/>
+          <polygon
+            points="20,3 21.8,8.5 27.6,8.5 23,12 24.8,17.5 20,14 15.2,17.5 17,12 12.4,8.5 18.2,8.5"
+            fill={color} opacity={opacity}
+          />
+          <circle cx="5"  cy="10" r="1.2" fill={color} opacity={opacity * 0.6}/>
+          <circle cx="35" cy="10" r="1.2" fill={color} opacity={opacity * 0.6}/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="20" fill={`url(#${id})`}/>
+    </svg>
+  );
+};
 
 // Aufwändiger Mitteltrenner mit Arabeske-Medaillon
 const StarDivider = ({ color = "currentColor" }: { color?: string }) => (
