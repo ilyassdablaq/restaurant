@@ -229,6 +229,102 @@ const DEFAULT: RestaurantSettings = {
   showBlogSection:   true,
 };
 
+// ── Template-spezifische Demo-Overrides ───────────────────────────────────────
+const DEMO_OVERRIDES: Partial<Record<string, Partial<RestaurantSettings>>> = {
+  bazaar: {
+    name:             "Al Nakheel",
+    tagline:          "Authentisch · Arabisch · Unvergesslich",
+    template:         "bazaar",
+    accentColor:      "#c9843a",
+    bgColor:          "#1a0e00",
+    footerSubtitle:   "Mezze · Tajine · Grill · Shisha",
+    heroSubtitle:     "Mezze · Tajine · Grill · Shisha",
+    heroDescription:  "Tauchen Sie ein in die reiche Aromenkultur des Nahen Ostens — handverlesene Gewürze, traditionelle Rezepte und ein Ambiente wie aus Tausendundeiner Nacht.",
+    aboutTitle:       "Eine Reise durch den Orient",
+    aboutDescription: "Al Nakheel — die Palme — steht für Gastfreundschaft und Wärme. In unserem Restaurant vereinen wir die kulinarischen Traditionen Marokkos, des Libanon und der Levante. Jedes Gericht erzählt eine Geschichte.",
+    aboutQuote:       "الضيف حبيب — Der Gast ist ein Freund.",
+    feature1Title:    "Halal & frisch",
+    feature1Desc:     "Alle Speisen halal zertifiziert, täglich frisch zubereitet.",
+    feature2Title:    "Mezze & Tajine",
+    feature2Desc:     "Traditionelle Vorspeisen und langsam geschmorte Tajines nach Originalrezept.",
+    feature3Title:    "Orientalisches Ambiente",
+    feature3Desc:     "Handgefertigte Lampen, Mosaikfliesen und Musik aus der ganzen arabischen Welt.",
+    street:           "Arabische Straße 7",
+    city:             "10245 Berlin",
+    phone:            "+49 30 9876543",
+    phoneDisplay:     "+49 30 987 654 3",
+    email:            "info@al-nakheel.de",
+    hoursJson:        JSON.stringify([
+      { day: "Mo – Do", time: "12:00 – 23:00" },
+      { day: "Fr – Sa", time: "12:00 – 00:00" },
+      { day: "Sonntag", time: "13:00 – 22:00" },
+    ]),
+  },
+  cafe: {
+    name:             "Café Lumière",
+    tagline:          "Specialty Coffee · Slow Food · Good Vibes",
+    template:         "cafe",
+    accentColor:      "#c9a227",
+    bgColor:          "#162b1e",
+    footerSubtitle:   "Espresso · Latte · Kuchen · Frühstück",
+    heroSubtitle:     "Espresso · Latte · Kuchen · Frühstück",
+    heroDescription:  "Ein Ort zum Ankommen. Frisch gerösteter Specialty Coffee, hausgemachte Backwaren und ein Frühstück, das den Tag richtig beginnt.",
+    aboutTitle:       "Mehr als nur Kaffee",
+    aboutDescription: "Café Lumière wurde 2018 aus einer einfachen Überzeugung gegründet: Guter Kaffee braucht Zeit, Sorgfalt und die besten Bohnen. Wir beziehen unsere Kaffeebohnen direkt von kleinen Farmern in Äthiopien und Kolumbien — fair gehandelt, schonend geröstet.",
+    aboutQuote:       "Ein guter Kaffee ist der erste Schritt in einen guten Tag.",
+    feature1Title:    "Specialty Coffee",
+    feature1Desc:     "Direktimport von Farmern in Äthiopien & Kolumbien — für maximale Frische.",
+    feature2Title:    "Hausgemachtes Gebäck",
+    feature2Desc:     "Croissants, Zimtschnecken & Muffins — täglich frisch aus dem Ofen.",
+    feature3Title:    "Gemütliche Atmosphäre",
+    feature3Desc:     "Holzmöbel, Pflanzen und sanfte Musik — dein zweites Wohnzimmer.",
+    street:           "Kaffeestraße 23",
+    city:             "20099 Hamburg",
+    phone:            "+49 40 1234567",
+    phoneDisplay:     "+49 40 123 456 7",
+    email:            "hello@cafe-lumiere.de",
+    hoursJson:        JSON.stringify([
+      { day: "Mo – Fr", time: "07:30 – 19:00" },
+      { day: "Samstag", time: "08:00 – 20:00" },
+      { day: "Sonntag", time: "09:00 – 18:00" },
+    ]),
+  },
+  asia: {
+    name:             "Sakura Garden",
+    tagline:          "Authentisch · Frisch · Leidenschaftlich",
+    template:         "asia",
+    accentColor:      "#c0392b",
+    bgColor:          "#0d0d0d",
+    footerSubtitle:   "Sushi · Ramen · Dim Sum · Wok",
+    heroSubtitle:     "Sushi · Ramen · Dim Sum · Wok",
+    heroDescription:  "Von der Kunst des Sushis bis zur Tiefe eines Ramens — Sakura Garden vereint die besten Aromen Japans, Chinas und Koreas in einem einzigartigen Erlebnis.",
+    aboutTitle:       "Die Seele Asiens auf dem Teller",
+    aboutDescription: "Chefkoch Kenji Tanaka bringt über 20 Jahre Erfahrung aus Tokio, Seoul und Shanghai mit. In unserem Restaurant wird jedes Gericht mit höchster Sorgfalt zubereitet — frischer Fisch täglich geliefert, Ramen-Brühe 18 Stunden gekocht, Dim Sum per Hand gefaltet.",
+    aboutQuote:       "食は天下の最楽なり — Essen ist die größte Freude der Welt.",
+    feature1Title:    "Frischer Fisch",
+    feature1Desc:     "Sashimi-Qualität, täglich vom Großmarkt — kompromisslos frisch.",
+    feature2Title:    "18h Ramen-Brühe",
+    feature2Desc:     "Tonkotsu, Shoyu und Miso — stundenlang gekocht für maximale Tiefe.",
+    feature3Title:    "Handgemachtes Dim Sum",
+    feature3Desc:     "Gyoza, Baozi und Har Gow — täglich von Hand gefaltet.",
+    street:           "Kirschblütenweg 5",
+    city:             "80333 München",
+    phone:            "+49 89 5556789",
+    phoneDisplay:     "+49 89 555 678 9",
+    email:            "info@sakura-garden.de",
+    hoursJson:        JSON.stringify([
+      { day: "Di – Fr",  time: "12:00 – 14:30 & 18:00 – 22:30" },
+      { day: "Sa – So",  time: "12:00 – 23:00" },
+      { day: "Montag",   time: "Ruhetag" },
+    ]),
+  },
+};
+
+export function getDemoSettings(template?: string): RestaurantSettings {
+  const override = template ? DEMO_OVERRIDES[template] : undefined;
+  return override ? { ...DEFAULT, ...override } : DEFAULT;
+}
+
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
@@ -447,15 +543,20 @@ export async function saveSettings(settings: RestaurantSettings, restaurantId?: 
 export function useRestaurantSettings(restaurantId?: string | null): RestaurantSettings {
   const demoMode = useContext(DemoModeContext);
 
-  // In demo mode: skip all Supabase loading, always return defaults
+  const demoTemplate = demoMode
+    ? (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("template") ?? undefined : undefined)
+    : undefined;
+  const demoSettings = demoMode ? getDemoSettings(demoTemplate) : DEFAULT;
+
+  // In demo mode: skip all Supabase loading, always return demo settings
   const effectiveId = demoMode ? null : (restaurantId ?? getTenantId());
   const cached = !demoMode && effectiveId
     ? (settingsCache.get(effectiveId) ?? readLocalSettings(effectiveId))
     : null;
-  const [settings, setSettings] = useState<RestaurantSettings>(cached ?? DEFAULT);
+  const [settings, setSettings] = useState<RestaurantSettings>(cached ?? demoSettings);
 
   useEffect(() => {
-    if (demoMode) { setSettings(DEFAULT); return; }
+    if (demoMode) { setSettings(demoSettings); return; }
 
     if (!effectiveId) {
       loadTenant().then((t) => {
@@ -488,5 +589,5 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
     };
   }, [effectiveId, demoMode]);
 
-  return demoMode ? DEFAULT : settings;
+  return demoMode ? demoSettings : settings;
 }

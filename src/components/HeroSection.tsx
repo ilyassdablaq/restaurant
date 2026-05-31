@@ -87,13 +87,20 @@ const HeroSection = () => {
 
   const demo = useContext(DemoModeContext);
 
-  // Build slide list: DB images first, then heroImageUrl, then demo fallback (nur Café im Demo)
+  const DEMO_HERO_IMAGES: Record<string, string> = {
+    restaurant: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80&auto=format&fit=crop",
+    cafe:       "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop",
+    elegant:    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80&auto=format&fit=crop",
+    modern:     "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1600&q=80&auto=format&fit=crop",
+  };
+
+  // Build slide list: DB images first, then heroImageUrl, then demo fallback per template
   const slides: string[] = heroImages.length > 0
     ? heroImages.map((i) => i.url)
     : s.heroImageUrl
       ? [s.heroImageUrl]
-      : demo && isCafe
-        ? ["https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop"]
+      : demo && DEMO_HERO_IMAGES[s.template]
+        ? [DEMO_HERO_IMAGES[s.template]]
         : [];
 
   const heroGradient = isCafe

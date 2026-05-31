@@ -564,7 +564,7 @@ export default function LandingPage() {
             </p>
           </FadeUp>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
 
             {/* ── Restaurant ── */}
             <FadeUp delay={0} className="h-full">
@@ -723,9 +723,7 @@ export default function LandingPage() {
                     <span className="font-serif text-lg font-semibold text-foreground">Elegant</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_elegant_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
-                    {t("landing.tpl_elegant_desc")}
-                  </p>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>{t("landing.tpl_elegant_desc")}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                     {t("landing.templates_demo")}
                     <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -798,11 +796,9 @@ export default function LandingPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="font-serif text-lg font-semibold text-foreground">Modern</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Neu</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_modern_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
-                    Klares Editorial-Design mit viel Weißraum — ideal für moderne Restaurants.
-                  </p>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>{t("landing.tpl_modern_desc")}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                     {t("landing.templates_demo")}
                     <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -883,11 +879,94 @@ export default function LandingPage() {
                 <div className="p-5 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="font-serif text-lg font-semibold text-foreground">Bazaar</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Neu</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_bazaar_label")}</span>
                   </div>
-                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
-                    Orientalisches Luxus-Design mit Gold-Akzenten und E-Commerce Speisekarte mit Produktbildern.
-                  </p>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>{t("landing.tpl_bazaar_desc")}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                    {t("landing.templates_demo")}
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </a>
+            </FadeUp>
+
+            {/* ── Asia / Sushi ── */}
+            <FadeUp delay={0.5} className="h-full">
+              <a
+                href="/?demo=true&template=asia"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden" style={{ height: 240, background: "#0d0d0d" }}>
+                  {/* Real photo: sushi / asian food */}
+                  <img
+                    src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&q=80&auto=format&fit=crop"
+                    alt="Asia / Sushi Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {/* Dark overlay */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,.4) 0%, rgba(0,0,0,.15) 40%, rgba(0,0,0,.82) 100%)" }} />
+
+                  {/* Wellenline oben */}
+                  <div className="absolute top-0 left-0 right-0">
+                    <svg width="100%" height="10" viewBox="0 0 400 10" preserveAspectRatio="xMidYMid slice">
+                      <path d="M0,5 C25,1 50,9 75,5 C100,1 125,9 150,5 C175,1 200,9 225,5 C250,1 275,9 300,5 C325,1 350,9 375,5 C400,1 425,9 450,5" fill="none" stroke="rgba(192,57,43,.6)" strokeWidth="1.2"/>
+                    </svg>
+                  </div>
+
+                  {/* Nav */}
+                  <div className="absolute top-3 left-0 right-0 flex items-center justify-between px-3">
+                    <div className="flex items-center gap-1.5">
+                      <div style={{ width: 2, height: 10, background: "#c0392b", borderRadius: 1 }} />
+                      <span className="font-serif font-bold text-[7px] uppercase tracking-wider" style={{ color: "#f0ece4" }}>SUSHI BAR</span>
+                    </div>
+                    <div className="flex gap-2">
+                      {["Menu","Über","Kontakt"].map(l => <span key={l} className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(240,236,228,.55)" }}>{l}</span>)}
+                    </div>
+                    <div className="text-[4.5px] uppercase tracking-widest px-1.5 py-0.5 font-bold" style={{ background: "#c0392b", color: "#fff" }}>Reservieren</div>
+                  </div>
+
+                  {/* Hero text unten links */}
+                  <div className="absolute left-3 right-3" style={{ bottom: 52 }}>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <div style={{ width: 18, height: 1.5, background: "#c0392b" }} />
+                      <span className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(192,57,43,.9)", letterSpacing: "0.28em" }}>Authentisch · Frisch</span>
+                    </div>
+                    <div className="font-serif font-bold" style={{ fontSize: 17, color: "#f0ece4", letterSpacing: "-0.02em", lineHeight: 1 }}>Restaurant</div>
+                    <div className="font-serif font-bold" style={{ fontSize: 17, color: "#f0ece4", letterSpacing: "-0.02em", lineHeight: 1 }}>Name</div>
+                  </div>
+
+                  {/* Menü-Karten unten */}
+                  <div className="absolute left-3 right-3 grid grid-cols-3 gap-1.5" style={{ bottom: 6 }}>
+                    {[
+                      { name: "Sashimi", price: "16,50" },
+                      { name: "Ramen", price: "13,90" },
+                      { name: "Gyoza", price: "9,80" },
+                    ].map((dish) => (
+                      <div key={dish.name} style={{ background: "rgba(255,255,255,.05)", border: "1px solid rgba(192,57,43,.25)", padding: "0.3rem 0.35rem" }}>
+                        <div style={{ width: "100%", height: 22, background: "rgba(192,57,43,.15)", marginBottom: "0.25rem" }} />
+                        <p className="font-serif text-center" style={{ fontSize: 5, color: "#f0ece4", marginBottom: "0.15rem" }}>{dish.name}</p>
+                        <p className="text-center font-bold" style={{ fontSize: 5, color: "#c0392b" }}>{dish.price} €</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Kirschblüte Deko */}
+                  <svg style={{ position: "absolute", top: 38, right: 12, opacity: 0.18 }} width="40" height="40" viewBox="0 0 40 40">
+                    {[0, 72, 144, 216, 288].map((deg, i) => (
+                      <ellipse key={i} cx="20" cy="20" rx="5" ry="11" fill="#c0392b" transform={`rotate(${deg} 20 20) translate(0,-8)`} />
+                    ))}
+                    <circle cx="20" cy="20" r="3.5" fill="#c0392b" />
+                  </svg>
+                </div>
+
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Asia / Sushi</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">{t("landing.tpl_asia_label")}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>{t("landing.tpl_asia_desc")}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
                     {t("landing.templates_demo")}
                     <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -140,12 +140,18 @@ async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory
 
 // ── Demo menu with placeholder food images ────────────────────────────────────
 const DEMO_FOOD_IMAGES = [
-  "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=70&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=70&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&q=70&auto=format&fit=crop",
+  // Mezze & Arabische Vorspeisen
+  "https://images.unsplash.com/photo-1542528180-1c2803fa048c?w=400&q=70&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=70&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=70&auto=format&fit=crop",
+  // Tajine & Grill
+  "https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=70&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&q=70&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=70&auto=format&fit=crop",
+  // Desserts & Getränke
   "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=70&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=70&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=70&auto=format&fit=crop",
 ];
 
 const DEMO_MENU: MenuCategory[] = defaultMenuData.slice(0,3).map((cat, ci) => ({

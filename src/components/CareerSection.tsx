@@ -14,7 +14,7 @@ const CareerSection = () => {
   const lang = i18n.language.split("-")[0] as SupportedLang;
   const activeJobs = jobs.filter((j) => j.active);
 
-  const darkTemplates = ["cafe", "elegant", "bazaar"];
+  const darkTemplates = ["cafe", "elegant", "bazaar", "asia"];
   const isDark = darkTemplates.includes(s.template ?? "");
 
   return (

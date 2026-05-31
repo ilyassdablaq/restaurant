@@ -1,12 +1,12 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useContext } from "react";
 import { motion, useInView } from "framer-motion";
 import { Leaf, Vegan, Flame, UtensilsCrossed, Coffee, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles } from "lucide-react";
 import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { ALL_MENU_TAGS, defaultMenuData, defaultCafeMenuData, type MenuTag } from "@/config/restaurant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 
 type MenuItem = {
   name: string;
@@ -57,6 +57,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const { t, i18n } = useTranslation();
   const s = useRestaurantSettings();
+  const demoMode = useContext(DemoModeContext);
   const { menuSectionTitle, menuEyebrow, template } = s;
   const isCafe = template === "cafe";
   const [menuData, setMenuData] = useState<MenuCategory[]>([]);
@@ -94,13 +95,19 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   }, [template]);
 
   useEffect(() => {
+    if (demoMode) {
+      const fallback = isCafe ? defaultCafeMenuData : defaultMenuData;
+      setMenuData(fallback as MenuCategory[]);
+      setActive(fallback[0]?.id ?? "");
+      return;
+    }
     fetchMenuFromSupabase().then((data) => {
       if (data && data.length > 0) {
         setMenuData(data);
         setActive(data[0].id);
       }
     });
-  }, []);
+  }, [demoMode, isCafe]);
 
   const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
 
