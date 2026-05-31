@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => ({
           /\.(?:js|mjs|css|png|jpg|jpeg|svg|ico|woff2?|webp|json)$/,
         ],
         cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com/,
