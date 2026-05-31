@@ -4,13 +4,13 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
-import { useGalleryImages } from "@/hooks/useGalleryImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
+import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
 
@@ -680,52 +680,6 @@ const BazaarHours = () => {
   );
 };
 
-// ── Gallery ───────────────────────────────────────────────────────────────────
-const BazaarGallery = () => {
-  const s = useRestaurantSettings();
-  const { t } = useTranslation();
-  const { images: galleryImages } = useGalleryImages();
-  const C = useBazaarColors(s.bgColor, s.accentColor);
-
-  const imgs = galleryImages.length > 0
-    ? galleryImages.map(g => g.url)
-    : [s.gallery1Url, s.gallery2Url, s.gallery3Url, s.gallery4Url, s.gallery5Url, s.gallery6Url].filter(Boolean) as string[];
-
-  if (!imgs.length) return null;
-
-  return (
-    <section id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
-      <GeometricBorder color={C.gold} opacity={0.3} />
-      <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
-        <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <ArabesqueEyebrow label={t("nav.gallery") || "Galerie"} color={C.gold} />
-          </div>
-          <h2 style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(2rem, 4vw, 3rem)", fontWeight: 700, color: C.text, margin: 0 }}>
-            {t("gallery.title") || "Einblicke"}
-          </h2>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {imgs.slice(0, 6).map((url, i) => (
-            <div key={i} style={{ position: "relative", overflow: "hidden", aspectRatio: i === 0 ? "16/9" : "4/3" }} className={i === 0 ? "col-span-2 md:col-span-1 md:row-span-2" : ""}>
-              <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform .5s" }}
-                onMouseEnter={e => ((e.target as HTMLImageElement).style.transform = "scale(1.06)")}
-                onMouseLeave={e => ((e.target as HTMLImageElement).style.transform = "scale(1)")}
-              />
-              {/* Gold corner on first image */}
-              {i === 0 && <>
-                <div style={{ position: "absolute", top: 8, left: 8, width: 24, height: 24, borderTop: `2px solid ${C.gold}`, borderLeft: `2px solid ${C.gold}` }} />
-                <div style={{ position: "absolute", bottom: 8, right: 8, width: 24, height: 24, borderBottom: `2px solid ${C.gold}`, borderRight: `2px solid ${C.gold}` }} />
-              </>}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
-    </section>
-  );
-};
-
 // ── Footer ────────────────────────────────────────────────────────────────────
 const BazaarFooter = () => {
   const s = useRestaurantSettings();
@@ -834,7 +788,13 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
         <BazaarHero />
         <BazaarAbout />
         <BazaarMenu />
-        <BazaarGallery />
+        <section id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+          <GeometricBorder color={C.gold} opacity={0.3} />
+          <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
+            <GallerySection />
+          </div>
+          <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
+        </section>
 
         {s.showBlogSection && (
           <section id="blog" style={{ background: C.bg, padding: "7rem 2.5rem" }}>

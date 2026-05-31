@@ -33,7 +33,12 @@ const GallerySection = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const isCafe = s.template === "cafe";
-  const images = galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }));
+  const demoFallback = (isCafe ? CAFE_DEMO_IMAGES : RESTAURANT_DEMO_IMAGES).map((src, i) => ({
+    src, alt: `${t("gallery.title")} ${i + 1}`,
+  }));
+  const images = galleryRows.length > 0
+    ? galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }))
+    : demoFallback;
 
   const prev = useCallback(() =>
     setLightboxIndex((i) => (i !== null ? (i - 1 + images.length) % images.length : null)),
@@ -76,54 +81,30 @@ const GallerySection = () => {
             <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("gallery.title")}</h2>
           </motion.div>
 
-          {images.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-              {images.map((img, i) => (
-                <motion.button
-                  key={i}
-                  type="button"
-                  onClick={() => setLightboxIndex(i)}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={inView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                  className="overflow-hidden rounded-sm group aspect-[4/3] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  aria-label={img.alt}
-                >
-                  <img
-                    src={img.src}
-                    alt={`${img.alt} – ${s.name} ${s.city}`}
-                    width="800"
-                    height="600"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                </motion.button>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-              {(isCafe ? CAFE_DEMO_IMAGES : RESTAURANT_DEMO_IMAGES).map((src, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={inView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ duration: 0.5, delay: i * 0.08 }}
-                  className="overflow-hidden rounded-sm aspect-[4/3]"
-                >
-                  <img
-                    src={src}
-                    alt={`Galerie Foto ${i + 1}`}
-                    width="800"
-                    height="600"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 hover:scale-110"
-                  />
-                </motion.div>
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+            {images.map((img, i) => (
+              <motion.button
+                key={i}
+                type="button"
+                onClick={() => setLightboxIndex(i)}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={inView ? { opacity: 1, scale: 1 } : {}}
+                transition={{ duration: 0.5, delay: i * 0.08 }}
+                className="overflow-hidden rounded-sm group aspect-[4/3] w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label={img.alt}
+              >
+                <img
+                  src={img.src}
+                  alt={`${img.alt} – ${s.name} ${s.city}`}
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full min-h-[200px] object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+              </motion.button>
+            ))}
+          </div>
         </div>
       </section>
 
