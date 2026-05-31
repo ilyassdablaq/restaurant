@@ -734,8 +734,16 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                       <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
                         <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
                         <div>
-                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Zahl / Wert</label>
-                          <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} placeholder={f.tph} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Wert</label>
+                          <input
+                            value={at[f.titleKey]}
+                            onChange={(e) => {
+                              const v = e.target.value.replace(/[a-zA-ZäöüÄÖÜß]/g, "");
+                              setAt(f.titleKey, v);
+                            }}
+                            placeholder={f.tph}
+                            className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                          />
                         </div>
                         <div>
                           <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschriftung</label>
