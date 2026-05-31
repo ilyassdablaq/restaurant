@@ -720,41 +720,59 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                   <textarea rows={3} value={at.body} onChange={(e) => setAt("body", e.target.value)} placeholder={t("admin.settings_about_body_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
                 </div>
               </div>
-              {(() => {
-                const isAsia = form?.template === "asia";
-                const sectionLabel = isAsia
-                  ? "Statistiken (werden im Hero & Über-uns-Bereich angezeigt)"
-                  : t("admin.settings_features");
-                const valuePlaceholder = isAsia ? "z. B. 20+" : t("admin.settings_feature_title");
-                const descPlaceholder  = isAsia ? "z. B. Jahre Erfahrung" : t("admin.settings_feature_desc");
-                const featureLabels = isAsia
-                  ? ["Statistik 1", "Statistik 2", "Statistik 3"]
-                  : [t("admin.settings_feature1"), t("admin.settings_feature2"), t("admin.settings_feature3")];
-                return (
-                  <>
-                    <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{sectionLabel}</p>
-                    <div className="grid gap-5">
-                      {([
-                        { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: featureLabels[0] },
-                        { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: featureLabels[1] },
-                        { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: featureLabels[2] },
-                      ]).map((f) => (
-                        <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
-                          <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{isAsia ? "Zahl / Wert" : t("admin.settings_feature_title")}</label>
-                            <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} placeholder={valuePlaceholder} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-                          </div>
-                          <div>
-                            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{isAsia ? "Beschriftung" : t("admin.settings_feature_desc")}</label>
-                            <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} placeholder={descPlaceholder} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-                          </div>
+              {/* Statistiken — nur Asia-Vorlage */}
+              {form?.template === "asia" && (
+                <>
+                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistiken</p>
+                  <p className="mb-3 text-xs text-warm-dark/40">Erscheinen als Zahlen im Hero und im Über-uns-Bereich.</p>
+                  <div className="grid gap-3">
+                    {([
+                      { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: "Statistik 1", tph: "z. B. 20+",   dph: "z. B. Jahre Erfahrung" },
+                      { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: "Statistik 2", tph: "z. B. 50+",   dph: "z. B. Gerichte" },
+                      { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: "Statistik 3", tph: "z. B. ★ 4.9", dph: "z. B. Google Rating" },
+                    ]).map((f) => (
+                      <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                        <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Zahl / Wert</label>
+                          <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} placeholder={f.tph} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
                         </div>
-                      ))}
-                    </div>
-                  </>
-                );
-              })()}
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschriftung</label>
+                          <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} placeholder={f.dph} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {/* Highlights — alle Vorlagen außer Asia */}
+              {form?.template !== "asia" && (
+                <>
+                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
+                  <p className="mb-3 text-xs text-warm-dark/40">Drei Stärken oder Features, die im Über-uns-Bereich erscheinen.</p>
+                  <div className="grid gap-3">
+                    {([
+                      { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: t("admin.settings_feature1") },
+                      { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: t("admin.settings_feature2") },
+                      { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: t("admin.settings_feature3") },
+                    ]).map((f) => (
+                      <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                        <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_title")}</label>
+                          <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_desc")}</label>
+                          <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           );
         })}
