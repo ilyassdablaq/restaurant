@@ -87,8 +87,10 @@ function FixedImageCard({
   return (
     <div className="rounded-lg border border-warm-dark/15 bg-white p-3 shadow-sm flex flex-col gap-2 sm:p-4 sm:gap-3">
       <p className="text-xs font-semibold text-warm-dark/80 sm:text-sm">{t(slot.labelKey)}</p>
-      <div
-        className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer"
+      <button
+        type="button"
+        aria-label={t(slot.labelKey)}
+        className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer text-left"
         onClick={() => !uploading && !deleting && inputRef.current?.click()}
       >
         {currentUrl ? (
@@ -109,7 +111,7 @@ function FixedImageCard({
             <Loader2 size={24} className="animate-spin text-accent" />
           </div>
         )}
-      </div>
+      </button>
       <input ref={inputRef} type="file" accept="image/*" className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFile(f); e.target.value = ""; }} />
       {error && <p className="text-xs text-red-600">{error}</p>}
@@ -209,8 +211,10 @@ function HeroMediaCard({
 
       {tab === "image" && (
         <div className="space-y-3">
-          <div
-            className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer"
+          <button
+            type="button"
+            aria-label={t("admin.media_hero_image")}
+            className="relative w-full aspect-video rounded-sm bg-warm-cream/60 border border-dashed border-warm-dark/20 overflow-hidden flex items-center justify-center group cursor-pointer text-left"
             onClick={() => !busy && imgRef.current?.click()}
           >
             {imageUrl ? (
@@ -231,7 +235,7 @@ function HeroMediaCard({
                 <Loader2 size={28} className="animate-spin text-accent" />
               </div>
             )}
-          </div>
+          </button>
           <input ref={imgRef} type="file" accept="image/*" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImage(f); e.target.value = ""; }} />
           <div className="flex gap-2">
@@ -367,7 +371,9 @@ function AddHeroImageCard({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      aria-label={t("admin.media_hero_add_slide")}
       className="relative rounded-sm overflow-hidden aspect-video bg-warm-cream/60 border-2 border-dashed border-warm-dark/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-accent hover:bg-accent/5 transition-colors"
       onClick={() => !uploading && !sqlMissing && inputRef.current?.click()}
     >
@@ -384,7 +390,7 @@ function AddHeroImageCard({
       {error && (
         <p className="absolute bottom-1 left-1 right-1 text-center text-xs text-red-600 bg-white/80 rounded px-1">{error}</p>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -458,7 +464,9 @@ function AddGalleryCard({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      aria-label={t("admin.media_gallery_add")}
       className="relative rounded-sm overflow-hidden aspect-[4/3] bg-warm-cream/60 border-2 border-dashed border-warm-dark/20 flex flex-col items-center justify-center gap-2 cursor-pointer hover:border-accent hover:bg-accent/5 transition-colors"
       onClick={() => !uploading && !sqlMissing && inputRef.current?.click()}
     >
@@ -475,7 +483,7 @@ function AddGalleryCard({
       {error && (
         <p className="absolute bottom-1 left-1 right-1 text-center text-xs text-red-600 bg-white/80 rounded px-1">{error}</p>
       )}
-    </div>
+    </button>
   );
 }
 

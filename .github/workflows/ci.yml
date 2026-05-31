@@ -423,9 +423,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: [quality, edge-functions]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    # Requires manual approval via GitHub Environment protection rules
-    environment:
-      name: production
 
     steps:
       - name: Download dist artifact

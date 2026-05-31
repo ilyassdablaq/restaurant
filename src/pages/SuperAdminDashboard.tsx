@@ -303,9 +303,9 @@ export default function SuperAdminDashboard() {
       <div className="flex min-h-screen items-center justify-center bg-warm-cream px-4">
         <form onSubmit={handleLogin} className="w-full max-w-sm space-y-4 rounded-lg border border-warm-dark/15 bg-white p-6 shadow-sm">
           <h1 className="font-serif text-2xl font-bold">Super-Admin Login</h1>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-Mail" required
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-Mail" required aria-label="E-Mail"
             className="w-full rounded-sm border border-warm-dark/20 px-3 py-2.5 text-sm focus:border-accent focus:outline-none" />
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Passwort" required
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Passwort" required aria-label="Passwort"
             className="w-full rounded-sm border border-warm-dark/20 px-3 py-2.5 text-sm focus:border-accent focus:outline-none" />
           {loginError && <p className="text-sm text-red-600">{loginError}</p>}
           <button type="submit" disabled={loginLoading}
@@ -354,19 +354,19 @@ export default function SuperAdminDashboard() {
           {createError && <p className="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-sm px-3 py-2">{createError}</p>}
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Slug (URL-Name)</label>
-              <input value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="cuccineta"
+              <label htmlFor="sa-new-slug" className="mb-1 block text-xs font-medium text-warm-dark/70">Slug (URL-Name)</label>
+              <input id="sa-new-slug" value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="cuccineta"
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
               <p className="mt-0.5 text-xs text-warm-dark/40">cuccineta.deine-domain.app</p>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Restaurant Name</label>
-              <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Cuccineta"
+              <label htmlFor="sa-new-name" className="mb-1 block text-xs font-medium text-warm-dark/70">Restaurant Name</label>
+              <input id="sa-new-name" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Cuccineta"
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail — Einladung senden (optional)</label>
-              <input value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} placeholder="admin@cuccineta.de" type="email"
+              <label htmlFor="sa-new-email" className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail — Einladung senden (optional)</label>
+              <input id="sa-new-email" value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} placeholder="admin@cuccineta.de" type="email"
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
               <p className="mt-0.5 text-xs text-warm-dark/40">Der Kunde erhält eine Einladungs-E-Mail zum Konto-Setup.</p>
             </div>
@@ -426,6 +426,7 @@ export default function SuperAdminDashboard() {
                                 value={reassignEmail}
                                 onChange={(e) => setReassignEmail(e.target.value)}
                                 placeholder="neue@email.de"
+                                aria-label="Neue E-Mail für Eigentümer"
                                 autoFocus
                                 className="rounded-sm border border-warm-dark/20 px-2 py-1 text-xs focus:border-accent focus:outline-none w-44"
                               />
