@@ -723,7 +723,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
               {/* Statistiken — nur Asia-Vorlage */}
               {form?.template === "asia" && (
                 <>
-                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistiken</p>
+                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistiken <span className="normal-case font-normal text-accent/70">(Asia-Vorlage)</span></p>
                   <p className="mb-3 text-xs text-warm-dark/40">Erscheinen als Zahlen im Hero und im Über-uns-Bereich.</p>
                   <div className="grid gap-3">
                     {([
@@ -747,32 +747,28 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                 </>
               )}
 
-              {/* Highlights — alle Vorlagen außer Asia */}
-              {form?.template !== "asia" && (
-                <>
-                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
-                  <p className="mb-3 text-xs text-warm-dark/40">Drei Stärken oder Features, die im Über-uns-Bereich erscheinen.</p>
-                  <div className="grid gap-3">
-                    {([
-                      { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: t("admin.settings_feature1") },
-                      { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: t("admin.settings_feature2") },
-                      { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: t("admin.settings_feature3") },
-                    ]).map((f) => (
-                      <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
-                        <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_title")}</label>
-                          <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_desc")}</label>
-                          <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-                        </div>
-                      </div>
-                    ))}
+              {/* Highlights — immer sichtbar */}
+              <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
+              <p className="mb-3 text-xs text-warm-dark/40">Drei Stärken oder Features, die im Über-uns-Bereich erscheinen.</p>
+              <div className="grid gap-3">
+                {([
+                  { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: t("admin.settings_feature1") },
+                  { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: t("admin.settings_feature2") },
+                  { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: t("admin.settings_feature3") },
+                ]).map((f) => (
+                  <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                    <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_title")}</label>
+                      <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_desc")}</label>
+                      <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                    </div>
                   </div>
-                </>
-              )}
+                ))}
+              </div>
             </div>
           );
         })}
