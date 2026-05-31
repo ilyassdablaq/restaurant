@@ -720,26 +720,41 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                   <textarea rows={3} value={at.body} onChange={(e) => setAt("body", e.target.value)} placeholder={t("admin.settings_about_body_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
                 </div>
               </div>
-              <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>
-              <div className="grid gap-5">
-                {([
-                  { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: t("admin.settings_feature1") },
-                  { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: t("admin.settings_feature2") },
-                  { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: t("admin.settings_feature3") },
-                ]).map((f) => (
-                  <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
-                    <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_title")}</label>
-                      <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+              {(() => {
+                const isAsia = form?.template === "asia";
+                const sectionLabel = isAsia
+                  ? "Statistiken (werden im Hero & Über-uns-Bereich angezeigt)"
+                  : t("admin.settings_features");
+                const valuePlaceholder = isAsia ? "z. B. 20+" : t("admin.settings_feature_title");
+                const descPlaceholder  = isAsia ? "z. B. Jahre Erfahrung" : t("admin.settings_feature_desc");
+                const featureLabels = isAsia
+                  ? ["Statistik 1", "Statistik 2", "Statistik 3"]
+                  : [t("admin.settings_feature1"), t("admin.settings_feature2"), t("admin.settings_feature3")];
+                return (
+                  <>
+                    <p className="mt-5 mb-3 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{sectionLabel}</p>
+                    <div className="grid gap-5">
+                      {([
+                        { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: featureLabels[0] },
+                        { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: featureLabels[1] },
+                        { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: featureLabels[2] },
+                      ]).map((f) => (
+                        <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                          <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{isAsia ? "Zahl / Wert" : t("admin.settings_feature_title")}</label>
+                            <input value={at[f.titleKey]} onChange={(e) => setAt(f.titleKey, e.target.value)} placeholder={valuePlaceholder} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-warm-dark/70">{isAsia ? "Beschriftung" : t("admin.settings_feature_desc")}</label>
+                            <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} placeholder={descPlaceholder} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_feature_desc")}</label>
-                      <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  </>
+                );
+              })()}
             </div>
           );
         })}
