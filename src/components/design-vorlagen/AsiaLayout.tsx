@@ -469,12 +469,12 @@ const AsiaHero = () => {
             >{t("nav.menu") || "Speisekarte"}</button>
           </div>
 
-          {/* Trust-Badges */}
+          {/* Trust-Badges — editierbar via Admin → Über uns → Merkmal 1/2/3 */}
           <div style={{ display: "flex", gap: "2rem", marginTop: "3rem" }}>
             {[
-              { value: "20+", label: "Jahre Erfahrung" },
-              { value: "50+", label: "Gerichte" },
-              { value: "★ 4.9", label: "Google Rating" },
+              { value: s.feature1Title || "20+",   label: s.feature1Desc || "Jahre Erfahrung" },
+              { value: s.feature2Title || "50+",   label: s.feature2Desc || "Gerichte" },
+              { value: s.feature3Title || "★ 4.9", label: s.feature3Desc || "Google Rating" },
             ].map(({ value, label }) => (
               <div key={label}>
                 <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: 700, color: C.accent, margin: 0, lineHeight: 1 }}>{value}</p>
@@ -664,12 +664,12 @@ const AsiaAbout = () => {
               <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem", marginBottom: "2.5rem" }}>{text}</p>
             )}
 
-            {/* Stats-Reihe */}
+            {/* Stats-Reihe — editierbar via Admin → Über uns → Merkmal 1/2/3 */}
             <div style={{ display: "flex", gap: "0", borderTop: `1px solid ${C.border}`, paddingTop: "2rem" }}>
               {[
-                { num: "100%", label: "Frische Zutaten" },
-                { num: "15+", label: "Sushi-Variationen" },
-                { num: "5★", label: "Bewertungen" },
+                { num: s.feature1Title || "100%", label: s.feature1Desc || "Frische Zutaten" },
+                { num: s.feature2Title || "15+",  label: s.feature2Desc || "Sushi-Variationen" },
+                { num: s.feature3Title || "5★",   label: s.feature3Desc || "Bewertungen" },
               ].map(({ num, label }, i) => (
                 <div key={label} style={{
                   flex: 1, textAlign: "center",
