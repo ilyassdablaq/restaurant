@@ -720,10 +720,9 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                   <textarea rows={3} value={at.body} onChange={(e) => setAt("body", e.target.value)} placeholder={t("admin.settings_about_body_placeholder")} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none" />
                 </div>
               </div>
-              {/* Statistiken — nur Asia-Vorlage */}
-              {form?.template === "asia" && (
-                <>
-                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistiken <span className="normal-case font-normal text-accent/70">(Asia-Vorlage)</span></p>
+              {/* Statistiken — immer sichtbar */}
+              <>
+                  <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistiken {form?.template === "asia" && <span className="normal-case font-normal text-accent/70">(erscheinen im Asia-Hero & Über-uns)</span>}</p>
                   <p className="mb-3 text-xs text-warm-dark/40">Erscheinen als Zahlen im Hero und im Über-uns-Bereich.</p>
                   <div className="grid gap-3">
                     {([
@@ -753,7 +752,6 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                     ))}
                   </div>
                 </>
-              )}
 
               {/* Highlights — immer sichtbar */}
               <p className="mt-5 mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.settings_features")}</p>

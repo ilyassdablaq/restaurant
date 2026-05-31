@@ -370,10 +370,13 @@ const AsiaNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
 const AsiaHero = () => {
   const s = useRestaurantSettings();
   const { images: heroImages } = useHeroImages();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
   const demo = useContext(DemoModeContext);
   const C = useAsiaColors(s.bgColor, s.accentColor);
 
+  const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
   const heroImg = heroImages[0]?.url || s.heroImageUrl || (demo ? DEMO_HERO : "");
   const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -469,12 +472,12 @@ const AsiaHero = () => {
             >{t("nav.menu") || "Speisekarte"}</button>
           </div>
 
-          {/* Trust-Badges — editierbar via Admin → Über uns → Merkmal 1/2/3 */}
+          {/* Trust-Badges — editierbar via Admin → Über uns → Statistiken */}
           <div style={{ display: "flex", gap: "2rem", marginTop: "3rem" }}>
             {[
-              { value: s.feature1Title || "20+",   label: s.feature1Desc || "Jahre Erfahrung" },
-              { value: s.feature2Title || "50+",   label: s.feature2Desc || "Gerichte" },
-              { value: s.feature3Title || "★ 4.9", label: s.feature3Desc || "Google Rating" },
+              { value: tr("feature1_title") || s.feature1Title || "20+",   label: tr("feature1_desc") || s.feature1Desc || "Jahre Erfahrung" },
+              { value: tr("feature2_title") || s.feature2Title || "50+",   label: tr("feature2_desc") || s.feature2Desc || "Gerichte" },
+              { value: tr("feature3_title") || s.feature3Title || "★ 4.9", label: tr("feature3_desc") || s.feature3Desc || "Google Rating" },
             ].map(({ value, label }) => (
               <div key={label}>
                 <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: 700, color: C.accent, margin: 0, lineHeight: 1 }}>{value}</p>
@@ -664,12 +667,12 @@ const AsiaAbout = () => {
               <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem", marginBottom: "2.5rem" }}>{text}</p>
             )}
 
-            {/* Stats-Reihe — editierbar via Admin → Über uns → Merkmal 1/2/3 */}
+            {/* Stats-Reihe — editierbar via Admin → Über uns → Statistiken */}
             <div style={{ display: "flex", gap: "0", borderTop: `1px solid ${C.border}`, paddingTop: "2rem" }}>
               {[
-                { num: s.feature1Title || "100%", label: s.feature1Desc || "Frische Zutaten" },
-                { num: s.feature2Title || "15+",  label: s.feature2Desc || "Sushi-Variationen" },
-                { num: s.feature3Title || "5★",   label: s.feature3Desc || "Bewertungen" },
+                { num: tr("feature1_title") || s.feature1Title || "100%", label: tr("feature1_desc") || s.feature1Desc || "Frische Zutaten" },
+                { num: tr("feature2_title") || s.feature2Title || "15+",  label: tr("feature2_desc") || s.feature2Desc || "Sushi-Variationen" },
+                { num: tr("feature3_title") || s.feature3Title || "5★",   label: tr("feature3_desc") || s.feature3Desc || "Bewertungen" },
               ].map(({ num, label }, i) => (
                 <div key={label} style={{
                   flex: 1, textAlign: "center",
