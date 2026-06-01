@@ -294,4 +294,21 @@ describe("settingsSchema", () => {
   it("rejects ustId longer than 20 chars", () => {
     expect(() => settingsSchema.parse({ ustId: "a".repeat(21) })).toThrow();
   });
+
+  it("accepts notifyAdminOnReservation 'true'", () => {
+    expect(() => settingsSchema.parse({ notifyAdminOnReservation: "true" })).not.toThrow();
+  });
+
+  it("accepts notifyAdminOnReservation 'false'", () => {
+    expect(() => settingsSchema.parse({ notifyAdminOnReservation: "false" })).not.toThrow();
+  });
+
+  it("rejects notifyAdminOnReservation with arbitrary string", () => {
+    expect(() => settingsSchema.parse({ notifyAdminOnReservation: "yes" })).toThrow();
+  });
+
+  it("defaults notifyAdminOnReservation to 'true' when omitted", () => {
+    const result = settingsSchema.parse({});
+    expect(result.notifyAdminOnReservation).toBe("true");
+  });
 });

@@ -73,4 +73,36 @@ describe("defaultSettings", () => {
   it("enabledLanguages contains de", () => {
     expect(defaultSettings.enabledLanguages).toContain("de");
   });
+
+  it("notifyAdminOnReservation defaults to 'true'", () => {
+    expect(defaultSettings.notifyAdminOnReservation).toBe("true");
+  });
+
+  it("contact fields default to empty strings", () => {
+    expect(defaultSettings.name).toBe("");
+    expect(defaultSettings.phone).toBe("");
+    expect(defaultSettings.email).toBe("");
+    expect(defaultSettings.street).toBe("");
+    expect(defaultSettings.city).toBe("");
+    expect(defaultSettings.tagline).toBe("");
+  });
+
+  it("heroSubtitle and footerSubtitle default to empty strings", () => {
+    expect(defaultSettings.heroSubtitle).toBe("");
+    expect(defaultSettings.footerSubtitle).toBe("");
+  });
+
+  it("social URLs default to empty strings", () => {
+    expect(defaultSettings.instagramUrl).toBe("");
+    expect(defaultSettings.facebookUrl).toBe("");
+    expect(defaultSettings.whatsappUrl).toBe("");
+  });
+
+  it("legal fields default to empty strings", () => {
+    expect(defaultSettings.companyName).toBe("");
+    expect(defaultSettings.geschaeftsfuehrer).toBe("");
+    expect(defaultSettings.hrNummer).toBe("");
+    expect(defaultSettings.steuernummer).toBe("");
+    expect(defaultSettings.ustId).toBe("");
+  });
 });

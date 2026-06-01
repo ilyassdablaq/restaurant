@@ -91,6 +91,7 @@ export type VisibilitySettings = {
   menuVisible: string;
   showBlogSection: boolean;
   newsPostsJson: string;
+  notifyAdminOnReservation: string; // "true" | "false"
 };
 
 export type DesignSettings = {
@@ -164,10 +165,10 @@ const DEFAULT: RestaurantSettings = {
   reviewsVisible: "true",
   menuVisible:     "true",
   currency: "€",
-  footerSubtitle:    "Pizza · Pasta · Grill · Bar",
+  footerSubtitle:    "",
   footerNameColor:   "#4d7060",
   footerCopyright:   "",
-  heroSubtitle:      "Pizza · Pasta · Grill · Bar",
+  heroSubtitle:      "",
   heroDescription:   "",
   aboutEyebrow:      "",
   aboutTitle:        "",
@@ -227,6 +228,7 @@ const DEFAULT: RestaurantSettings = {
   template:          "restaurant",
   newsPostsJson:     "",
   showBlogSection:   true,
+  notifyAdminOnReservation: "true",
 };
 
 // ── Template-spezifische Demo-Overrides ───────────────────────────────────────
@@ -417,6 +419,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     template:          map["template"]          ?? DEFAULT.template,
     newsPostsJson:     map["newsPostsJson"]     ?? DEFAULT.newsPostsJson,
     showBlogSection:   map["showBlogSection"] !== undefined ? map["showBlogSection"] !== "false" : DEFAULT.showBlogSection,
+    notifyAdminOnReservation: map["notifyAdminOnReservation"] ?? DEFAULT.notifyAdminOnReservation,
   };
 }
 

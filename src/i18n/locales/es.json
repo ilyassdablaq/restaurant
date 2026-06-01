@@ -10,8 +10,8 @@
     "reserve_btn": "Reservar mesa"
   },
   "hero": {
-    "subtitle": "Pizza · Pasta · Grill · Bar",
-    "description": "Ingredientes frescos, recetas tradicionales y pasión por la Dolce Vita.",
+    "subtitle": "",
+    "description": "",
     "reserve": "Reservar mesa",
     "view_menu": "Ver la carta"
   },

@@ -4,17 +4,17 @@
 // ============================================================
 
 export const restaurantConfig = {
-  name: "Mein Restaurant",
-  tagline: "La Dolce Vita",
-  description: "Authentische italienische Küche",
+  name: "",
+  tagline: "",
+  description: "",
 
   contact: {
-    phone: "+49 000 000000",
-    phoneDisplay: "+49 000 000000",
-    email: "info@mein-restaurant.de",
+    phone: "",
+    phoneDisplay: "",
+    email: "",
     address: {
-      street: "Musterstraße 1",
-      city: "12345 Musterstadt",
+      street: "",
+      city: "",
     },
   },
 
@@ -25,12 +25,12 @@ export const restaurantConfig = {
   ],
 
   social: {
-    instagram: "https://instagram.com",
-    facebook:  "https://facebook.com",
+    instagram: "",
+    facebook:  "",
   },
 
   maps: {
-    query: "Musterstraße+1,+12345+Musterstadt",
+    query: "",
   },
 
   reservation: {
@@ -42,15 +42,15 @@ export const restaurantConfig = {
   },
 
   legal: {
-    companyName: "Muster GmbH",
-    geschaeftsfuehrer: "Max Mustermann",
-    street: "Musterstraße 1",
-    city: "12345 Musterstadt",
-    phone: "+49 000 000000",
-    email: "info@mein-restaurant.de",
-    hrNummer: "HRB 00000",
-    steuernummer: "000/0000/0000",
-    ustId: "DE000000000",
+    companyName: "",
+    geschaeftsfuehrer: "",
+    street: "",
+    city: "",
+    phone: "",
+    email: "",
+    hrNummer: "",
+    steuernummer: "",
+    ustId: "",
   },
 
   admin: {

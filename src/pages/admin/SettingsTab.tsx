@@ -793,6 +793,35 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
           <Field label={t("admin.settings_city_label")} value={form.city} onChange={(v) => set("city", v)} placeholder="12345 Stadt" />
           <Field label={t("admin.settings_maps_label")} value={form.mapsQuery} onChange={(v) => set("mapsQuery", v)} placeholder={t("admin.settings_maps_placeholder")} hint={t("admin.settings_maps_hint")} />
         </div>
+
+        <div className="mt-5 border-t border-warm-dark/10 pt-4">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-warm-dark">E-Mail-Benachrichtigung bei neuer Reservierung</p>
+              <p className="text-xs text-warm-dark/50 mt-0.5">
+                {form.email
+                  ? `Neue Reservierungen werden an ${form.email} gesendet.`
+                  : "Bitte zuerst eine Kontakt-E-Mail-Adresse eintragen."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => set("notifyAdminOnReservation", form.notifyAdminOnReservation === "true" ? "false" : "true")}
+              disabled={!form.email}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${
+                form.notifyAdminOnReservation === "true" ? "bg-accent" : "bg-warm-dark/20"
+              }`}
+              role="switch"
+              aria-checked={form.notifyAdminOnReservation === "true"}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                  form.notifyAdminOnReservation === "true" ? "translate-x-5" : "translate-x-0"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
       </section>
 
       <LocationsSection restaurantId={restaurantId} />

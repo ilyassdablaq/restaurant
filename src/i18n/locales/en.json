@@ -10,8 +10,8 @@
     "reserve_btn": "Reserve a Table"
   },
   "hero": {
-    "subtitle": "Pizza · Pasta · Grill · Bar",
-    "description": "Fresh ingredients, traditional recipes and a passion for \"La Dolce Vita\".",
+    "subtitle": "",
+    "description": "",
     "reserve": "Reserve a Table",
     "view_menu": "View Menu"
   },
