@@ -51,6 +51,9 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reservationVisible, setReservationVisible] = useState(true);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
+  const [notifyAdmin, setNotifyAdmin] = useState(true);
+  const [isTogglingNotify, setIsTogglingNotify] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | string | null>(null);
   const [deletingId, setDeletingId] = useState<number | string | null>(null);
   const [page, setPage] = useState(0);
@@ -60,12 +63,15 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     supabase
       .from("restaurant_settings")
-      .select("value")
+      .select("key, value")
       .eq("restaurant_id", restaurantId)
-      .eq("key", "reservationVisible")
-      .maybeSingle()
+      .in("key", ["reservationVisible", "notifyAdminOnReservation", "email"])
       .then(({ data }) => {
-        if (data) setReservationVisible(data.value !== "false");
+        if (!data) return;
+        const map = Object.fromEntries(data.map((r: { key: string; value: string }) => [r.key, r.value]));
+        if (map["reservationVisible"] !== undefined) setReservationVisible(map["reservationVisible"] !== "false");
+        if (map["notifyAdminOnReservation"] !== undefined) setNotifyAdmin(map["notifyAdminOnReservation"] !== "false");
+        if (map["email"]) setAdminEmail(map["email"]);
       });
     void loadReservations(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,6 +88,19 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       );
     setReservationVisible(visible);
     setIsTogglingVisibility(false);
+  };
+
+  const toggleNotify = async (enabled: boolean) => {
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
+    setIsTogglingNotify(true);
+    await supabase
+      .from("restaurant_settings")
+      .upsert(
+        [{ key: "notifyAdminOnReservation", value: String(enabled), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
+    setNotifyAdmin(enabled);
+    setIsTogglingNotify(false);
   };
 
   const totals = useMemo(() => ({
@@ -242,6 +261,31 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
             {reservationVisible ? t("admin.reservation_visible") : t("admin.reservation_hidden")}
           </span>
         </p>
+
+        <div className="mt-4 border-t border-warm-dark/10 pt-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-warm-dark">E-Mail-Benachrichtigung bei neuer Reservierung</p>
+            <p className="text-xs text-warm-dark/50 mt-0.5">
+              {adminEmail
+                ? `Neue Reservierungen werden an ${adminEmail} gesendet.`
+                : "Bitte zuerst eine Kontakt-E-Mail unter Einstellungen eintragen."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void toggleNotify(!notifyAdmin)}
+            disabled={isTogglingNotify || !adminEmail}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${
+              notifyAdmin ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+            role="switch"
+            aria-checked={notifyAdmin}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              notifyAdmin ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
+        </div>
       </section>
 
       <section className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-2">
