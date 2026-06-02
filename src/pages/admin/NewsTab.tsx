@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Trash2, Save, Loader2, Pencil, X, Globe } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import {
   loadTranslations,
@@ -43,12 +44,14 @@ function PostForm({
   onSave,
   onCancel,
   isSaving,
+  t,
 }: {
   initial: Post;
   initialTr: PostTranslations;
   onSave: (p: Post, tr: PostTranslations) => void;
   onCancel: () => void;
   isSaving: boolean;
+  t: (key: string) => string;
 }) {
   const [form, setForm] = useState<Post>(initial);
   const [tr, setTr] = useState<PostTranslations>(initialTr);
@@ -71,27 +74,27 @@ function PostForm({
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className={labelCls}>Datum</label>
+            <label className={labelCls}>{t("admin.news_field_date")}</label>
             <input type="text" value={form.date} onChange={(e) => setField("date", e.target.value)}
-              placeholder="z.B. Mai 2025" className={inputCls} />
+              placeholder={t("admin.news_date_placeholder")} className={inputCls} />
           </div>
           <div>
-            <label className={labelCls}>Kategorie</label>
+            <label className={labelCls}>{t("admin.news_field_category")}</label>
             <input type="text" value={form.category} onChange={(e) => setField("category", e.target.value)}
-              placeholder="z.B. Angebot, Event, Saison …" list="cat-suggestions" className={inputCls} />
+              placeholder={t("admin.news_category_placeholder")} list="cat-suggestions" className={inputCls} />
             <datalist id="cat-suggestions">
               {CATEGORY_SUGGESTIONS.map((s) => <option key={s} value={s} />)}
             </datalist>
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Titel</label>
+            <label className={labelCls}>{t("admin.news_field_title")}</label>
             <input type="text" value={form.title} onChange={(e) => setField("title", e.target.value)}
-              placeholder="Titel des Beitrags" maxLength={100} className={inputCls} />
+              placeholder={t("admin.news_title_placeholder")} maxLength={100} className={inputCls} />
           </div>
           <div className="sm:col-span-2">
-            <label className={labelCls}>Beschreibung</label>
+            <label className={labelCls}>{t("admin.news_field_excerpt")}</label>
             <textarea rows={3} value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)}
-              placeholder="Kurze Beschreibung oder Aktionstext …" maxLength={300}
+              placeholder={t("admin.news_excerpt_placeholder")} maxLength={300}
               className={`${inputCls} resize-none`} />
             <p className="mt-1 text-xs text-warm-dark/30 text-right">{form.excerpt.length}/300</p>
           </div>
@@ -124,24 +127,24 @@ function PostForm({
         {SUPPORTED_LANGS.map((l) => (
           <div key={l} className={l === lang ? "grid gap-3 sm:grid-cols-2" : "hidden"}>
             <div>
-              <label className={labelCls}>Datum ({LANG_LABELS[l]})</label>
+              <label className={labelCls}>{t("admin.news_field_date")} ({LANG_LABELS[l]})</label>
               <input type="text" value={tr[l].date} onChange={(e) => setTrField(l, "date", e.target.value)}
-                placeholder={form.date || "z.B. May 2025"} className={inputCls} />
+                placeholder={form.date || t("admin.news_date_placeholder")} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Kategorie ({LANG_LABELS[l]})</label>
+              <label className={labelCls}>{t("admin.news_field_category")} ({LANG_LABELS[l]})</label>
               <input type="text" value={tr[l].category} onChange={(e) => setTrField(l, "category", e.target.value)}
-                placeholder={form.category || "z.B. Season"} className={inputCls} />
+                placeholder={form.category || t("admin.news_category_placeholder")} className={inputCls} />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Titel ({LANG_LABELS[l]})</label>
+              <label className={labelCls}>{t("admin.news_field_title")} ({LANG_LABELS[l]})</label>
               <input type="text" value={tr[l].title} onChange={(e) => setTrField(l, "title", e.target.value)}
-                placeholder={form.title || "Title"} maxLength={100} className={inputCls} />
+                placeholder={form.title || t("admin.news_title_placeholder")} maxLength={100} className={inputCls} />
             </div>
             <div className="sm:col-span-2">
-              <label className={labelCls}>Beschreibung ({LANG_LABELS[l]})</label>
+              <label className={labelCls}>{t("admin.news_field_excerpt")} ({LANG_LABELS[l]})</label>
               <textarea rows={3} value={tr[l].excerpt} onChange={(e) => setTrField(l, "excerpt", e.target.value)}
-                placeholder={form.excerpt || "Description …"} maxLength={300}
+                placeholder={form.excerpt || t("admin.news_excerpt_placeholder")} maxLength={300}
                 className={`${inputCls} resize-none`} />
               <p className="mt-1 text-xs text-warm-dark/30 text-right">{tr[l].excerpt.length}/300</p>
             </div>
@@ -154,12 +157,12 @@ function PostForm({
         <button type="button" onClick={onCancel}
           className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm text-warm-dark/60 hover:text-warm-dark transition-colors">
           <X size={14} />
-          Abbrechen
+          {t("admin.cancel") || "Abbrechen"}
         </button>
         <button type="button" onClick={() => onSave(form, tr)} disabled={isSaving}
           className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50">
           {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          Speichern
+          {t("admin.save") || "Speichern"}
         </button>
       </div>
     </div>
@@ -167,6 +170,7 @@ function PostForm({
 }
 
 export function NewsTab({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation();
   const [posts, setPosts] = useState<Post[]>([]);
   const [postsTr, setPostsTr] = useState<PostTranslations[]>([]);
   const [showSection, setShowSection] = useState(true);
@@ -213,6 +217,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
     const err = await saveSettings(toSave, restaurantId);
 
     // Save translations for all posts
+    // (t is from the outer NewsTab closure)
     const trRows: Parameters<typeof saveTranslations>[0] = [];
     updatedPosts.forEach((_, i) => {
       const pt = updatedTr[i] ?? emptyPostTr();
@@ -230,7 +235,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
     if (err || trErr) {
       toast.error(`Fehler: ${err || trErr}`);
     } else {
-      toast.success("News gespeichert.");
+      toast.success(t("admin.news_save_ok"));
     }
   };
 
@@ -278,10 +283,8 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-serif text-xl font-semibold">News & Aktionen-Sektion</h3>
-            <p className="mt-1 text-sm text-warm-dark/55">
-              Blendet den gesamten News-Bereich auf der Website ein oder aus.
-            </p>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.news_section_title")}</h3>
+            <p className="mt-1 text-sm text-warm-dark/55">{t("admin.news_section_desc")}</p>
           </div>
           <button
             type="button"
@@ -299,7 +302,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
         <p className="mt-3 text-xs text-warm-dark/40">
           Status:{" "}
           <span className={showSection ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
-            {showSection ? "Sichtbar" : "Versteckt"}
+            {showSection ? t("admin.news_visible") : t("admin.news_hidden")}
           </span>
         </p>
       </section>
@@ -307,7 +310,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
       {/* Beiträge */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-serif text-xl font-semibold">Beiträge</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.news_posts_title")}</h3>
           {posts.length < 3 && editingIdx !== "new" && (
             <button
               type="button"
@@ -315,7 +318,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
               className="flex items-center gap-1.5 rounded-sm bg-warm-dark px-4 py-2.5 text-sm text-warm-cream hover:bg-warm-dark/90"
             >
               <Plus size={15} />
-              Beitrag hinzufügen
+              {t("admin.news_add_post")}
             </button>
           )}
         </div>
@@ -327,12 +330,13 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
             onSave={(p, tr) => void handleSavePost(p, tr, "new")}
             onCancel={() => setEditingIdx(null)}
             isSaving={isSaving}
+            t={t}
           />
         )}
 
         {posts.length === 0 && editingIdx !== "new" && (
           <p className="py-8 text-center text-sm text-warm-dark/40">
-            Noch keine Beiträge – klicke auf „Beitrag hinzufügen".
+            {t("admin.news_no_posts")}
           </p>
         )}
 
@@ -346,6 +350,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
                   onSave={(p, tr) => void handleSavePost(p, tr, i)}
                   onCancel={() => setEditingIdx(null)}
                   isSaving={isSaving}
+                  t={t}
                 />
               ) : (
                 <div className="flex items-start gap-2 py-3">
