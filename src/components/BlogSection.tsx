@@ -217,8 +217,23 @@ const BlogSection = () => {
 
   if (posts.length === 0) return null;
 
+  const customBg = s.blogBgColor || "";
+  const customText = s.blogTextColor || "";
+  const cardBg = customBg ? "rgba(255,255,255,0.05)" : undefined;
+  const cardBorder = customBg ? "rgba(255,255,255,0.1)" : undefined;
+  const titleColor = customText || undefined;
+  const mutedColor = customText ? `${customText}99` : undefined;
+
   return (
-    <section id="blog" className="section-padding" data-custom-text={s.blogTextColor ? "1" : undefined} style={{ ...(s.blogBgColor ? { backgroundColor: s.blogBgColor } : {}), ...(s.blogTextColor ? { color: s.blogTextColor } : {}) }}>
+    <section
+      id="blog"
+      className="section-padding"
+      data-custom-text={customText ? "1" : undefined}
+      style={{
+        ...(customBg ? { backgroundColor: customBg } : {}),
+        ...(customText ? { color: customText } : {}),
+      }}
+    >
       <div className="container mx-auto">
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -227,7 +242,10 @@ const BlogSection = () => {
             </p>
             <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
             <div className="section-accent-bar" />
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">
+            <h2
+              className="font-serif text-3xl md:text-5xl font-bold"
+              style={{ color: titleColor ?? undefined }}
+            >
               {labels.title}
             </h2>
           </div>
@@ -237,7 +255,11 @@ const BlogSection = () => {
           {posts.map((post, i) => (
             <FadeIn key={post.title} delay={i * 0.12}>
               <article
-                className="bg-background rounded-sm border border-border/50 overflow-hidden group hover:border-accent/30 transition-all duration-300 flex flex-col h-full"
+                className="rounded-sm overflow-hidden group transition-all duration-300 flex flex-col h-full"
+                style={{
+                  background: cardBg ?? undefined,
+                  border: `1px solid ${cardBorder ?? "hsl(var(--border) / 0.5)"}`,
+                }}
                 aria-label={post.title}
               >
                 <div className="p-6 flex flex-col flex-1">
@@ -245,20 +267,32 @@ const BlogSection = () => {
                     <span className="text-xs font-medium uppercase tracking-widest text-accent border border-accent/30 px-2 py-0.5 rounded-sm">
                       {post.category}
                     </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <span
+                      className="flex items-center gap-1 text-xs"
+                      style={{ color: mutedColor ?? undefined }}
+                    >
                       <Calendar size={12} />
                       {post.date}
                     </span>
                   </div>
 
-                  <h3 className="font-serif text-xl font-semibold text-foreground mb-3 group-hover:text-accent transition-colors">
+                  <h3
+                    className="font-serif text-xl font-semibold mb-3 group-hover:text-accent transition-colors"
+                    style={{ color: titleColor ?? undefined }}
+                  >
                     {post.title}
                   </h3>
-                  <p className="text-muted-foreground text-sm font-light leading-relaxed flex-1">
+                  <p
+                    className="text-sm font-light leading-relaxed flex-1"
+                    style={{ color: mutedColor ?? undefined }}
+                  >
                     {post.excerpt}
                   </p>
 
-                  <div className="mt-6 pt-4 border-t border-border/40">
+                  <div
+                    className="mt-6 pt-4"
+                    style={{ borderTop: `1px solid ${cardBorder ?? "hsl(var(--border) / 0.4)"}` }}
+                  >
                     <a
                       href="#reservation"
                       className="inline-flex items-center gap-2 text-sm text-accent hover:gap-3 transition-all duration-200 font-medium"
