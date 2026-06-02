@@ -264,11 +264,11 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
 
         <div className="mt-4 border-t border-warm-dark/10 pt-4 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-warm-dark">E-Mail-Benachrichtigung bei neuer Reservierung</p>
+            <p className="text-sm font-medium text-warm-dark">{t("admin.reservation_notify_title")}</p>
             <p className="text-xs text-warm-dark/50 mt-0.5">
               {adminEmail
-                ? `Neue Reservierungen werden an ${adminEmail} gesendet.`
-                : "Bitte zuerst eine Kontakt-E-Mail unter Einstellungen eintragen."}
+                ? t("admin.reservation_notify_desc", { email: adminEmail })
+                : t("admin.reservation_notify_no_email")}
             </p>
           </div>
           <button
