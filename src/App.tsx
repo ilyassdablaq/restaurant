@@ -12,6 +12,7 @@ const AccentColorProvider = lazy(() =>
 import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DemoModeContext } from "@/context/DemoModeContext";
+import { PwaUpdater } from "@/components/PwaUpdater";
 
 // LandingPage eager — it IS the first screen, lazy would delay the back-button too
 import LandingPage from "./pages/LandingPage.tsx";
@@ -94,6 +95,7 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <PwaUpdater />
       <BrowserRouter>
         <AppProviders>
         <CookieBanner />
