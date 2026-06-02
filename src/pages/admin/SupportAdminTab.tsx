@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Loader2, Search, Trash2, RefreshCw, Filter, ChevronDown, ChevronUp,
   Paperclip, Download, ExternalLink, Tag, Clock, AlertCircle, CheckCircle,
@@ -87,6 +88,7 @@ async function callApi(token: string, body: Record<string, unknown>) {
 }
 
 export function SupportAdminTab() {
+  const { t } = useTranslation();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -199,7 +201,7 @@ export function SupportAdminTab() {
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">
           <Tag size={16} className="text-accent" />
-          <h2 className="font-serif text-xl font-semibold">Prioritätssupport</h2>
+          <h2 className="font-serif text-xl font-semibold">{t("admin.support_title")}</h2>
         </div>
         <button
           onClick={() => void load()}
@@ -207,7 +209,7 @@ export function SupportAdminTab() {
           className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 text-xs hover:bg-warm-dark hover:text-warm-cream disabled:opacity-50 transition-colors"
         >
           <RefreshCw size={13} className={loading ? "animate-spin" : ""} />
-          Aktualisieren
+          {t("admin.support_refresh")}
         </button>
       </div>
 

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Loader2, Send, Paperclip, X, CheckCircle, ChevronDown, ChevronUp,
   Clock, AlertCircle, Tag, Lock, Zap,
@@ -78,6 +79,7 @@ interface Props {
 }
 
 export function SupportTab({ restaurantId, plan }: Props) {
+  const { t } = useTranslation();
   const isPro = plan === "pro";
 
   // Form state
@@ -242,17 +244,16 @@ export function SupportTab({ restaurantId, plan }: Props) {
         <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-amber-100">
           <Lock size={28} className="text-amber-600" />
         </div>
-        <h2 className="font-serif text-2xl font-bold text-warm-dark mb-2">Prioritätssupport</h2>
+        <h2 className="font-serif text-2xl font-bold text-warm-dark mb-2">{t("admin.support_title")}</h2>
         <p className="text-sm text-warm-dark/60 max-w-sm mb-6 leading-relaxed">
-          Der Prioritätssupport ist exklusiv für Pro-Nutzer verfügbar. Upgrade jetzt und erhalte
-          direkten Zugang zu unserem Support-Team.
+          {t("admin.support_pro_gate_desc")}
         </p>
         <div className="flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-5 py-2.5">
           <Zap size={15} className="text-amber-600" />
-          <span className="text-sm font-semibold text-amber-700">Nur für Pro-Nutzer</span>
+          <span className="text-sm font-semibold text-amber-700">{t("admin.support_pro_only")}</span>
         </div>
         <p className="mt-4 text-xs text-warm-dark/40">
-          Wechsle in der Abrechnung auf Pro, um diesen Bereich zu nutzen.
+          {t("admin.support_pro_cta")}
         </p>
       </div>
     );
@@ -266,8 +267,8 @@ export function SupportTab({ restaurantId, plan }: Props) {
           <Tag size={17} />
         </div>
         <div>
-          <h2 className="font-serif text-xl font-semibold text-warm-dark">Prioritätssupport</h2>
-          <p className="text-xs text-warm-dark/50 mt-0.5">Dein direkter Draht zu unserem Team — wir antworten innerhalb von 24 Stunden.</p>
+          <h2 className="font-serif text-xl font-semibold text-warm-dark">{t("admin.support_title")}</h2>
+          <p className="text-xs text-warm-dark/50 mt-0.5">{t("admin.support_subtitle")}</p>
         </div>
       </div>
 
