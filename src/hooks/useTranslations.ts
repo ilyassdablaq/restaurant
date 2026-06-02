@@ -6,7 +6,7 @@ import { DemoModeContext } from "@/context/DemoModeContext";
 export type SupportedLang = "de" | "en" | "fr" | "ar" | "es" | "it";
 export const SUPPORTED_LANGS: SupportedLang[] = ["de", "en", "fr", "ar", "es", "it"];
 
-export type TranslationSection = "about" | "career_job" | "menu_category" | "menu_item";
+export type TranslationSection = "about" | "career_job" | "menu_category" | "menu_item" | "news";
 
 export type TranslationRow = {
   restaurant_id: string;

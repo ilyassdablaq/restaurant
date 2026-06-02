@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Save, Loader2, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Save, Loader2, Pencil, X, Globe } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import {
+  loadTranslations,
+  saveTranslations,
+  emptyLangMap,
+  SUPPORTED_LANGS,
+  type SupportedLang,
+} from "@/hooks/useTranslations";
 import { toast } from "@/components/ui/sonner";
 
 type Post = {
@@ -17,88 +24,140 @@ const CATEGORY_SUGGESTIONS = [
   "News", "Offer", "Season", "Nouveauté", "Offre",
 ];
 
+const LANG_LABELS: Record<SupportedLang, string> = {
+  de: "DE", en: "EN", fr: "FR", ar: "AR", es: "ES", it: "IT",
+};
+
+// Per-post translations keyed by lang → field
+type PostTranslations = Record<SupportedLang, { title: string; excerpt: string; category: string; date: string }>;
+
+function emptyPostTr(): PostTranslations {
+  return Object.fromEntries(
+    SUPPORTED_LANGS.map((l) => [l, { title: "", excerpt: "", category: "", date: "" }])
+  ) as PostTranslations;
+}
+
 function PostForm({
   initial,
+  initialTr,
   onSave,
   onCancel,
   isSaving,
 }: {
   initial: Post;
-  onSave: (p: Post) => void;
+  initialTr: PostTranslations;
+  onSave: (p: Post, tr: PostTranslations) => void;
   onCancel: () => void;
   isSaving: boolean;
 }) {
   const [form, setForm] = useState<Post>(initial);
-  const set = (k: keyof Post, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const [tr, setTr] = useState<PostTranslations>(initialTr);
+  const [lang, setLang] = useState<SupportedLang>("de");
+
+  const setField = (k: keyof Post, v: string) => setForm((p) => ({ ...p, [k]: v }));
+  const setTrField = (l: SupportedLang, k: keyof PostTranslations[SupportedLang], v: string) =>
+    setTr((prev) => ({ ...prev, [l]: { ...prev[l], [k]: v } }));
+
+  const inputCls = "w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none";
+  const labelCls = "mb-1 block text-xs font-medium text-warm-dark/70";
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 pt-3 border-t border-warm-dark/10 mt-3">
+    <div className="pt-3 border-t border-warm-dark/10 mt-3 space-y-4">
+      {/* DE base fields (stored in newsPostsJson as fallback) */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Datum</label>
-        <input
-          type="text"
-          value={form.date}
-          onChange={(e) => set("date", e.target.value)}
-          placeholder="z.B. Mai 2025"
-          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-        />
+        <p className="text-xs font-semibold text-warm-dark/50 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+          <Globe size={12} />
+          Basisdaten (Deutsch — Fallback für alle Sprachen)
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className={labelCls}>Datum</label>
+            <input type="text" value={form.date} onChange={(e) => setField("date", e.target.value)}
+              placeholder="z.B. Mai 2025" className={inputCls} />
+          </div>
+          <div>
+            <label className={labelCls}>Kategorie</label>
+            <input type="text" value={form.category} onChange={(e) => setField("category", e.target.value)}
+              placeholder="z.B. Angebot, Event, Saison …" list="cat-suggestions" className={inputCls} />
+            <datalist id="cat-suggestions">
+              {CATEGORY_SUGGESTIONS.map((s) => <option key={s} value={s} />)}
+            </datalist>
+          </div>
+          <div className="sm:col-span-2">
+            <label className={labelCls}>Titel</label>
+            <input type="text" value={form.title} onChange={(e) => setField("title", e.target.value)}
+              placeholder="Titel des Beitrags" maxLength={100} className={inputCls} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className={labelCls}>Beschreibung</label>
+            <textarea rows={3} value={form.excerpt} onChange={(e) => setField("excerpt", e.target.value)}
+              placeholder="Kurze Beschreibung oder Aktionstext …" maxLength={300}
+              className={`${inputCls} resize-none`} />
+            <p className="mt-1 text-xs text-warm-dark/30 text-right">{form.excerpt.length}/300</p>
+          </div>
+        </div>
       </div>
 
+      {/* Übersetzungen */}
       <div>
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Kategorie</label>
-        <input
-          type="text"
-          value={form.category}
-          onChange={(e) => set("category", e.target.value)}
-          placeholder="z.B. Angebot, Event, Saison …"
-          list="cat-suggestions"
-          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-        />
-        <datalist id="cat-suggestions">
-          {CATEGORY_SUGGESTIONS.map((s) => <option key={s} value={s} />)}
-        </datalist>
+        <p className="text-xs font-semibold text-warm-dark/50 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+          <Globe size={12} />
+          Übersetzungen
+        </p>
+
+        {/* Lang tabs */}
+        <div className="mb-3 flex gap-1 overflow-x-auto scrollbar-none border-b border-warm-dark/10 pb-1">
+          {SUPPORTED_LANGS.map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLang(l)}
+              className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-t-sm transition-colors ${
+                lang === l ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
+              }`}
+            >
+              {LANG_LABELS[l]}
+            </button>
+          ))}
+        </div>
+
+        {SUPPORTED_LANGS.map((l) => (
+          <div key={l} className={l === lang ? "grid gap-3 sm:grid-cols-2" : "hidden"}>
+            <div>
+              <label className={labelCls}>Datum ({LANG_LABELS[l]})</label>
+              <input type="text" value={tr[l].date} onChange={(e) => setTrField(l, "date", e.target.value)}
+                placeholder={form.date || "z.B. May 2025"} className={inputCls} />
+            </div>
+            <div>
+              <label className={labelCls}>Kategorie ({LANG_LABELS[l]})</label>
+              <input type="text" value={tr[l].category} onChange={(e) => setTrField(l, "category", e.target.value)}
+                placeholder={form.category || "z.B. Season"} className={inputCls} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelCls}>Titel ({LANG_LABELS[l]})</label>
+              <input type="text" value={tr[l].title} onChange={(e) => setTrField(l, "title", e.target.value)}
+                placeholder={form.title || "Title"} maxLength={100} className={inputCls} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelCls}>Beschreibung ({LANG_LABELS[l]})</label>
+              <textarea rows={3} value={tr[l].excerpt} onChange={(e) => setTrField(l, "excerpt", e.target.value)}
+                placeholder={form.excerpt || "Description …"} maxLength={300}
+                className={`${inputCls} resize-none`} />
+              <p className="mt-1 text-xs text-warm-dark/30 text-right">{tr[l].excerpt.length}/300</p>
+            </div>
+          </div>
+        ))}
       </div>
 
-      <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Titel</label>
-        <input
-          type="text"
-          value={form.title}
-          onChange={(e) => set("title", e.target.value)}
-          placeholder="Titel des Beitrags"
-          maxLength={100}
-          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
-        />
-      </div>
-
-      <div className="sm:col-span-2">
-        <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschreibung</label>
-        <textarea
-          rows={3}
-          value={form.excerpt}
-          onChange={(e) => set("excerpt", e.target.value)}
-          placeholder="Kurze Beschreibung oder Aktionstext …"
-          maxLength={300}
-          className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none resize-none"
-        />
-        <p className="mt-1 text-xs text-warm-dark/30 text-right">{form.excerpt.length}/300</p>
-      </div>
-
-      <div className="sm:col-span-2 flex gap-2 justify-end">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm text-warm-dark/60 hover:text-warm-dark transition-colors"
-        >
+      {/* Actions */}
+      <div className="flex gap-2 justify-end pt-1">
+        <button type="button" onClick={onCancel}
+          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-4 py-2 text-sm text-warm-dark/60 hover:text-warm-dark transition-colors">
           <X size={14} />
           Abbrechen
         </button>
-        <button
-          type="button"
-          onClick={() => onSave(form)}
-          disabled={isSaving}
-          className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-        >
+        <button type="button" onClick={() => onSave(form, tr)} disabled={isSaving}
+          className="flex items-center gap-2 rounded-sm bg-accent px-5 py-2 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50">
           {isSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
           Speichern
         </button>
@@ -109,6 +168,7 @@ function PostForm({
 
 export function NewsTab({ restaurantId }: { restaurantId: string }) {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [postsTr, setPostsTr] = useState<PostTranslations[]>([]);
   const [showSection, setShowSection] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -116,19 +176,33 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings(restaurantId).then((s) => {
+    Promise.all([loadSettings(restaurantId), loadTranslations(restaurantId)]).then(([s, tr]) => {
+      let parsed: Post[] = [];
       try {
-        const parsed = s.newsPostsJson ? JSON.parse(s.newsPostsJson) : [];
-        setPosts(Array.isArray(parsed) ? parsed : []);
-      } catch {
-        setPosts([]);
-      }
+        const p = s.newsPostsJson ? JSON.parse(s.newsPostsJson) : [];
+        parsed = Array.isArray(p) ? p : [];
+      } catch { /* ignore */ }
+      setPosts(parsed);
       setShowSection(s.showBlogSection);
+
+      // Restore saved translations per post index
+      const restored = parsed.map((_, i) => {
+        const pt = emptyPostTr();
+        for (const lang of SUPPORTED_LANGS) {
+          const base = `news:post_${i}:`;
+          pt[lang].title    = tr[lang]?.[`${base}title`]    ?? "";
+          pt[lang].excerpt  = tr[lang]?.[`${base}excerpt`]  ?? "";
+          pt[lang].category = tr[lang]?.[`${base}category`] ?? "";
+          pt[lang].date     = tr[lang]?.[`${base}date`]     ?? "";
+        }
+        return pt;
+      });
+      setPostsTr(restored);
       setIsLoading(false);
     });
   }, [restaurantId]);
 
-  const saveAll = async (updatedPosts: Post[], updatedShow?: boolean) => {
+  const saveAll = async (updatedPosts: Post[], updatedTr: PostTranslations[], updatedShow?: boolean) => {
     setIsSaving(true);
     const current = await loadSettings(restaurantId);
     const toSave: RestaurantSettings = {
@@ -137,36 +211,57 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
       showBlogSection: updatedShow ?? showSection,
     };
     const err = await saveSettings(toSave, restaurantId);
+
+    // Save translations for all posts
+    const trRows: Parameters<typeof saveTranslations>[0] = [];
+    updatedPosts.forEach((_, i) => {
+      const pt = updatedTr[i] ?? emptyPostTr();
+      for (const lang of SUPPORTED_LANGS) {
+        const refId = `post_${i}`;
+        trRows.push({ lang, section: "news", ref_id: refId, key: "title",    value: pt[lang].title    });
+        trRows.push({ lang, section: "news", ref_id: refId, key: "excerpt",  value: pt[lang].excerpt  });
+        trRows.push({ lang, section: "news", ref_id: refId, key: "category", value: pt[lang].category });
+        trRows.push({ lang, section: "news", ref_id: refId, key: "date",     value: pt[lang].date     });
+      }
+    });
+    const trErr = trRows.length > 0 ? await saveTranslations(trRows, restaurantId) : null;
+
     setIsSaving(false);
-    if (err) {
-      toast.error(`Fehler: ${err}`);
+    if (err || trErr) {
+      toast.error(`Fehler: ${err || trErr}`);
     } else {
       toast.success("News gespeichert.");
     }
   };
 
-  const handleSavePost = async (post: Post, idx: number | "new") => {
-    let updated: Post[];
+  const handleSavePost = async (post: Post, tr: PostTranslations, idx: number | "new") => {
+    let updatedPosts: Post[];
+    let updatedTr: PostTranslations[];
     if (idx === "new") {
-      updated = [...posts, post];
+      updatedPosts = [...posts, post];
+      updatedTr = [...postsTr, tr];
     } else {
-      updated = posts.map((p, i) => i === idx ? post : p);
+      updatedPosts = posts.map((p, i) => i === idx ? post : p);
+      updatedTr = postsTr.map((t, i) => i === idx ? tr : t);
     }
-    setPosts(updated);
-    await saveAll(updated);
+    setPosts(updatedPosts);
+    setPostsTr(updatedTr);
+    await saveAll(updatedPosts, updatedTr);
     setEditingIdx(null);
   };
 
   const handleDelete = async (idx: number) => {
-    const updated = posts.filter((_, i) => i !== idx);
-    setPosts(updated);
-    await saveAll(updated);
+    const updatedPosts = posts.filter((_, i) => i !== idx);
+    const updatedTr = postsTr.filter((_, i) => i !== idx);
+    setPosts(updatedPosts);
+    setPostsTr(updatedTr);
+    await saveAll(updatedPosts, updatedTr);
   };
 
   const toggleSection = async () => {
     const next = !showSection;
     setShowSection(next);
-    await saveAll(posts, next);
+    await saveAll(posts, postsTr, next);
   };
 
   if (isLoading) {
@@ -228,7 +323,8 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
         {editingIdx === "new" && (
           <PostForm
             initial={EMPTY_POST}
-            onSave={(p) => void handleSavePost(p, "new")}
+            initialTr={emptyPostTr()}
+            onSave={(p, tr) => void handleSavePost(p, tr, "new")}
             onCancel={() => setEditingIdx(null)}
             isSaving={isSaving}
           />
@@ -246,7 +342,8 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
               {editingIdx === i ? (
                 <PostForm
                   initial={post}
-                  onSave={(p) => void handleSavePost(p, i)}
+                  initialTr={postsTr[i] ?? emptyPostTr()}
+                  onSave={(p, tr) => void handleSavePost(p, tr, i)}
                   onCancel={() => setEditingIdx(null)}
                   isSaving={isSaving}
                 />
@@ -259,6 +356,13 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
                     </p>
                     {post.excerpt && (
                       <p className="mt-1 text-sm text-warm-dark/55 line-clamp-2">{post.excerpt}</p>
+                    )}
+                    {/* Translation indicator */}
+                    {postsTr[i] && SUPPORTED_LANGS.some((l) => postsTr[i][l].title) && (
+                      <p className="mt-1 text-xs text-accent flex items-center gap-1">
+                        <Globe size={10} />
+                        {SUPPORTED_LANGS.filter((l) => postsTr[i][l].title).map((l) => LANG_LABELS[l]).join(", ")}
+                      </p>
                     )}
                   </div>
                   <button

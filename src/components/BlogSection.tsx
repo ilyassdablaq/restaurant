@@ -4,6 +4,7 @@ import { Calendar, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useDemoMode } from "@/context/DemoModeContext";
+import { useTranslations, type SupportedLang } from "@/hooks/useTranslations";
 
 function hexBrightness(hex: string): number {
   const h = (hex || "").replace("#", "");
@@ -200,31 +201,45 @@ const BlogSection = () => {
   const { i18n } = useTranslation();
   const s = useRestaurantSettings();
   const isDemo = useDemoMode();
+  const { translations } = useTranslations();
   const { template, newsPostsJson, showBlogSection } = s;
   if (!showBlogSection) return null;
   const isCafe = template === "cafe";
-  const lang = (i18n.language?.slice(0, 2) || "de") as string;
+  const lang = (i18n.language?.slice(0, 2) || "de") as SupportedLang;
   const labels = isCafe ? (CAFE_LABELS[lang] ?? CAFE_LABELS.de) : (LABELS[lang] ?? LABELS.de);
 
-  let posts: Post[];
+  let basePosts: Post[];
   try {
     const parsed = newsPostsJson ? JSON.parse(newsPostsJson) : null;
     if (Array.isArray(parsed) && parsed.length > 0) {
-      posts = parsed;
+      basePosts = parsed;
     } else if (isDemo) {
-      posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+      basePosts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
     } else {
       return null;
     }
   } catch {
     if (isDemo) {
-      posts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
+      basePosts = isCafe ? (CAFE_POSTS[lang] ?? CAFE_POSTS_DE) : (POSTS[lang] ?? POSTS_DE);
     } else {
       return null;
     }
   }
 
-  if (posts.length === 0) return null;
+  if (basePosts.length === 0) return null;
+
+  // Merge saved translations (only for real posts, not demo fallback)
+  const posts: Post[] = basePosts.map((p, i) => {
+    const tr = translations[lang];
+    if (!tr) return p;
+    const base = `news:post_${i}:`;
+    return {
+      title:    tr[`${base}title`]    || p.title,
+      excerpt:  tr[`${base}excerpt`]  || p.excerpt,
+      category: tr[`${base}category`] || p.category,
+      date:     tr[`${base}date`]     || p.date,
+    };
+  });
 
   const customBg = s.blogBgColor || "";
   const customText = s.blogTextColor || "";
