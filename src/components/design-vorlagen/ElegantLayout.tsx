@@ -582,23 +582,7 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
 
   return (
     <section id="menu" style={{ display: "flex", minHeight: "100svh" }}>
-      {/* Left: photo */}
-      <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
-        {menuImg ? (
-          <img src={menuImg} alt={s.name}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        ) : (
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#1a1510,#2d2418)" }} />
-        )}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
-        <div style={{ position: "absolute", bottom: "2.5rem", left: "2.5rem" }}>
-          <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 700, color: "#fff", textTransform: "uppercase", lineHeight: 0.9 }}>
-            {s.menuSectionTitle || t("menu.title")}
-          </p>
-        </div>
-      </div>
-
-      {/* Right: menu content */}
+      {/* Left: menu content */}
       <div style={{ flex: 1, background: DARK, overflowY: "auto", padding: "3rem 2.5rem 3rem" }}>
         {/* Category tabs */}
         {menuData.length > 0 && (
@@ -671,6 +655,22 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
             })}
           </motion.div>
         )}
+      </div>
+
+      {/* Right: photo */}
+      <div className="hidden md:block relative" style={{ flex: "0 0 50%", overflow: "hidden" }}>
+        {menuImg ? (
+          <img src={menuImg} alt={s.name}
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#1a1510,#2d2418)" }} />
+        )}
+        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.2) 60%, transparent 100%)" }} />
+        <div style={{ position: "absolute", bottom: "2.5rem", left: "2.5rem" }}>
+          <p style={{ fontFamily: "var(--font-serif)", fontSize: "clamp(3rem,8vw,6rem)", fontWeight: 700, color: "#fff", textTransform: "uppercase", lineHeight: 0.9 }}>
+            {s.menuSectionTitle || t("menu.title")}
+          </p>
+        </div>
       </div>
     </section>
   );
