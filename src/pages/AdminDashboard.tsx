@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight,
+  ArrowLeft, ChevronRight, LifeBuoy,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -22,9 +22,10 @@ import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
 import { BillingTab } from "./admin/BillingTab";
 import { DesignTab } from "./admin/DesignTab";
+import { SupportTab } from "./admin/SupportTab";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
-type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design";
+type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design" | "support";
 
 // Icon per section — shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
@@ -37,6 +38,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
   reservierungen: CalendarDays,
   bewertungen:    Star,
   abrechnung:     CreditCard,
+  support:        LifeBuoy,
   konto:          UserIcon,
 };
 
@@ -45,7 +47,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
 const MOBILE_TABS: Tab[] = [
   "einstellungen", "design", "neuigkeiten",
   "speisekarte", "medien", "karriere",
-  "reservierungen", "bewertungen", "abrechnung", "konto",
+  "reservierungen", "bewertungen", "abrechnung", "support", "konto",
 ];
 
 const AdminDashboard = () => {
@@ -59,7 +61,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"];
+  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
@@ -319,6 +321,7 @@ const AdminDashboard = () => {
     neuigkeiten: t("admin.tab_news"),
     abrechnung: t("admin.tab_billing"),
     design: t("admin.tab_design"),
+    support: "Support",
   };
 
   const inputCls = "w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
@@ -652,7 +655,7 @@ const AdminDashboard = () => {
               {/* ── Desktop tabs (hidden on mobile) ───────────────────── */}
               <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-white/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "konto"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "design", "neuigkeiten", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => navigateTab(tab)}
@@ -680,6 +683,7 @@ const AdminDashboard = () => {
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
+                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} /></div>
                 <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>
             </>

@@ -2,6 +2,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import type { Tables } from "@/integrations/types";
 import { Plus, Trash2, Globe, RefreshCw, Loader2, ExternalLink, Mail, Zap, ArrowUpCircle, BookOpen, CheckCircle, AlertTriangle } from "lucide-react";
+import { SupportAdminTab } from "./admin/SupportAdminTab";
 
 type Plan = "free" | "pro";
 
@@ -559,6 +560,9 @@ export default function SuperAdminDashboard() {
             Benötigt: <code className="bg-warm-cream px-1 rounded">LEXOFFICE_API_KEY</code> in der Server-Konfiguration (.env).
           </p>
         </section>
+
+        {/* Prioritätssupport */}
+        <SupportAdminTab />
 
         {/* Custom Domains */}
         <section className="rounded-lg border border-warm-dark/15 bg-white p-5 shadow-sm">

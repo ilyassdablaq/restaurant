@@ -847,3 +847,117 @@ do $$ begin
     execute 'create policy "no_delete" on public.reservation_rate_log for delete using (false)';
   end if;
 end $$;
+
+
+-- ─── support_tickets ─────────────────────────────────────────
+
+create table if not exists public.support_tickets (
+  id              uuid primary key default gen_random_uuid(),
+  restaurant_id   uuid not null references public.restaurants(id) on delete cascade,
+  user_id         uuid not null references auth.users(id) on delete cascade,
+  username        text not null default '',
+  email           text not null default '',
+  category        text not null check (category in ('design','features','datenschutz','bugs','technisch','sonstiges')),
+  message         text not null,
+  status          text not null default 'offen' check (status in ('offen','in_bearbeitung','erledigt')),
+  created_at      timestamp with time zone default now(),
+  updated_at      timestamp with time zone default now()
+);
+
+-- Trigger: updated_at automatisch setzen
+create or replace function public.set_updated_at()
+returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists support_tickets_updated_at on public.support_tickets;
+create trigger support_tickets_updated_at
+  before update on public.support_tickets
+  for each row execute function public.set_updated_at();
+
+alter table public.support_tickets enable row level security;
+
+-- Nutzer kann nur eigene Tickets lesen/erstellen
+do $$ begin
+  create policy "support_tickets_owner_select"
+    on public.support_tickets for select to authenticated
+    using (user_id = auth.uid());
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "support_tickets_owner_insert"
+    on public.support_tickets for insert to authenticated
+    with check (user_id = auth.uid());
+exception when duplicate_object then null; end $$;
+
+-- Super-Admins haben vollen Zugriff (via service_role in edge functions)
+
+-- ─── support_ticket_attachments ──────────────────────────────
+
+create table if not exists public.support_ticket_attachments (
+  id          uuid primary key default gen_random_uuid(),
+  ticket_id   uuid not null references public.support_tickets(id) on delete cascade,
+  file_name   text not null,
+  file_size   integer not null default 0,
+  mime_type   text not null default '',
+  storage_path text not null,
+  created_at  timestamp with time zone default now()
+);
+
+alter table public.support_ticket_attachments enable row level security;
+
+do $$ begin
+  create policy "attachments_owner_select"
+    on public.support_ticket_attachments for select to authenticated
+    using (
+      ticket_id in (
+        select id from public.support_tickets where user_id = auth.uid()
+      )
+    );
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "attachments_owner_insert"
+    on public.support_ticket_attachments for insert to authenticated
+    with check (
+      ticket_id in (
+        select id from public.support_tickets where user_id = auth.uid()
+      )
+    );
+exception when duplicate_object then null; end $$;
+
+-- ─── Storage Bucket für Support-Anhänge ──────────────────────
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'support-attachments',
+  'support-attachments',
+  false,
+  10485760, -- 10 MB
+  array['image/jpeg','image/png','image/gif','image/webp','application/pdf','text/plain']
+)
+on conflict (id) do nothing;
+
+-- Nur authentifizierte Nutzer dürfen in ihr eigenes Verzeichnis hochladen
+do $$ begin
+  create policy "support_attachments_upload"
+    on storage.objects for insert to authenticated
+    with check (bucket_id = 'support-attachments' and (storage.foldername(name))[1] = auth.uid()::text);
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create policy "support_attachments_select"
+    on storage.objects for select to authenticated
+    using (bucket_id = 'support-attachments' and (storage.foldername(name))[1] = auth.uid()::text);
+exception when duplicate_object then null; end $$;
+
+-- ─── Index ────────────────────────────────────────────────────
+
+create index if not exists support_tickets_restaurant_id_idx on public.support_tickets(restaurant_id);
+create index if not exists support_tickets_user_id_idx       on public.support_tickets(user_id);
+create index if not exists support_tickets_status_idx        on public.support_tickets(status);
+create index if not exists support_tickets_created_at_idx    on public.support_tickets(created_at desc);
+create index if not exists support_ticket_attachments_ticket_id_idx on public.support_ticket_attachments(ticket_id);
