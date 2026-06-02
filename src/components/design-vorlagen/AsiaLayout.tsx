@@ -475,9 +475,9 @@ const AsiaHero = () => {
           {/* Trust-Badges — editierbar via Admin → Über uns → Statistiken */}
           <div style={{ display: "flex", gap: "2rem", marginTop: "3rem" }}>
             {[
-              { value: tr("feature1_title") || s.feature1Title || "20+",   label: tr("feature1_desc") || s.feature1Desc || "Jahre Erfahrung" },
-              { value: tr("feature2_title") || s.feature2Title || "50+",   label: tr("feature2_desc") || s.feature2Desc || "Gerichte" },
-              { value: tr("feature3_title") || s.feature3Title || "★ 4.9", label: tr("feature3_desc") || s.feature3Desc || "Google Rating" },
+              { value: s.stat1Value || "20+",   label: s.stat1Label || "Jahre Erfahrung" },
+              { value: s.stat2Value || "50+",   label: s.stat2Label || "Gerichte" },
+              { value: s.stat3Value || "★ 4.9", label: s.stat3Label || "Google Rating" },
             ].map(({ value, label }) => (
               <div key={label}>
                 <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: 700, color: C.accent, margin: 0, lineHeight: 1 }}>{value}</p>
@@ -670,9 +670,9 @@ const AsiaAbout = () => {
             {/* Stats-Reihe — editierbar via Admin → Über uns → Statistiken */}
             <div style={{ display: "flex", gap: "0", borderTop: `1px solid ${C.border}`, paddingTop: "2rem" }}>
               {[
-                { num: tr("feature1_title") || s.feature1Title || "100%", label: tr("feature1_desc") || s.feature1Desc || "Frische Zutaten" },
-                { num: tr("feature2_title") || s.feature2Title || "15+",  label: tr("feature2_desc") || s.feature2Desc || "Sushi-Variationen" },
-                { num: tr("feature3_title") || s.feature3Title || "5★",   label: tr("feature3_desc") || s.feature3Desc || "Bewertungen" },
+                { num: s.stat1Value || "100%", label: s.stat1Label || "Frische Zutaten" },
+                { num: s.stat2Value || "15+",  label: s.stat2Label || "Sushi-Variationen" },
+                { num: s.stat3Value || "5★",   label: s.stat3Label || "Bewertungen" },
               ].map(({ num, label }, i) => (
                 <div key={label} style={{
                   flex: 1, textAlign: "center",

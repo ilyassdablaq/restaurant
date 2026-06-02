@@ -61,6 +61,12 @@ export type AboutSettings = {
   feature2Desc: string;
   feature3Title: string;
   feature3Desc: string;
+  stat1Value: string;
+  stat1Label: string;
+  stat2Value: string;
+  stat2Label: string;
+  stat3Value: string;
+  stat3Label: string;
   about1Url: string;
   about2Url: string;
 };
@@ -181,6 +187,12 @@ const DEFAULT: RestaurantSettings = {
   feature2Desc:      "",
   feature3Title:     "",
   feature3Desc:      "",
+  stat1Value:        "",
+  stat1Label:        "",
+  stat2Value:        "",
+  stat2Label:        "",
+  stat3Value:        "",
+  stat3Label:        "",
   heroImageUrl:      "",
   heroVideoUrl:      "",
   logoUrl:           "",
@@ -309,6 +321,12 @@ const DEMO_OVERRIDES: Partial<Record<string, Partial<RestaurantSettings>>> = {
     feature2Desc:     "Varianten",
     feature3Title:    "100%",
     feature3Desc:     "Frische Zutaten",
+    stat1Value:       "5+",
+    stat1Label:       "Jahre Erfahrung",
+    stat2Value:       "15+",
+    stat2Label:       "Varianten",
+    stat3Value:       "100%",
+    stat3Label:       "Frische Zutaten",
     street:           "Kirschblütenweg 5",
     city:             "80333 München",
     phone:            "+49 89 5556789",
@@ -372,6 +390,12 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     feature2Desc:      map["feature2Desc"]      ?? DEFAULT.feature2Desc,
     feature3Title:     map["feature3Title"]     ?? DEFAULT.feature3Title,
     feature3Desc:      map["feature3Desc"]      ?? DEFAULT.feature3Desc,
+    stat1Value:        map["stat1Value"]        ?? DEFAULT.stat1Value,
+    stat1Label:        map["stat1Label"]        ?? DEFAULT.stat1Label,
+    stat2Value:        map["stat2Value"]        ?? DEFAULT.stat2Value,
+    stat2Label:        map["stat2Label"]        ?? DEFAULT.stat2Label,
+    stat3Value:        map["stat3Value"]        ?? DEFAULT.stat3Value,
+    stat3Label:        map["stat3Label"]        ?? DEFAULT.stat3Label,
     heroImageUrl:      map["heroImageUrl"]      ?? DEFAULT.heroImageUrl,
     heroVideoUrl:      map["heroVideoUrl"]      ?? DEFAULT.heroVideoUrl,
     logoUrl:           map["logoUrl"]           ?? DEFAULT.logoUrl,

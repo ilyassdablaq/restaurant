@@ -726,27 +726,24 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                   <p className="mb-3 text-xs text-warm-dark/40">Erscheinen als Zahlen im Hero und im Über-uns-Bereich.</p>
                   <div className="grid gap-3">
                     {([
-                      { titleKey: "feature1_title" as const, descKey: "feature1_desc" as const, label: "Statistik 1", tph: "z. B. 20+",   dph: "z. B. Jahre Erfahrung" },
-                      { titleKey: "feature2_title" as const, descKey: "feature2_desc" as const, label: "Statistik 2", tph: "z. B. 50+",   dph: "z. B. Gerichte" },
-                      { titleKey: "feature3_title" as const, descKey: "feature3_desc" as const, label: "Statistik 3", tph: "z. B. ★ 4.9", dph: "z. B. Google Rating" },
+                      { valueKey: "stat1Value" as const, labelKey: "stat1Label" as const, label: "Statistik 1", tph: "z. B. 20+",   dph: "z. B. Jahre Erfahrung" },
+                      { valueKey: "stat2Value" as const, labelKey: "stat2Label" as const, label: "Statistik 2", tph: "z. B. 50+",   dph: "z. B. Gerichte" },
+                      { valueKey: "stat3Value" as const, labelKey: "stat3Label" as const, label: "Statistik 3", tph: "z. B. ★ 4.9", dph: "z. B. Google Rating" },
                     ]).map((f) => (
-                      <div key={f.titleKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
+                      <div key={f.valueKey} className="rounded-sm border border-warm-dark/10 p-3 grid gap-3 sm:grid-cols-2">
                         <p className="sm:col-span-2 text-xs font-medium text-warm-dark/50">{f.label}</p>
                         <div>
                           <label className="mb-1 block text-xs font-medium text-warm-dark/70">Wert</label>
                           <input
-                            value={at[f.titleKey]}
-                            onChange={(e) => {
-                              const v = e.target.value.replace(/[a-zA-ZäöüÄÖÜß]/g, "");
-                              setAt(f.titleKey, v);
-                            }}
+                            value={form?.[f.valueKey] ?? ""}
+                            onChange={(e) => set(f.valueKey, e.target.value)}
                             placeholder={f.tph}
                             className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
                           />
                         </div>
                         <div>
                           <label className="mb-1 block text-xs font-medium text-warm-dark/70">Beschriftung</label>
-                          <input value={at[f.descKey]} onChange={(e) => setAt(f.descKey, e.target.value)} placeholder={f.dph} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
+                          <input value={form?.[f.labelKey] ?? ""} onChange={(e) => set(f.labelKey, e.target.value)} placeholder={f.dph} className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none" />
                         </div>
                       </div>
                     ))}
