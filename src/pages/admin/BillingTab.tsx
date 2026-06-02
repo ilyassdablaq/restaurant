@@ -80,21 +80,23 @@ function ProviderLogo({ provider }: { provider: "stripe" | "paypal" }) {
 }
 
 // ── Feature lists used by the plan-comparison cards ──
-const FREE_FEATURES = [
-  { label: "Restaurant-Website", on: true },
-  { label: "Speisekarte & Reservierungen", on: true },
-  { label: "Mehrsprachig (DE/EN/FR/AR)", on: true },
-  { label: "Eigene Domain", on: false },
-  { label: "Prioritäts-Support", on: false },
+// Feature labels are translated at render time via t()
+const FREE_FEATURE_KEYS = [
+  { key: "billing_free_feat_1", on: true },
+  { key: "billing_free_feat_2", on: true },
+  { key: "billing_free_feat_3", on: true },
+  { key: "billing_free_feat_4", on: false },
+  { key: "billing_free_feat_5", on: false },
 ];
-const PRO_FEATURES = [
-  { label: "Alles aus Free", on: true },
-  { label: "Eigene Domain", on: true },
-  { label: "Prioritäts-Support", on: true },
-  { label: "Alle zukünftigen Pro-Features", on: true },
+const PRO_FEATURE_KEYS = [
+  { key: "billing_pro_feat_1", on: true },
+  { key: "billing_pro_feat_2", on: true },
+  { key: "billing_pro_feat_3", on: true },
+  { key: "billing_pro_feat_4", on: true },
 ];
 
 export function BillingTab() {
+  const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useSubscription();
@@ -167,7 +169,7 @@ export function BillingTab() {
     try {
       const { data: result, error: fnErr } = await supabase.functions.invoke("create-checkout-session");
       if (fnErr || !result?.url) {
-        setActionError("Fehler beim Erstellen der Zahlungssitzung. Bitte versuche es erneut.");
+        setActionError(t("admin.billing_checkout_error"));
         return;
       }
       window.location.href = result.url;
@@ -184,7 +186,7 @@ export function BillingTab() {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
       if (!token) {
-        setActionError("Nicht eingeloggt. Bitte Seite neu laden.");
+        setActionError(t("admin.billing_not_logged_in"));
         return;
       }
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
@@ -216,7 +218,7 @@ export function BillingTab() {
     try {
       const { data: result, error: fnErr } = await supabase.functions.invoke("billing-portal");
       if (fnErr || !result?.url) {
-        setActionError("Fehler beim Öffnen des Kundenportals.");
+        setActionError(t("admin.billing_portal_error"));
         return;
       }
       window.location.href = result.url;
@@ -236,13 +238,13 @@ export function BillingTab() {
   if (error) {
     return (
       <div className="max-w-2xl rounded-xl border border-red-200 bg-red-50 p-6">
-        <p className="text-sm font-medium text-red-700">Abrechnungsdaten konnten nicht geladen werden.</p>
+        <p className="text-sm font-medium text-red-700">{t("admin.billing_load_error")}</p>
         <button
           type="button"
           onClick={() => void refetch()}
           className="mt-3 flex items-center gap-1.5 text-sm text-red-600 hover:underline"
         >
-          <RefreshCw size={13} /> Erneut versuchen
+          <RefreshCw size={13} /> {t("admin.billing_retry")}
         </button>
       </div>
     );
@@ -263,21 +265,21 @@ export function BillingTab() {
         <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
           <CheckCircle size={18} className="mt-0.5 shrink-0 text-emerald-600" />
           <div>
-            <p className="text-sm font-semibold text-emerald-900">Upgrade erfolgreich</p>
-            <p className="text-sm text-emerald-800/80">Dein Account ist jetzt auf dem Pro-Plan.</p>
+            <p className="text-sm font-semibold text-emerald-900">{t("admin.billing_success_title")}</p>
+            <p className="text-sm text-emerald-800/80">{t("admin.billing_success_desc")}</p>
           </div>
         </div>
       )}
       {billingCanceled && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <XCircle size={18} className="mt-0.5 shrink-0 text-amber-600" />
-          <p className="text-sm text-amber-900">Zahlung abgebrochen. Dein Account bleibt auf dem Free-Plan.</p>
+          <p className="text-sm text-amber-900">{t("admin.billing_canceled_desc")}</p>
         </div>
       )}
       {verifyingPayPal && (
         <div className="flex items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-4">
           <Loader2 size={16} className="animate-spin text-blue-600" />
-          <p className="text-sm text-blue-900">PayPal-Zahlung wird verifiziert…</p>
+          <p className="text-sm text-blue-900">{t("admin.billing_verifying_paypal")}</p>
         </div>
       )}
 
@@ -288,7 +290,7 @@ export function BillingTab() {
             {/* Left: plan name + meta */}
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-[0.14em] font-semibold text-warm-dark/40 mb-2">
-                Aktueller Plan
+                {t("admin.billing_current_plan")}
               </p>
               <div className="flex items-center gap-3 flex-wrap">
                 <h2 className="font-serif text-3xl font-bold text-warm-dark leading-none">
@@ -302,9 +304,7 @@ export function BillingTab() {
                 {sub && <StatusPill status={sub.status} />}
               </div>
               <p className="mt-2 text-sm text-warm-dark/55 max-w-md leading-relaxed">
-                {isPro
-                  ? "Alle Pro-Funktionen sind freigeschaltet. Vielen Dank für deine Unterstützung."
-                  : "Du nutzt die kostenlose Version mit allen Basis-Funktionen für Restaurants."}
+                {isPro ? t("admin.billing_pro_active") : t("admin.billing_free_active")}
               </p>
             </div>
 
@@ -312,11 +312,11 @@ export function BillingTab() {
             <div className="shrink-0 text-left sm:text-right">
               <p className="text-3xl font-bold text-warm-dark leading-none tabular-nums">
                 {isPro ? `€${PRO_PRICE_EUR}` : "€0"}
-                <span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
+                <span className="ml-1 text-sm font-normal text-warm-dark/45">{t("admin.billing_month")}</span>
               </p>
               {sub?.current_period_end && (
                 <p className="mt-2 text-xs text-warm-dark/55">
-                  {sub.cancel_at_period_end ? "Endet am" : "Verlängert sich am"}{" "}
+                  {sub.cancel_at_period_end ? t("admin.billing_ends_at") : t("admin.billing_renews_at")}{" "}
                   <span className="font-medium text-warm-dark/80">{formatDate(sub.current_period_end)}</span>
                 </p>
               )}
@@ -328,8 +328,7 @@ export function BillingTab() {
             <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
               <AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-600" />
               <p className="text-xs text-amber-900 leading-relaxed">
-                Dein Abo wird zum <strong>{formatDate(sub.current_period_end)}</strong> nicht verlängert.
-                Du kannst es bis dahin im Kundenportal reaktivieren.
+                {t("admin.billing_cancel_warning", { date: formatDate(sub.current_period_end) })}
               </p>
             </div>
           )}
@@ -344,7 +343,7 @@ export function BillingTab() {
               }}
               className="mt-6 inline-flex items-center gap-2 rounded-lg bg-warm-dark px-5 py-2.5 text-sm font-medium text-warm-cream hover:bg-warm-dark/85 transition-colors"
             >
-              Pläne vergleichen
+              {t("admin.billing_compare_plans")}
               <ArrowRight size={14} />
             </a>
           )}
@@ -354,7 +353,7 @@ export function BillingTab() {
         {isPro && sub && (
           <div className="border-t border-warm-dark/8 bg-warm-cream/30 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 text-xs text-warm-dark/60">
-              <span>Zahlung über</span>
+              <span>{t("admin.billing_payment_via")}</span>
               <ProviderLogo provider={sub.provider} />
             </div>
             {isSubActive && (
@@ -367,14 +366,14 @@ export function BillingTab() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-warm-dark/15 bg-white px-3.5 py-2 text-xs font-medium text-warm-dark hover:bg-warm-dark/5 transition-colors disabled:opacity-50"
                   >
                     {portalLoading ? <Loader2 size={12} className="animate-spin" /> : <ExternalLink size={12} />}
-                    Zahlungen verwalten
+                    {t("admin.billing_manage")}
                   </button>
                 )}
                 <a
                   href="mailto:support@restaurantos.app?subject=Abo k%C3%BCndigen"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-warm-dark/15 bg-white px-3.5 py-2 text-xs font-medium text-warm-dark/70 hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition-colors"
                 >
-                  Abo kündigen
+                  {t("admin.billing_cancel")}
                 </a>
               </div>
             )}
@@ -386,8 +385,8 @@ export function BillingTab() {
       {!isPro && (
         <section id="plans" className="space-y-3">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-sm font-semibold text-warm-dark/80">Verfügbare Pläne</h3>
-            <p className="text-xs text-warm-dark/45">Jederzeit kündbar · keine Mindestlaufzeit</p>
+            <h3 className="text-sm font-semibold text-warm-dark/80">{t("admin.billing_available_plans")}</h3>
+            <p className="text-xs text-warm-dark/45">{t("admin.billing_no_min_term")}</p>
           </div>
 
           {actionError && (
@@ -403,16 +402,16 @@ export function BillingTab() {
               <div className="flex items-center justify-between gap-3 mb-1">
                 <h4 className="text-base font-semibold text-warm-dark">Free</h4>
                 <span className="inline-flex items-center gap-1 rounded-full border border-warm-dark/15 bg-warm-dark/5 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-warm-dark/60">
-                  Aktueller Plan
+                  {t("admin.billing_current_plan")}
                 </span>
               </div>
               <p className="mt-2 text-3xl font-bold text-warm-dark tabular-nums">
                 €0<span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
               </p>
-              <p className="mt-1.5 text-xs text-warm-dark/55">Für den Start — keine Kreditkarte nötig.</p>
+              <p className="mt-1.5 text-xs text-warm-dark/55">{t("admin.billing_free_desc")}</p>
               <ul className="my-6 space-y-2.5 flex-1">
-                {FREE_FEATURES.map((f) => (
-                  <li key={f.label} className="flex items-start gap-2 text-sm">
+                {FREE_FEATURE_KEYS.map((f) => (
+                  <li key={f.key} className="flex items-start gap-2 text-sm">
                     {f.on ? (
                       <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" strokeWidth={2.5} />
                     ) : (
@@ -421,7 +420,7 @@ export function BillingTab() {
                       </span>
                     )}
                     <span className={f.on ? "text-warm-dark/80" : "text-warm-dark/35 line-through"}>
-                      {f.label}
+                      {t(`admin.${f.key}`)}
                     </span>
                   </li>
                 ))}
@@ -431,7 +430,7 @@ export function BillingTab() {
             {/* Pro card — upgrade */}
             <div className={`${cardCls} relative p-6 flex flex-col ring-1 ring-accent/30`}>
               <span className="absolute -top-2.5 right-5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-800 shadow-sm">
-                <Sparkles size={10} /> Empfohlen
+                <Sparkles size={10} /> {t("admin.billing_recommended")}
               </span>
               <div className="flex items-center gap-2 mb-1">
                 <h4 className="text-base font-semibold text-warm-dark">Pro</h4>
@@ -439,12 +438,12 @@ export function BillingTab() {
               <p className="mt-2 text-3xl font-bold text-warm-dark tabular-nums">
                 €{PRO_PRICE_EUR}<span className="ml-1 text-sm font-normal text-warm-dark/45">/ Monat</span>
               </p>
-              <p className="mt-1.5 text-xs text-warm-dark/55">Für professionelle Restaurants mit eigener Domain.</p>
+              <p className="mt-1.5 text-xs text-warm-dark/55">{t("admin.billing_pro_desc")}</p>
               <ul className="my-6 space-y-2.5 flex-1">
-                {PRO_FEATURES.map((f) => (
-                  <li key={f.label} className="flex items-start gap-2 text-sm">
+                {PRO_FEATURE_KEYS.map((f) => (
+                  <li key={f.key} className="flex items-start gap-2 text-sm">
                     <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" strokeWidth={2.5} />
-                    <span className="text-warm-dark/80">{f.label}</span>
+                    <span className="text-warm-dark/80">{t(`admin.${f.key}`)}</span>
                   </li>
                 ))}
               </ul>
@@ -459,7 +458,7 @@ export function BillingTab() {
                   {checkoutLoading === "stripe"
                     ? <Loader2 size={14} className="animate-spin" />
                     : <span aria-hidden="true">→</span>}
-                  Mit Kreditkarte upgraden
+                  {t("admin.billing_upgrade_stripe")}
                 </button>
                 <button
                   type="button"
@@ -475,7 +474,7 @@ export function BillingTab() {
                       <path d="M26.4 9.4c-.1.1-.1.2-.1.3-1.1 5.7-4.9 7.7-9.8 7.7h-2.5c-.6 0-1.1.4-1.2 1l-1.3 8.4c-.1.4.2.8.7.8H16c.5 0 1-.4 1.1-.9l.9-5.5c.1-.5.6-.9 1.1-.9h.7c4.3 0 7.6-1.7 8.6-6.7.4-2-.1-3.7-1.3-4.7-.2-.1-.5-.2-.7-.2z" fill="#009cde" />
                     </svg>
                   )}
-                  Mit PayPal upgraden
+                  {t("admin.billing_upgrade_paypal")}
                 </button>
               </div>
             </div>
@@ -488,18 +487,18 @@ export function BillingTab() {
       {invoices.length > 0 && (
         <section className={cardCls}>
           <header className="flex items-center justify-between px-6 sm:px-8 py-4 border-b border-warm-dark/8">
-            <h3 className="text-sm font-semibold text-warm-dark">Rechnungen</h3>
-            <span className="text-xs text-warm-dark/45">{invoices.length} Einträge</span>
+            <h3 className="text-sm font-semibold text-warm-dark">{t("admin.billing_invoices")}</h3>
+            <span className="text-xs text-warm-dark/45">{t("admin.billing_invoices_count", { count: invoices.length })}</span>
           </header>
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left">
-                  <th className="px-6 sm:px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Datum</th>
-                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40 hidden sm:table-cell">Zeitraum</th>
-                  <th className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Betrag</th>
-                  <th className="px-6 sm:px-8 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">Beleg</th>
+                  <th className="px-6 sm:px-8 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">{t("admin.billing_col_date")}</th>
+                  <th className="px-3 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40 hidden sm:table-cell">{t("admin.billing_col_period")}</th>
+                  <th className="px-3 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">{t("admin.billing_col_amount")}</th>
+                  <th className="px-6 sm:px-8 py-3 text-right text-[10px] font-semibold uppercase tracking-[0.12em] text-warm-dark/40">{t("admin.billing_col_receipt")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-warm-dark/6">

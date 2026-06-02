@@ -138,7 +138,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       return { ...prev, ...preset };
     });
     const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi" }[tpl];
-    toast.success(`Vorlage „${label}" angewendet – bitte speichern.`);
+    toast.success(t("admin.design_template_applied", { name: label }));
   };
 
   const handleSave = async () => {
@@ -249,7 +249,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       careerBgColor: "", careerTextColor: "",
       footerBgColor: "", footerTextColor: "",
     } : prev);
-    toast.success("Farben auf Vorlage-Standard zurückgesetzt – bitte speichern.");
+    toast.success(t("admin.design_colors_reset_ok"));
   };
 
   const SaveButton = () => (
@@ -274,10 +274,8 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Design-Vorlage ── */}
       <section className={sectionCls}>
-        <h3 className="font-serif text-xl font-semibold mb-1">Design-Vorlage</h3>
-        <p className="mb-5 text-xs text-warm-dark/50">
-          Wähle eine Vorlage als Ausgangspunkt. Farben und Stile bleiben danach frei anpassbar.
-        </p>
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.design_template_title")}</h3>
+        <p className="mb-5 text-xs text-warm-dark/50">{t("admin.design_template_desc")}</p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           {TEMPLATES.map((tpl) => {
             const active = activeTemplate === tpl.key;
@@ -328,14 +326,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       {/* ── Farben ── */}
       <section className={sectionCls}>
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-serif text-xl font-semibold">Farben</h3>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.design_colors_title")}</h3>
           <button
             type="button"
             onClick={resetToPreset}
             className="flex items-center gap-2 rounded-sm border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-500 hover:bg-red-50 transition-colors"
           >
             <RotateCcw size={13} />
-            Zurücksetzen
+            {t("admin.design_colors_reset")}
           </button>
         </div>
         <div className="space-y-6">
@@ -360,11 +358,19 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               />
             </div>
             <div className="mt-3 space-y-2">
-              {["Neutral", "Grün", "Warm", "Rot", "Blau"].map(group => (
-                <div key={group}>
-                  <p className="text-[10px] text-warm-dark/40 uppercase tracking-widest mb-1.5">{group}</p>
+              {(
+                [
+                  { key: "Neutral", label: t("admin.design_color_group_neutral") },
+                  { key: "Grün",    label: t("admin.design_color_group_green") },
+                  { key: "Warm",    label: t("admin.design_color_group_warm") },
+                  { key: "Rot",     label: t("admin.design_color_group_red") },
+                  { key: "Blau",    label: t("admin.design_color_group_blue") },
+                ] as { key: string; label: string }[]
+              ).map(({ key, label: groupLabel }) => (
+                <div key={key}>
+                  <p className="text-[10px] text-warm-dark/40 uppercase tracking-widest mb-1.5">{groupLabel}</p>
                   <div className="flex gap-2 flex-wrap">
-                    {ACCENT_SWATCHES.filter(s => s.group === group).map(({ label, color }) => (
+                    {ACCENT_SWATCHES.filter(s => s.group === key).map(({ label, color }) => (
                       <button
                         key={color}
                         type="button"
@@ -441,29 +447,31 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
           {/* Sektionsfarben */}
           <div>
-            <label className={labelCls}>Farben pro Sektion</label>
-            <p className="mb-4 text-xs text-warm-dark/50">Hintergrund- und Schriftfarbe für jede Sektion. Leer lassen = Standard.</p>
+            <label className={labelCls}>{t("admin.design_colors_per_section")}</label>
+            <p className="mb-4 text-xs text-warm-dark/50">{t("admin.design_colors_per_section_desc")}</p>
 
             {/* Kopfzeile */}
             <div className="mb-2 grid grid-cols-[1fr_auto_auto] gap-x-3 items-center pr-1">
-              <span className="text-xs text-warm-dark/40 font-medium">Sektion</span>
-              <span className="text-xs text-warm-dark/40 text-center w-16">Hintergrund</span>
-              <span className="text-xs text-warm-dark/40 text-center w-16">Schrift</span>
+              <span className="text-xs text-warm-dark/40 font-medium">{t("admin.design_col_section")}</span>
+              <span className="text-xs text-warm-dark/40 text-center w-16">{t("admin.design_col_bg")}</span>
+              <span className="text-xs text-warm-dark/40 text-center w-16">{t("admin.design_col_text")}</span>
             </div>
 
             <div className="divide-y divide-warm-dark/8 border border-warm-dark/10 rounded-lg overflow-hidden">
               {(
                 [
-                  { label: "About / Über uns",  bgKey: "aboutBgColor",       textKey: "aboutTextColor",       defaultBg: "#ffffff" },
-                  { label: "Speisekarte",        bgKey: "menuBgColor",         textKey: "menuTextColor",         defaultBg: "#ffffff" },
-                  { label: "Galerie",            bgKey: "galleryBgColor",      textKey: "galleryTextColor",      defaultBg: "#ffffff" },
-                  { label: "Reservierung",       bgKey: "reservationBgColor",  textKey: "reservationTextColor",  defaultBg: "#000000" },
-                  { label: "Kontakt",            bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
-                  { label: "Footer",             bgKey: "footerBgColor",       textKey: "footerTextColor",       defaultBg: "#1a1a1a" },
-                  { label: "News & Angebote",    bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
-                  { label: "Karriere",           bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
-                ] as { label: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
-              ).map(({ label, bgKey, textKey, defaultBg }) => (
+                  { labelKey: "design_section_about",       bgKey: "aboutBgColor",       textKey: "aboutTextColor",       defaultBg: "#ffffff" },
+                  { labelKey: "design_section_menu",        bgKey: "menuBgColor",         textKey: "menuTextColor",         defaultBg: "#ffffff" },
+                  { labelKey: "design_section_gallery",     bgKey: "galleryBgColor",      textKey: "galleryTextColor",      defaultBg: "#ffffff" },
+                  { labelKey: "design_section_reservation", bgKey: "reservationBgColor",  textKey: "reservationTextColor",  defaultBg: "#000000" },
+                  { labelKey: "design_section_contact",     bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
+                  { labelKey: "design_section_footer",      bgKey: "footerBgColor",       textKey: "footerTextColor",       defaultBg: "#1a1a1a" },
+                  { labelKey: "design_section_news",        bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
+                  { labelKey: "design_section_career",      bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
+                ] as { labelKey: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
+              ).map(({ labelKey, bgKey, textKey, defaultBg }) => {
+                const label = t(`admin.${labelKey}`);
+                return (
                 <div key={bgKey} className="grid grid-cols-[1fr_auto_auto] gap-x-3 items-center px-3 py-2.5 bg-white hover:bg-warm-cream/30 transition-colors">
                   <span className="text-sm text-warm-dark">{label}</span>
                   {/* Hintergrundfarbe */}
@@ -493,7 +501,8 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                     )}
                   </div>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         </div>
@@ -501,7 +510,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Stil ── */}
       <section className={sectionCls}>
-        <h3 className="font-serif text-xl font-semibold mb-5">Stil</h3>
+        <h3 className="font-serif text-xl font-semibold mb-5">{t("admin.design_style_title")}</h3>
         <div className="space-y-6">
 
           {/* Schriftarten */}
@@ -509,8 +518,8 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
             {/* Fließtext */}
             <div>
-              <label className={labelCls}>Fließtext-Schrift</label>
-              <p className="mb-3 text-xs text-warm-dark/40">Für Beschreibungen, Menüpunkte und Fließtext.</p>
+              <label className={labelCls}>{t("admin.design_font_body")}</label>
+              <p className="mb-3 text-xs text-warm-dark/40">{t("admin.design_font_body_desc")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {([
                   { value: "",                                        label: "Inter (Standard)",  stack: "Inter, system-ui, sans-serif" },
@@ -547,8 +556,8 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
             {/* Überschriften */}
             <div>
-              <label className={labelCls}>Überschriften-Schrift</label>
-              <p className="mb-3 text-xs text-warm-dark/40">Für Titel, Sektionsüberschriften und den Restaurantnamen.</p>
+              <label className={labelCls}>{t("admin.design_font_heading")}</label>
+              <p className="mb-3 text-xs text-warm-dark/40">{t("admin.design_font_heading_desc")}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {([
                   { value: "",                                                       label: "Playfair (Standard)",  stack: "Georgia, 'Times New Roman', serif" },
@@ -622,14 +631,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               {([
                 {
                   value: "none",
-                  label: "Keiner",
+                  label: t("admin.design_ornament_none"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20"><line x1="0" y1="10" x2="80" y2="10" stroke="#9ca3af" strokeWidth="1" strokeDasharray="4 3"/></svg>
                   ),
                 },
                 {
                   value: "lines",
-                  label: "Linien",
+                  label: t("admin.design_ornament_lines"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       <line x1="0" y1="6" x2="80" y2="6" stroke="currentColor" strokeWidth="1.2" opacity="0.5"/>
@@ -639,7 +648,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "oriental",
-                  label: "Orientalisch",
+                  label: t("admin.design_ornament_oriental"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       <line x1="0" y1="10" x2="28" y2="10" stroke="currentColor" strokeWidth="0.8" opacity="0.5"/>
@@ -651,7 +660,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "dots",
-                  label: "Punkte",
+                  label: t("admin.design_ornament_dots"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       {[8,20,32,40,48,60,72].map((x, i) => (
@@ -662,7 +671,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "floral",
-                  label: "Floral",
+                  label: t("admin.design_ornament_floral"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       <line x1="0" y1="10" x2="22" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.4"/>
@@ -676,7 +685,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "geometric",
-                  label: "Geometrisch",
+                  label: t("admin.design_ornament_geometric"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       {[0,1,2,3].map(i => (
@@ -688,7 +697,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "wave",
-                  label: "Welle",
+                  label: t("admin.design_ornament_wave"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       <path d="M0,10 C10,4 20,16 30,10 C40,4 50,16 60,10 C70,4 80,16 80,10"
@@ -698,7 +707,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 },
                 {
                   value: "stars",
-                  label: "Sterne",
+                  label: t("admin.design_ornament_stars"),
                   preview: (
                     <svg width="80" height="20" viewBox="0 0 80 20">
                       <line x1="0" y1="10" x2="14" y2="10" stroke="currentColor" strokeWidth="0.7" opacity="0.35"/>
