@@ -78,7 +78,12 @@ const GallerySection = () => {
             <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("gallery.eyebrow")}</p>
             <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
             <div className="section-accent-bar" />
-            <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground">{t("gallery.title")}</h2>
+            <h2
+              className="font-serif text-3xl md:text-5xl font-bold"
+              style={{ color: s.galleryTextColor || undefined }}
+            >
+              {t("gallery.title")}
+            </h2>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">

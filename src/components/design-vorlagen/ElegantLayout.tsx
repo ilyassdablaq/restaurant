@@ -902,11 +902,13 @@ const ElegantFooter = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const C = useElegantColors(s.bgColor);
   const GOLD = "hsl(var(--accent))";
+  const footerBg   = s.footerBgColor   || C.footerBg;
+  const footerText = s.footerTextColor || C.footerText;
 
   return (
     <footer
       ref={ref} id="contact"
-      style={{ background: C.footerBg, color: C.footerText }}
+      style={{ background: footerBg, color: footerText }}
       className="py-20 px-8 md:px-16 lg:px-24"
     >
       <div className="max-w-7xl mx-auto">

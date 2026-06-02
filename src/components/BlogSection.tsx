@@ -5,6 +5,15 @@ import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useDemoMode } from "@/context/DemoModeContext";
 
+function hexBrightness(hex: string): number {
+  const h = (hex || "").replace("#", "");
+  if (h.length < 6) return 200;
+  const r = parseInt(h.slice(0, 2), 16);
+  const g = parseInt(h.slice(2, 4), 16);
+  const b = parseInt(h.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000;
+}
+
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -219,10 +228,13 @@ const BlogSection = () => {
 
   const customBg = s.blogBgColor || "";
   const customText = s.blogTextColor || "";
+  const isDarkBg = customBg ? hexBrightness(customBg) < 128 : false;
   const cardBg = customBg ? "rgba(255,255,255,0.05)" : undefined;
   const cardBorder = customBg ? "rgba(255,255,255,0.1)" : undefined;
   const titleColor = customText || undefined;
   const mutedColor = customText ? `${customText}99` : undefined;
+  const tagTextColor = isDarkBg ? "#ffffff" : undefined;
+  const tagBorderColor = isDarkBg ? "rgba(255,255,255,0.3)" : undefined;
 
   return (
     <section
@@ -264,7 +276,13 @@ const BlogSection = () => {
               >
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center gap-3 mb-4">
-                    <span className="text-xs font-medium uppercase tracking-widest text-accent border border-accent/30 px-2 py-0.5 rounded-sm">
+                    <span
+                      className="text-xs font-medium uppercase tracking-widest px-2 py-0.5 rounded-sm"
+                      style={{
+                        color: tagTextColor ?? "hsl(var(--accent))",
+                        border: `1px solid ${tagBorderColor ?? "hsl(var(--accent) / 0.3)"}`,
+                      }}
+                    >
                       {post.category}
                     </span>
                     <span
