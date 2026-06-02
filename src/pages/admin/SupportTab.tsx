@@ -213,21 +213,6 @@ export function SupportTab({ restaurantId, plan }: Props) {
         const valid = uploaded.filter(Boolean) as NonNullable<typeof uploaded[0]>[];
 
         if (valid.length > 0) {
-          // Re-call create with attachments via a patch (re-insert attachment rows via edge function update)
-          await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/support-ticket`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-            body: JSON.stringify({
-              action: "create",
-              restaurantId,
-              category,
-              message,
-              attachments: valid,
-              // Edge function re-insert: we use a workaround by storing attachments via
-              // a direct Supabase insert from client side since we already have the ticket ID
-            }),
-          });
-          // Direct client-side attachment insert (simpler + guaranteed)
           await supabase.from("support_ticket_attachments").insert(
             valid.map((v) => ({ ticket_id: data.ticket!.id, ...v }))
           );
