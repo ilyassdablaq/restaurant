@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 
 type ReservationRow = {
@@ -46,6 +47,8 @@ const PAGE_SIZE = 50;
 
 export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
+  const s = useRestaurantSettings(restaurantId);
+  const adminEmail = s.email;
   const [rows, setRows] = useState<ReservationRow[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -53,7 +56,6 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [notifyAdmin, setNotifyAdmin] = useState(true);
   const [isTogglingNotify, setIsTogglingNotify] = useState(false);
-  const [adminEmail, setAdminEmail] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | string | null>(null);
   const [deletingId, setDeletingId] = useState<number | string | null>(null);
   const [page, setPage] = useState(0);
@@ -65,13 +67,12 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       .from("restaurant_settings")
       .select("key, value")
       .eq("restaurant_id", restaurantId)
-      .in("key", ["reservationVisible", "notifyAdminOnReservation", "email"])
+      .in("key", ["reservationVisible", "notifyAdminOnReservation"])
       .then(({ data }) => {
         if (!data) return;
         const map = Object.fromEntries(data.map((r: { key: string; value: string }) => [r.key, r.value]));
         if (map["reservationVisible"] !== undefined) setReservationVisible(map["reservationVisible"] !== "false");
         if (map["notifyAdminOnReservation"] !== undefined) setNotifyAdmin(map["notifyAdminOnReservation"] !== "false");
-        if (map["email"]) setAdminEmail(map["email"]);
       });
     void loadReservations(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
