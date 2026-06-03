@@ -24,7 +24,13 @@
       "Bash(curl -s -w \"\\\\nHTTP_STATUS:%{http_code}\" -X POST http://localhost:8000/functions/v1/register-restaurant -H \"Content-Type: application/json\" -d \"{\\\\\"email\\\\\":\\\\\"user6@example.com\\\\\",\\\\\"password\\\\\":\\\\\"testpass123\\\\\",\\\\\"restaurantName\\\\\":\\\\\"Test 6\\\\\",\\\\\"slug\\\\\":\\\\\"test6\\\\\",\\\\\"consentVersion\\\\\":\\\\\"2026-05-01\\\\\"}\")",
       "Bash(git restore *)",
       "Bash(npx supabase *)",
-      "Bash(supabase --version)"
+      "Bash(supabase --version)",
+      "Read(//c//**)",
+      "Bash(curl -s \"https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1780246368858-93887.report.html\")",
+      "Bash(Remove-Item -Recurse -Force verify-screenshots)",
+      "Bash(Get-ChildItem -Path . -Force)",
+      "Bash(Select-Object Name)",
+      "Bash(grep -v \"^/c/Users/ilyas/Restaurant/supabase/functions$\")"
     ]
   }
 }

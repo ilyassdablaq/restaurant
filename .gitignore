@@ -46,3 +46,4 @@ supabase/.temp/
 !.env.local.example
 env
 env.*
+.gstack/
