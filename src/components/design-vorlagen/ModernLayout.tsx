@@ -42,8 +42,16 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const C = useModernColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
+
+  useEffect(() => {
+    if (!overlayMode) return;
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [overlayMode]);
 
   const go = (id: string) => {
     setOpen(false);
@@ -60,19 +68,22 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
     { id: "#contact",     label: t("nav.contact") || "Kontakt" },
   ];
 
-  const navBg  = overlayMode && !open ? "transparent"       : C.bg;
-  const navBdr = overlayMode && !open ? "transparent"       : C.border;
-  const linkClr = overlayMode && !open ? "rgba(255,255,255,.85)" : C.textMuted;
-  const logoClr = overlayMode && !open ? "#ffffff"          : C.text;
-  const hamClr  = overlayMode && !open ? "#ffffff"          : C.text;
+  // transparent only at very top of the page; once scrolled → solid bg
+  const isOverlay = overlayMode && !open && !scrolled;
+  const navBg  = isOverlay ? "transparent" : C.bg;
+  const navBdr = isOverlay ? "transparent" : C.border;
+  const linkClr = isOverlay ? "rgba(255,255,255,.85)" : C.textMuted;
+  const logoClr = isOverlay ? "#ffffff"    : C.text;
+  const hamClr  = isOverlay ? "#ffffff"    : C.text;
 
   return (
     <>
       <header style={{
         background: navBg,
+        backdropFilter: isOverlay ? "none" : "blur(12px)",
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
         borderBottom: `1px solid ${navBdr}`,
-        transition: "background .3s, border-color .3s",
+        transition: "background .3s, border-color .3s, backdrop-filter .3s",
       }}>
         <div style={{
           maxWidth: 1280, margin: "0 auto",
@@ -100,7 +111,7 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
                 fontSize: "0.68rem", letterSpacing: "0.12em", textTransform: "uppercase",
                 color: linkClr, padding: 0, transition: "color .2s",
               }}
-              onMouseEnter={e => (e.currentTarget.style.color = overlayMode && !open ? "#fff" : C.text)}
+              onMouseEnter={e => (e.currentTarget.style.color = isOverlay ? "#fff" : C.text)}
               onMouseLeave={e => (e.currentTarget.style.color = linkClr)}
               >{label}</button>
             ))}
@@ -112,8 +123,8 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
             className="hidden md:flex items-center gap-2"
             style={{
               background: "transparent",
-              color: overlayMode && !open ? "#fff" : C.text,
-              border: `1px solid ${overlayMode && !open ? "rgba(255,255,255,.5)" : C.border}`,
+              color: isOverlay ? "#fff" : C.text,
+              border: `1px solid ${isOverlay ? "rgba(255,255,255,.5)" : C.border}`,
               cursor: "pointer",
               fontSize: "0.65rem", letterSpacing: "0.14em", textTransform: "uppercase",
               padding: "0.5rem 1.4rem", transition: "all .2s",
@@ -125,8 +136,8 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
             }}
             onMouseLeave={e => {
               e.currentTarget.style.background = "transparent";
-              e.currentTarget.style.borderColor = overlayMode && !open ? "rgba(255,255,255,.5)" : C.border;
-              e.currentTarget.style.color = overlayMode && !open ? "#fff" : C.text;
+              e.currentTarget.style.borderColor = isOverlay ? "rgba(255,255,255,.5)" : C.border;
+              e.currentTarget.style.color = isOverlay ? "#fff" : C.text;
             }}
           >
             {t("hero.reserve")} <ArrowRight size={11} />
@@ -287,10 +298,7 @@ const ModernHero = () => {
                 {s.city}
               </p>
             )}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", justifyContent: "flex-end" }}>
-              <span style={{ fontSize: "0.6rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,.45)" }}>Scroll</span>
-              <div style={{ width: 1, height: 28, background: "rgba(255,255,255,.3)" }} />
-            </div>
+            <div style={{ width: 1, height: 28, background: "rgba(255,255,255,.3)" }} />
           </div>
         </div>
       </section>
