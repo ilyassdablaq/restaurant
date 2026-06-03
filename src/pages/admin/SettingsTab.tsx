@@ -748,6 +748,77 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
                       </div>
                     ))}
                   </div>
+
+                  {/* Karten-Form & Farbe — nur Asia */}
+                  {form?.template === "asia" && (
+                    <div className="mt-3 rounded-sm border border-accent/20 bg-accent/5 p-3 space-y-3">
+                      <p className="text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">Statistik-Karte <span className="normal-case font-normal text-accent/70">(Asia-Vorlage)</span></p>
+                      <div>
+                        <label className="mb-2 block text-xs font-medium text-warm-dark/70">Form</label>
+                        <div className="flex gap-2 flex-wrap">
+                          {([
+                            { value: "none",    label: "Keiner",   preview: null },
+                            { value: "square",  label: "Würfel",   preview: "rounded-sm" },
+                            { value: "circle",  label: "Kreis",    preview: "rounded-full" },
+                            { value: "diamond", label: "Raute",    preview: null },
+                            { value: "hexagon", label: "Hexagon",  preview: null },
+                          ] as { value: string; label: string; preview: string | null }[]).map(({ value, label, preview }) => {
+                            const active = (form?.statShape ?? "none") === value;
+                            const shapeColor = form?.statColor || "#c0392b";
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => set("statShape", value)}
+                                className={`flex flex-col items-center gap-1.5 rounded border px-3 py-2 text-xs transition-colors ${active ? "border-accent bg-accent/5 font-semibold text-accent" : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"}`}
+                              >
+                                {value === "none" ? (
+                                  <span className="h-6 w-6 flex items-center justify-center text-warm-dark/30 text-lg">—</span>
+                                ) : value === "diamond" ? (
+                                  <span className="h-6 w-6 flex items-center justify-center">
+                                    <span style={{ width: 18, height: 18, background: active ? shapeColor : "#888", transform: "rotate(45deg)", display: "inline-block", opacity: active ? 1 : 0.4 }} />
+                                  </span>
+                                ) : value === "hexagon" ? (
+                                  <span className="h-6 w-6 flex items-center justify-center">
+                                    <svg width="20" height="20" viewBox="0 0 20 20">
+                                      <polygon points="10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5" fill={active ? shapeColor : "#888"} opacity={active ? 1 : 0.4} />
+                                    </svg>
+                                  </span>
+                                ) : (
+                                  <span className={`h-6 w-6 ${preview ?? ""}`} style={{ background: active ? shapeColor : "#888", opacity: active ? 1 : 0.4 }} />
+                                )}
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      {(form?.statShape ?? "none") !== "none" && (
+                        <div>
+                          <label className="mb-2 block text-xs font-medium text-warm-dark/70">Kartenfarbe</label>
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="color"
+                              value={form?.statColor || "#c0392b"}
+                              onChange={(e) => set("statColor", e.target.value)}
+                              className="h-9 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+                            />
+                            <input
+                              type="text"
+                              value={form?.statColor || ""}
+                              onChange={(e) => set("statColor", e.target.value)}
+                              placeholder="#c0392b"
+                              maxLength={20}
+                              className="w-28 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+                            />
+                            {form?.statColor && (
+                              <button type="button" onClick={() => set("statColor", "")} className="text-xs text-warm-dark/40 hover:text-warm-dark">Zurücksetzen</button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
 
               {/* Highlights — immer sichtbar */}

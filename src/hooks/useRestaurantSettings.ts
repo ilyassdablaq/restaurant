@@ -67,6 +67,8 @@ export type AboutSettings = {
   stat2Label: string;
   stat3Value: string;
   stat3Label: string;
+  statShape: string;  // "none" | "square" | "circle" | "diamond" | "hexagon"
+  statColor: string;  // hex color for the shape background
   about1Url: string;
   about2Url: string;
 };
@@ -193,6 +195,8 @@ const DEFAULT: RestaurantSettings = {
   stat2Label:        "",
   stat3Value:        "",
   stat3Label:        "",
+  statShape:         "none",
+  statColor:         "",
   heroImageUrl:      "",
   heroVideoUrl:      "",
   logoUrl:           "",
@@ -508,6 +512,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     stat2Label:        map["stat2Label"]        ?? DEFAULT.stat2Label,
     stat3Value:        map["stat3Value"]        ?? DEFAULT.stat3Value,
     stat3Label:        map["stat3Label"]        ?? DEFAULT.stat3Label,
+    statShape:         map["statShape"]         ?? DEFAULT.statShape,
+    statColor:         map["statColor"]         ?? DEFAULT.statColor,
     heroImageUrl:      map["heroImageUrl"]      ?? DEFAULT.heroImageUrl,
     heroVideoUrl:      map["heroVideoUrl"]      ?? DEFAULT.heroVideoUrl,
     logoUrl:           map["logoUrl"]           ?? DEFAULT.logoUrl,
