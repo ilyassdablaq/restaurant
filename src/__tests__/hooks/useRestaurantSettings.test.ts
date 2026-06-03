@@ -1,0 +1,108 @@
+﻿import { describe, it, expect } from "vitest";
+import { parsedHours, defaultSettings } from "@/hooks/useRestaurantSettings";
+
+describe("parsedHours", () => {
+  it("parses valid JSON array", () => {
+    const input = JSON.stringify([{ day: "Montag", time: "12:00 - 22:00" }]);
+    expect(parsedHours(input)).toEqual([{ day: "Montag", time: "12:00 - 22:00" }]);
+  });
+
+  it("returns config default for empty string", () => {
+    const result = parsedHours("");
+    expect(Array.isArray(result)).toBe(true);
+    expect(result.length).toBeGreaterThan(0);
+  });
+
+  it("returns config default for invalid JSON", () => {
+    const result = parsedHours("not-json{{{");
+    expect(Array.isArray(result)).toBe(true);
+  });
+
+  it("returns config default for null-ish input", () => {
+    expect(Array.isArray(parsedHours(""))).toBe(true);
+  });
+
+  it("parses multiple days", () => {
+    const days = [
+      { day: "Mo–Fr", time: "11:00 - 23:00" },
+      { day: "Samstag", time: "12:00 - 24:00" },
+      { day: "Sonntag", time: "Geschlossen" },
+    ];
+    expect(parsedHours(JSON.stringify(days))).toEqual(days);
+  });
+
+  it("preserves unicode in day/time strings", () => {
+    const input = JSON.stringify([{ day: "الاثنين", time: "12:00 - 22:00" }]);
+    expect(parsedHours(input)[0].day).toBe("الاثنين");
+  });
+});
+
+describe("defaultSettings", () => {
+  it("has required string fields", () => {
+    expect(typeof defaultSettings.name).toBe("string");
+    expect(typeof defaultSettings.phone).toBe("string");
+    expect(typeof defaultSettings.email).toBe("string");
+    expect(typeof defaultSettings.street).toBe("string");
+    expect(typeof defaultSettings.city).toBe("string");
+  });
+
+  it("has valid hoursJson that parsedHours can handle", () => {
+    const hours = parsedHours(defaultSettings.hoursJson);
+    expect(Array.isArray(hours)).toBe(true);
+  });
+
+  it("showBlogSection defaults to boolean", () => {
+    expect(typeof defaultSettings.showBlogSection).toBe("boolean");
+  });
+
+  it("visibility fields default to 'true' string", () => {
+    expect(defaultSettings.careerVisible).toBe("true");
+    expect(defaultSettings.reservationVisible).toBe("true");
+    expect(defaultSettings.menuVisible).toBe("true");
+    expect(defaultSettings.reviewsVisible).toBe("true");
+  });
+
+  it("template defaults to restaurant", () => {
+    expect(defaultSettings.template).toBe("restaurant");
+  });
+
+  it("currency defaults to euro sign", () => {
+    expect(defaultSettings.currency).toBe("€");
+  });
+
+  it("enabledLanguages contains de", () => {
+    expect(defaultSettings.enabledLanguages).toContain("de");
+  });
+
+  it("notifyAdminOnReservation defaults to 'true'", () => {
+    expect(defaultSettings.notifyAdminOnReservation).toBe("true");
+  });
+
+  it("contact fields default to empty strings", () => {
+    expect(defaultSettings.name).toBe("");
+    expect(defaultSettings.phone).toBe("");
+    expect(defaultSettings.email).toBe("");
+    expect(defaultSettings.street).toBe("");
+    expect(defaultSettings.city).toBe("");
+    expect(defaultSettings.tagline).toBe("");
+  });
+
+  it("heroSubtitle and footerSubtitle default to empty strings", () => {
+    expect(defaultSettings.heroSubtitle).toBe("");
+    expect(defaultSettings.footerSubtitle).toBe("");
+  });
+
+  it("social URLs default to empty strings", () => {
+    expect(defaultSettings.instagramUrl).toBe("");
+    expect(defaultSettings.facebookUrl).toBe("");
+    expect(defaultSettings.whatsappUrl).toBe("");
+  });
+
+  it("legal fields default to empty strings", () => {
+    expect(defaultSettings.companyName).toBe("");
+    expect(defaultSettings.geschaeftsfuehrer).toBe("");
+    expect(defaultSettings.hrNummer).toBe("");
+    expect(defaultSettings.steuernummer).toBe("");
+    expect(defaultSettings.ustId).toBe("");
+  });
+});

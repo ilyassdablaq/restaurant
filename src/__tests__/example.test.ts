@@ -1,5 +1,7 @@
-import { describe, it } from "vitest";
+﻿import { describe, it, expect } from "vitest";
 
 describe("example", () => {
-  it.todo("write tests here");
+  it("should pass", () => {
+    expect(true).toBe(true);
+  });
 });
