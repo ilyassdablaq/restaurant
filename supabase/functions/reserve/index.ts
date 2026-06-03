@@ -62,7 +62,7 @@ async function sendConfirmationEmail(opts: {
 </body>
 </html>`;
 
-  await fetch("https://api.resend.com/emails", {
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -73,7 +73,10 @@ async function sendConfirmationEmail(opts: {
       html,
     }),
   });
-  // E-Mail-Fehler werden bewusst nicht geworfen — Reservierung ist bereits gespeichert
+  if (!res.ok) {
+    const err = await res.text().catch(() => "");
+    console.error(`[reserve] Guest confirmation email failed (${res.status}):`, err);
+  }
 }
 
 async function sendAdminNotificationEmail(opts: {
@@ -136,7 +139,7 @@ async function sendAdminNotificationEmail(opts: {
 </body>
 </html>`;
 
-  await fetch("https://api.resend.com/emails", {
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -147,6 +150,10 @@ async function sendAdminNotificationEmail(opts: {
       html,
     }),
   });
+  if (!res.ok) {
+    const err = await res.text().catch(() => "");
+    console.error(`[reserve] Admin notification email failed (${res.status}):`, err);
+  }
 }
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
@@ -300,6 +307,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Bestätigungs-E-Mail an Gast + optional Admin-Benachrichtigung senden
+  console.log("[reserve] RESEND_API_KEY present:", !!Deno.env.get("RESEND_API_KEY"));
   try {
     const { data: settingsRows } = await supabase
       .from("restaurant_settings")
