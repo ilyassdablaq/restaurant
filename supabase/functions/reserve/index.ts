@@ -66,7 +66,7 @@ async function sendConfirmationEmail(opts: {
     method: "POST",
     headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: `${restaurantName} <noreply@rest-os.com>`,
+      from: `${restaurantName} <ilyassdablaq@dablaq.com>`,
       to: guestEmail,
       reply_to: restaurantEmail || undefined,
       subject: `Reservierungsbestätigung – ${restaurantName}`,
@@ -143,7 +143,7 @@ async function sendAdminNotificationEmail(opts: {
     method: "POST",
     headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: `${restaurantName} <noreply@rest-os.com>`,
+      from: `${restaurantName} <ilyassdablaq@dablaq.com>`,
       to: adminEmail,
       reply_to: guestEmail,
       subject: `Neue Reservierung – ${guestName}, ${formattedDate} ${time} Uhr`,
