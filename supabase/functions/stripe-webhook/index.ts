@@ -163,6 +163,9 @@ Deno.serve(async (req: Request) => {
         if (restaurantId) {
           const newPlan = mappedStatus === "active" || mappedStatus === "trialing" ? "pro" : "free";
           await supabase.from("restaurants").update({ plan: newPlan }).eq("id", restaurantId);
+          if (newPlan === "free") {
+            await supabase.from("custom_domains").delete().eq("restaurant_id", restaurantId);
+          }
         }
         break;
       }
@@ -177,6 +180,7 @@ Deno.serve(async (req: Request) => {
 
         if (restaurantId) {
           await supabase.from("restaurants").update({ plan: "free" }).eq("id", restaurantId);
+          await supabase.from("custom_domains").delete().eq("restaurant_id", restaurantId);
         }
         break;
       }

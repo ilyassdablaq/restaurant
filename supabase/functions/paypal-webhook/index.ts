@@ -150,6 +150,7 @@ Deno.serve(async (req: Request) => {
 
         if (newStatus === "canceled" && restaurantId) {
           await supabase.from("restaurants").update({ plan: "free" }).eq("id", restaurantId);
+          await supabase.from("custom_domains").delete().eq("restaurant_id", restaurantId);
         }
         break;
       }
