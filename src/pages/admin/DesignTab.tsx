@@ -743,6 +743,83 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
 
+      {/* ── Statistik-Karte (nur Asia) ── */}
+      {activeTemplate === "asia" && (
+        <section className={sectionCls}>
+          <h3 className="font-serif text-xl font-semibold mb-1">Statistik-Karte</h3>
+          <p className="mb-5 text-xs text-warm-dark/50">Form und Farbe der Statistik-Karten im Hero und Über-uns-Bereich der Asia-Vorlage.</p>
+          <div className="space-y-5">
+            <div>
+              <label className={labelCls}>Form</label>
+              <div className="flex gap-3 flex-wrap">
+                {([
+                  { value: "none",    label: "Keiner",  preview: null },
+                  { value: "square",  label: "Würfel",  preview: "rounded-sm" },
+                  { value: "circle",  label: "Kreis",   preview: "rounded-full" },
+                  { value: "diamond", label: "Raute",   preview: null },
+                  { value: "hexagon", label: "Hexagon", preview: null },
+                ] as { value: string; label: string; preview: string | null }[]).map(({ value, label, preview }) => {
+                  const active = (form.statShape || "none") === value;
+                  const shapeColor = form.statColor || "#c0392b";
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => set("statShape", value)}
+                      className={`flex flex-col items-center gap-2 rounded border px-4 py-3 text-xs transition-colors ${active ? "border-accent bg-accent/5 font-semibold text-accent" : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"}`}
+                    >
+                      {value === "none" ? (
+                        <span className="h-8 w-8 flex items-center justify-center text-warm-dark/30 text-xl font-bold">—</span>
+                      ) : value === "diamond" ? (
+                        <span className="h-8 w-8 flex items-center justify-center">
+                          <span style={{ width: 22, height: 22, background: active ? shapeColor : "#aaa", transform: "rotate(45deg)", display: "inline-block", borderRadius: 2, opacity: active ? 1 : 0.4 }} />
+                        </span>
+                      ) : value === "hexagon" ? (
+                        <span className="h-8 w-8 flex items-center justify-center">
+                          <svg width="26" height="24" viewBox="0 0 26 24">
+                            <polygon points="13,1 24,6.5 24,17.5 13,23 2,17.5 2,6.5" fill={active ? shapeColor : "#aaa"} opacity={active ? 1 : 0.4} />
+                          </svg>
+                        </span>
+                      ) : (
+                        <span className={`h-8 w-8 ${preview ?? ""}`} style={{ background: active ? shapeColor : "#aaa", opacity: active ? 1 : 0.4 }} />
+                      )}
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {(form.statShape || "none") !== "none" && (
+              <div>
+                <label className={labelCls}>Kartenfarbe</label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={form.statColor || "#c0392b"}
+                    onChange={(e) => set("statColor", e.target.value)}
+                    className="h-10 w-14 cursor-pointer rounded border border-warm-dark/20 p-0.5 bg-white"
+                  />
+                  <input
+                    type="text"
+                    value={form.statColor}
+                    onChange={(e) => set("statColor", e.target.value)}
+                    placeholder="#c0392b"
+                    maxLength={20}
+                    className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
+                  />
+                  {form.statColor && (
+                    <button type="button" onClick={() => set("statColor", "")} className="text-xs text-warm-dark/40 hover:text-warm-dark transition-colors">
+                      {t("admin.design_colors_reset")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* ── Sprachen ── */}
       <section className={sectionCls}>
         <h3 className="font-serif text-xl font-semibold mb-5">{t("admin.settings_enabled_languages")}</h3>
