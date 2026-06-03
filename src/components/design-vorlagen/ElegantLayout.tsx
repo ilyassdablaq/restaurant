@@ -15,6 +15,7 @@ import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
+import { StatCards } from "@/components/StatCards";
 
 // Zusammenpassendes Fine-Dining Set — alle Bilder: dunkle Atmosphäre, Kerzenlicht, weißes Porzellan
 const ELEGANT_FALLBACK = [
@@ -515,6 +516,7 @@ const ElegantAbout = () => {
             )}
           </div>
         )}
+        <StatCards s={s} accentColor={GOLD} gap="1.5rem" className="mt-6" />
       </div>
     </section>
   );

@@ -12,6 +12,7 @@ import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
+import { StatCards } from "@/components/StatCards";
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string) {
@@ -337,6 +338,7 @@ const CafeAbout = () => {
           </ul>
 
           {body && <p className="text-sm font-light leading-relaxed" style={{ color: C.textFaint }}>{body}</p>}
+          <StatCards s={s} accentColor={ACCENT} gap="1.5rem" className="mt-6" />
         </motion.div>
 
         {/* Image */}

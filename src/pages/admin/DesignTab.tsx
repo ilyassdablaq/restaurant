@@ -743,11 +743,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         </div>
       </section>
 
-      {/* ── Statistik-Karte (nur Asia) ── */}
-      {activeTemplate === "asia" && (
-        <section className={sectionCls}>
+      {/* ── Statistik-Karte ── */}
+      <section className={sectionCls}>
           <h3 className="font-serif text-xl font-semibold mb-1">Statistik-Karte</h3>
-          <p className="mb-5 text-xs text-warm-dark/50">Form und Farbe der Statistik-Karten im Hero und Über-uns-Bereich der Asia-Vorlage.</p>
+          <p className="mb-5 text-xs text-warm-dark/50">
+            {activeTemplate === "asia"
+              ? "Form und Farbe der Statistik-Karten im Hero und Über-uns-Bereich."
+              : "Form und Farbe der Statistik-Karten im Über-uns-Bereich. Karten erscheinen nur wenn unter Einstellungen → Statistiken ein Wert eingetragen ist."}
+          </p>
           <div className="space-y-5">
             <div>
               <label className={labelCls}>Form</label>
@@ -818,7 +821,6 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
             )}
           </div>
         </section>
-      )}
 
       {/* ── Sprachen ── */}
       <section className={sectionCls}>

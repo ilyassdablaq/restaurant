@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from "react";
+import { StatCards } from "@/components/StatCards";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -408,8 +409,10 @@ const ModernAbout = () => {
                 fontSize: "1rem", lineHeight: 1.85,
                 color: s.aboutTextColor ? `${s.aboutTextColor}99` : C.textMuted,
                 maxWidth: 500,
+                marginBottom: "2rem",
               }}>{aboutText}</p>
             )}
+            <StatCards s={s} accentColor={ACCENT} gap="2rem" />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: (about1 && about2) ? "1fr 1fr" : "1fr", gap: "1rem" }}>
             <img

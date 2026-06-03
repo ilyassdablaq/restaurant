@@ -13,6 +13,7 @@ import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
+import { StatCards } from "@/components/StatCards";
 
 // ── Demo image ────────────────────────────────────────────────────────────────
 const DEMO_HERO = "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80&auto=format&fit=crop";
@@ -463,8 +464,9 @@ const BazaarAbout = () => {
             }}>{title}</h2>
             <StarDivider color={C.gold} />
             {text && (
-              <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem" }}>{text}</p>
+              <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem", marginBottom: "2rem" }}>{text}</p>
             )}
+            <StatCards s={s} accentColor={C.gold} gap="1.5rem" />
           </div>
         </div>
       </div>

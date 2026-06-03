@@ -5,6 +5,7 @@ import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
+import { StatCards } from "@/components/StatCards";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -143,6 +144,7 @@ const AboutSection = () => {
                 {quote}
               </blockquote>
               <p className="text-muted-foreground font-light leading-relaxed">{body}</p>
+              <StatCards s={s} accentColor="hsl(var(--accent))" gap="1.5rem" className="mt-8" />
             </div>
           </div>
         </FadeIn>
