@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2, MapPin, ChevronDown, ChevronUp, FileText, ArrowRight } from "lucide-react";
+import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2, MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { logAudit } from "@/hooks/useAuditLog";
@@ -846,32 +846,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         </div>
       </section>
 
-      {/* Shortcut to billing / invoices */}
-      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10">
-              <FileText size={16} className="text-accent" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-warm-dark">{t("admin.settings_invoices_title")}</p>
-              <p className="text-xs text-warm-dark/50">{t("admin.settings_invoices_desc")}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              window.location.hash = "abrechnung";
-            }}
-            className="flex shrink-0 items-center gap-1.5 rounded-sm border border-warm-dark/20 px-3.5 py-2 text-xs font-medium text-warm-dark hover:bg-warm-dark/5 transition-colors"
-          >
-            {t("admin.settings_invoices_btn")}
-            <ArrowRight size={13} />
-          </button>
-        </div>
-      </section>
-
-      <div className="flex justify-end">
+<div className="flex justify-end">
         <button
           onClick={() => void handleSave()}
           disabled={isSaving}
