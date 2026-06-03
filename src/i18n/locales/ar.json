@@ -572,7 +572,14 @@
     "billing_status_canceled": "ملغى",
     "billing_status_incomplete": "معلق",
     "billing_status_pending": "معلق",
-    "rate_limit_error": "محاولات كثيرة جداً. يرجى الانتظار ساعة."
+    "rate_limit_error": "محاولات كثيرة جداً. يرجى الانتظار ساعة.",
+    "reservations_stats_title": "إحصائيات الضيوف",
+    "reservations_stats_desc": "متى يصل معظم الضيوف؟",
+    "reservations_stats_by_day": "حسب يوم الأسبوع",
+    "reservations_stats_by_hour": "حسب وقت اليوم",
+    "reservations_stats_empty": "لا توجد بيانات بعد – ستظهر الإحصائيات بمجرد توفر الحجوزات.",
+    "reservations_stats_guests": "ضيوف",
+    "reservations_stats_bookings": "حجوزات"
   },
   "account": {
     "info_title": "معلومات الحساب",

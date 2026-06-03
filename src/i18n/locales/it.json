@@ -572,7 +572,14 @@
     "billing_status_canceled": "Annullato",
     "billing_status_incomplete": "In sospeso",
     "billing_status_pending": "In sospeso",
-    "rate_limit_error": "Troppi tentativi. Aspetta un'ora."
+    "rate_limit_error": "Troppi tentativi. Aspetta un'ora.",
+    "reservations_stats_title": "Statistiche ospiti",
+    "reservations_stats_desc": "Quando arrivano la maggior parte degli ospiti?",
+    "reservations_stats_by_day": "Per giorno della settimana",
+    "reservations_stats_by_hour": "Per ora del giorno",
+    "reservations_stats_empty": "Nessun dato ancora – le statistiche appariranno non appena ci saranno prenotazioni.",
+    "reservations_stats_guests": "Ospiti",
+    "reservations_stats_bookings": "Prenotazioni"
   },
   "account": {
     "info_title": "Informazioni account",

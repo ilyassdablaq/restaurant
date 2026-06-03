@@ -577,7 +577,14 @@
     "billing_status_canceled": "Gekündigt",
     "billing_status_incomplete": "Ausstehend",
     "billing_status_pending": "Ausstehend",
-    "rate_limit_error": "Zu viele Versuche. Bitte warte eine Stunde."
+    "rate_limit_error": "Zu viele Versuche. Bitte warte eine Stunde.",
+    "reservations_stats_title": "Gäste-Statistik",
+    "reservations_stats_desc": "Wann kommen die meisten Gäste?",
+    "reservations_stats_by_day": "Nach Wochentag",
+    "reservations_stats_by_hour": "Nach Uhrzeit",
+    "reservations_stats_empty": "Noch keine Daten – Statistiken erscheinen sobald Reservierungen vorliegen.",
+    "reservations_stats_guests": "Gäste",
+    "reservations_stats_bookings": "Buchungen"
   },
   "account": {
     "info_title": "Kontoinformationen",

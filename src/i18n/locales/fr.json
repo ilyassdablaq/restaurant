@@ -572,7 +572,14 @@
     "billing_status_canceled": "Annulé",
     "billing_status_incomplete": "En attente",
     "billing_status_pending": "En attente",
-    "rate_limit_error": "Trop de tentatives. Veuillez patienter une heure."
+    "rate_limit_error": "Trop de tentatives. Veuillez patienter une heure.",
+    "reservations_stats_title": "Statistiques des clients",
+    "reservations_stats_desc": "Quand arrivent la plupart des clients?",
+    "reservations_stats_by_day": "Par jour de la semaine",
+    "reservations_stats_by_hour": "Par heure",
+    "reservations_stats_empty": "Pas encore de données – les statistiques apparaîtront dès que des réservations seront disponibles.",
+    "reservations_stats_guests": "Clients",
+    "reservations_stats_bookings": "Réservations"
   },
   "account": {
     "info_title": "Informations du compte",

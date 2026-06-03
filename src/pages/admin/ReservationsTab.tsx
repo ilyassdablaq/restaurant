@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
+import { ReservationStats } from "@/components/admin/ReservationStats";
 
 type ReservationRow = {
   id: number | string;
@@ -299,6 +300,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
           <p className="mt-1 font-serif text-4xl font-bold">{totals.guestCount}</p>
         </article>
       </section>
+
+      <ReservationStats rows={rows} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
