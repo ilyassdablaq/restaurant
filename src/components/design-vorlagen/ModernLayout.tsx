@@ -298,7 +298,6 @@ const ModernHero = () => {
                 {s.city}
               </p>
             )}
-            <div style={{ width: 1, height: 28, background: "rgba(255,255,255,.3)" }} />
           </div>
         </div>
       </section>
