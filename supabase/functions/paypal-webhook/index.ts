@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { syncInvoiceToLexoffice } from "../_shared/lexoffice.ts";
 
 async function getPayPalAccessToken(clientId: string, clientSecret: string, sandbox: boolean): Promise<string> {
   const base = sandbox ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
@@ -171,7 +172,7 @@ Deno.serve(async (req: Request) => {
         const amountValue = (resource.amount as Record<string, string>)?.total;
         const currency = (resource.amount as Record<string, string>)?.currency;
 
-        await supabase.from("invoices").insert({
+        const { data: newInvoice } = await supabase.from("invoices").insert({
           restaurant_id: sub.restaurant_id,
           subscription_id: sub.id,
           provider: "paypal",
@@ -179,7 +180,11 @@ Deno.serve(async (req: Request) => {
           amount_cents: Math.round(parseFloat(amountValue ?? "0") * 100),
           currency: (currency ?? "EUR").toLowerCase(),
           status: "paid",
-        });
+        }).select("id").maybeSingle();
+
+        if (newInvoice?.id) {
+          await syncInvoiceToLexoffice(supabase, newInvoice.id);
+        }
         break;
       }
 

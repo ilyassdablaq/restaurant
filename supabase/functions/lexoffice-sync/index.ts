@@ -1,6 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-
-const LEXOFFICE_API = "https://api.lexoffice.io/v1";
+import { syncInvoiceToLexoffice } from "../_shared/lexoffice.ts";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -13,58 +12,6 @@ function buildCorsHeaders(origin: string | null): Record<string, string> {
     "Access-Control-Allow-Origin": o,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Vary": "Origin",
-  };
-}
-
-function fmtPeriod(iso: string): string {
-  return new Date(iso).toLocaleDateString("de-DE", { month: "short", year: "numeric" });
-}
-
-function buildVoucher(
-  invoice: {
-    id: string;
-    provider: string;
-    provider_invoice_id: string | null;
-    amount_cents: number;
-    currency: string;
-    period_start: string | null;
-    period_end: string | null;
-    created_at: string;
-  },
-  restaurantName: string,
-): object {
-  const grossAmount = invoice.amount_cents / 100;
-  // Net = gross / 1.19 (German standard VAT 19 %)
-  const netAmount = Math.round((invoice.amount_cents / 1.19) * 100) / 10000;
-
-  const description =
-    invoice.period_start && invoice.period_end
-      ? `${fmtPeriod(invoice.period_start)} – ${fmtPeriod(invoice.period_end)}`
-      : "Monatliches Abonnement";
-
-  const voucherDate = new Date(invoice.created_at).toISOString().replace("Z", "+00:00");
-
-  return {
-    type: "salesinvoice",
-    voucherDate,
-    address: { name: restaurantName },
-    lineItems: [
-      {
-        type: "custom",
-        name: "Rest-OS Pro-Abonnement",
-        description,
-        quantity: 1.0,
-        unitName: "Monat",
-        unitPrice: {
-          currency: invoice.currency.toUpperCase(),
-          netAmount,
-          taxRatePercentage: 19,
-        },
-      },
-    ],
-    taxConditions: { taxType: "net" },
-    shippingConditions: { shippingType: "none" },
-    remark: `${invoice.provider} Rechnung: ${invoice.provider_invoice_id ?? invoice.id}  |  Brutto: ${grossAmount.toFixed(2)} ${invoice.currency.toUpperCase()}`,
   };
 }
 
@@ -166,52 +113,26 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  const synced: string[] = [];
+  let synced = 0;
   const errors: { id: string; error: string }[] = [];
 
   for (const invoice of invoices) {
-    const restaurantName = (invoice.restaurants as { name: string } | null)?.name ?? "Unbekannt";
-    const payload = buildVoucher(invoice, restaurantName);
-
     try {
-      const lexRes = await fetch(`${LEXOFFICE_API}/vouchers`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${lexofficeKey}`,
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!lexRes.ok) {
-        const body = await lexRes.text();
-        console.error(`Lexoffice error for invoice ${invoice.id}: ${lexRes.status} ${body}`);
-        errors.push({ id: invoice.id, error: `HTTP ${lexRes.status}: ${body.slice(0, 200)}` });
-        continue;
-      }
-
-      const lexData = await lexRes.json() as { id: string };
-
-      const { error: updateErr } = await admin
-        .from("invoices")
-        .update({ lexoffice_voucher_id: lexData.id })
-        .eq("id", invoice.id);
-
-      if (updateErr) {
-        console.error(`Failed to update invoice ${invoice.id}:`, updateErr);
-        errors.push({ id: invoice.id, error: "DB update failed after Lexoffice push" });
-      } else {
-        synced.push(invoice.id);
+      const before = (await admin.from("invoices").select("lexoffice_voucher_id").eq("id", invoice.id).maybeSingle()).data;
+      await syncInvoiceToLexoffice(admin, invoice.id);
+      const after = (await admin.from("invoices").select("lexoffice_voucher_id").eq("id", invoice.id).maybeSingle()).data;
+      if (after?.lexoffice_voucher_id && !before?.lexoffice_voucher_id) {
+        synced++;
+      } else if (!after?.lexoffice_voucher_id) {
+        errors.push({ id: invoice.id, error: "Lexoffice sync failed — see function logs" });
       }
     } catch (err) {
-      console.error(`Unexpected error for invoice ${invoice.id}:`, err);
       errors.push({ id: invoice.id, error: String(err) });
     }
   }
 
   return new Response(
-    JSON.stringify({ synced: synced.length, errors }),
+    JSON.stringify({ synced, errors }),
     { status: 200, headers: { ...cors, "Content-Type": "application/json" } },
   );
 });

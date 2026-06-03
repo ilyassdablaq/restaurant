@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { syncInvoiceToLexoffice } from "../_shared/lexoffice.ts";
 
 async function verifyStripeSignature(
   rawBody: string,
@@ -191,7 +192,7 @@ Deno.serve(async (req: Request) => {
 
         if (!restaurantId) break;
 
-        await supabase.from("invoices").insert({
+        const { data: newInvoice } = await supabase.from("invoices").insert({
           restaurant_id: restaurantId,
           provider: "stripe",
           provider_invoice_id: invoiceObj.id as string,
@@ -206,7 +207,11 @@ Deno.serve(async (req: Request) => {
           period_end: invoiceObj.period_end
             ? new Date((invoiceObj.period_end as number) * 1000).toISOString()
             : null,
-        });
+        }).select("id").maybeSingle();
+
+        if (newInvoice?.id) {
+          await syncInvoiceToLexoffice(supabase, newInvoice.id);
+        }
         break;
       }
 
@@ -215,6 +220,31 @@ Deno.serve(async (req: Request) => {
         await supabase.from("subscriptions")
           .update({ status: "past_due" })
           .eq("provider_subscription_id", subscriptionId);
+        break;
+      }
+
+      // SEPA Lastschrift: Mandat bestätigt, Zahlung in Bearbeitung (2-5 Werktage)
+      case "invoice.payment_action_required":
+      case "payment_intent.processing": {
+        const subscriptionId = (obj.subscription ?? (obj.metadata as Record<string, string>)?.subscription_id) as string | undefined;
+        if (subscriptionId) {
+          await supabase.from("subscriptions")
+            .update({ status: "active" })
+            .eq("provider_subscription_id", subscriptionId);
+        }
+        break;
+      }
+
+      // SEPA Mandat widerrufen oder ungültig
+      case "mandate.updated": {
+        const mandateObj = obj as Record<string, unknown>;
+        const status = mandateObj.status as string;
+        if (status === "inactive") {
+          const paymentMethodId = (mandateObj.payment_method as string) ?? null;
+          if (paymentMethodId) {
+            console.warn(`SEPA mandate inactive for payment method ${paymentMethodId}`);
+          }
+        }
         break;
       }
 

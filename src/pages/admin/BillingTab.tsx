@@ -460,6 +460,11 @@ export function BillingTab() {
                     : <span aria-hidden="true">→</span>}
                   {t("admin.billing_upgrade_stripe")}
                 </button>
+                {/* SEPA hint shown below Stripe button */}
+                <p className="flex items-center justify-center gap-1.5 text-[11px] text-warm-dark/45">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                  {t("admin.billing_sepa_hint")}
+                </p>
                 <button
                   type="button"
                   onClick={() => void handlePayPalCheckout()}
@@ -484,13 +489,21 @@ export function BillingTab() {
       )}
 
       {/* ─── Invoices ───────────────────────────────────── */}
-      {invoices.length > 0 && (
-        <section className={cardCls}>
-          <header className="flex items-center justify-between px-6 sm:px-8 py-4 border-b border-warm-dark/8">
-            <h3 className="text-sm font-semibold text-warm-dark">{t("admin.billing_invoices")}</h3>
+      <section className={cardCls}>
+        <header className="flex items-center justify-between px-6 sm:px-8 py-4 border-b border-warm-dark/8">
+          <h3 className="text-sm font-semibold text-warm-dark">{t("admin.billing_invoices")}</h3>
+          {invoices.length > 0 && (
             <span className="text-xs text-warm-dark/45">{t("admin.billing_invoices_count", { count: invoices.length })}</span>
-          </header>
+          )}
+        </header>
 
+        {invoices.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+            <Download size={28} className="text-warm-dark/20" />
+            <p className="text-sm font-medium text-warm-dark/50">{t("admin.billing_no_invoices")}</p>
+            <p className="text-xs text-warm-dark/35">{t("admin.billing_no_invoices_desc")}</p>
+          </div>
+        ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -537,8 +550,8 @@ export function BillingTab() {
               </tbody>
             </table>
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
     </div>
   );

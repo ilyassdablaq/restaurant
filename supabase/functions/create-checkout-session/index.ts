@@ -121,6 +121,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // Create Stripe Checkout session
+    // payment_method_types includes sepa_debit for German bank transfer support
     const session = await stripePost("/checkout/sessions", {
       customer: customerId!,
       mode: "subscription",
@@ -130,6 +131,9 @@ Deno.serve(async (req: Request) => {
       cancel_url: `${siteUrl}/admin?billing=canceled`,
       "subscription_data[metadata][restaurant_id]": restaurant.id,
       "allow_promotion_codes": "true",
+      "payment_method_types[0]": "card",
+      "payment_method_types[1]": "sepa_debit",
+      "billing_address_collection": "required",
     }, stripeKey);
 
     if (session.error) {
