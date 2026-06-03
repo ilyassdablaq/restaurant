@@ -23,6 +23,7 @@ export const menuItemSchema = z.object({
   description: z.string().min(1, "Beschreibung ist erforderlich").max(400, "Beschreibung zu lang"),
   price: z.string().regex(/^\d+([.,]\d{1,2})?$/, "Preis ungültig (z.B. 12 oder 12,90)"),
   tags: z.array(z.enum(["v", "vg", "spicy"])).nullable(),
+  image_url: z.string().url().nullable().optional(),
   sort_order: z.number().int().min(0),
   active: z.boolean(),
 });

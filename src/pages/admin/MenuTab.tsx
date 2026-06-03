@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Check, ChevronUp, ChevronDown, Upload, Loader2 as UploadSpinner } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import type { MenuItemRow, MenuCategoryRow } from "@/integrations/types";
 import { menuItemSchema } from "@/lib/schemas";
@@ -16,6 +16,16 @@ import { logAudit } from "@/hooks/useAuditLog";
 import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import { Eye, EyeOff } from "lucide-react";
 
+async function uploadMenuItemImage(file: File, restaurantId: string, itemName: string): Promise<string> {
+  if (!supabase) throw new Error("Supabase nicht konfiguriert.");
+  const ext = file.name.split(".").pop() ?? "jpg";
+  const path = `menu/${restaurantId}/${Date.now()}-${itemName.replace(/\s+/g, "-").toLowerCase()}.${ext}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { upsert: true, contentType: file.type });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from("media").getPublicUrl(path);
+  return `${data.publicUrl}?t=${Date.now()}`;
+}
+
 // restaurant_id is added by saveItem from the current tenant; the form state
 // itself only carries the user-editable fields.
 const emptyItem = (): Omit<MenuItemRow, "id" | "created_at" | "restaurant_id"> => ({
@@ -24,6 +34,7 @@ const emptyItem = (): Omit<MenuItemRow, "id" | "created_at" | "restaurant_id"> =
   description: "",
   price: "",
   tags: null,
+  image_url: null,
   sort_order: 0,
   active: true,
 });
@@ -43,9 +54,11 @@ create table public.menu_items (
   description text not null,
   price text not null,
   tags text[] null,
+  image_url text null,
   sort_order integer not null default 0,
   active boolean not null default true
 );
+alter table public.menu_items add column if not exists image_url text null;
 alter table public.menu_categories enable row level security;
 alter table public.menu_items enable row level security;
 create policy "public_read_categories" on public.menu_categories for select to anon using (true);
@@ -62,11 +75,12 @@ function emptyItemTr(): ItemTranslations {
 }
 
 function ItemForm({
-  initial, initialTr, categories, onSave, onCancel, isSaving,
+  initial, initialTr, categories, restaurantId, onSave, onCancel, isSaving,
 }: {
   initial: ItemFormState;
   initialTr: ItemTranslations;
   categories: MenuCategoryRow[];
+  restaurantId: string;
   onSave: (data: ItemFormState, tr: ItemTranslations) => void;
   onCancel: () => void;
   isSaving: boolean;
@@ -76,6 +90,8 @@ function ItemForm({
   const [tr, setTr] = useState<ItemTranslations>(initialTr);
   const [activeLang, setActiveLang] = useState<SupportedLang>("de");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [imgUploading, setImgUploading] = useState(false);
+  const imgInputRef = useRef<HTMLInputElement>(null);
 
   const set = (key: keyof ItemFormState, value: unknown) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -235,6 +251,66 @@ function ItemForm({
             />
             {t("admin.menu_visible_label")}
           </label>
+        </div>
+      </div>
+
+      {/* Bild-Upload */}
+      <div>
+        <label className="mb-2 block text-xs font-medium text-warm-dark/70">
+          Gericht-Bild <span className="text-warm-dark/40 font-normal">(optional — wird in Asia & Bazaar-Vorlage angezeigt)</span>
+        </label>
+        <div className="flex items-start gap-3">
+          {/* Preview */}
+          {form.image_url && (
+            <div className="relative shrink-0">
+              <img
+                src={form.image_url}
+                alt=""
+                className="h-20 w-20 rounded-sm object-cover border border-warm-dark/15"
+              />
+              <button
+                type="button"
+                onClick={() => set("image_url", null)}
+                className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white hover:bg-red-600"
+                title="Bild entfernen"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          )}
+          {/* Upload button */}
+          <div>
+            <input
+              ref={imgInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setImgUploading(true);
+                try {
+                  const url = await uploadMenuItemImage(file, restaurantId, form.name || "item");
+                  set("image_url", url);
+                } catch {
+                  toast.error("Fehler beim Hochladen des Bildes.");
+                } finally {
+                  setImgUploading(false);
+                  if (imgInputRef.current) imgInputRef.current.value = "";
+                }
+              }}
+            />
+            <button
+              type="button"
+              disabled={imgUploading}
+              onClick={() => imgInputRef.current?.click()}
+              className="flex items-center gap-2 rounded-sm border border-warm-dark/20 px-4 py-2 text-xs text-warm-dark/70 hover:bg-warm-dark/5 disabled:opacity-50 min-h-[36px]"
+            >
+              {imgUploading ? <UploadSpinner size={13} className="animate-spin" /> : <Upload size={13} />}
+              {form.image_url ? "Bild ersetzen" : "Bild hochladen"}
+            </button>
+            <p className="mt-1 text-[10px] text-warm-dark/35">JPG, PNG, WebP · max. 5 MB</p>
+          </div>
         </div>
       </div>
 
@@ -687,6 +763,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
               initial={{ ...emptyItem(), category_id: filterCat !== "all" ? filterCat : "" }}
               initialTr={emptyItemTr()}
               categories={categories}
+              restaurantId={restaurantId}
               onSave={(data, tr) => void saveItem(data, tr)}
               onCancel={() => setEditingId(null)}
               isSaving={isSaving}
@@ -709,11 +786,13 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                         description: item.description,
                         price: item.price,
                         tags: item.tags as MenuTag[] | null,
+                        image_url: (item as MenuItemRow).image_url ?? null,
                         sort_order: item.sort_order,
                         active: item.active,
                       }}
                       initialTr={itemTranslations[String(item.id)] ?? emptyItemTr()}
                       categories={categories}
+                      restaurantId={restaurantId}
                       onSave={(data, tr) => void saveItem(data, tr, item.id)}
                       onCancel={() => setEditingId(null)}
                       isSaving={isSaving}

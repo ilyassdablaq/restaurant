@@ -226,10 +226,14 @@ create table if not exists public.menu_items (
   description   text not null,
   price         text not null,
   tags          text[] null,
+  image_url     text null,
   sort_order    integer not null default 0,
   active        boolean not null default true,
   restaurant_id uuid references public.restaurants(id) on delete cascade
 );
+
+-- Migration: add image_url if table already exists
+alter table public.menu_items add column if not exists image_url text null;
 
 alter table public.menu_items enable row level security;
 

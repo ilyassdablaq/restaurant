@@ -364,6 +364,7 @@ export type Database = {
           created_at: string | null
           description: string
           id: number
+          image_url: string | null
           name: string
           price: string
           restaurant_id: string | null
@@ -376,6 +377,7 @@ export type Database = {
           created_at?: string | null
           description: string
           id?: number
+          image_url?: string | null
           name: string
           price: string
           restaurant_id?: string | null
@@ -388,6 +390,7 @@ export type Database = {
           created_at?: string | null
           description?: string
           id?: number
+          image_url?: string | null
           name?: string
           price?: string
           restaurant_id?: string | null
