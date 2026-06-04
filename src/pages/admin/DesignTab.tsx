@@ -126,26 +126,45 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const set = (key: keyof RestaurantSettings, value: string) =>
     setForm((prev) => prev ? { ...prev, [key]: value } : prev);
 
-  const applyTemplate = (tpl: TemplateKey) => {
+  const applyTemplate = async (tpl: TemplateKey) => {
     const preset = TEMPLATE_PRESETS[tpl];
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza" }[tpl];
+
+    let newForm: RestaurantSettings | null = null;
     setForm((prev) => {
       if (!prev) return prev;
-      // If switching back to the saved template, restore saved colors
-      if (savedSettings && tpl === savedSettings.template) {
-        return {
-          ...prev,
-          template: tpl,
-          accentColor: savedSettings.accentColor,
-          bgColor: savedSettings.bgColor,
-          sectionBgColor: savedSettings.sectionBgColor,
-          buttonStyle: savedSettings.buttonStyle,
-          ornamentStyle: savedSettings.ornamentStyle,
-        };
-      }
-      return { ...prev, ...preset };
+      // Switching back to the saved template → restore saved colors
+      const next = (savedSettings && tpl === savedSettings.template)
+        ? {
+            ...prev,
+            template: tpl,
+            accentColor: savedSettings.accentColor,
+            bgColor: savedSettings.bgColor,
+            sectionBgColor: savedSettings.sectionBgColor,
+            buttonStyle: savedSettings.buttonStyle,
+            ornamentStyle: savedSettings.ornamentStyle,
+          }
+        : { ...prev, ...preset };
+      newForm = next;
+      return next;
     });
-    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza" }[tpl];
-    toast.success(t("admin.design_template_applied", { name: label }));
+
+    // Auto-save so the live site immediately uses the correct preset colors
+    // We use a short timeout to let the state update settle before reading newForm
+    await new Promise(r => setTimeout(r, 0));
+    if (!newForm) return;
+    setIsSaving(true);
+    const toSave = (newForm as RestaurantSettings).accentColor
+      ? { ...(newForm as RestaurantSettings), footerNameColor: (newForm as RestaurantSettings).accentColor }
+      : (newForm as RestaurantSettings);
+    const err = await saveSettings(toSave, restaurantId);
+    setIsSaving(false);
+    if (err) {
+      toast.error(`Fehler: ${err}`);
+    } else {
+      setSavedSettings(toSave);
+      toast.success(t("admin.design_template_applied", { name: label }));
+    }
   };
 
   const handleSave = async () => {
