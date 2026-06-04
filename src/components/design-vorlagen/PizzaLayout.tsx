@@ -1537,32 +1537,31 @@ const PizzaFooter = () => {
 // ── Rating widget with Pizza styling ─────────────────────────────────────────
 const PizzaRatingWidget = () => {
   useEffect(() => {
-    const PIZZA_FAB_STYLE_ID = "pizza-fab-style";
-    // Inject a scoped style that only targets the FAB while this component is mounted
-    const el = document.createElement("style");
-    el.id = PIZZA_FAB_STYLE_ID;
-    el.textContent = `
-      button.fixed.bottom-6.right-6 {
-        background-color: ${P.red} !important;
-        color: ${P.white} !important;
-        border: 2px solid ${P.charcoal} !important;
-        border-radius: 0 !important;
-        box-shadow: 4px 4px 0 ${P.charcoal} !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.06em !important;
-        text-transform: uppercase !important;
-        font-size: 0.7rem !important;
-        transition: box-shadow 0.15s, transform 0.15s !important;
-      }
-      button.fixed.bottom-6.right-6:hover {
-        box-shadow: 2px 2px 0 ${P.charcoal} !important;
-        transform: translate(2px, 2px) !important;
-        background-color: ${P.redDark} !important;
-      }
-    `;
-    document.head.appendChild(el);
+    // Apply inline styles directly to the FAB element — no global CSS
+    const timer = setTimeout(() => {
+      const fab = document.querySelector<HTMLButtonElement>("button.fixed.bottom-6.right-6");
+      if (!fab) return;
+      fab.dataset.pizzaFab = "1";
+      fab.style.setProperty("background-color", P.red);
+      fab.style.setProperty("color", P.white);
+      fab.style.setProperty("border", `2px solid ${P.charcoal}`);
+      fab.style.setProperty("border-radius", "0");
+      fab.style.setProperty("box-shadow", `4px 4px 0 ${P.charcoal}`);
+      fab.style.setProperty("font-weight", "700");
+      fab.style.setProperty("letter-spacing", "0.06em");
+      fab.style.setProperty("text-transform", "uppercase");
+      fab.style.setProperty("font-size", "0.7rem");
+    }, 50);
+
     return () => {
-      document.getElementById(PIZZA_FAB_STYLE_ID)?.remove();
+      clearTimeout(timer);
+      // Remove inline styles on unmount so other templates get their own styling
+      const fab = document.querySelector<HTMLButtonElement>("button[data-pizza-fab='1']");
+      if (!fab) return;
+      delete fab.dataset.pizzaFab;
+      ["background-color","color","border","border-radius",
+       "box-shadow","font-weight","letter-spacing","text-transform","font-size"]
+        .forEach(p => fab.style.removeProperty(p));
     };
   }, []);
   return <RatingWidget />;

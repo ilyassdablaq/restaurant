@@ -462,6 +462,31 @@ export function getDemoSettings(template?: string): RestaurantSettings {
   return override ? { ...DEFAULT, ...override } : DEFAULT;
 }
 
+// Pizza demo preset — added here so getDemoSettings("pizza") returns correct colors
+const _pizzaDemoOverride: Partial<RestaurantSettings> = {
+  name:            "Pizza Roma",
+  tagline:         "Hot Slices · Big Bites · No Regrets",
+  template:        "pizza",
+  accentColor:     "#E8260A",
+  bgColor:         "#1A1A1A",
+  heroDescription: "Hot Slices. Big Bites. No Regrets Forever More. Every pizza is handcrafted with love and the finest ingredients.",
+  aboutDescription:"Since the first pie left our oven, we've believed that great pizza is more than dough and cheese — it's a moment of pure joy.",
+  street:          "Pizzagasse 4",
+  city:            "10115 Berlin",
+  phone:           "+49 30 00000000",
+  phoneDisplay:    "+49 30 000 000 00",
+  email:           "info@pizzaroma.de",
+  stat1Value:      "15+",  stat1Label: "Jahre Erfahrung",
+  stat2Value:      "40+",  stat2Label: "Rezepte",
+  stat3Value:      "10k+", stat3Label: "Happy Guests",
+  hoursJson: JSON.stringify([
+    { day: "Mo – Fr", time: "11:00 – 23:00" },
+    { day: "Sa – So", time: "11:00 – 00:00" },
+  ]),
+};
+// Register pizza in the overrides map
+(DEMO_OVERRIDES as Record<string, Partial<RestaurantSettings>>)["pizza"] = _pizzaDemoOverride;
+
 function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSettings {
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {

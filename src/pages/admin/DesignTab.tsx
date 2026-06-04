@@ -116,9 +116,24 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
   useEffect(() => {
     setIsLoading(true);
-    loadSettings(restaurantId).then((s) => {
-      setForm(s);
-      setSavedSettings(s);
+    loadSettings(restaurantId).then(async (s) => {
+      // Auto-fix: if accent color belongs to pizza preset but template is not pizza,
+      // silently restore the correct preset colors for the active template.
+      const pizzaAccents = ["#E8260A", "#e8260a", "#BF1F08", "#bf1f08"];
+      const tpl = (s.template || "restaurant") as TemplateKey;
+      if (tpl !== "pizza" && pizzaAccents.includes(s.accentColor?.trim())) {
+        const preset = TEMPLATE_PRESETS[tpl];
+        const fixed: RestaurantSettings = { ...s, ...preset };
+        const toSave = fixed.accentColor
+          ? { ...fixed, footerNameColor: fixed.accentColor }
+          : fixed;
+        await saveSettings(toSave, restaurantId);
+        setForm(toSave);
+        setSavedSettings(toSave);
+      } else {
+        setForm(s);
+        setSavedSettings(s);
+      }
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -127,36 +142,30 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     setForm((prev) => prev ? { ...prev, [key]: value } : prev);
 
   const applyTemplate = async (tpl: TemplateKey) => {
+    if (!form) return;
     const preset = TEMPLATE_PRESETS[tpl];
     const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza" }[tpl];
 
-    let newForm: RestaurantSettings | null = null;
-    setForm((prev) => {
-      if (!prev) return prev;
-      // Switching back to the saved template → restore saved colors
-      const next = (savedSettings && tpl === savedSettings.template)
-        ? {
-            ...prev,
-            template: tpl,
-            accentColor: savedSettings.accentColor,
-            bgColor: savedSettings.bgColor,
-            sectionBgColor: savedSettings.sectionBgColor,
-            buttonStyle: savedSettings.buttonStyle,
-            ornamentStyle: savedSettings.ornamentStyle,
-          }
-        : { ...prev, ...preset };
-      newForm = next;
-      return next;
-    });
+    // Build the new form state directly — no closure trick needed
+    const next: RestaurantSettings = (savedSettings && tpl === savedSettings.template)
+      ? {
+          ...form,
+          template: tpl,
+          accentColor: savedSettings.accentColor,
+          bgColor: savedSettings.bgColor,
+          sectionBgColor: savedSettings.sectionBgColor,
+          buttonStyle: savedSettings.buttonStyle,
+          ornamentStyle: savedSettings.ornamentStyle,
+        }
+      : { ...form, ...preset };
 
-    // Auto-save so the live site immediately uses the correct preset colors
-    // We use a short timeout to let the state update settle before reading newForm
-    await new Promise(r => setTimeout(r, 0));
-    if (!newForm) return;
+    setForm(next);
+
+    // Auto-save immediately with the correct preset colors
     setIsSaving(true);
-    const toSave = (newForm as RestaurantSettings).accentColor
-      ? { ...(newForm as RestaurantSettings), footerNameColor: (newForm as RestaurantSettings).accentColor }
-      : (newForm as RestaurantSettings);
+    const toSave = next.accentColor
+      ? { ...next, footerNameColor: next.accentColor }
+      : next;
     const err = await saveSettings(toSave, restaurantId);
     setIsSaving(false);
     if (err) {

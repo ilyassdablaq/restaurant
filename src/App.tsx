@@ -54,6 +54,9 @@ function RootRoute() {
   // instead of leaking the logged-in user's restaurant via the cached tenant.
   return (
     <DemoModeContext.Provider value={isDemo}>
+      {/* AccentColorProvider must be inside DemoModeContext so it reads
+          demo-preset colors instead of the real DB accent when demo=true */}
+      <Suspense fallback={null}><AccentColorProvider adminMode={false} /></Suspense>
       <Index demo={isDemo} />
     </DemoModeContext.Provider>
   );
@@ -67,11 +70,12 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   const isPlatformPage = location.pathname.startsWith("/platform") || location.pathname === "/register"
     || location.pathname === "/impressum" || location.pathname === "/datenschutz";
   // Only apply restaurant theming on restaurant pages and admin — not on landing/platform pages
-  const showTheme = isAdmin || isRestaurant;
+  const isDemo = params.get("demo") === "true";
+  const showTheme = isAdmin || (isRestaurant && !isDemo);
   return (
     <>
       {showTheme && <Suspense fallback={null}><AccentColorProvider adminMode={isAdmin} /></Suspense>}
-      {!showTheme && !isPlatformPage && <ThemeReset />}
+      {!showTheme && !isPlatformPage && !isDemo && <ThemeReset />}
       {children}
     </>
   );

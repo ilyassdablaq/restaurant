@@ -53,7 +53,7 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
   }, [adminMode]);
 
   useEffect(() => {
-    if (adminMode) return; // Admin chrome bleibt auf festem Accent
+    if (adminMode) return;
     const color = s.accentColor?.trim() || s.footerNameColor?.trim();
     if (color) {
       const hsl = hexToHsl(color);
@@ -61,6 +61,10 @@ export function AccentColorProvider({ adminMode = false }: { adminMode?: boolean
         document.documentElement.style.setProperty("--accent", hsl);
         document.documentElement.style.setProperty("--ring", hsl);
       }
+    } else {
+      // No stored color — clear so CSS default kicks in
+      document.documentElement.style.removeProperty("--accent");
+      document.documentElement.style.removeProperty("--ring");
     }
   }, [s.accentColor, s.footerNameColor, adminMode]);
 
