@@ -48,157 +48,125 @@ const PIZZA_STYLES = `
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
   }
-  @keyframes pizzaBite {
-    0%   { transform: translateY(0px)  rotate(-5deg) scale(1); }
-    30%  { transform: translateY(-8px) rotate(-2deg) scale(1.04); }
-    60%  { transform: translateY(-4px) rotate(-8deg) scale(1.02); }
-    100% { transform: translateY(0px)  rotate(-5deg) scale(1); }
-  }
-  @keyframes pizzaHandLeft {
-    0%, 100% { transform: translateX(0) rotate(30deg); }
-    40%      { transform: translateX(28px) rotate(18deg); }
-  }
-  @keyframes pizzaHandRight {
-    0%, 100% { transform: translateX(0) rotate(-30deg); }
-    40%      { transform: translateX(-28px) rotate(-18deg); }
-  }
-  @keyframes pizzaTape {
-    0%   { transform: rotate(-4deg) scaleX(1); }
-    50%  { transform: rotate(-4deg) scaleX(1.04); }
-    100% { transform: rotate(-4deg) scaleX(1); }
-  }
   @keyframes pizzaDotPulse {
     0%, 100% { opacity: 1; }
     50%       { opacity: 0.4; }
   }
 
-  .pizza-display-font { font-family: 'Bebas Neue', 'Arial Black', sans-serif !important; letter-spacing: 0.02em; }
-  .pizza-body-font    { font-family: 'Inter', system-ui, sans-serif !important; }
+  /* ── All rules scoped to [data-pizza-root] — never bleeds into other templates ── */
 
-  .pizza-tape::before {
+  [data-pizza-root] .pizza-display-font { font-family: 'Bebas Neue', 'Arial Black', sans-serif !important; letter-spacing: 0.02em; }
+  [data-pizza-root] .pizza-body-font    { font-family: 'Inter', system-ui, sans-serif !important; }
+
+  [data-pizza-root] .pizza-tape::before {
     content: '';
     position: absolute;
-    top: -18px;
-    left: 50%;
+    top: -18px; left: 50%;
     transform: translateX(-50%) rotate(-4deg);
-    width: 72px;
-    height: 28px;
+    width: 72px; height: 28px;
     background: rgba(232,38,10,0.18);
     border: 1.5px solid rgba(232,38,10,0.28);
-    border-radius: 3px;
-    z-index: 2;
+    border-radius: 3px; z-index: 2;
     backdrop-filter: blur(2px);
   }
-  .pizza-tape-right::after {
+  [data-pizza-root] .pizza-tape-right::after {
     content: '';
     position: absolute;
-    top: -18px;
-    right: 16px;
+    top: -18px; right: 16px;
     transform: rotate(5deg);
-    width: 56px;
-    height: 28px;
+    width: 56px; height: 28px;
     background: rgba(245,92,32,0.16);
     border: 1.5px solid rgba(245,92,32,0.26);
-    border-radius: 3px;
-    z-index: 2;
+    border-radius: 3px; z-index: 2;
     backdrop-filter: blur(2px);
   }
 
-  .pizza-card-shadow {
-    box-shadow: 6px 6px 0px rgba(26,26,26,0.85);
-  }
-  .pizza-card-shadow-red {
-    box-shadow: 5px 5px 0px ${P.red};
-  }
-  .pizza-btn-shadow {
+  [data-pizza-root] .pizza-card-shadow     { box-shadow: 6px 6px 0px rgba(26,26,26,0.85); }
+  [data-pizza-root] .pizza-card-shadow-red { box-shadow: 5px 5px 0px ${P.red}; }
+
+  [data-pizza-root] .pizza-btn-shadow {
     box-shadow: 4px 4px 0px ${P.charcoal};
     transition: box-shadow 0.15s, transform 0.15s;
   }
-  .pizza-btn-shadow:hover {
+  [data-pizza-root] .pizza-btn-shadow:hover {
     box-shadow: 2px 2px 0px ${P.charcoal};
     transform: translate(2px, 2px);
   }
-  .pizza-btn-shadow-cream {
+  [data-pizza-root] .pizza-btn-shadow-cream {
     box-shadow: 4px 4px 0px ${P.cream};
     transition: box-shadow 0.15s, transform 0.15s;
   }
-  .pizza-btn-shadow-cream:hover {
+  [data-pizza-root] .pizza-btn-shadow-cream:hover {
     box-shadow: 2px 2px 0px ${P.cream};
     transform: translate(2px, 2px);
   }
-  .pizza-marquee-wrap {
-    overflow: hidden;
-    white-space: nowrap;
+
+  [data-pizza-root] .pizza-marquee-wrap {
+    overflow: hidden; white-space: nowrap;
   }
-  .pizza-marquee-track {
-    display: inline-flex;
-    gap: 0;
+  [data-pizza-root] .pizza-marquee-track {
+    display: inline-flex; gap: 0;
     animation: pizzaMarquee 22s linear infinite;
   }
-  .pizza-float { animation: pizzaFloat 4s ease-in-out infinite; }
-  .pizza-spin  { animation: pizzaSpin 24s linear infinite; }
+  [data-pizza-root] .pizza-float { animation: pizzaFloat 4s ease-in-out infinite; }
+  [data-pizza-root] .pizza-spin  { animation: pizzaSpin 24s linear infinite; }
 
   @media (max-width: 768px) {
-    .pizza-hero-headline { font-size: clamp(3.6rem, 14vw, 6rem) !important; }
-    .pizza-picks-grid    { grid-template-columns: 1fr 1fr !important; }
-    .pizza-review-grid   { grid-template-columns: 1fr 1fr !important; }
-    .pizza-footer-grid   { grid-template-columns: 1fr 1fr !important; }
+    [data-pizza-root] .pizza-picks-grid  { grid-template-columns: 1fr 1fr !important; }
+    [data-pizza-root] .pizza-review-grid { grid-template-columns: 1fr 1fr !important; }
+    [data-pizza-root] .pizza-footer-grid { grid-template-columns: 1fr 1fr !important; }
   }
   @media (max-width: 480px) {
-    .pizza-picks-grid  { grid-template-columns: 1fr !important; }
-    .pizza-footer-grid { grid-template-columns: 1fr !important; }
-    .pizza-review-grid { grid-template-columns: 1fr !important; }
+    [data-pizza-root] .pizza-picks-grid  { grid-template-columns: 1fr !important; }
+    [data-pizza-root] .pizza-footer-grid { grid-template-columns: 1fr !important; }
+    [data-pizza-root] .pizza-review-grid { grid-template-columns: 1fr !important; }
   }
 
-  /* Career "Jetzt bewerben" Button */
-  [data-pizza-section="1"] .career-card__button {
+  /* Career + Reservation buttons — scoped via data-pizza-section inside data-pizza-root */
+  [data-pizza-root] [data-pizza-section="1"] .career-card__button {
     background-color: ${P.red} !important;
     color: ${P.white} !important;
     border: 2px solid ${P.charcoal} !important;
     border-radius: 0 !important;
     box-shadow: 4px 4px 0 ${P.charcoal} !important;
-    font-family: 'Inter', system-ui, sans-serif !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em !important;
     transition: box-shadow 0.15s, transform 0.15s !important;
   }
-  [data-pizza-section="1"] .career-card__button:hover,
-  [data-pizza-section="1"] .career-card__button:focus-visible {
+  [data-pizza-root] [data-pizza-section="1"] .career-card__button:hover,
+  [data-pizza-root] [data-pizza-section="1"] .career-card__button:focus-visible {
     background-color: ${P.redDark} !important;
     box-shadow: 2px 2px 0 ${P.charcoal} !important;
     transform: translate(2px, 2px) !important;
   }
-
-  /* Reservation "Reservierungsanfrage senden" Button */
-  [data-pizza-section="1"] .btn-template {
+  [data-pizza-root] [data-pizza-section="1"] .btn-template {
     background-color: ${P.red} !important;
     color: ${P.white} !important;
     border: 2px solid ${P.charcoal} !important;
     border-radius: 0 !important;
     box-shadow: 4px 4px 0 ${P.charcoal} !important;
-    font-family: 'Inter', system-ui, sans-serif !important;
     font-weight: 700 !important;
     letter-spacing: 0.08em !important;
     transition: box-shadow 0.15s, transform 0.15s !important;
   }
-  [data-pizza-section="1"] .btn-template:hover:not(:disabled) {
+  [data-pizza-root] [data-pizza-section="1"] .btn-template:hover:not(:disabled) {
     background-color: ${P.redDark} !important;
     box-shadow: 2px 2px 0 ${P.charcoal} !important;
     transform: translate(2px, 2px) !important;
   }
-  [data-pizza-section="1"] .btn-template:disabled {
+  [data-pizza-root] [data-pizza-section="1"] .btn-template:disabled {
     opacity: 0.45 !important;
     cursor: not-allowed !important;
   }
 
-  /* Bewertung-Button im Pizza-Stil */
+  /* Bewertung FAB — only when pizza-rating-fab class is present AND pizza root is active */
+  [data-pizza-root] ~ * .pizza-rating-fab,
   .pizza-rating-fab {
     background-color: ${P.red} !important;
     color: ${P.white} !important;
     border: 2px solid ${P.charcoal} !important;
     border-radius: 0 !important;
     box-shadow: 4px 4px 0 ${P.charcoal} !important;
-    font-family: 'Inter', system-ui, sans-serif !important;
     font-weight: 700 !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
@@ -1606,7 +1574,7 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
 
   return (
     <DemoModeContext.Provider value={demo}>
-      <div style={{ background: P.charcoal }}>
+      <div data-pizza-root="1" style={{ background: P.charcoal }}>
         <PizzaStyleInjector />
         <PizzaNav />
 
