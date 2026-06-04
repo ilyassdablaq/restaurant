@@ -6,7 +6,7 @@ import {
   UserPlus, Globe, UtensilsCrossed, CalendarDays,
   Languages, Briefcase, Images, Star, ShieldCheck, Zap,
   Plus, LogIn, ArrowUpRight, Clock,
-  Newspaper,
+  Newspaper, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -119,6 +119,94 @@ function toSlug(value: string) {
     .replace(/[^a-z0-9-]/g, "")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+// ── Template Carousel ────────────────────────────────────────────────────────
+const CARD_W = 340;
+const CARD_GAP = 24;
+
+function TemplateCarousel({ children }: { children: React.ReactNode }) {
+  const items = Array.isArray(children) ? children : [children];
+  const total = items.length;
+  const [offset, setOffset] = useState(0);
+  const [visible, setVisible] = useState(3);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const calc = () => {
+      const w = containerRef.current?.clientWidth ?? window.innerWidth;
+      setVisible(Math.max(1, Math.floor(w / (CARD_W + CARD_GAP))));
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    return () => window.removeEventListener("resize", calc);
+  }, []);
+
+  const maxOffset = Math.max(0, total - visible);
+  const prev = () => setOffset(o => Math.max(0, o - 1));
+  const next = () => setOffset(o => Math.min(maxOffset, o + 1));
+  const translateX = -(offset * (CARD_W + CARD_GAP));
+
+  const arrowStyle = (disabled: boolean): React.CSSProperties => ({
+    width: 40, height: 40, borderRadius: "50%", border: "none",
+    background: disabled ? "hsl(var(--muted))" : "hsl(var(--foreground))",
+    display: "flex", alignItems: "center", justifyContent: "center",
+    cursor: disabled ? "default" : "pointer",
+    opacity: disabled ? 0.3 : 1,
+    boxShadow: disabled ? "none" : "0 2px 8px rgba(0,0,0,0.18)",
+    transition: "all 0.15s",
+    flexShrink: 0,
+  });
+
+  return (
+    <div ref={containerRef} style={{ width: "100%" }}>
+      {/* Track + arrows in a row */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 12px 16px" }}>
+        {/* Left arrow */}
+        <button onClick={prev} disabled={offset === 0} aria-label="Previous" style={arrowStyle(offset === 0)}>
+          <ChevronLeft size={20} color="hsl(var(--background))" />
+        </button>
+
+        {/* Overflow window */}
+        <div style={{ flex: 1, overflow: "hidden" }}>
+          <div style={{
+            display: "flex", gap: CARD_GAP,
+            transform: `translateX(${translateX}px)`,
+            transition: "transform 0.42s cubic-bezier(0.25,1,0.35,1)",
+            alignItems: "stretch",
+          }}>
+            {items.map((child, i) => (
+              <div key={i} style={{ flexShrink: 0, width: CARD_W, display: "flex", flexDirection: "column" }}>
+                {child}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right arrow */}
+        <button onClick={next} disabled={offset >= maxOffset} aria-label="Next" style={arrowStyle(offset >= maxOffset)}>
+          <ChevronRight size={20} color="hsl(var(--background))" />
+        </button>
+      </div>
+
+      {/* Dots */}
+      {maxOffset > 0 && (
+        <div style={{ display: "flex", justifyContent: "center", gap: 6 }}>
+          {Array.from({ length: maxOffset + 1 }).map((_, i) => (
+            <button
+              key={i} onClick={() => setOffset(i)} aria-label={`Slide ${i + 1}`}
+              style={{
+                width: i === offset ? 24 : 8, height: 8, borderRadius: 4, border: "none",
+                background: i === offset ? "hsl(var(--accent))" : "hsl(var(--border))",
+                cursor: "pointer", padding: 0,
+                transition: "width 0.25s, background 0.25s",
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function LandingPage() {
@@ -552,8 +640,8 @@ export default function LandingPage() {
       </FadeUp>
 
       {/* ── Templates Showcase ────────────────────────────────── */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6">
-        <div className="container mx-auto max-w-6xl">
+      <section className="py-24 sm:py-32">
+        <div className="container mx-auto max-w-6xl px-4 sm:px-6">
           <FadeUp className="text-center mb-14 sm:mb-16">
             <Eyebrow>{t("landing.templates_eyebrow")}</Eyebrow>
             <h2 className="mt-4 font-serif text-3xl sm:text-5xl font-bold text-foreground leading-[1.05] tracking-[-0.015em] max-w-2xl mx-auto">
@@ -563,8 +651,9 @@ export default function LandingPage() {
               {t("landing.templates_desc")}
             </p>
           </FadeUp>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+        <TemplateCarousel>
 
             {/* ── Restaurant ── */}
             <FadeUp delay={0} className="h-full">
@@ -975,8 +1064,73 @@ export default function LandingPage() {
               </a>
             </FadeUp>
 
-          </div>
-        </div>
+            {/* ── Pizza ── */}
+            <FadeUp delay={0.6} className="h-full">
+              <a
+                href="/?demo=true&template=pizza"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden" style={{ height: 240, background: "#1A1A1A" }}>
+                  <img
+                    src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80&auto=format&fit=crop"
+                    alt="Pizza Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={{ opacity: 0.55 }}
+                    loading="lazy"
+                    decoding="async"
+                  />
+
+                  {/* Red accent top stripe */}
+                  <div className="absolute top-0 left-0 right-0" style={{ height: 3, background: "#E8260A" }} />
+
+                  {/* Nav mock */}
+                  <div className="absolute top-3 left-0 right-0 flex items-center justify-between px-3">
+                    <span className="font-bold uppercase tracking-wider" style={{ fontSize: 10, color: "#E8260A", textShadow: "1px 1px 0 #000", fontFamily: "sans-serif" }}>pizza</span>
+                    <div className="flex gap-2">
+                      {["Menu","Book a Table"].map(l => (
+                        <span key={l} style={{ fontSize: "4.5px", textTransform: "uppercase", letterSpacing: "0.12em", color: "rgba(255,255,255,.75)", fontFamily: "sans-serif" }}>{l}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Big display headline */}
+                  <div className="absolute left-3 right-3" style={{ bottom: 56 }}>
+                    <div style={{ fontSize: 22, fontWeight: 900, color: "#fff", lineHeight: 0.88, fontFamily: "sans-serif", textTransform: "uppercase", letterSpacing: "0.01em" }}>Bite it.</div>
+                    <div style={{ fontSize: 22, fontWeight: 900, color: "#E8260A", lineHeight: 0.88, fontFamily: "sans-serif", textTransform: "uppercase" }}>Love it.</div>
+                    <div style={{ fontSize: 22, fontWeight: 900, color: "transparent", WebkitTextStroke: "1.5px #fff", lineHeight: 0.88, fontFamily: "sans-serif", textTransform: "uppercase" }}>Repeat.</div>
+                  </div>
+
+                  {/* Promo ticker band */}
+                  <div className="absolute left-0 right-0" style={{ bottom: 6, background: "#E8260A", padding: "3px 0", overflow: "hidden", whiteSpace: "nowrap", borderTop: "1px solid #1A1A1A", borderBottom: "1px solid #1A1A1A" }}>
+                    <span style={{ fontSize: "4.5px", fontFamily: "sans-serif", fontWeight: 700, color: "#fff", letterSpacing: "0.12em", textTransform: "uppercase" }}>
+                      ★ FREE GARLIC BREAD WITH LARGE PIZZA &nbsp;·&nbsp; BUY 1 GET 1 FREE WEDNESDAY &nbsp;·&nbsp; 20% OFF FIRST ORDER &nbsp;·&nbsp; ★ FREE GARLIC BREAD WITH LARGE PIZZA &nbsp;·&nbsp; BUY 1 GET 1 FREE
+                    </span>
+                  </div>
+
+                  {/* Badge */}
+                  <div className="absolute" style={{ top: 30, right: 12, width: 30, height: 30, borderRadius: "50%", background: "#E8260A", border: "1.5px solid #1A1A1A", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxShadow: "2px 2px 0 #1A1A1A" }}>
+                    <span style={{ fontSize: "4px", fontWeight: 800, color: "#fff", fontFamily: "sans-serif", textTransform: "uppercase", lineHeight: 1 }}>HOT</span>
+                    <span style={{ fontSize: "3.5px", fontWeight: 800, color: "#F55C20", fontFamily: "sans-serif", lineHeight: 1 }}>FRESH</span>
+                  </div>
+                </div>
+
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Pizza</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Street Style</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
+                    Bold streetwear-inspired design with retro pop-art shadows, tape-effect reviews, animated promo ticker, and a punchy red/charcoal palette.
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                    Demo ansehen
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </a>
+            </FadeUp>
+
+        </TemplateCarousel>
       </section>
 
       {/* ── How It Works (3 Steps) ────────────────────────────── */}

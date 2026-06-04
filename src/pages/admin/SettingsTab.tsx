@@ -608,6 +608,23 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label={t("admin.settings_name_label")} value={form.name} onChange={(v) => set("name", v)} placeholder={t("admin.settings_name_placeholder")} />
           <Field label={t("admin.settings_tagline_label")} value={form.tagline} onChange={(v) => set("tagline", v)} placeholder={t("admin.settings_tagline_placeholder")} />
+          {form.template === "pizza" && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">
+                🍕 Ticker-Band (Pizza-Vorlage)
+              </label>
+              <input
+                type="text"
+                value={form.marqueeText || ""}
+                onChange={(e) => set("marqueeText", e.target.value)}
+                placeholder="Angebot 1 | Angebot 2 | Angebot 3"
+                className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+              <p className="mt-1 text-xs text-warm-dark/40">
+                Einträge mit <code className="bg-warm-dark/8 px-1 rounded">|</code> trennen — z.B. <em>Free Garlic Bread! | 20% Rabatt | Jeden Mittwoch 2 für 1</em>
+              </p>
+            </div>
+          )}
           <div>
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_currency_label")}</label>
             <input

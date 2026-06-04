@@ -8,6 +8,7 @@ const ElegantLayout    = lazy(() => import("@/components/design-vorlagen/Elegant
 const ModernLayout     = lazy(() => import("@/components/design-vorlagen/ModernLayout").then(m => ({ default: m.ModernLayout })));
 const BazaarLayout     = lazy(() => import("@/components/design-vorlagen/BazaarLayout").then(m => ({ default: m.BazaarLayout })));
 const AsiaLayout       = lazy(() => import("@/components/design-vorlagen/AsiaLayout").then(m => ({ default: m.AsiaLayout })));
+const PizzaLayout      = lazy(() => import("@/components/design-vorlagen/PizzaLayout").then(m => ({ default: m.PizzaLayout })));
 
 function TemplateLoader() {
   return (
@@ -28,6 +29,7 @@ const Index = ({ demo = false }: { demo?: boolean }) => {
   if (effectiveTemplate === "modern")     return <Suspense fallback={<TemplateLoader />}><ModernLayout demo={demo} /></Suspense>;
   if (effectiveTemplate === "bazaar")     return <Suspense fallback={<TemplateLoader />}><BazaarLayout demo={demo} /></Suspense>;
   if (effectiveTemplate === "asia")       return <Suspense fallback={<TemplateLoader />}><AsiaLayout demo={demo} /></Suspense>;
+  if (effectiveTemplate === "pizza")      return <Suspense fallback={<TemplateLoader />}><PizzaLayout demo={demo} /></Suspense>;
 
   return <Suspense fallback={<TemplateLoader />}><RestaurantLayout demo={demo} /></Suspense>;
 };

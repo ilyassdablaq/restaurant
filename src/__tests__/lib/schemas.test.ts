@@ -311,4 +311,31 @@ describe("settingsSchema", () => {
     const result = settingsSchema.parse({});
     expect(result.notifyAdminOnReservation).toBe("true");
   });
+
+  // ── template enum ──────────────────────────────────────────────
+
+  it('accepts "pizza" as a valid template value', () => {
+    expect(() => settingsSchema.parse({ template: "pizza" })).not.toThrow();
+  });
+
+  it('accepts all built-in template values', () => {
+    const templates = ["restaurant", "cafe", "elegant", "modern", "bazaar", "asia", "pizza"];
+    for (const template of templates) {
+      expect(() => settingsSchema.parse({ template })).not.toThrow();
+    }
+  });
+
+  it('rejects an unknown template value', () => {
+    expect(() => settingsSchema.parse({ template: "sushi" })).toThrow();
+  });
+
+  it('defaults template to "restaurant" when omitted', () => {
+    const result = settingsSchema.parse({});
+    expect(result.template).toBe("restaurant");
+  });
+
+  it('"pizza" template parses to the literal string "pizza"', () => {
+    const result = settingsSchema.parse({ template: "pizza" });
+    expect(result.template).toBe("pizza");
+  });
 });

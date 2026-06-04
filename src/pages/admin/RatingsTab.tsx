@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Star, Trash2, RefreshCw } from "lucide-react";
+import { Star, Trash2, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 
 type Rating = {
@@ -59,19 +59,26 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  const [publishedIds, setPublishedIds] = useState<Set<number>>(new Set());
+  const [togglingId, setTogglingId] = useState<number | null>(null);
 
-  useEffect(() => {
+  const loadPublishState = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
-    supabase
+    const { data } = await supabase
       .from("restaurant_settings")
-      .select("value")
+      .select("key, value")
       .eq("restaurant_id", restaurantId)
-      .eq("key", "reviewsVisible")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setReviewsVisible(data.value !== "false");
-      });
+      .in("key", ["reviewsVisible", "publishedRatingIds"]);
+    if (!data) return;
+    data.forEach(row => {
+      if (row.key === "reviewsVisible") setReviewsVisible(row.value !== "false");
+      if (row.key === "publishedRatingIds") {
+        try { setPublishedIds(new Set(JSON.parse(row.value))); } catch { /* ignore */ }
+      }
+    });
   }, [restaurantId]);
+
+  useEffect(() => { void loadPublishState(); }, [loadPublishState]);
 
   const toggleVisibility = async (visible: boolean) => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
@@ -82,8 +89,24 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
         [{ key: "reviewsVisible", value: String(visible), restaurant_id: restaurantId }],
         { onConflict: "restaurant_id,key" }
       );
-    setReviewsVisible(visible);
+    await loadPublishState();
     setIsTogglingVisibility(false);
+  };
+
+  const togglePublished = async (id: number) => {
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
+    setTogglingId(id);
+    const next = new Set(publishedIds);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    await supabase
+      .from("restaurant_settings")
+      .upsert(
+        [{ key: "publishedRatingIds", value: JSON.stringify([...next]), restaurant_id: restaurantId }],
+        { onConflict: "restaurant_id,key" }
+      );
+    // Reload from DB to confirm persisted state
+    await loadPublishState();
+    setTogglingId(null);
   };
 
   const load = useCallback(async (targetPage = 0) => {
@@ -260,13 +283,24 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
                         <Stars value={r.stars_atmosphere} />
                       </div>
                     </div>
-                    <button
-                      onClick={() => void handleDelete(r.id)}
-                      className="shrink-0 p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-sm transition-colors"
-                      aria-label="Löschen"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="flex gap-1 shrink-0">
+                      <button
+                        onClick={() => void togglePublished(r.id)}
+                        disabled={togglingId === r.id}
+                        className={`p-2.5 rounded-sm transition-colors ${publishedIds.has(r.id) ? "text-green-600 bg-green-50 hover:bg-green-100" : "text-warm-dark/30 hover:text-green-600 hover:bg-green-50"}`}
+                        aria-label={publishedIds.has(r.id) ? "Verbergen" : "Veröffentlichen"}
+                        title={publishedIds.has(r.id) ? "Öffentlich — klicken zum Verbergen" : "Privat — klicken zum Veröffentlichen"}
+                      >
+                        {publishedIds.has(r.id) ? <Eye size={16} /> : <EyeOff size={16} />}
+                      </button>
+                      <button
+                        onClick={() => void handleDelete(r.id)}
+                        className="p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-sm transition-colors"
+                        aria-label="Löschen"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                   {r.comment && (
                     <p className="text-sm text-warm-dark/70 border-t border-warm-dark/10 pt-2">{r.comment}</p>
@@ -287,6 +321,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
                     <th className="px-2 py-3 font-medium">{t("rating.service")}</th>
                     <th className="px-2 py-3 font-medium">{t("rating.atmosphere")}</th>
                     <th className="px-2 py-3 font-medium">{t("admin.col_notes")}</th>
+                    <th className="px-2 py-3 font-medium">Status</th>
                     <th className="px-2 py-3 font-medium"></th>
                   </tr>
                 </thead>
@@ -300,6 +335,23 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
                       <td className="px-2 py-3"><Stars value={r.stars_atmosphere} /></td>
                       <td className="px-2 py-3 max-w-[200px]">
                         <p className="truncate text-xs text-warm-dark/70">{r.comment || "—"}</p>
+                      </td>
+                      <td className="px-2 py-3">
+                        <button
+                          onClick={() => void togglePublished(r.id)}
+                          disabled={togglingId === r.id}
+                          title={publishedIds.has(r.id) ? "Öffentlich — klicken zum Verbergen" : "Privat — klicken zum Veröffentlichen"}
+                          className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 ${
+                            publishedIds.has(r.id)
+                              ? "border-green-200 bg-green-50 text-green-700 hover:bg-green-100"
+                              : "border-warm-dark/15 text-warm-dark/40 hover:border-green-300 hover:text-green-600 hover:bg-green-50"
+                          }`}
+                        >
+                          {publishedIds.has(r.id)
+                            ? <><Eye size={12} /> Öffentlich</>
+                            : <><EyeOff size={12} /> Privat</>
+                          }
+                        </button>
                       </td>
                       <td className="px-2 py-3">
                         <button

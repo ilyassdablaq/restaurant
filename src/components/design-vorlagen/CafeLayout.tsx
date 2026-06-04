@@ -54,105 +54,125 @@ const CafeNav = () => {
   };
 
   const careerVisible = s.careerVisible !== "false";
-  const links = [
-    { id: "#about",       label: t("nav.about")    || "About" },
-    { id: "#menu",        label: t("nav.menu")     || "Menu" },
-    { id: "#gallery",     label: "Gallery" },
+  const leftLinks = [
+    { id: "#menu",    label: t("nav.menu")    || "Menu" },
+    { id: "#about",   label: t("nav.about")   || "About Us" },
     ...(s.showBlogSection ? [{ id: "#blog", label: t("nav.news") || "News" }] : []),
+  ];
+  const rightLinks = [
     ...(careerVisible ? [{ id: "#karriere", label: t("nav.career") || "Career" }] : []),
     { id: "#reservation", label: t("hero.reserve") || "Reservation" },
     { id: "#contact",     label: t("nav.contact")  || "Contact" },
   ];
+  const allLinks = [...leftLinks, ...rightLinks];
 
   return (
     <>
       <header style={{
-        background: C.bg,
+        background: "transparent",
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
-        borderBottom: `1px solid ${C.border}`,
       }}>
-        <div
-          className="flex items-center justify-between gap-2 px-3 py-3 sm:px-6 sm:py-3.5"
-        >
-          {/* Left: Reservation pill */}
-          <button
-            onClick={() => go("#reservation")}
-            className="px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[0.55rem] sm:text-[0.6rem]"
-            style={{
-              border: `1px solid ${ACCENT}`, color: ACCENT,
-              letterSpacing: "0.22em", textTransform: "uppercase",
-              borderRadius: 9999, background: "transparent",
-              cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0,
-            }}
-          >
-            {t("hero.reserve")}
+        <div style={{
+          maxWidth: 1280, margin: "0 auto",
+          padding: "0 2rem", height: 64,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          position: "relative",
+        }}>
+          {/* Left links — desktop */}
+          <nav className="hidden md:flex items-center gap-8" style={{ position: "absolute", left: "2rem" }}>
+            {leftLinks.map(({ id, label }) => (
+              <button key={id} onClick={() => go(id)} style={{
+                background: "none", border: "none", cursor: "pointer",
+                fontSize: "0.82rem", fontWeight: 500,
+                color: C.text, letterSpacing: "0.02em",
+                transition: "opacity 0.2s", padding: 0,
+              }}
+              onMouseEnter={e => (e.currentTarget.style.opacity = "0.6")}
+              onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+              >{label}</button>
+            ))}
+          </nav>
+
+          {/* Center: Logo circle */}
+          <button onClick={() => go("#home")} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+            <div style={{
+              width: 44, height: 44, borderRadius: "50%",
+              background: C.text,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 2px 12px rgba(0,0,0,0.2)",
+            }}>
+              <span style={{
+                fontFamily: "var(--font-serif)",
+                fontSize: "1rem", fontWeight: 700,
+                color: C.bg, letterSpacing: "0.02em",
+                lineHeight: 1,
+              }}>
+                {(s.name || "C").charAt(0).toUpperCase()}
+              </span>
+            </div>
           </button>
 
-          {/* Center: Brand — flex item so it shares row space and truncates instead of overlapping */}
-          <div className="flex-1 min-w-0 text-center px-2" style={{ pointerEvents: "none" }}>
-            <p
-              className="truncate text-[0.78rem] sm:text-[0.95rem]"
-              style={{
-                fontFamily: "var(--font-serif)",
-                letterSpacing: "0.28em", color: ACCENT,
-                textTransform: "uppercase", fontWeight: 600,
-                lineHeight: 1.2, margin: 0,
+          {/* Right links — desktop */}
+          <nav className="hidden md:flex items-center gap-8" style={{ position: "absolute", right: "2rem" }}>
+            {rightLinks.map(({ id, label }) => (
+              <button key={id} onClick={() => go(id)} style={{
+                background: "none", border: "none", cursor: "pointer",
+                fontSize: "0.82rem", fontWeight: 500,
+                color: C.text, letterSpacing: "0.02em",
+                transition: "opacity 0.2s", padding: 0,
               }}
-            >{s.name}</p>
-            <p
-              className="hidden sm:block truncate"
-              style={{
-                fontSize: "0.5rem", letterSpacing: "0.28em",
-                color: C.textFaint, textTransform: "uppercase", margin: 0,
-              }}
-            >{s.tagline || "Coffee House"}</p>
-          </div>
+              onMouseEnter={e => (e.currentTarget.style.opacity = "0.6")}
+              onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+              >{label}</button>
+            ))}
+          </nav>
 
-          {/* Right: Hamburger */}
-          <button
-            onClick={() => setOpen(!open)} aria-label="Menu"
-            style={{ background: "none", border: "none", cursor: "pointer", color: ACCENT, padding: 4, display: "flex", flexShrink: 0 }}
-          >
-            {open ? <X size={18} /> : <AlignJustify size={18} />}
+          {/* Mobile hamburger */}
+          <button onClick={() => setOpen(!open)} className="md:hidden"
+            style={{
+              position: "absolute", right: "1.5rem",
+              background: "none", border: "none", cursor: "pointer",
+              color: C.text, padding: 4,
+            }}>
+            {open ? <X size={20} /> : <AlignJustify size={20} />}
           </button>
         </div>
       </header>
 
-      {/* Mobile slide-down */}
+      {/* Mobile drawer */}
       {open && (
-        <motion.nav
-          initial={{ opacity: 0, y: -10 }}
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           style={{
-            position: "fixed", top: 54, left: 0, right: 0,
+            position: "fixed", top: 64, left: 0, right: 0, bottom: 0,
             zIndex: 49, background: C.bg,
-            padding: "0.5rem 1.5rem 1rem",
-            borderBottom: `1px solid ${C.border}`,
+            display: "flex", flexDirection: "column",
+            padding: "1.5rem 2rem 3rem",
+            overflowY: "auto",
           }}
         >
-          {links.map(({ id, label }) => (
-            <div key={id} style={{ borderBottom: `1px solid ${C.border}` }}>
-              <button
-                onClick={() => go(id)}
-                style={{
-                  display: "block", width: "100%", textAlign: "left",
-                  padding: "0.625rem 0", background: "none", border: "none",
-                  color: ACCENT, fontSize: "0.65rem",
-                  letterSpacing: "0.22em", textTransform: "uppercase",
-                  cursor: "pointer",
-                }}
-              >
-                {label}
-              </button>
-            </div>
+          {allLinks.map(({ id, label }) => (
+            <button key={id} onClick={() => go(id)} style={{
+              display: "block", width: "100%", textAlign: "left",
+              background: "none", border: "none", cursor: "pointer",
+              padding: "1rem 0", borderBottom: `1px solid ${C.border}`,
+              fontSize: "1.1rem", fontWeight: 600, color: C.text,
+            }}>{label}</button>
           ))}
-        </motion.nav>
+        </motion.div>
       )}
     </>
   );
 };
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
+const CAFE_CUP_IMGS = [
+  "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400&q=80&auto=format&fit=crop",
+];
+
 const CafeHero = () => {
   const s = useRestaurantSettings();
   const { images: heroImages } = useHeroImages();
@@ -160,8 +180,14 @@ const CafeHero = () => {
   const C = useCafeColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
 
-  // First hero image displayed as centered portrait
-  const heroImg = heroImages.length > 0 ? heroImages[0].url : s.heroImageUrl;
+  const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
+
+  // Use uploaded images if available, else fallback to demo cups
+  const cupImgs = heroImages.length >= 3
+    ? heroImages.slice(0, 3).map(i => i.url)
+    : heroImages.length > 0
+    ? [heroImages[0].url, CAFE_CUP_IMGS[1], CAFE_CUP_IMGS[2]]
+    : CAFE_CUP_IMGS;
 
   return (
     <section
@@ -171,107 +197,146 @@ const CafeHero = () => {
         height: "100svh", minHeight: 680,
         position: "relative", overflow: "hidden",
         display: "flex", flexDirection: "column",
-        alignItems: "center", justifyContent: "center",
-        paddingTop: 56,
+        alignItems: "center",
       }}
     >
-      {/* Giant stacked "COFFEE" background decoration */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute", inset: 0,
-          display: "flex", flexDirection: "column",
-          alignItems: "center", justifyContent: "center",
-          overflow: "hidden", pointerEvents: "none",
-          gap: 0,
-        }}
-      >
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div
-            key={i}
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontSize: "clamp(5rem, 17vw, 15rem)",
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-              color: ACCENT,
-              opacity: 0.09,
-              lineHeight: 0.88,
-              userSelect: "none",
-              whiteSpace: "nowrap",
-            }}
-          >
-            COFFEE
-          </div>
-        ))}
-      </div>
-
-      {/* Centered portrait image */}
-      <div style={{ position: "relative", zIndex: 10, display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
-        <motion.div
+      {/* Content — vertically centered in upper 60% */}
+      <div style={{
+        flex: "0 0 auto",
+        display: "flex", flexDirection: "column",
+        alignItems: "center", justifyContent: "center",
+        textAlign: "center",
+        paddingTop: "clamp(80px, 18vh, 140px)",
+        paddingBottom: "2rem",
+        paddingLeft: "1.5rem", paddingRight: "1.5rem",
+        zIndex: 2, position: "relative",
+        width: "100%",
+      }}>
+        {/* Big headline */}
+        <motion.h1
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: "easeOut" }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
           style={{
-            width: "clamp(160px, 26vw, 320px)",
-            aspectRatio: "3/4",
-            overflow: "hidden",
-            boxShadow: "0 48px 96px rgba(0,0,0,0.55), 0 12px 32px rgba(0,0,0,0.35)",
+            fontFamily: "var(--font-serif)",
+            fontSize: "clamp(3rem, 8vw, 6.5rem)",
+            fontWeight: 700,
+            lineHeight: 1.05,
+            color: C.text,
+            margin: 0,
+            maxWidth: 700,
+            letterSpacing: "-0.02em",
           }}
         >
-          <img
-            src={heroImg || "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=640&q=80&auto=format&fit=crop"}
-            alt={s.name}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            fetchPriority="high"
-            loading="eager"
-          />
+          {s.name
+            ? `${s.name}`
+            : t("hero.title") || "Life Begins\nAfter Coffee"}
+        </motion.h1>
+
+        {/* Subtitle */}
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.2 }}
+          style={{
+            marginTop: "1.25rem",
+            fontSize: "clamp(0.85rem, 1.8vw, 1rem)",
+            color: C.textMuted,
+            lineHeight: 1.6,
+            maxWidth: 480,
+            fontWeight: 300,
+          }}
+        >
+          {s.heroDescription || t("hero.description") || "Because great coffee is the start of something even greater."}
+        </motion.p>
+
+        {/* Pill buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.35 }}
+          style={{ display: "flex", gap: "0.85rem", marginTop: "2rem", flexWrap: "wrap", justifyContent: "center" }}
+        >
+          <button
+            onClick={() => go("#menu")}
+            style={{
+              background: C.text, color: C.bg,
+              border: "none", borderRadius: 9999,
+              padding: "0.7rem 1.8rem",
+              fontSize: "0.82rem", fontWeight: 600,
+              cursor: "pointer", letterSpacing: "0.02em",
+              transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.opacity = "0.85")}
+            onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+          >
+            {t("nav.menu") || "Explore Menu"}
+          </button>
+          <button
+            onClick={() => go("#reservation")}
+            style={{
+              background: "transparent", color: C.text,
+              border: `2px solid ${C.text}`, borderRadius: 9999,
+              padding: "0.7rem 1.8rem",
+              fontSize: "0.82rem", fontWeight: 600,
+              cursor: "pointer", letterSpacing: "0.02em",
+              transition: "opacity 0.2s",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.opacity = "0.65")}
+            onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+          >
+            {t("hero.reserve") || "Our Locations"}
+          </button>
         </motion.div>
       </div>
 
-      {/* Bottom row */}
+      {/* Coffee cups rising from the bottom */}
       <div style={{
-        position: "absolute", bottom: "2rem", left: 0, right: 0,
-        zIndex: 10, display: "flex",
-        justifyContent: "space-between", alignItems: "center",
-        padding: "0 2rem",
+        position: "absolute", bottom: 0, left: 0, right: 0,
+        display: "flex", alignItems: "flex-end", justifyContent: "center",
+        gap: "clamp(1rem, 4vw, 3rem)",
+        paddingLeft: "5vw", paddingRight: "5vw",
+        zIndex: 1, pointerEvents: "none",
       }}>
-        <motion.p
-          initial={{ opacity: 0, x: -14 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, delay: 0.5 }}
-          style={{
-            fontStyle: "italic", fontSize: "0.68rem",
-            letterSpacing: "0.05em", color: C.textFaint,
-            maxWidth: "32%", lineHeight: 1.5,
-          }}
-        >
-          {s.heroDescription || t("hero.description") || "Always freshly roasted specialty coffee"}
-        </motion.p>
+        {cupImgs.map((src, i) => {
+          const isCenter = i === 1;
+          const translateY = isCenter ? "0%" : "12%";
+          const scale = isCenter ? 1 : 0.82;
+          const delay = [0.5, 0.3, 0.6][i];
+          const height = isCenter
+            ? "clamp(220px, 38vh, 420px)"
+            : "clamp(170px, 28vh, 320px)";
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.6 }}
-          style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}
-        >
-          <span style={{ width: 22, height: 1, background: C.border }} />
-          <span style={{ fontSize: "0.5rem", letterSpacing: "0.3em", textTransform: "uppercase", color: C.textFaint }}>scroll</span>
-          <span style={{ width: 22, height: 1, background: C.border }} />
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, x: 14 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.9, delay: 0.5 }}
-          style={{
-            fontSize: "0.68rem", letterSpacing: "0.2em",
-            textTransform: "uppercase", color: C.textFaint,
-            textAlign: "right", maxWidth: "32%",
-          }}
-        >
-          {s.heroSubtitle || "Since 1995"}
-        </motion.p>
+          return (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 60 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.1, delay, ease: "easeOut" }}
+              style={{
+                transform: `translateY(${translateY}) scale(${scale})`,
+                transformOrigin: "bottom center",
+                height, flexShrink: 0,
+                width: "clamp(120px, 16vw, 200px)",
+              }}
+            >
+              <img
+                src={src}
+                alt=""
+                style={{
+                  width: "100%", height: "100%",
+                  objectFit: "cover", objectPosition: "center bottom",
+                  borderRadius: "clamp(8px,2vw,20px) clamp(8px,2vw,20px) 0 0",
+                  boxShadow: isCenter
+                    ? "0 -16px 48px rgba(0,0,0,0.25)"
+                    : "0 -8px 24px rgba(0,0,0,0.15)",
+                }}
+                loading="eager"
+                fetchPriority={isCenter ? "high" : "auto"}
+              />
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

@@ -14,6 +14,7 @@ export type IdentitySettings = {
   currency: string;
   template: string;          // "restaurant" | "cafe"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
+  marqueeText: string;       // pipe-separated promo items for the pizza ticker
 };
 
 export type ContactSettings = {

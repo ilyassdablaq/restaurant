@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Utensils } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Utensils, Pizza } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar" | "asia";
+type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar" | "asia" | "pizza";
 
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
   restaurant: {
@@ -47,6 +47,13 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
     template: "asia",
     accentColor: "#c0392b",
     bgColor: "#0d0d0d",
+    buttonStyle: "square",
+    ornamentStyle: "none",
+  },
+  pizza: {
+    template: "pizza",
+    accentColor: "#E8260A",
+    bgColor: "#1A1A1A",
     buttonStyle: "square",
     ornamentStyle: "none",
   },
@@ -137,7 +144,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       }
       return { ...prev, ...preset };
     });
-    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi" }[tpl];
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza" }[tpl];
     toast.success(t("admin.design_template_applied", { name: label }));
   };
 
@@ -224,6 +231,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       swatches: ["#c0392b", "#0d0d0d"],
       badge: "Sakura",
       icon: <Utensils size={22} className={activeTemplate === "asia" ? "text-accent" : "text-warm-dark/50"} />,
+    },
+    {
+      key: "pizza",
+      label: "Pizza",
+      desc: "Street Style · Retro Pop-Art · Karussell-Menü",
+      swatches: ["#E8260A", "#1A1A1A"],
+      badge: "Street",
+      icon: <Pizza size={22} className={activeTemplate === "pizza" ? "text-accent" : "text-warm-dark/50"} />,
     },
   ];
 
@@ -357,43 +372,20 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                 className="w-32 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm font-mono focus:border-accent focus:outline-none"
               />
             </div>
-            <div className="mt-3 space-y-2">
-              {(
-                [
-                  { key: "Neutral", label: t("admin.design_color_group_neutral") },
-                  { key: "Grün",    label: t("admin.design_color_group_green") },
-                  { key: "Warm",    label: t("admin.design_color_group_warm") },
-                  { key: "Rot",     label: t("admin.design_color_group_red") },
-                  { key: "Blau",    label: t("admin.design_color_group_blue") },
-                ] as { key: string; label: string }[]
-              ).map(({ key, label: groupLabel }) => (
-                <div key={key}>
-                  <p className="text-[10px] text-warm-dark/40 uppercase tracking-widest mb-1.5">{groupLabel}</p>
-                  <div className="flex gap-2 flex-wrap">
-                    {ACCENT_SWATCHES.filter(s => s.group === key).map(({ label, color }) => (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => set("accentColor", color)}
-                        title={label}
-                        className="relative group/swatch"
-                      >
-                        <span
-                          className={`flex h-8 w-8 rounded-full border-2 transition-transform hover:scale-110 ${
-                            form.accentColor === color
-                              ? "border-warm-dark/70 scale-110 shadow-md"
-                              : "border-transparent hover:border-warm-dark/30"
-                          }`}
-                          style={{ background: color }}
-                        />
-                        {/* Tooltip */}
-                        <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-warm-dark/80 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover/swatch:opacity-100 transition-opacity">
-                          {label}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {ACCENT_SWATCHES.map(({ label, color }) => (
+                <button
+                  key={color}
+                  type="button"
+                  onClick={() => set("accentColor", color)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-sm border px-2.5 py-1.5 text-xs transition-colors hover:bg-warm-cream ${
+                    form.accentColor === color ? "border-warm-dark/50 font-semibold" : "border-warm-dark/15"
+                  }`}
+                >
+                  <span className="inline-block h-3 w-3 rounded-full border border-warm-dark/20 flex-shrink-0" style={{ background: color }} />
+                  {label}
+                </button>
               ))}
             </div>
           </div>
