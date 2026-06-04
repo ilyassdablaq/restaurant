@@ -159,34 +159,21 @@ const PIZZA_STYLES = `
     cursor: not-allowed !important;
   }
 
-  /* Bewertung FAB — only when pizza-rating-fab class is present AND pizza root is active */
-  [data-pizza-root] ~ * .pizza-rating-fab,
-  .pizza-rating-fab {
-    background-color: ${P.red} !important;
-    color: ${P.white} !important;
-    border: 2px solid ${P.charcoal} !important;
-    border-radius: 0 !important;
-    box-shadow: 4px 4px 0 ${P.charcoal} !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-    font-size: 0.7rem !important;
-    transition: box-shadow 0.15s, transform 0.15s !important;
-  }
-  .pizza-rating-fab:hover {
-    box-shadow: 2px 2px 0 ${P.charcoal} !important;
-    transform: translate(2px, 2px) !important;
-    background-color: ${P.redDark} !important;
-  }
 `;
+
+const PIZZA_STYLE_ID = "pizza-layout-styles";
 
 function PizzaStyleInjector() {
   useEffect(() => {
+    // Remove any stale instance first (e.g. from StrictMode double-mount)
+    document.getElementById(PIZZA_STYLE_ID)?.remove();
     const el = document.createElement("style");
-    el.dataset.pizzaLayout = "1";
+    el.id = PIZZA_STYLE_ID;
     el.textContent = PIZZA_STYLES;
     document.head.appendChild(el);
-    return () => el.remove();
+    return () => {
+      document.getElementById(PIZZA_STYLE_ID)?.remove();
+    };
   }, []);
   return null;
 }
@@ -1550,15 +1537,32 @@ const PizzaFooter = () => {
 // ── Rating widget with Pizza styling ─────────────────────────────────────────
 const PizzaRatingWidget = () => {
   useEffect(() => {
-    // After RatingWidget mounts, find its fixed FAB button and add the pizza class
-    const timer = setTimeout(() => {
-      const fab = document.querySelector<HTMLButtonElement>("button.fixed.bottom-6.right-6");
-      if (fab) fab.classList.add("pizza-rating-fab");
-    }, 100);
+    const PIZZA_FAB_STYLE_ID = "pizza-fab-style";
+    // Inject a scoped style that only targets the FAB while this component is mounted
+    const el = document.createElement("style");
+    el.id = PIZZA_FAB_STYLE_ID;
+    el.textContent = `
+      button.fixed.bottom-6.right-6 {
+        background-color: ${P.red} !important;
+        color: ${P.white} !important;
+        border: 2px solid ${P.charcoal} !important;
+        border-radius: 0 !important;
+        box-shadow: 4px 4px 0 ${P.charcoal} !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        font-size: 0.7rem !important;
+        transition: box-shadow 0.15s, transform 0.15s !important;
+      }
+      button.fixed.bottom-6.right-6:hover {
+        box-shadow: 2px 2px 0 ${P.charcoal} !important;
+        transform: translate(2px, 2px) !important;
+        background-color: ${P.redDark} !important;
+      }
+    `;
+    document.head.appendChild(el);
     return () => {
-      clearTimeout(timer);
-      const fab = document.querySelector<HTMLButtonElement>("button.fixed.bottom-6.right-6");
-      if (fab) fab.classList.remove("pizza-rating-fab");
+      document.getElementById(PIZZA_FAB_STYLE_ID)?.remove();
     };
   }, []);
   return <RatingWidget />;
