@@ -244,7 +244,17 @@ function LocationRow({
 }
 
 // ── LocationsSection ──────────────────────────────────────────────────────────
-function LocationsSection({ restaurantId }: { restaurantId: string }) {
+function LocationsSection({
+  restaurantId,
+  form,
+  setForm,
+  saveSettings,
+}: {
+  restaurantId: string;
+  form: RestaurantSettings;
+  setForm: (f: RestaurantSettings) => void;
+  saveSettings: (f: RestaurantSettings, id: string) => Promise<void>;
+}) {
   const { locations, loading, add, update, remove } = useRestaurantLocations(restaurantId);
   const { t } = useTranslation();
   const [showAdd, setShowAdd] = useState(false);
@@ -274,14 +284,33 @@ function LocationsSection({ restaurantId }: { restaurantId: string }) {
 
   return (
     <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 mb-4">
+      <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h3 className="font-serif text-xl font-semibold">Standorte</h3>
           <p className="text-xs text-warm-dark/50 mt-0.5">Mehrere Filialen oder Adressen verwalten</p>
         </div>
         <button
+          type="button"
+          onClick={async () => {
+            const next = { ...form, locationsVisible: form.locationsVisible === "false" ? "true" : "false" };
+            setForm(next);
+            await saveSettings(next, restaurantId);
+            toast.success(form.locationsVisible === "false" ? "Standorte angezeigt" : "Standorte versteckt");
+          }}
+          className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+            form.locationsVisible !== "false"
+              ? "bg-accent text-accent-foreground hover:bg-accent/90"
+              : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
+          }`}
+        >
+          {form.locationsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+        </button>
+      </div>
+
+      <div className="mb-3 sm:flex gap-3 items-center">
+        <button
           onClick={() => { setShowAdd((s) => !s); setErrMsg(null); }}
-          className="flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 sm:py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
+          className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
         >
           <Plus size={14} /> Standort hinzufügen
         </button>
@@ -511,15 +540,34 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       {form && <SectionOrderEditor form={form} saveField={saveField} />}
 
       {/* ── Locations Section ── */}
-      <LocationsSection restaurantId={restaurantId} />
+      <LocationsSection restaurantId={restaurantId} form={form} setForm={setForm} saveSettings={saveSettings} />
 
       {/* ── Stats Editor ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
-        <div className="mb-3">
-          <h3 className="font-serif text-xl font-semibold">Statistiken</h3>
-          <p className="text-xs text-warm-dark/50 mt-0.5">
-            Bearbeite die drei Statistiken, die in deinem Template angezeigt werden.
-          </p>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">Statistiken</h3>
+            <p className="text-xs text-warm-dark/50 mt-0.5">
+              Bearbeite die drei Statistiken, die in deinem Template angezeigt werden.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!form) return;
+              const next = { ...form, statsVisible: form.statsVisible === "false" ? "true" : "false" };
+              setForm(next);
+              await saveSettings(next, restaurantId);
+              toast.success(form.statsVisible === "false" ? "Statistiken angezeigt" : "Statistiken versteckt");
+            }}
+            className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+              form.statsVisible !== "false"
+                ? "bg-accent text-accent-foreground hover:bg-accent/90"
+                : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
+            }`}
+          >
+            {form.statsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+          </button>
         </div>
         <div className="grid grid-cols-3 gap-3">
           {([
@@ -557,11 +605,30 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Marquee Editor ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
-        <div className="mb-3">
-          <h3 className="font-serif text-xl font-semibold">Ticker-Band</h3>
-          <p className="text-xs text-warm-dark/50 mt-0.5">
-            Ein horizontales Laufband mit deinen Angeboten und News.
-          </p>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">Ticker-Band</h3>
+            <p className="text-xs text-warm-dark/50 mt-0.5">
+              Ein horizontales Laufband mit deinen Angeboten und News.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!form) return;
+              const next = { ...form, marqueeVisible: form.marqueeVisible === "false" ? "true" : "false" };
+              setForm(next);
+              await saveSettings(next, restaurantId);
+              toast.success(form.marqueeVisible === "false" ? "Ticker-Band angezeigt" : "Ticker-Band versteckt");
+            }}
+            className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+              form.marqueeVisible !== "false"
+                ? "bg-accent text-accent-foreground hover:bg-accent/90"
+                : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
+            }`}
+          >
+            {form.marqueeVisible !== "false" ? "Sichtbar" : "Versteckt"}
+          </button>
         </div>
         <div>
           <label className={labelCls}>Ticker-Text</label>
@@ -595,11 +662,30 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── FAQ Editor ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
-        <div className="mb-3">
-          <h3 className="font-serif text-xl font-semibold">FAQ</h3>
-          <p className="text-xs text-warm-dark/50 mt-0.5">
-            Häufig gestellte Fragen und Antworten für deine Website.
-          </p>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="font-serif text-xl font-semibold">FAQ</h3>
+            <p className="text-xs text-warm-dark/50 mt-0.5">
+              Häufig gestellte Fragen und Antworten für deine Website.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!form) return;
+              const next = { ...form, faqVisible: form.faqVisible === "false" ? "true" : "false" };
+              setForm(next);
+              await saveSettings(next, restaurantId);
+              toast.success(form.faqVisible === "false" ? "FAQ angezeigt" : "FAQ versteckt");
+            }}
+            className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
+              form.faqVisible !== "false"
+                ? "bg-accent text-accent-foreground hover:bg-accent/90"
+                : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
+            }`}
+          >
+            {form.faqVisible !== "false" ? "Sichtbar" : "Versteckt"}
+          </button>
         </div>
         <div className="space-y-4">
           {faqItems.length === 0 && (
