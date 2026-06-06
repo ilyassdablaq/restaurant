@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   Save, Loader2, ChevronUp, ChevronDown,
-  Plus, Trash2,
+  Plus, Trash2, MapPin,
 } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
