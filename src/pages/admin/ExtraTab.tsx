@@ -438,8 +438,16 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
 
   // Load settings
   useEffect(() => {
+    console.log("[ExtraTab] Loading settings for restaurantId:", restaurantId);
     setIsLoading(true);
     loadSettings(restaurantId).then((s) => {
+      console.log("[ExtraTab] Settings loaded:", s);
+      if (!s) {
+        console.error("[ExtraTab] loadSettings returned null/undefined");
+        setForm(null);
+        setIsLoading(false);
+        return;
+      }
       setForm(s);
       try {
         const faq = JSON.parse(s.faqJson || "[]");
