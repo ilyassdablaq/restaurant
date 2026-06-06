@@ -952,7 +952,7 @@ const AsiaLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: C.sectionAlt, padding: "6rem 2.5rem" }}>
+    <section id="locations" style={{ background: s.locationsBgColor || C.sectionAlt, color: s.locationsTextColor || C.text, padding: "6rem 2.5rem" }}>
       <WaveBorder color={C.accent} opacity={0.3} />
       <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
         {/* Header */}

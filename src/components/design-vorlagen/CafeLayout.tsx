@@ -446,7 +446,7 @@ const CafeLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: C.footerBg, padding: "6rem 2rem" }}>
+    <section id="locations" style={{ background: s.locationsBgColor || C.footerBg, color: s.locationsTextColor || C.footerText, padding: "6rem 2rem" }}>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: "3rem" }}>

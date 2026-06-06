@@ -133,6 +133,8 @@ export type DesignSettings = {
   blogTextColor: string;
   careerBgColor: string;
   careerTextColor: string;
+  locationsBgColor: string;
+  locationsTextColor: string;
 };
 
 // Flat intersection — all existing consumers (s.name, s.accentColor, …) work unchanged.
@@ -235,6 +237,8 @@ const DEFAULT: RestaurantSettings = {
   blogTextColor: "",
   careerBgColor: "",
   careerTextColor: "",
+  locationsBgColor: "",
+  locationsTextColor: "",
   buttonStyle:       "square",
   ornamentStyle:     "none",
   bodyFont:          "",
@@ -577,6 +581,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     blogTextColor:        map["blogTextColor"]         ?? DEFAULT.blogTextColor,
     careerBgColor:        map["careerBgColor"]         ?? DEFAULT.careerBgColor,
     careerTextColor:      map["careerTextColor"]       ?? DEFAULT.careerTextColor,
+    locationsBgColor:     map["locationsBgColor"]      ?? DEFAULT.locationsBgColor,
+    locationsTextColor:   map["locationsTextColor"]    ?? DEFAULT.locationsTextColor,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,
     bodyFont:          map["bodyFont"]          ?? DEFAULT.bodyFont,

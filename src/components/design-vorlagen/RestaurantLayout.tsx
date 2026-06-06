@@ -1,5 +1,4 @@
-import { useState, useEffect, useContext } from "react";
-import { MapPin, Phone, ArrowRight } from "lucide-react";
+import { useContext } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -13,8 +12,6 @@ import RatingWidget from "@/components/RatingWidget";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
-import { getTenantId } from "@/hooks/useTenant";
-import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import {
   restaurantJsonLd,
   organizationJsonLd,
@@ -24,125 +21,6 @@ import {
   absoluteUrl,
 } from "@/lib/seo";
 
-// ── Locations (only shown when 2+ branches exist) ─────────────────────────────
-const RestaurantLocations = () => {
-  const demo = useContext(DemoModeContext);
-  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
-  const ACCENT = "hsl(var(--accent))";
-
-  useEffect(() => {
-    if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
-  }, [demo]);
-
-  if (locations.length < 2) return null;
-
-  return (
-    <section id="locations" style={{ background: "#f9f6f2", padding: "5rem 2rem", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        {/* Header */}
-        <div style={{ marginBottom: "2.5rem" }}>
-          <p style={{
-            fontSize: "0.65rem", fontWeight: 600, letterSpacing: "0.28em",
-            textTransform: "uppercase", color: ACCENT, marginBottom: "0.5rem",
-          }}>
-            Unsere Standorte
-          </p>
-          <h2 style={{
-            fontFamily: "var(--font-serif)",
-            fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)",
-            fontWeight: 700, color: "#1a1a1a", lineHeight: 1.15, margin: 0,
-          }}>
-            Immer in Ihrer Nähe
-          </h2>
-        </div>
-
-        {/* Cards grid */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-          gap: "1.5rem",
-        }}>
-          {locations.map((loc, i) => (
-            <div
-              key={loc.id}
-              style={{
-                background: "#fff",
-                border: "1px solid rgba(0,0,0,0.08)",
-                borderRadius: "0.5rem",
-                padding: "1.75rem",
-                boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-              }}
-            >
-              {/* Number badge */}
-              <div style={{
-                display: "inline-flex", alignItems: "center", justifyContent: "center",
-                width: 28, height: 28, borderRadius: "50%",
-                background: ACCENT, marginBottom: "1rem",
-              }}>
-                <span style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "0.75rem", color: "#fff", fontWeight: 700, lineHeight: 1,
-                }}>{i + 1}</span>
-              </div>
-
-              {loc.name && (
-                <h3 style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "1.05rem", fontWeight: 700,
-                  color: "#1a1a1a", marginBottom: "0.75rem", lineHeight: 1.2,
-                }}>
-                  {loc.name}
-                </h3>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.25rem" }}>
-                {(loc.street || loc.city) && (
-                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
-                    <MapPin size={12} style={{ color: ACCENT, flexShrink: 0, marginTop: 2 }} />
-                    <span style={{ fontSize: "0.82rem", color: "rgba(26,26,26,0.6)", lineHeight: 1.5 }}>
-                      {loc.street}{loc.city ? `, ${loc.city}` : ""}
-                    </span>
-                  </div>
-                )}
-                {loc.phone && (
-                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-                    <Phone size={12} style={{ color: ACCENT }} />
-                    <a href={`tel:${loc.phone}`} style={{
-                      fontSize: "0.82rem", color: "rgba(26,26,26,0.6)",
-                      textDecoration: "none", transition: "opacity 0.2s",
-                    }}>
-                      {loc.phone_display || loc.phone}
-                    </a>
-                  </div>
-                )}
-              </div>
-
-              {loc.maps_query && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
-                    fontSize: "0.68rem", fontWeight: 600,
-                    letterSpacing: "0.1em", textTransform: "uppercase",
-                    color: ACCENT, textDecoration: "none",
-                    borderBottom: `1px solid ${ACCENT}`, paddingBottom: "1px",
-                    transition: "opacity 0.2s",
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.7")}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
-                >
-                  Route planen <ArrowRight size={11} />
-                </a>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
 
 export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
@@ -196,7 +74,6 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
           {careerVisible && <CareerSection />}
           {reservationVisible && <ReservationSection demo={demo} />}
         </main>
-        <RestaurantLocations />
         <ContactFooter />
         {s.whatsappUrl && (
           <a

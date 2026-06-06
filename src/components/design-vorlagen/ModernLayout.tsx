@@ -505,7 +505,7 @@ const ModernLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: C.bgAlt, padding: "6rem 2.5rem", borderTop: `1px solid ${C.border}` }}>
+    <section id="locations" style={{ background: s.locationsBgColor || C.bgAlt, color: s.locationsTextColor || C.text, padding: "6rem 2.5rem", borderTop: `1px solid ${C.border}` }}>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: "3rem" }}>

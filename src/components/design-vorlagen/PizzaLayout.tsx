@@ -1273,6 +1273,7 @@ const PizzaAbout = () => {
 // ── Locations section (only shown when 2+ branches exist) ────────────────────
 const PizzaLocations = () => {
   const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
   const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   useEffect(() => {
@@ -1283,7 +1284,7 @@ const PizzaLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: P.cream, padding: "6rem 2rem", borderTop: `2px solid ${P.charcoal}` }}>
+    <section id="locations" style={{ background: s.locationsBgColor || P.cream, color: s.locationsTextColor || P.charcoal, padding: "6rem 2rem", borderTop: `2px solid ${P.charcoal}` }}>
       <div style={{ maxWidth: 1320, margin: "0 auto" }}>
         <div style={{ marginBottom: "3rem" }}>
           <p className="pizza-body-font" style={{ fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.28em", textTransform: "uppercase", color: P.red, marginBottom: "0.75rem" }}>

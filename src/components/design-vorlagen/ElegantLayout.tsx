@@ -899,6 +899,7 @@ const ElegantReservation = ({ demo = false }: { demo?: boolean }) => {
 // ── Locations (only shown when 2+ branches exist) ─────────────────────────────
 const ElegantLocations = () => {
   const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
   const [locations, setLocations] = useState<RestaurantLocation[]>([]);
   const DARK = "#111";
   const GOLD = "hsl(var(--accent))";
@@ -911,7 +912,7 @@ const ElegantLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: DARK, padding: "6rem 2.5rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+    <section id="locations" style={{ background: s.locationsBgColor || DARK, color: s.locationsTextColor || "#f0ece4", padding: "6rem 2.5rem", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "3rem" }}>
