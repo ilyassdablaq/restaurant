@@ -1163,6 +1163,7 @@ const ASIA_SECTION_DEFS = [
   { key: "reservation" },
   { key: "marquee" },
   { key: "stats" },
+  { key: "locations" },
   { key: "faq" },
 ];
 
@@ -1183,8 +1184,6 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
 
   const reservationVisible = s.reservationVisible !== "false";
   const careerVisible      = s.careerVisible      !== "false";
-  const menuVisible        = s.menuVisible        !== "false";
-  const marqueeVisible     = s.marqueeVisible     !== "false";
   const statsVisible       = s.statsVisible       !== "false";
   const locationsVisible   = s.locationsVisible   !== "false";
   const faqVisible         = s.faqVisible         !== "false";
@@ -1250,7 +1249,7 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
           </section>
         ) : null;
       case "marquee":
-        return marqueeVisible ? (
+        return (
           <MarqueeBand
             key="marquee"
             defaultBg="hsl(var(--accent))"
@@ -1259,4 +1258,53 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.75rem", letterSpacing: "0.14em", fontWeight: 500 }}
             separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
           />
+        );
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <StatCards s={s} accentColor={C.accent} gap="2rem" />
+            </div>
+          </section>
         ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Häufig gestellte Fragen</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `1px solid ${C.accent}33`, borderRadius: "8px", padding: "1.5rem", background: C.sectionAlt }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)", color: C.text }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: "rgba(192,57,43,0.7)", lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <AsiaNav overlayMode={hasHeroImg} />
+        <AsiaHero />
+        {sectionOrder.map((key) => renderSection(key))}
+        <AsiaLocations />
+        <AsiaFooter />
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}

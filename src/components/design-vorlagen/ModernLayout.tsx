@@ -64,13 +64,6 @@ const ModernNav = ({ overlayMode = false }: { overlayMode?: boolean }) => {
   };
 
   const careerVisible = s.careerVisible !== "false";
-  const reservationVisible = s.reservationVisible !== "false";
-  const menuVisible = s.menuVisible !== "false";
-  const marqueeVisible = s.marqueeVisible !== "false";
-  const statsVisible = s.statsVisible !== "false";
-  const locationsVisible = s.locationsVisible !== "false";
-  const faqVisible = s.faqVisible !== "false";
-
   const links = [
     { id: "#about",       label: t("nav.about")   || "Über uns" },
     { id: "#menu",        label: t("nav.menu")    || "Speisekarte" },
@@ -771,6 +764,7 @@ const MODERN_SECTIONS = [
   { key: "reservation" },
   { key: "marquee" },
   { key: "stats" },
+  { key: "locations" },
   { key: "faq" },
 ];
 
@@ -794,7 +788,6 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const careerVisible   = s.careerVisible   !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible     = s.menuVisible     !== "false";
-  const marqueeVisible  = s.marqueeVisible  !== "false";
   const statsVisible    = s.statsVisible    !== "false";
   const locationsVisible = s.locationsVisible !== "false";
   const faqVisible      = s.faqVisible      !== "false";
@@ -859,7 +852,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
           </ModernSection>
         ) : null;
       case "marquee":
-        return marqueeVisible ? (
+        return (
           <MarqueeBand
             key="marquee"
             defaultBg={C.text}
@@ -867,4 +860,53 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
             wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
             itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
           />
+        );
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <StatCards s={s} accentColor={ACCENT} gap="2rem" />
+            </div>
+          </section>
         ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Häufig gestellte Fragen</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `1px solid ${C.border}`, borderRadius: "8px", padding: "1.5rem", background: C.bgAlt }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)", color: C.text }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: C.textMuted, lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <ModernNav overlayMode={hasHeroImg} />
+        <ModernHero />
+        {sectionOrder.map((key) => renderSection(key))}
+        <ModernLocations />
+        <ModernFooter />
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}
