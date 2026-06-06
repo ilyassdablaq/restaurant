@@ -357,6 +357,7 @@ const CafeAbout = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const C = useCafeColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
+  const statsVisible = s.statsVisible !== "false";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
   const eyebrow     = tr("eyebrow")     || s.aboutEyebrow     || t("about.eyebrow");
@@ -408,7 +409,7 @@ const CafeAbout = () => {
           </ul>
 
           {body && <p className="text-sm font-light leading-relaxed" style={{ color: C.textFaint }}>{body}</p>}
-          <StatCards s={s} accentColor={ACCENT} gap="1.5rem" className="mt-6" />
+          {statsVisible && <StatCards s={s} accentColor={ACCENT} gap="1.5rem" className="mt-6" />}
         </motion.div>
 
         {/* Image */}

@@ -415,6 +415,7 @@ const BazaarAbout = () => {
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
   const C = useBazaarColors(s.bgColor, s.accentColor);
+  const statsVisible = s.statsVisible !== "false";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
   const title = tr("title") || s.aboutTitle || t("about.tradition") || "Unsere Geschichte";
@@ -469,7 +470,7 @@ const BazaarAbout = () => {
             {text && (
               <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem", marginBottom: "2rem" }}>{text}</p>
             )}
-            <StatCards s={s} accentColor={C.gold} gap="1.5rem" />
+            {statsVisible && <StatCards s={s} accentColor={C.gold} gap="1.5rem" />}
           </div>
         </div>
       </div>

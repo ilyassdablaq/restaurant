@@ -421,6 +421,7 @@ const ElegantAbout = () => {
   const C = useElegantColors(s.bgColor);
   const imgs = useElegantImages();
   const GOLD = "hsl(var(--accent))";
+  const statsVisible = s.statsVisible !== "false";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
   const eyebrow     = tr("eyebrow")     || s.aboutEyebrow     || t("about.eyebrow");
@@ -519,7 +520,7 @@ const ElegantAbout = () => {
             )}
           </div>
         )}
-        <StatCards s={s} accentColor={GOLD} gap="1.5rem" className="mt-6" />
+        {statsVisible && <StatCards s={s} accentColor={GOLD} gap="1.5rem" className="mt-6" />}
       </div>
     </section>
   );

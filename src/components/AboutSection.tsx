@@ -27,6 +27,7 @@ const AboutSection = () => {
   const s = useRestaurantSettings();
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
+  const statsVisible = s.statsVisible !== "false";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
 
@@ -144,7 +145,7 @@ const AboutSection = () => {
                 {quote}
               </blockquote>
               <p className="text-muted-foreground font-light leading-relaxed">{body}</p>
-              <StatCards s={s} accentColor="hsl(var(--accent))" gap="1.5rem" className="mt-8" />
+              {statsVisible && <StatCards s={s} accentColor="hsl(var(--accent))" gap="1.5rem" className="mt-8" />}
             </div>
           </div>
         </FadeIn>

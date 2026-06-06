@@ -377,6 +377,7 @@ const ModernAbout = () => {
   const lang = i18n.language.split("-")[0] as SupportedLang;
   const C = useModernColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
+  const statsVisible = s.statsVisible !== "false";
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
 
@@ -416,7 +417,7 @@ const ModernAbout = () => {
                 marginBottom: "2rem",
               }}>{aboutText}</p>
             )}
-            <StatCards s={s} accentColor={ACCENT} gap="2rem" />
+            {statsVisible && <StatCards s={s} accentColor={ACCENT} gap="2rem" />}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: (about1 && about2) ? "1fr 1fr" : "1fr", gap: "1rem" }}>
             <img
