@@ -43,86 +43,180 @@ function StarsRow({ value, accent }: { value: number; accent: string }) {
   );
 }
 
-// ── Decoration styles per variant ─────────────────────────────────────────────
-function getDecorationStyle(variant: TestimonialVariant, accent: string): React.CSSProperties {
+// ── 3D Decoration elements per variant ───────────────────────────────────────
+function Decoration({ variant, accent }: { variant: TestimonialVariant; accent: string }) {
+  const base: React.CSSProperties = { position: "absolute", pointerEvents: "none", zIndex: 3 };
+
   switch (variant) {
+
+    // Klebeband — halbtransparent, leicht rotiert, mit Glanzstreifen
     case "tape":
-      return {
-        position: "absolute",
-        top: -8,
-        left: "50%",
-        transform: "translateX(-50%) rotate(-2deg)",
-        width: 60,
-        height: 18,
-        background: `${accent}55`,
-        borderRadius: 2,
-        pointerEvents: "none",
-      };
+      return (
+        <div style={{
+          ...base,
+          top: -14, left: "50%",
+          transform: "translateX(-50%) rotate(-3deg)",
+          width: 72, height: 22,
+          background: `linear-gradient(135deg, ${accent}40 0%, ${accent}70 40%, ${accent}50 60%, ${accent}30 100%)`,
+          borderRadius: 3,
+          boxShadow: `0 2px 6px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.35)`,
+          border: `1px solid ${accent}50`,
+          backdropFilter: "blur(1px)",
+        }}>
+          {/* Glanzstreifen */}
+          <div style={{
+            position: "absolute", top: 3, left: 8, right: 8, height: 4,
+            background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)",
+            borderRadius: 2,
+          }} />
+        </div>
+      );
+
+    // Reißzwecke — 3D mit Kugelkopf und Nadel-Schatten
     case "pin":
-      return {
-        position: "absolute",
-        top: -10,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 20,
-        height: 20,
-        borderRadius: "50%",
-        background: accent,
-        boxShadow: `0 2px 6px ${accent}66`,
-        pointerEvents: "none",
-      };
+      return (
+        <div style={{ ...base, top: -16, left: "50%", transform: "translateX(-50%)" }}>
+          {/* Nadelkopf */}
+          <div style={{
+            width: 20, height: 20, borderRadius: "50%",
+            background: `radial-gradient(circle at 35% 35%, ${accent}ff, ${accent}aa)`,
+            boxShadow: `0 3px 8px rgba(0,0,0,0.35), inset 0 -2px 4px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.4)`,
+            border: `1.5px solid ${accent}cc`,
+          }} />
+          {/* Nadel-Schatten */}
+          <div style={{
+            position: "absolute", bottom: -8, left: "50%",
+            transform: "translateX(-50%)",
+            width: 4, height: 10,
+            background: "linear-gradient(to bottom, rgba(0,0,0,0.25), transparent)",
+            borderRadius: "0 0 3px 3px",
+            filter: "blur(1px)",
+          }} />
+        </div>
+      );
+
+    // Heftklammer — Metall-Look mit Glanz und Schatten
     case "staple":
-      return {
-        position: "absolute",
-        top: 8,
-        left: 12,
-        width: 28,
-        height: 10,
-        pointerEvents: "none",
-        // handled via pseudo elements using inline SVG background
-        background: `
-          linear-gradient(${accent}cc, ${accent}cc) 0 0/28px 2px no-repeat,
-          linear-gradient(${accent}cc, ${accent}cc) 0 8px/28px 2px no-repeat
-        `,
-      };
+      return (
+        <div style={{ ...base, top: 10, left: 14, display: "flex", flexDirection: "column", gap: 5 }}>
+          {[0, 1].map(i => (
+            <div key={i} style={{
+              width: 32, height: 3,
+              background: "linear-gradient(to bottom, #d0d0d0, #888, #bbb)",
+              borderRadius: 1.5,
+              boxShadow: "0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.5)",
+              border: "0.5px solid rgba(0,0,0,0.2)",
+            }} />
+          ))}
+        </div>
+      );
+
+    // Büroklammer — seitlich oben, 3D-Metallic
     case "clip":
-      return {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: 22,
-        height: 22,
-        borderTop: `3px solid ${accent}`,
-        borderLeft: `3px solid ${accent}`,
-        pointerEvents: "none",
-      };
+      return (
+        <div style={{ ...base, top: -10, right: 14 }}>
+          {/* Äußere Kurve */}
+          <div style={{
+            width: 14, height: 48,
+            border: "3px solid transparent",
+            borderImage: "linear-gradient(to bottom, #bbb, #888, #bbb) 1",
+            borderRadius: "6px 6px 0 0",
+            background: "linear-gradient(to right, #ccc, #f0f0f0, #bbb)",
+            backgroundClip: "padding-box",
+            boxShadow: "2px 0 6px rgba(0,0,0,0.25), inset -1px 0 2px rgba(255,255,255,0.6)",
+            position: "relative",
+          }}>
+            {/* Innere Kurve */}
+            <div style={{
+              position: "absolute", top: 6, left: 2, right: 2, bottom: 0,
+              border: "2px solid rgba(0,0,0,0.15)",
+              borderRadius: "4px 4px 0 0",
+              background: "linear-gradient(to right, #e8e8e8, #fff, #ddd)",
+            }} />
+          </div>
+        </div>
+      );
+
+    // Schleife / Schnur — buntes Band mit Schleife oben
     case "tied":
-      return {
-        position: "absolute",
-        top: -6,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 0,
-        height: 0,
-        borderLeft: "8px solid transparent",
-        borderRight: "8px solid transparent",
-        borderBottom: `10px solid ${accent}`,
-        pointerEvents: "none",
-        filter: `drop-shadow(0 2px 3px ${accent}55)`,
-      };
+      return (
+        <div style={{ ...base, top: -18, left: "50%", transform: "translateX(-50%)" }}>
+          {/* Linke Schleifen-Hälfte */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
+            <div style={{
+              width: 22, height: 14,
+              background: `radial-gradient(ellipse at 60% 40%, ${accent}dd, ${accent}88)`,
+              borderRadius: "50% 20% 50% 20%",
+              transform: "rotate(-20deg)",
+              boxShadow: `1px 2px 5px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.3)`,
+            }} />
+            {/* Knoten */}
+            <div style={{
+              width: 10, height: 10, borderRadius: "50%",
+              background: `radial-gradient(circle at 35% 35%, ${accent}ff, ${accent}cc)`,
+              boxShadow: `0 2px 4px rgba(0,0,0,0.3)`,
+              flexShrink: 0,
+            }} />
+            {/* Rechte Schleifen-Hälfte */}
+            <div style={{
+              width: 22, height: 14,
+              background: `radial-gradient(ellipse at 40% 40%, ${accent}dd, ${accent}88)`,
+              borderRadius: "20% 50% 20% 50%",
+              transform: "rotate(20deg)",
+              boxShadow: `1px 2px 5px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.3)`,
+            }} />
+          </div>
+          {/* Herabhängende Enden */}
+          <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 1 }}>
+            {["-8deg", "8deg"].map((rot, i) => (
+              <div key={i} style={{
+                width: 4, height: 10,
+                background: `linear-gradient(to bottom, ${accent}cc, ${accent}55)`,
+                borderRadius: "0 0 3px 3px",
+                transform: `rotate(${rot})`,
+              }} />
+            ))}
+          </div>
+        </div>
+      );
+
+    // Magnet — roter Hufeisenmagnet mit Metallpolen
     case "magnet":
-      return {
-        position: "absolute",
-        top: -8,
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 44,
-        height: 14,
-        borderRadius: 6,
-        background: accent,
-        pointerEvents: "none",
-        boxShadow: `0 2px 4px ${accent}55`,
-      };
+      return (
+        <div style={{ ...base, top: -20, left: "50%", transform: "translateX(-50%)" }}>
+          {/* Hufeisen-Körper */}
+          <div style={{
+            width: 44, height: 28,
+            background: `linear-gradient(to bottom, ${accent}ff 0%, ${accent}cc 60%, ${accent}99 100%)`,
+            borderRadius: "22px 22px 0 0",
+            boxShadow: `0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.25), inset 0 -2px 4px rgba(0,0,0,0.2)`,
+            position: "relative",
+            border: `1.5px solid ${accent}aa`,
+          }}>
+            {/* Innen-Ausschnitt */}
+            <div style={{
+              position: "absolute", bottom: 0, left: "50%",
+              transform: "translateX(-50%)",
+              width: 20, height: 20,
+              background: "inherit",
+              borderRadius: "10px 10px 0 0",
+              boxShadow: "inset 0 2px 6px rgba(0,0,0,0.3)",
+            }} />
+          </div>
+          {/* Metallpole links & rechts */}
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: -1 }}>
+            {["#e8e8e8", "#e8e8e8"].map((c, i) => (
+              <div key={i} style={{
+                width: 11, height: 7,
+                background: `linear-gradient(to bottom, #f5f5f5, ${c}, #aaa)`,
+                borderRadius: "0 0 3px 3px",
+                boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
+                border: "0.5px solid rgba(0,0,0,0.15)",
+              }} />
+            ))}
+          </div>
+        </div>
+      );
   }
 }
 
@@ -184,8 +278,6 @@ export default function TestimonialsSection({
 
   if (!demo && !reviews.length) return null;
 
-  const decStyle = getDecorationStyle(variant, accent);
-
   return (
     <section
       style={{
@@ -238,19 +330,20 @@ export default function TestimonialsSection({
               transition={{ duration: 0.5, delay: 0.08 * i }}
               style={{
                 position: "relative",
-                background: "rgba(255,255,255,0.85)",
+                background: "rgba(255,255,255,0.92)",
                 border: `1px solid rgba(0,0,0,0.08)`,
-                borderRadius: 8,
-                padding: "2rem 1.5rem 1.5rem",
+                borderRadius: 10,
+                padding: "2.25rem 1.5rem 1.5rem",
+                marginTop: "1rem",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
                 overflow: "visible",
-                boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
+                boxShadow: "0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)",
               }}
             >
-              {/* Decoration */}
-              <div style={decStyle} aria-hidden />
+              {/* 3D Decoration */}
+              <Decoration variant={variant} accent={accent} />
 
               {/* Stars */}
               <StarsRow value={r.stars_overall} accent={accent} />
