@@ -1,30 +1,491 @@
 import { useState, useEffect } from "react";
-import { loadSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import {
+  Save, Loader2, ChevronUp, ChevronDown,
+  Plus, Trash2,
+} from "lucide-react";
+import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { useTranslation } from "react-i18next";
+import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function ExtraTab({ restaurantId }: { restaurantId: string }) {
-  const [form, setForm] = useState<RestaurantSettings | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+// ── Types ─────────────────────────────────────────────────────────────────────
+type FaqItem = { question: string; answer: string };
 
+// ── Template section definitions ──────────────────────────────────────────────
+const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
+  restaurant: [
+    { key: "about",        label: "Über uns" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  cafe: [
+    { key: "about",        label: "Über uns" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  modern: [
+    { key: "about",        label: "Über uns" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "blog",         label: "News" },
+    { key: "hours",        label: "Öffnungszeiten" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  elegant: [
+    { key: "about",        label: "Über uns" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  bazaar: [
+    { key: "about",        label: "Über uns" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  asia: [
+    { key: "about",        label: "Über uns" },
+    { key: "menu",         label: "Speisekarte" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+  pizza: [
+    { key: "about",        label: "Our Story" },
+    { key: "menu",         label: "Menü-Karussell" },
+    { key: "testimonials", label: "Bewertungen" },
+    { key: "gallery",      label: "Galerie" },
+    { key: "blog",         label: "News" },
+    { key: "career",       label: "Karriere" },
+    { key: "reservation",  label: "Reservierung" },
+    { key: "marquee",      label: "Ticker-Band" },
+    { key: "stats",        label: "Statistiken" },
+    { key: "locations",    label: "Standorte" },
+    { key: "faq",          label: "FAQ" },
+  ],
+};
+
+function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return defaults.map((d) => d.key);
+}
+
+// ── Field helper (shared by LocationRow and LocationsSection) ─────────────────
+function Field({
+  label, value, onChange, type = "text", placeholder, hint,
+}: {
+  label: string; value: string; onChange: (v: string) => void;
+  type?: string; placeholder?: string; hint?: string;
+}) {
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-medium text-warm-dark/70">{label}</label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+      />
+      {hint && <p className="mt-1 text-xs text-warm-dark/40">{hint}</p>}
+    </div>
+  );
+}
+
+// ── emptyDraft ────────────────────────────────────────────────────────────────
+function emptyDraft(): LocationDraft {
+  return { name: "", street: "", city: "", maps_query: "", phone: "", phone_display: "", sort_order: 0 };
+}
+
+// ── LocationRow ───────────────────────────────────────────────────────────────
+function LocationRow({
+  loc,
+  onSave,
+  onDelete,
+}: {
+  loc: RestaurantLocation;
+  onSave: (id: string, draft: Partial<LocationDraft>) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<LocationDraft>({
+    name: loc.name,
+    street: loc.street,
+    city: loc.city,
+    maps_query: loc.maps_query,
+    phone: loc.phone,
+    phone_display: loc.phone_display,
+    sort_order: loc.sort_order,
+  });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { t } = useTranslation();
+
+  const set = (key: keyof LocationDraft, value: string | number) =>
+    setDraft((p) => ({ ...p, [key]: value }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    await onSave(loc.id, draft);
+    setSaving(false);
+    setOpen(false);
+  };
+
+  return (
+    <div className="rounded-sm border border-warm-dark/20 bg-warm-cream/30">
+      <div className="flex items-center gap-3 px-4 py-3">
+        <MapPin size={15} className="text-accent shrink-0" />
+        <span className="flex-1 text-sm font-medium text-warm-dark">
+          {loc.name || loc.street || t("admin.location_unnamed")}
+          {loc.city ? <span className="ml-1 font-normal text-warm-dark/50">· {loc.city}</span> : null}
+        </span>
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="p-1.5 text-warm-dark/40 hover:text-warm-dark transition-colors"
+          title={t("admin.location_edit_title")}
+        >
+          {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+        <button
+          onClick={async () => { setDeleting(true); await onDelete(loc.id); }}
+          disabled={deleting}
+          className="p-1.5 text-red-400 hover:text-red-600 disabled:opacity-50 transition-colors"
+          title={t("admin.location_delete_title")}
+        >
+          <Trash2 size={15} />
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-warm-dark/10 px-4 py-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("admin.location_name_label")} value={draft.name} onChange={(v) => set("name", v)} placeholder={t("admin.location_name_placeholder")} />
+            <Field label={t("admin.location_phone_label")} value={draft.phone} onChange={(v) => set("phone", v)} placeholder="+49 000 000000" />
+            <Field label={t("admin.location_phone_display_label")} value={draft.phone_display} onChange={(v) => set("phone_display", v)} placeholder="000 000 000" />
+            <Field label={t("admin.location_street_label")} value={draft.street} onChange={(v) => set("street", v)} placeholder={t("admin.location_street_placeholder")} />
+            <Field label={t("admin.location_city_label")} value={draft.city} onChange={(v) => set("city", v)} placeholder={t("admin.location_city_placeholder")} />
+            <Field label={t("admin.location_maps_label")} value={draft.maps_query} onChange={(v) => set("maps_query", v)} placeholder={t("admin.location_maps_placeholder")} hint={t("admin.location_maps_hint")} />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-warm-dark/70">Reihenfolge</label>
+              <input
+                type="number"
+                value={draft.sort_order}
+                onChange={(e) => set("sort_order", Number(e.target.value))}
+                className="w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={() => setOpen(false)}
+              className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
+            >
+              {t("admin.location_cancel")}
+            </button>
+            <button
+              onClick={() => void handleSave()}
+              disabled={saving}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+            >
+              <Save size={12} />
+              {saving ? t("admin.location_saving") : t("admin.location_save")}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── LocationsSection ──────────────────────────────────────────────────────────
+function LocationsSection({ restaurantId }: { restaurantId: string }) {
+  const { locations, loading, add, update, remove } = useRestaurantLocations(restaurantId);
+  const { t } = useTranslation();
+  const [showAdd, setShowAdd] = useState(false);
+  const [draft, setDraft] = useState<LocationDraft>(emptyDraft());
+  const [adding, setAdding] = useState(false);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const setDraftField = (key: keyof LocationDraft, value: string | number) =>
+    setDraft((p) => ({ ...p, [key]: value }));
+
+  const handleAdd = async () => {
+    setAdding(true);
+    setErrMsg(null);
+    const err = await add({ ...draft, sort_order: locations.length });
+    setAdding(false);
+    if (err) {
+      if (err.includes("does not exist") || err.includes("relation")) {
+        setErrMsg(`Tabelle fehlt. Bitte SQL ausführen:\n${SQL_LOCATIONS_SETUP}`);
+      } else {
+        setErrMsg(err);
+      }
+      return;
+    }
+    setDraft(emptyDraft());
+    setShowAdd(false);
+  };
+
+  return (
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3 mb-4">
+        <div>
+          <h3 className="font-serif text-xl font-semibold">Standorte</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">Mehrere Filialen oder Adressen verwalten</p>
+        </div>
+        <button
+          onClick={() => { setShowAdd((s) => !s); setErrMsg(null); }}
+          className="flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 sm:py-1.5 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
+        >
+          <Plus size={14} /> Standort hinzufügen
+        </button>
+      </div>
+
+      {errMsg && (
+        <div className="mb-3 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+          <p className="font-semibold mb-1">Fehler</p>
+          <pre className="whitespace-pre-wrap break-all">{errMsg}</pre>
+        </div>
+      )}
+
+      {showAdd && (
+        <div className="mb-4 rounded-sm border border-accent/30 bg-accent/5 p-4 space-y-3">
+          <p className="text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">{t("admin.location_new")}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t("admin.location_name_label")} value={draft.name} onChange={(v) => setDraftField("name", v)} placeholder={t("admin.location_name_placeholder")} />
+            <Field label={t("admin.location_phone_label")} value={draft.phone} onChange={(v) => setDraftField("phone", v)} placeholder="+49 000 000000" />
+            <Field label={t("admin.location_phone_display_label")} value={draft.phone_display} onChange={(v) => setDraftField("phone_display", v)} placeholder="000 000 000" />
+            <Field label={t("admin.location_street_label")} value={draft.street} onChange={(v) => setDraftField("street", v)} placeholder={t("admin.location_street_placeholder")} />
+            <Field label={t("admin.location_city_label")} value={draft.city} onChange={(v) => setDraftField("city", v)} placeholder={t("admin.location_city_placeholder")} />
+            <Field label={t("admin.location_maps_label")} value={draft.maps_query} onChange={(v) => setDraftField("maps_query", v)} placeholder={t("admin.location_maps_placeholder")} hint={t("admin.location_maps_hint")} />
+          </div>
+          <div className="flex gap-2 justify-end">
+            <button
+              onClick={() => { setShowAdd(false); setDraft(emptyDraft()); }}
+              className="px-3 py-1.5 text-xs rounded-sm border border-warm-dark/20 text-warm-dark/60 hover:bg-warm-dark/5"
+            >
+              {t("admin.location_cancel")}
+            </button>
+            <button
+              onClick={() => void handleAdd()}
+              disabled={adding || !draft.street}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-sm bg-accent text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+            >
+              <Plus size={12} />
+              {adding ? t("admin.location_saving") : t("admin.location_add")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {loading ? (
+        <p className="text-xs text-warm-dark/40 py-2">Lade Standorte…</p>
+      ) : locations.length === 0 ? (
+        <p className="text-xs text-warm-dark/40 py-2">Noch keine Standorte. Klicke auf „Standort hinzufügen".</p>
+      ) : (
+        <div className="space-y-2">
+          {locations.map((loc) => (
+            <LocationRow
+              key={loc.id}
+              loc={loc}
+              onSave={async (id, d) => { await update(id, d); }}
+              onDelete={async (id) => { await remove(id); }}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+
+// ── SectionOrderEditor ────────────────────────────────────────────────────────
+function SectionOrderEditor({
+  form,
+  saveField,
+}: {
+  form: RestaurantSettings;
+  saveField: (key: keyof RestaurantSettings, value: string) => Promise<void>;
+}) {
+  const template = form.template || "restaurant";
+  const templateSections = TEMPLATE_SECTIONS[template] ?? TEMPLATE_SECTIONS["restaurant"];
+
+  const currentOrder = getSectionOrder(form.sectionOrder || "", templateSections);
+  // Filter to only keys that exist in this template
+  const validKeys = new Set(templateSections.map((s) => s.key));
+  const orderedKeys = currentOrder.filter((k) => validKeys.has(k));
+  // Append any template sections not yet in the order
+  templateSections.forEach((s) => {
+    if (!orderedKeys.includes(s.key)) orderedKeys.push(s.key);
+  });
+
+  const labelOf = (key: string) =>
+    templateSections.find((s) => s.key === key)?.label ?? key;
+
+  const move = async (idx: number, dir: -1 | 1) => {
+    const newOrder = [...orderedKeys];
+    const swapIdx = idx + dir;
+    if (swapIdx < 0 || swapIdx >= newOrder.length) return;
+    [newOrder[idx], newOrder[swapIdx]] = [newOrder[swapIdx], newOrder[idx]];
+    await saveField("sectionOrder", JSON.stringify(newOrder));
+  };
+
+  return (
+    <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+      <div className="mb-3">
+        <h3 className="font-serif text-xl font-semibold">Sektionsreihenfolge</h3>
+        <p className="text-xs text-warm-dark/50 mt-0.5">
+          Lege fest, in welcher Reihenfolge die Sektionen auf der Website erscheinen.
+        </p>
+        <p className="mt-1 text-xs text-warm-dark/40 italic">
+          Hero und Footer sind immer an erster/letzter Position und nicht verschiebbar.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        {orderedKeys.map((key, idx) => (
+          <div
+            key={key}
+            className="flex items-center gap-3 rounded-sm border border-warm-dark/15 bg-warm-cream/30 px-4 py-2.5"
+          >
+            {/* Move arrows */}
+            <div className="flex flex-col gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => void move(idx, -1)}
+                disabled={idx === 0}
+                className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
+                title="Nach oben"
+              >
+                <ChevronUp size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => void move(idx, 1)}
+                disabled={idx === orderedKeys.length - 1}
+                className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
+                title="Nach unten"
+              >
+                <ChevronDown size={14} />
+              </button>
+            </div>
+
+            {/* Position number */}
+            <span className="w-5 text-center text-xs text-warm-dark/35 shrink-0 font-mono">{idx + 1}</span>
+
+            {/* Section label */}
+            <span className="flex-1 text-sm font-medium text-warm-dark">{labelOf(key)}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ── Main ExtraTab ─────────────────────────────────────────────────────────────
+export function ExtraTab({ restaurantId }: { restaurantId: string }) {
+  const [form, setForm]               = useState<RestaurantSettings | null>(null);
+  const [isLoading, setIsLoading]     = useState(true);
+  const [isSaving, setIsSaving]       = useState(false);
+  const [faqItems, setFaqItems]       = useState<FaqItem[]>([]);
+  const [faqDirty, setFaqDirty]       = useState(false);
+
+  // Load settings
   useEffect(() => {
-    console.log("[ExtraTab] Loading settings for restaurantId:", restaurantId);
     setIsLoading(true);
-    loadSettings(restaurantId)
-      .then((s) => {
-        console.log("[ExtraTab] Settings loaded:", s);
-        setForm(s);
-        setIsLoading(false);
-      })
-      .catch((e) => {
-        console.error("[ExtraTab] Settings load error:", e);
-        setIsLoading(false);
-      });
+    loadSettings(restaurantId).then((s) => {
+      setForm(s);
+      try {
+        const faq = JSON.parse(s.faqJson || "[]");
+        if (Array.isArray(faq)) setFaqItems(faq);
+      } catch { /* use default */ }
+      setIsLoading(false);
+    });
   }, [restaurantId]);
 
-  if (isLoading) {
+  // Persist a single key immediately (for order & other changes)
+  const saveField = async (key: keyof RestaurantSettings, value: string) => {
+    if (!form) return;
+    const next = { ...form, [key]: value };
+    setForm(next);
+    await saveSettings(next, restaurantId);
+  };
+
+  // Save FAQ
+  const saveFaq = async () => {
+    if (!form) return;
+    setIsSaving(true);
+    await saveField("faqJson", JSON.stringify(faqItems));
+    setFaqDirty(false);
+    setIsSaving(false);
+    toast.success("FAQ gespeichert");
+  };
+
+  const addFaqItem = () => {
+    setFaqItems(prev => [...prev, { question: "", answer: "" }]);
+    setFaqDirty(true);
+  };
+
+  const updateFaq = (i: number, field: keyof FaqItem, val: string) => {
+    setFaqItems(prev => prev.map((item, idx) => idx === i ? { ...item, [field]: val } : item));
+    setFaqDirty(true);
+  };
+
+  const removeFaq = (i: number) => {
+    setFaqItems(prev => prev.filter((_, idx) => idx !== i));
+    setFaqDirty(true);
+  };
+
+  if (isLoading || !form) {
     return (
       <div className="space-y-4">
-        {[1, 2, 3, 4].map((i) => (
+        {[1, 2, 3, 4].map(i => (
           <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-4">
             <Skeleton className="h-8 w-full" />
           </div>
@@ -33,24 +494,156 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
     );
   }
 
-  if (!form) {
-    return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-        <p className="text-red-700 text-sm font-semibold">
-          Einstellungen konnten nicht geladen werden
-        </p>
-        <p className="text-red-600 text-xs mt-1">Bitte versuche die Seite neu zu laden.</p>
-      </div>
-    );
-  }
+  const inputCls = "w-full rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none";
+  const labelCls = "mb-1 block text-xs font-medium text-warm-dark/70";
 
   return (
     <div className="space-y-4">
+
+      {/* Intro */}
       <div className="rounded-lg border border-warm-dark/15 bg-warm-cream/40 px-4 py-3">
         <p className="text-xs text-warm-dark/60 leading-relaxed">
-          Extra Tab — Funktionalität wird noch aufgebaut.
+          Verwalte die Reihenfolge aller Sektionen auf deiner Website. Nutze die Pfeile um zu sortieren und die Toggle-Buttons um Sektionen ein-/auszublenden.
         </p>
       </div>
+
+      {/* ── Section Order Editor ── */}
+      {form && <SectionOrderEditor form={form} saveField={saveField} />}
+
+      {/* ── Locations Section ── */}
+      <LocationsSection restaurantId={restaurantId} />
+
+      {/* ── Stats Editor ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="mb-3">
+          <h3 className="font-serif text-xl font-semibold">Statistiken</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">
+            Bearbeite die drei Statistiken, die in deinem Template angezeigt werden.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {([
+            { vk: "stat1Value", lk: "stat1Label", label: "Stat 1" },
+            { vk: "stat2Value", lk: "stat2Label", label: "Stat 2" },
+            { vk: "stat3Value", lk: "stat3Label", label: "Stat 3" },
+          ] as { vk: keyof RestaurantSettings; lk: keyof RestaurantSettings; label: string }[]).map(({ vk, lk, label }) => (
+            <div key={label}>
+              <label className={labelCls}>{label}</label>
+              <input type="text" value={(form[vk] as string) || ""} placeholder="20+"
+                onChange={e => setForm(f => f ? { ...f, [vk]: e.target.value } : f)}
+                className={inputCls + " mb-1"} />
+              <input type="text" value={(form[lk] as string) || ""} placeholder="Jahre"
+                onChange={e => setForm(f => f ? { ...f, [lk]: e.target.value } : f)}
+                className={inputCls} />
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!form) return;
+            setIsSaving(true);
+            await saveSettings(form, restaurantId);
+            setIsSaving(false);
+            toast.success("Statistiken gespeichert");
+          }}
+          className="mt-4 flex items-center gap-2 rounded-sm bg-accent px-3 py-2 text-xs font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+          disabled={isSaving}
+        >
+          {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+          Speichern
+        </button>
+      </section>
+
+      {/* ── Marquee Editor ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="mb-3">
+          <h3 className="font-serif text-xl font-semibold">Ticker-Band</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">
+            Ein horizontales Laufband mit deinen Angeboten und News.
+          </p>
+        </div>
+        <div>
+          <label className={labelCls}>Ticker-Text</label>
+          <input
+            type="text"
+            value={(form.marqueeText as string) || ""}
+            placeholder="Angebot 1 | Angebot 2 | Angebot 3"
+            onChange={e => setForm(f => f ? { ...f, marqueeText: e.target.value } : f)}
+            className={inputCls}
+          />
+          <p className="mt-1 text-xs text-warm-dark/40">
+            Einträge mit <code className="bg-warm-dark/8 px-1 rounded">|</code> trennen
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            if (!form) return;
+            setIsSaving(true);
+            await saveSettings(form, restaurantId);
+            setIsSaving(false);
+            toast.success("Ticker-Band gespeichert");
+          }}
+          className="mt-4 flex items-center gap-2 rounded-sm bg-accent px-3 py-2 text-xs font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
+          disabled={isSaving}
+        >
+          {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+          Speichern
+        </button>
+      </section>
+
+      {/* ── FAQ Editor ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="mb-3">
+          <h3 className="font-serif text-xl font-semibold">FAQ</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">
+            Häufig gestellte Fragen und Antworten für deine Website.
+          </p>
+        </div>
+        <div className="space-y-4">
+          {faqItems.length === 0 && (
+            <p className="text-xs text-warm-dark/40 italic">Noch keine FAQ-Einträge. Klicke auf „Frage hinzufügen".</p>
+          )}
+          {faqItems.map((item, i) => (
+            <div key={i} className="rounded-sm border border-warm-dark/15 p-3 space-y-2 bg-warm-cream/20">
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold text-warm-dark/50 uppercase tracking-wide">Frage {i + 1}</span>
+                <button type="button" onClick={() => removeFaq(i)}
+                  className="p-1 text-red-400 hover:text-red-600 transition-colors" title="Entfernen">
+                  <Trash2 size={13} />
+                </button>
+              </div>
+              <div>
+                <label className={labelCls}>Frage</label>
+                <input type="text" value={item.question} placeholder="Wie kann ich reservieren?"
+                  onChange={e => updateFaq(i, "question", e.target.value)}
+                  className={inputCls} />
+              </div>
+              <div>
+                <label className={labelCls}>Antwort</label>
+                <textarea value={item.answer} placeholder="Sie können online, telefonisch oder per E-Mail reservieren."
+                  onChange={e => updateFaq(i, "answer", e.target.value)}
+                  rows={3} className={inputCls + " resize-none"} />
+              </div>
+            </div>
+          ))}
+          <div className="flex items-center gap-3 pt-1">
+            <button type="button" onClick={addFaqItem}
+              className="flex items-center gap-2 rounded-sm border border-warm-dark/20 px-3 py-2 text-xs hover:bg-warm-dark hover:text-warm-cream transition-colors">
+              <Plus size={13} /> Frage hinzufügen
+            </button>
+            {faqDirty && (
+              <button type="button" onClick={() => void saveFaq()}
+                disabled={isSaving}
+                className="flex items-center gap-2 rounded-sm bg-accent px-3 py-2 text-xs font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50">
+                {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                FAQ speichern
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
