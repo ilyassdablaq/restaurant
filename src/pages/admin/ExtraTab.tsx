@@ -444,7 +444,12 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       try {
         const faq = JSON.parse(s.faqJson || "[]");
         if (Array.isArray(faq)) setFaqItems(faq);
-      } catch { /* use default */ }
+      } catch (e) {
+        console.error("[ExtraTab] FAQ parse error:", e);
+      }
+      setIsLoading(false);
+    }).catch((e) => {
+      console.error("[ExtraTab] Settings load error:", e);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -511,7 +516,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       {form && <SectionOrderEditor form={form} saveField={saveField} />}
 
       {/* ── Locations Section ── */}
-      <LocationsSection restaurantId={restaurantId} />
+      {form && <LocationsSection restaurantId={restaurantId} />}
 
       {/* ── Stats Editor ── */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
