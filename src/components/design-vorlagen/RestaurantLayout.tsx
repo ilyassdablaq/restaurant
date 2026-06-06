@@ -34,7 +34,6 @@ const RESTAURANT_SECTIONS = [
   { key: "testimonials" },
   { key: "gallery" },
   { key: "stats" },
-  { key: "locations" },
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },

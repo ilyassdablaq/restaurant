@@ -771,7 +771,6 @@ const MODERN_SECTIONS = [
   { key: "reservation" },
   { key: "marquee" },
   { key: "stats" },
-  { key: "locations" },
   { key: "faq" },
 ];
 

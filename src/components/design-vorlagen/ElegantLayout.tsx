@@ -1147,7 +1147,6 @@ const ELEGANT_SECTION_DEFS = [
   { key: "reservation" },
   { key: "marquee" },
   { key: "stats" },
-  { key: "locations" },
   { key: "faq" },
 ];
 
