@@ -3,7 +3,7 @@ import {
   Save, Loader2, ChevronUp, ChevronDown,
   Plus, Trash2, MapPin,
 } from "lucide-react";
-import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { loadSettings, saveSettings, clearSettingsCache, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/sonner";
@@ -295,6 +295,7 @@ function LocationsSection({
             const next = { ...form, locationsVisible: form.locationsVisible === "false" ? "true" : "false" };
             setForm(next);
             await saveSettings(next, restaurantId);
+              clearSettingsCache(restaurantId);
             toast.success(form.locationsVisible === "false" ? "Standorte angezeigt" : "Standorte versteckt");
           }}
           className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
@@ -558,6 +559,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               const next = { ...form, statsVisible: form.statsVisible === "false" ? "true" : "false" };
               setForm(next);
               await saveSettings(next, restaurantId);
+              clearSettingsCache(restaurantId);
               toast.success(form.statsVisible === "false" ? "Statistiken angezeigt" : "Statistiken versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
@@ -592,6 +594,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             if (!form) return;
             setIsSaving(true);
             await saveSettings(form, restaurantId);
+              clearSettingsCache(restaurantId);
             setIsSaving(false);
             toast.success("Statistiken gespeichert");
           }}
@@ -619,6 +622,8 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               const next = { ...form, marqueeVisible: form.marqueeVisible === "false" ? "true" : "false" };
               setForm(next);
               await saveSettings(next, restaurantId);
+              clearSettingsCache(restaurantId);
+              clearSettingsCache(restaurantId);
               toast.success(form.marqueeVisible === "false" ? "Ticker-Band angezeigt" : "Ticker-Band versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
@@ -649,6 +654,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             if (!form) return;
             setIsSaving(true);
             await saveSettings(form, restaurantId);
+              clearSettingsCache(restaurantId);
             setIsSaving(false);
             toast.success("Ticker-Band gespeichert");
           }}
@@ -676,6 +682,8 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               const next = { ...form, faqVisible: form.faqVisible === "false" ? "true" : "false" };
               setForm(next);
               await saveSettings(next, restaurantId);
+              clearSettingsCache(restaurantId);
+              clearSettingsCache(restaurantId);
               toast.success(form.faqVisible === "false" ? "FAQ angezeigt" : "FAQ versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
