@@ -69,17 +69,17 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
         <main id="main">
           <HeroSection />
           <AboutSection />
+          <MarqueeBand
+            defaultBg="hsl(var(--accent))"
+            defaultText="#fff"
+            itemStyle={{ fontSize: "0.8rem" }}
+          />
           {menuVisible && <MenuSection currency={s.currency} />}
           <GallerySection />
           {s.showBlogSection && <BlogSection />}
           {careerVisible && <CareerSection />}
           {reservationVisible && <ReservationSection demo={demo} />}
         </main>
-        <MarqueeBand
-          defaultBg="hsl(var(--accent))"
-          defaultText="#fff"
-          itemStyle={{ fontSize: "0.8rem" }}
-        />
         <ContactFooter />
         {s.whatsappUrl && (
           <a
