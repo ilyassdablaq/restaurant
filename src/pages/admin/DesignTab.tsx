@@ -291,6 +291,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       blogBgColor: "", blogTextColor: "",
       careerBgColor: "", careerTextColor: "",
       footerBgColor: "", footerTextColor: "",
+      testimonialsBgColor: "", testimonialsTextColor: "",
     } : prev);
     toast.success(t("admin.design_colors_reset_ok"));
   };
@@ -490,6 +491,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                   { labelKey: "design_section_career",      bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
                   { labelKey: "design_section_locations",   bgKey: "locationsBgColor",    textKey: "locationsTextColor",    defaultBg: "#ffffff" },
                   { labelKey: "design_section_marquee",     bgKey: "marqueeBgColor",      textKey: "marqueeTextColor",      defaultBg: "#000000" },
+                  { labelKey: "design_section_testimonials", bgKey: "testimonialsBgColor", textKey: "testimonialsTextColor", defaultBg: "#f9f6f1" },
                 ] as { labelKey: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
               ).map(({ labelKey, bgKey, textKey, defaultBg }) => {
                 const label = t(`admin.${labelKey}`);
@@ -527,6 +529,41 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               })}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── Testimonial-Stil ── */}
+      <section className={sectionCls}>
+        <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.design_testimonial_style_title")}</h3>
+        <p className="mb-5 text-xs text-warm-dark/50">{t("admin.design_testimonial_style_desc")}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {(
+            [
+              { key: "tape",   label: t("admin.design_testimonial_tape"),   icon: "🩹" },
+              { key: "pin",    label: t("admin.design_testimonial_pin"),    icon: "📌" },
+              { key: "staple", label: t("admin.design_testimonial_staple"), icon: "📎" },
+              { key: "clip",   label: t("admin.design_testimonial_clip"),   icon: "🗂️" },
+              { key: "tied",   label: t("admin.design_testimonial_tied"),   icon: "🎀" },
+              { key: "magnet", label: t("admin.design_testimonial_magnet"), icon: "🧲" },
+            ] as { key: string; label: string; icon: string }[]
+          ).map(({ key, label, icon }) => {
+            const active = (form.testimonialStyle || "tape") === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => set("testimonialStyle", key)}
+                className={`flex items-center gap-2.5 rounded-lg border-2 px-4 py-3 text-sm text-left transition-all ${
+                  active
+                    ? "border-accent bg-accent/5 font-semibold text-accent"
+                    : "border-warm-dark/15 text-warm-dark/60 hover:border-warm-dark/30"
+                }`}
+              >
+                <span className="text-xl">{icon}</span>
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

@@ -16,6 +16,7 @@ import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ────────────────────────────────────────────────────────────────
 const DEMO_HERO = "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80&auto=format&fit=crop";
@@ -928,6 +929,13 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
           </div>
           <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
         </section>
+
+        <TestimonialsSection
+          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+          bg={s.testimonialsBgColor || C.sectionAlt}
+          text={s.testimonialsTextColor || C.text}
+          accent={C.gold}
+        />
 
         {s.showBlogSection && (
           <section id="blog" style={{ background: C.bg, padding: "7rem 2.5rem" }}>

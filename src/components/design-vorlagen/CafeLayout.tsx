@@ -16,6 +16,7 @@ import ReservationSection from "../ReservationSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { StatCards } from "@/components/StatCards";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string) {
@@ -690,6 +691,7 @@ const CafeFooter = () => {
 export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const C = useCafeColors(s.bgColor);
+  const ACCENT = "hsl(var(--accent))";
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible        = s.menuVisible        !== "false";
@@ -703,6 +705,12 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
         <CafeAbout />
         {menuVisible && <MenuSection currency={s.currency} />}
         <GallerySection />
+        <TestimonialsSection
+          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+          bg={s.testimonialsBgColor || C.bg}
+          text={s.testimonialsTextColor || C.text}
+          accent={ACCENT}
+        />
         {s.showBlogSection && <BlogSection />}
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}

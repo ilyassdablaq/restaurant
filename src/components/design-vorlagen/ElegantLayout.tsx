@@ -18,6 +18,7 @@ import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // Zusammenpassendes Fine-Dining Set — alle Bilder: dunkle Atmosphäre, Kerzenlicht, weißes Porzellan
 const ELEGANT_FALLBACK = [
@@ -1139,6 +1140,7 @@ const ElegantFooter = () => {
 export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const C = useElegantColors(s.bgColor);
+  const ACCENT = "hsl(var(--accent))";
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible        = s.menuVisible        !== "false";
@@ -1152,6 +1154,12 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
         <ElegantAbout />
         {menuVisible && <ElegantMenu currency={s.currency} />}
         <GallerySection />
+        <TestimonialsSection
+          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+          bg={s.testimonialsBgColor || "#111"}
+          text={s.testimonialsTextColor || "#f0ece4"}
+          accent={ACCENT}
+        />
         {s.showBlogSection && <BlogSection />}
         {careerVisible && <CareerSection />}
         {reservationVisible && <ElegantReservation demo={demo} />}

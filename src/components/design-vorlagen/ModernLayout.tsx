@@ -15,6 +15,7 @@ import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string) {
@@ -755,6 +756,7 @@ const ModernFooter = () => {
 export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
   const C = useModernColors(s.bgColor);
+  const ACCENT = "hsl(var(--accent))";
   const { t } = useTranslation();
   const { images: heroImages } = useHeroImages();
 
@@ -782,6 +784,13 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
           bg={s.galleryBgColor || C.bgAlt} color={s.galleryTextColor || C.text}>
           <GallerySection />
         </ModernSection>
+
+        <TestimonialsSection
+          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+          bg={s.testimonialsBgColor || C.bgAlt}
+          text={s.testimonialsTextColor || C.text}
+          accent={ACCENT}
+        />
 
         {s.showBlogSection && (
           <ModernSection id="blog" label={t("nav.news") || "News"}

@@ -15,6 +15,7 @@ import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ─────────────────────────────────────────────────────────────────
 const DEMO_HERO = "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1600&q=80&auto=format&fit=crop";
@@ -1176,6 +1177,13 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
           </div>
           <div style={{ marginTop: "3rem" }}><WaveBorder color={C.accent} opacity={0.2} /></div>
         </section>
+
+        <TestimonialsSection
+          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+          bg={s.testimonialsBgColor || C.sectionAlt}
+          text={s.testimonialsTextColor || C.text}
+          accent={C.accent}
+        />
 
         {s.showBlogSection && (
           <section id="blog" style={{ background: C.sectionAlt, padding: "7rem 2.5rem" }}>

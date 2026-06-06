@@ -12,6 +12,7 @@ import RatingWidget from "@/components/RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
+import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 import { useTranslation } from "react-i18next";
 import {
   restaurantJsonLd,
@@ -75,6 +76,12 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.8rem" }}
           />
           {menuVisible && <MenuSection currency={s.currency} />}
+          <TestimonialsSection
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || undefined}
+            text={s.testimonialsTextColor || undefined}
+            accent="hsl(var(--accent))"
+          />
           <GallerySection />
           {s.showBlogSection && <BlogSection />}
           {careerVisible && <CareerSection />}
