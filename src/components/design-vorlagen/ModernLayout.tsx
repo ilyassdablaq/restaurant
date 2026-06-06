@@ -505,101 +505,87 @@ const ModernLocations = () => {
   if (locations.length < 2) return null;
 
   return (
-    <section id="locations" style={{ background: s.locationsBgColor || C.bgAlt, color: s.locationsTextColor || C.text, padding: "6rem 2.5rem", borderTop: `1px solid ${C.border}` }}>
+    <section id="locations" style={{ background: s.locationsBgColor || C.bg, color: s.locationsTextColor || C.text, padding: "6rem 2.5rem" }}>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        {/* Header */}
-        <div style={{ marginBottom: "3rem" }}>
-          <p style={{
-            fontSize: "0.6rem", letterSpacing: "0.28em",
-            textTransform: "uppercase", color: ACCENT, marginBottom: "0.75rem",
+
+        {/* Top rule + eyebrow */}
+        <div style={{ display: "flex", alignItems: "center", gap: "1.5rem", marginBottom: "4rem" }}>
+          <div style={{ flex: 1, height: 1, background: C.border }} />
+          <span style={{
+            fontSize: "0.58rem", letterSpacing: "0.32em",
+            textTransform: "uppercase", color: ACCENT,
+            whiteSpace: "nowrap",
           }}>
             Unsere Standorte
-          </p>
-          <h2 style={{
-            fontFamily: "var(--font-serif)",
-            fontSize: "clamp(1.75rem, 3.5vw, 2.75rem)",
-            fontWeight: 700, color: C.text, lineHeight: 1.1, margin: 0,
-          }}>
-            Immer in Ihrer Nähe
-          </h2>
+          </span>
+          <div style={{ flex: 1, height: 1, background: C.border }} />
         </div>
 
-        {/* Cards grid */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-          gap: "1px",
-          border: `1px solid ${C.border}`,
-        }}>
+        {/* Location rows — editorial list style */}
+        <div>
           {locations.map((loc, i) => (
-            <div
+            <a
               key={loc.id}
+              href={loc.maps_query
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`
+                : undefined}
+              target={loc.maps_query ? "_blank" : undefined}
+              rel="noopener noreferrer"
               style={{
-                background: C.bg,
-                borderRight: `1px solid ${C.border}`,
-                padding: "2rem",
+                display: "grid",
+                gridTemplateColumns: "3rem 1fr auto",
+                gap: "2rem",
+                alignItems: "center",
+                padding: "2rem 0",
+                borderBottom: `1px solid ${C.border}`,
+                textDecoration: "none",
+                cursor: loc.maps_query ? "pointer" : "default",
+                transition: "opacity 0.2s",
               }}
+              onMouseEnter={e => { if (loc.maps_query) e.currentTarget.style.opacity = "0.65"; }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = "1"; }}
             >
-              {/* Uppercase label */}
-              <p style={{
-                fontSize: "0.55rem", letterSpacing: "0.28em",
-                textTransform: "uppercase", color: C.textFaint,
-                marginBottom: "0.75rem",
+              {/* Index number */}
+              <span style={{
+                fontFamily: "var(--font-serif)",
+                fontSize: "clamp(1.8rem, 3vw, 2.5rem)",
+                fontWeight: 700, color: C.textFaint,
+                lineHeight: 1, userSelect: "none",
               }}>
-                Standort {String(i + 1).padStart(2, "0")}
-              </p>
+                {String(i + 1).padStart(2, "0")}
+              </span>
 
-              {loc.name && (
-                <h3 style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "1.05rem", fontWeight: 700,
-                  color: C.text, marginBottom: "1rem", lineHeight: 1.2,
-                }}>
-                  {loc.name}
-                </h3>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.5rem" }}>
-                {(loc.street || loc.city) && (
-                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
-                    <MapPin size={12} style={{ color: ACCENT, flexShrink: 0, marginTop: 3 }} />
-                    <span style={{ fontSize: "0.82rem", color: C.textMuted, lineHeight: 1.5 }}>
+              {/* Info block */}
+              <div>
+                {loc.name && (
+                  <p style={{
+                    fontFamily: "var(--font-serif)",
+                    fontSize: "clamp(1rem, 2vw, 1.35rem)",
+                    fontWeight: 700, color: s.locationsTextColor || C.text,
+                    margin: "0 0 0.35rem",
+                  }}>
+                    {loc.name}
+                  </p>
+                )}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem 1.5rem" }}>
+                  {(loc.street || loc.city) && (
+                    <span style={{ fontSize: "0.82rem", color: C.textMuted }}>
                       {loc.street}{loc.city ? `, ${loc.city}` : ""}
                     </span>
-                  </div>
-                )}
-                {loc.phone && (
-                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
-                    <Phone size={12} style={{ color: ACCENT }} />
-                    <a href={`tel:${loc.phone}`} style={{
-                      fontSize: "0.82rem", color: C.textMuted,
-                      textDecoration: "none", transition: "color 0.2s",
-                    }}>
+                  )}
+                  {loc.phone && (
+                    <span style={{ fontSize: "0.82rem", color: C.textMuted }}>
                       {loc.phone_display || loc.phone}
-                    </a>
-                  </div>
-                )}
+                    </span>
+                  )}
+                </div>
               </div>
 
+              {/* Arrow */}
               {loc.maps_query && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{
-                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
-                    fontSize: "0.6rem", fontWeight: 600,
-                    letterSpacing: "0.18em", textTransform: "uppercase",
-                    color: ACCENT, textDecoration: "none",
-                    borderBottom: `1px solid ${ACCENT}`, paddingBottom: "1px",
-                    transition: "opacity 0.2s",
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.7")}
-                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
-                >
-                  Route planen <ArrowRight size={11} />
-                </a>
+                <ArrowRight size={18} style={{ color: ACCENT, flexShrink: 0 }} />
               )}
-            </div>
+            </a>
           ))}
         </div>
       </div>
