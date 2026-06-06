@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from "react";
+import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
 import { getTenantId } from "@/hooks/useTenant";
@@ -803,6 +804,12 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
           </ModernSection>
         )}
 
+        <MarqueeBand
+          defaultBg={C.text}
+          defaultText={C.bg}
+          wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
+          itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
+        />
         <ModernLocations />
         <ModernFooter />
         <RatingWidget />

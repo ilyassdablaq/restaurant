@@ -581,17 +581,20 @@ const PROMO_FALLBACK = [
 
 const PizzaMarquee = () => {
   const s = useRestaurantSettings();
+  // Pizza always shows something — fallback to demo items when field is empty
   const items = s.marqueeText
     ? s.marqueeText.split("|").map(t => t.trim()).filter(Boolean)
     : PROMO_FALLBACK;
   const doubled = [...items, ...items];
+  const bg   = s.marqueeBgColor   || P.red;
+  const text = s.marqueeTextColor || P.white;
   return (
-    <div style={{ background: P.red, borderTop: `2px solid ${P.charcoal}`, borderBottom: `2px solid ${P.charcoal}`, overflow: "hidden", padding: "0.85rem 0" }}>
+    <div style={{ background: bg, borderTop: `2px solid ${P.charcoal}`, borderBottom: `2px solid ${P.charcoal}`, overflow: "hidden", padding: "0.85rem 0" }}>
       <div className="pizza-marquee-wrap">
         <div className="pizza-marquee-track">
           {doubled.map((item, i) => (
             <span key={i} className="pizza-display-font" style={{
-              fontSize: "1.05rem", color: P.white,
+              fontSize: "1.05rem", color: text,
               paddingRight: "3rem",
               display: "inline-flex", alignItems: "center", gap: "2.5rem",
             }}>

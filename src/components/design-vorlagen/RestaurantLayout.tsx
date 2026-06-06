@@ -9,6 +9,7 @@ import ReservationSection from "@/components/ReservationSection";
 import BlogSection from "@/components/BlogSection";
 import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
+import { MarqueeBand } from "@/components/MarqueeBand";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useTranslation } from "react-i18next";
@@ -74,6 +75,11 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
           {careerVisible && <CareerSection />}
           {reservationVisible && <ReservationSection demo={demo} />}
         </main>
+        <MarqueeBand
+          defaultBg="hsl(var(--accent))"
+          defaultText="#fff"
+          itemStyle={{ fontSize: "0.8rem" }}
+        />
         <ContactFooter />
         {s.whatsappUrl && (
           <a

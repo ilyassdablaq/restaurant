@@ -16,6 +16,7 @@ import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
+import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 
 // Zusammenpassendes Fine-Dining Set — alle Bilder: dunkle Atmosphäre, Kerzenlicht, weißes Porzellan
@@ -1155,6 +1156,13 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
         {careerVisible && <CareerSection />}
         {reservationVisible && <ElegantReservation demo={demo} />}
       </main>
+      <MarqueeBand
+        defaultBg="hsl(var(--accent))"
+        defaultText="#111"
+        wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+        itemStyle={{ fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}
+        separator={<span style={{ opacity: 0.6, fontSize: "0.55rem" }}>◆</span>}
+      />
       <ElegantLocations />
       <ElegantFooter />
 

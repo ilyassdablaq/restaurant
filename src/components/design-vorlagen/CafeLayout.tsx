@@ -4,6 +4,7 @@ import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight }
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
+import { MarqueeBand } from "@/components/MarqueeBand";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { getTenantId } from "@/hooks/useTenant";
@@ -706,6 +707,11 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}
       </main>
+      <MarqueeBand
+        defaultBg={C.footerBg}
+        defaultText="rgba(240,236,228,0.7)"
+        wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
+      />
       <CafeLocations />
       <CafeFooter />
 

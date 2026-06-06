@@ -14,7 +14,9 @@ export type IdentitySettings = {
   currency: string;
   template: string;          // "restaurant" | "cafe"
   enabledLanguages: string;  // comma-separated, e.g. "de,en,fr"
-  marqueeText: string;       // pipe-separated promo items for the pizza ticker
+  marqueeText: string;       // pipe-separated promo items for the ticker band
+  marqueeBgColor: string;
+  marqueeTextColor: string;
 };
 
 export type ContactSettings = {
@@ -245,6 +247,8 @@ const DEFAULT: RestaurantSettings = {
   headingFont:       "",
   enabledLanguages:  "de,en,fr,ar",
   marqueeText:       "",
+  marqueeBgColor:    "",
+  marqueeTextColor:  "",
   menuSectionTitle:  "",
   menuEyebrow:       "",
   template:          "restaurant",
@@ -590,6 +594,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     headingFont:       map["headingFont"]       ?? DEFAULT.headingFont,
     enabledLanguages:  map["enabledLanguages"]  ?? DEFAULT.enabledLanguages,
     marqueeText:       map["marqueeText"]       ?? DEFAULT.marqueeText,
+    marqueeBgColor:    map["marqueeBgColor"]    ?? DEFAULT.marqueeBgColor,
+    marqueeTextColor:  map["marqueeTextColor"]  ?? DEFAULT.marqueeTextColor,
     menuSectionTitle:  map["menuSectionTitle"]  ?? DEFAULT.menuSectionTitle,
     menuEyebrow:       map["menuEyebrow"]       ?? DEFAULT.menuEyebrow,
     template:          map["template"]          ?? DEFAULT.template,

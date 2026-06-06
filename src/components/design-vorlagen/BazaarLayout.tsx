@@ -14,6 +14,7 @@ import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
+import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 
 // ── Demo image ────────────────────────────────────────────────────────────────
@@ -952,6 +953,13 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
           </section>
         )}
 
+        <MarqueeBand
+          defaultBg="#2a1800"
+          defaultText="hsl(var(--accent))"
+          wrapperStyle={{ borderTop: "1px solid rgba(201,132,58,0.2)", borderBottom: "1px solid rgba(201,132,58,0.2)" }}
+          itemStyle={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 500 }}
+          separator={<span style={{ opacity: 0.5 }}>❖</span>}
+        />
         <BazaarLocations />
         <BazaarFooter />
         <RatingWidget />

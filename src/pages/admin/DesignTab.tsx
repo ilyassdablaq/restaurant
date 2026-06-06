@@ -489,6 +489,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                   { labelKey: "design_section_news",        bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
                   { labelKey: "design_section_career",      bgKey: "careerBgColor",       textKey: "careerTextColor",       defaultBg: "#ffffff" },
                   { labelKey: "design_section_locations",   bgKey: "locationsBgColor",    textKey: "locationsTextColor",    defaultBg: "#ffffff" },
+                  { labelKey: "design_section_marquee",     bgKey: "marqueeBgColor",      textKey: "marqueeTextColor",      defaultBg: "#000000" },
                 ] as { labelKey: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
               ).map(({ labelKey, bgKey, textKey, defaultBg }) => {
                 const label = t(`admin.${labelKey}`);

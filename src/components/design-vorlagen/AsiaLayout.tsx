@@ -14,6 +14,7 @@ import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
+import { MarqueeBand } from "@/components/MarqueeBand";
 
 // ── Demo image ─────────────────────────────────────────────────────────────────
 const DEMO_HERO = "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=1600&q=80&auto=format&fit=crop";
@@ -1202,6 +1203,13 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
           </section>
         )}
 
+        <MarqueeBand
+          defaultBg="hsl(var(--accent))"
+          defaultText="#fff"
+          wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+          itemStyle={{ fontSize: "0.75rem", letterSpacing: "0.14em", fontWeight: 500 }}
+          separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
+        />
         <AsiaLocations />
         <AsiaFooter />
         <RatingWidget />
