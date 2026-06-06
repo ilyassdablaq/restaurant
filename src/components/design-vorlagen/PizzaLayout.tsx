@@ -1235,19 +1235,6 @@ const PizzaAbout = () => {
               {desc || "Every pizza starts with a story — our family recipe, passed down through generations. We source the finest Italian flour, the ripest tomatoes, and fresh local toppings every single day."}
             </p>
 
-            {/* Stats */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "1rem", marginBottom: "2rem" }}>
-              {[
-                { val: s.stat1Value || "15+", label: s.stat1Label || "Years of passion" },
-                { val: s.stat2Value || "40+", label: s.stat2Label || "Recipes crafted" },
-                { val: s.stat3Value || "10k+", label: s.stat3Label || "Happy guests" },
-              ].map(({ val, label }) => (
-                <div key={label} style={{ padding: "1rem", background: P.charcoal, border: `2px solid ${P.charcoal}`, boxShadow: `3px 3px 0 ${P.red}`, textAlign: "center" }}>
-                  <div className="pizza-display-font" style={{ fontSize: "1.8rem", color: P.red, lineHeight: 1 }}>{val}</div>
-                  <div className="pizza-body-font" style={{ fontSize: "0.62rem", color: "rgba(255,255,255,0.55)", letterSpacing: "0.06em", marginTop: "0.25rem" }}>{label}</div>
-                </div>
-              ))}
-            </div>
 
             <button onClick={() => document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" })}
               className="pizza-btn-shadow pizza-body-font"

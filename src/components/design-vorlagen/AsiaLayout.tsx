@@ -508,16 +508,6 @@ const AsiaHero = () => {
             >{t("nav.menu") || "Speisekarte"}</button>
           </div>
 
-          {/* Trust-Badges — editierbar via Admin → Über uns → Statistiken */}
-          <div style={{ display: "flex", gap: "2rem", marginTop: "3rem", flexWrap: "wrap", alignItems: "center" }}>
-            {[
-              { value: s.stat1Value || "20+",   label: s.stat1Label || "Jahre Erfahrung" },
-              { value: s.stat2Value || "50+",   label: s.stat2Label || "Gerichte" },
-              { value: s.stat3Value || "★ 4.9", label: s.stat3Label || "Google Rating" },
-            ].map(({ value, label }) => (
-              <StatCard key={label} value={value} label={label} shape={s.statShape || "none"} color={s.statColor} accent={C.accent} />
-            ))}
-          </div>
         </div>
 
         {/* Rechts: Bild mit Rahmen-Dekor */}
@@ -698,32 +688,6 @@ const AsiaAbout = () => {
             <SakuraDivider color={C.accent} />
             {text && (
               <p style={{ fontSize: "1rem", lineHeight: 1.9, color: C.textMuted, marginTop: "1rem", marginBottom: "2.5rem" }}>{text}</p>
-            )}
-
-            {/* Stats-Reihe — editierbar via Admin → Über uns → Statistiken */}
-            {(s.statShape || "none") === "none" ? (
-              <div style={{ display: "flex", gap: "0", borderTop: `1px solid ${C.border}`, paddingTop: "2rem" }}>
-                {[
-                  { num: s.stat1Value || "100%", label: s.stat1Label || "Frische Zutaten" },
-                  { num: s.stat2Value || "15+",  label: s.stat2Label || "Sushi-Variationen" },
-                  { num: s.stat3Value || "5★",   label: s.stat3Label || "Bewertungen" },
-                ].map(({ num, label }, i) => (
-                  <div key={label} style={{ flex: 1, textAlign: "center", borderRight: i < 2 ? `1px solid ${C.border}` : "none", padding: "0 1rem" }}>
-                    <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.8rem", fontWeight: 700, color: C.accent, margin: 0 }}>{num}</p>
-                    <p style={{ fontSize: "0.62rem", color: C.textFaint, textTransform: "uppercase", letterSpacing: "0.15em", margin: "0.4rem 0 0" }}>{label}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div style={{ display: "flex", gap: "1.5rem", paddingTop: "2rem", flexWrap: "wrap", alignItems: "center" }}>
-                {[
-                  { num: s.stat1Value || "100%", label: s.stat1Label || "Frische Zutaten" },
-                  { num: s.stat2Value || "15+",  label: s.stat2Label || "Sushi-Variationen" },
-                  { num: s.stat3Value || "5★",   label: s.stat3Label || "Bewertungen" },
-                ].map(({ num, label }) => (
-                  <StatCard key={label} value={num} label={label} shape={s.statShape} color={s.statColor} accent={C.accent} />
-                ))}
-              </div>
             )}
           </div>
         </div>
