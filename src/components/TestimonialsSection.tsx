@@ -95,19 +95,40 @@ function Decoration({ variant, accent }: { variant: TestimonialVariant; accent: 
         </div>
       );
 
-    // Heftklammer — Metall-Look mit Glanz und Schatten
+    // Heftklammer — echte U-förmige Klammer aus Metall
     case "staple":
       return (
-        <div style={{ ...base, top: 10, left: 14, display: "flex", flexDirection: "column", gap: 5 }}>
-          {[0, 1].map(i => (
-            <div key={i} style={{
-              width: 32, height: 3,
-              background: "linear-gradient(to bottom, #d0d0d0, #888, #bbb)",
-              borderRadius: 1.5,
-              boxShadow: "0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.5)",
-              border: "0.5px solid rgba(0,0,0,0.2)",
+        <div style={{ ...base, top: -10, left: "50%", transform: "translateX(-50%)" }}>
+          {/* U-Körper der Klammer */}
+          <div style={{
+            width: 36, height: 18,
+            border: "4px solid transparent",
+            borderTop: "4px solid #aaa",
+            borderLeft: "4px solid #c0c0c0",
+            borderRight: "4px solid #c0c0c0",
+            borderBottom: "none",
+            borderRadius: "4px 4px 0 0",
+            background: "transparent",
+            position: "relative",
+            filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.35))",
+          }}>
+            {/* Glanzlinie oben */}
+            <div style={{
+              position: "absolute", top: -4, left: 4, right: 4, height: 2,
+              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent)",
+              borderRadius: 1,
             }} />
-          ))}
+          </div>
+          {/* Zwei Füße der Klammer */}
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            {[0, 1].map(i => (
+              <div key={i} style={{
+                width: 4, height: 6,
+                background: "linear-gradient(to bottom, #b0b0b0, #888)",
+                boxShadow: "0 2px 3px rgba(0,0,0,0.3)",
+              }} />
+            ))}
+          </div>
         </div>
       );
 
@@ -137,86 +158,47 @@ function Decoration({ variant, accent }: { variant: TestimonialVariant; accent: 
         </div>
       );
 
-    // Schleife / Schnur — buntes Band mit Schleife oben
+    // Kein Dekor — saubere Karte ohne Aufsatz
     case "tied":
-      return (
-        <div style={{ ...base, top: -18, left: "50%", transform: "translateX(-50%)" }}>
-          {/* Linke Schleifen-Hälfte */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
-            <div style={{
-              width: 22, height: 14,
-              background: `radial-gradient(ellipse at 60% 40%, ${accent}dd, ${accent}88)`,
-              borderRadius: "50% 20% 50% 20%",
-              transform: "rotate(-20deg)",
-              boxShadow: `1px 2px 5px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.3)`,
-            }} />
-            {/* Knoten */}
-            <div style={{
-              width: 10, height: 10, borderRadius: "50%",
-              background: `radial-gradient(circle at 35% 35%, ${accent}ff, ${accent}cc)`,
-              boxShadow: `0 2px 4px rgba(0,0,0,0.3)`,
-              flexShrink: 0,
-            }} />
-            {/* Rechte Schleifen-Hälfte */}
-            <div style={{
-              width: 22, height: 14,
-              background: `radial-gradient(ellipse at 40% 40%, ${accent}dd, ${accent}88)`,
-              borderRadius: "20% 50% 20% 50%",
-              transform: "rotate(20deg)",
-              boxShadow: `1px 2px 5px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.3)`,
-            }} />
-          </div>
-          {/* Herabhängende Enden */}
-          <div style={{ display: "flex", justifyContent: "center", gap: 12, marginTop: 1 }}>
-            {["-8deg", "8deg"].map((rot, i) => (
-              <div key={i} style={{
-                width: 4, height: 10,
-                background: `linear-gradient(to bottom, ${accent}cc, ${accent}55)`,
-                borderRadius: "0 0 3px 3px",
-                transform: `rotate(${rot})`,
-              }} />
-            ))}
-          </div>
-        </div>
-      );
+      return null;
 
-    // Magnet — roter Hufeisenmagnet mit Metallpolen
-    case "magnet":
+    // Magnet — klassischer Hufeisenmagnet mit rot/blau Polen
+    case "magnet": {
+      const magnetW = 52, magnetH = 34, thickness = 12, innerGap = 20;
       return (
-        <div style={{ ...base, top: -20, left: "50%", transform: "translateX(-50%)" }}>
-          {/* Hufeisen-Körper */}
-          <div style={{
-            width: 44, height: 28,
-            background: `linear-gradient(to bottom, ${accent}ff 0%, ${accent}cc 60%, ${accent}99 100%)`,
-            borderRadius: "22px 22px 0 0",
-            boxShadow: `0 4px 10px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.25), inset 0 -2px 4px rgba(0,0,0,0.2)`,
-            position: "relative",
-            border: `1.5px solid ${accent}aa`,
-          }}>
-            {/* Innen-Ausschnitt */}
-            <div style={{
-              position: "absolute", bottom: 0, left: "50%",
-              transform: "translateX(-50%)",
-              width: 20, height: 20,
-              background: "inherit",
-              borderRadius: "10px 10px 0 0",
-              boxShadow: "inset 0 2px 6px rgba(0,0,0,0.3)",
-            }} />
-          </div>
-          {/* Metallpole links & rechts */}
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: -1 }}>
-            {["#e8e8e8", "#e8e8e8"].map((c, i) => (
-              <div key={i} style={{
-                width: 11, height: 7,
-                background: `linear-gradient(to bottom, #f5f5f5, ${c}, #aaa)`,
-                borderRadius: "0 0 3px 3px",
-                boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
-                border: "0.5px solid rgba(0,0,0,0.15)",
-              }} />
-            ))}
-          </div>
+        <div style={{ ...base, top: -magnetH - 4, left: "50%", transform: "translateX(-50%)", width: magnetW }}>
+          {/* Gebogener Körper oben — zwei Hälften links/rechts + Brücke */}
+          <svg width={magnetW} height={magnetH} viewBox={`0 0 ${magnetW} ${magnetH}`} style={{ display: "block", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.4))" }}>
+            <defs>
+              <linearGradient id="mg-left" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#d32f2f" />
+                <stop offset="60%" stopColor="#ef5350" />
+                <stop offset="100%" stopColor="#c62828" />
+              </linearGradient>
+              <linearGradient id="mg-right" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#1565c0" />
+                <stop offset="60%" stopColor="#42a5f5" />
+                <stop offset="100%" stopColor="#0d47a1" />
+              </linearGradient>
+              <linearGradient id="mg-top" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#d32f2f" />
+                <stop offset="48%" stopColor="#b71c1c" />
+                <stop offset="52%" stopColor="#0d47a1" />
+                <stop offset="100%" stopColor="#1565c0" />
+              </linearGradient>
+            </defs>
+            {/* Rechtes Bein (Blau) */}
+            <rect x={magnetW - thickness} y={0} width={thickness} height={magnetH} rx={thickness / 2} fill="url(#mg-right)" />
+            {/* Linkes Bein (Rot) */}
+            <rect x={0} y={0} width={thickness} height={magnetH} rx={thickness / 2} fill="url(#mg-left)" />
+            {/* Brücke oben */}
+            <rect x={0} y={0} width={magnetW} height={thickness} rx={thickness / 2} fill="url(#mg-top)" />
+            {/* Glanzstreifen */}
+            <rect x={4} y={2} width={magnetW - 8} height={3} rx={1.5} fill="rgba(255,255,255,0.25)" />
+          </svg>
         </div>
       );
+    }
   }
 }
 

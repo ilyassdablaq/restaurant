@@ -552,7 +552,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               { key: "pin",    label: t("admin.design_testimonial_pin"),    icon: "📌" },
               { key: "staple", label: t("admin.design_testimonial_staple"), icon: "📎" },
               { key: "clip",   label: t("admin.design_testimonial_clip"),   icon: "🗂️" },
-              { key: "tied",   label: t("admin.design_testimonial_tied"),   icon: "🎀" },
+              { key: "tied",   label: t("admin.design_testimonial_tied"),   icon: "◻️" },
               { key: "magnet", label: t("admin.design_testimonial_magnet"), icon: "🧲" },
             ] as { key: string; label: string; icon: string }[]
           ).map(({ key, label, icon }) => {
