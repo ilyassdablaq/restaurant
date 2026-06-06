@@ -89,6 +89,8 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
     breadcrumbJsonLd([{ name: t("nav.about"), path: "/" }]),
   ];
 
+  const sectionOrder = getSectionOrder(s.sectionOrder || "", RESTAURANT_SECTIONS);
+
   return (
     <DemoModeContext.Provider value={demo}>
       <div className="min-h-screen">
@@ -103,7 +105,7 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
         <Header />
         <main id="main">
           <HeroSection />
-          {getSectionOrder(s.sectionOrder, RESTAURANT_SECTIONS).map((key) => {
+          {sectionOrder.map((key) => {
             switch (key) {
               case "about":
                 return <AboutSection key="about" />;
