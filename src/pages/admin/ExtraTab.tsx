@@ -508,7 +508,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       </div>
 
       {/* ── Section Order Editor ── */}
-      <SectionOrderEditor form={form} saveField={saveField} />
+      {form && <SectionOrderEditor form={form} saveField={saveField} />}
 
       {/* ── Locations Section ── */}
       <LocationsSection restaurantId={restaurantId} />
