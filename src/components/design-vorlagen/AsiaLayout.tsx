@@ -1249,7 +1249,7 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
           </section>
         ) : null;
       case "marquee":
-        return (
+        return marqueeVisible ? (
           <MarqueeBand
             key="marquee"
             defaultBg="hsl(var(--accent))"
@@ -1258,7 +1258,7 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.75rem", letterSpacing: "0.14em", fontWeight: 500 }}
             separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
           />
-        );
+        ) : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>

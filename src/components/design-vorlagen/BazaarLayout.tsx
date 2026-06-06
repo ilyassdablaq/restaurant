@@ -1000,7 +1000,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
           </section>
         ) : null;
       case "marquee":
-        return (
+        return marqueeVisible ? (
           <MarqueeBand
             key="marquee"
             defaultBg="#2a1800"
@@ -1009,7 +1009,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 500 }}
             separator={<span style={{ opacity: 0.5 }}>❖</span>}
           />
-        );
+        ) : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>

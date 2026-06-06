@@ -1646,7 +1646,7 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
           </PizzaSection>
         ) : null;
       case "marquee":
-        return <PizzaMarquee key="marquee" />;
+        return marqueeVisible ? <PizzaMarquee key="marquee" /> : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: P.charcoal, padding: "4rem 2rem", color: P.white }}>

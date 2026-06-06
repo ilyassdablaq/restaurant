@@ -852,7 +852,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
           </ModernSection>
         ) : null;
       case "marquee":
-        return (
+        return marqueeVisible ? (
           <MarqueeBand
             key="marquee"
             defaultBg={C.text}
@@ -860,7 +860,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
             wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
             itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
           />
-        );
+        ) : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>

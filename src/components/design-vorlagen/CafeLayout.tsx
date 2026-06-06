@@ -757,14 +757,14 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
       case "reservation":
         return reservationVisible ? <ReservationSection key="reservation" demo={demo} /> : null;
       case "marquee":
-        return (
+        return marqueeVisible ? (
           <MarqueeBand
             key="marquee"
             defaultBg={C.footerBg}
             defaultText="rgba(240,236,228,0.7)"
             wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
           />
-        );
+        ) : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: C.footerBg, padding: "4rem 2rem" }}>

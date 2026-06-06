@@ -110,14 +110,14 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
               case "about":
                 return <AboutSection key="about" />;
               case "marquee":
-                return (
+                return marqueeVisible ? (
                   <MarqueeBand
                     key="marquee"
                     defaultBg="hsl(var(--accent))"
                     defaultText="#fff"
                     itemStyle={{ fontSize: "0.8rem" }}
                   />
-                );
+                ) : null;
               case "menu":
                 return menuVisible ? <MenuSection key="menu" currency={s.currency} /> : null;
               case "testimonials":

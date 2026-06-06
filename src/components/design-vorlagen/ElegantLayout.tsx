@@ -1205,7 +1205,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
       case "reservation":
         return reservationVisible ? <ElegantReservation key="reservation" demo={demo} /> : null;
       case "marquee":
-        return (
+        return marqueeVisible ? (
           <MarqueeBand
             key="marquee"
             defaultBg="hsl(var(--accent))"
@@ -1214,7 +1214,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
             itemStyle={{ fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}
             separator={<span style={{ opacity: 0.6, fontSize: "0.55rem" }}>◆</span>}
           />
-        );
+        ) : null;
       case "stats":
         return statsVisible ? (
           <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>
