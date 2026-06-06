@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -14,6 +14,9 @@ import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 import { useTranslation } from "react-i18next";
+import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { getTenantId } from "@/hooks/useTenant";
+import { StatCards } from "@/components/StatCards";
 import {
   restaurantJsonLd,
   organizationJsonLd,
@@ -30,9 +33,12 @@ const RESTAURANT_SECTIONS = [
   { key: "menu" },
   { key: "testimonials" },
   { key: "gallery" },
+  { key: "stats" },
+  { key: "locations" },
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
+  { key: "faq" },
 ];
 
 function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
@@ -46,10 +52,19 @@ function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
 export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible = s.menuVisible !== "false";
+  const statsVisible = s.statsVisible !== "false";
+  const locationsVisible = s.locationsVisible !== "false";
+  const faqVisible = s.faqVisible !== "false";
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
 
   const restaurantInfo = {
     name: `Restaurant ${s.name}`,
@@ -115,12 +130,62 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
                 );
               case "gallery":
                 return <GallerySection key="gallery" />;
+              case "stats":
+                return statsVisible ? (
+                  <section key="stats" style={{ background: s.sectionBgColor || "#f5f1e8", padding: "4rem 2rem" }}>
+                    <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+                      <StatCards s={s} accentColor="hsl(var(--accent))" gap="2rem" />
+                    </div>
+                  </section>
+                ) : null;
+              case "locations":
+                return locationsVisible && locations.length > 0 ? (
+                  <section key="locations" style={{ background: s.sectionBgColor || "#f5f1e8", padding: "4rem 2rem" }}>
+                    <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+                      <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)" }}>Unsere Standorte</h2>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "2rem" }}>
+                        {locations.map(loc => (
+                          <div key={loc.id} style={{ border: "1px solid #e0d7c6", borderRadius: "8px", padding: "1.5rem", background: "#fff" }}>
+                            {loc.name && <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem", fontFamily: "var(--font-serif)" }}>{loc.name}</h3>}
+                            {loc.street && <p style={{ fontSize: "0.9rem", color: "#666" }}>{loc.street}</p>}
+                            {loc.city && <p style={{ fontSize: "0.9rem", color: "#666" }}>{loc.city}</p>}
+                            {loc.phone && <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}><a href={`tel:${loc.phone}`} style={{ color: "hsl(var(--accent))", textDecoration: "none" }}>{loc.phone_display || loc.phone}</a></p>}
+                            {loc.maps_query && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "1rem", color: "hsl(var(--accent))", textDecoration: "none", fontSize: "0.85rem", fontWeight: 600 }}>Auf Google Maps öffnen</a>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+                ) : null;
               case "blog":
                 return s.showBlogSection ? <BlogSection key="blog" /> : null;
               case "career":
                 return careerVisible ? <CareerSection key="career" /> : null;
               case "reservation":
                 return reservationVisible ? <ReservationSection key="reservation" demo={demo} /> : null;
+              case "faq":
+                return faqVisible ? (
+                  <section key="faq" style={{ background: s.sectionBgColor || "#f5f1e8", padding: "4rem 2rem" }}>
+                    <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+                      <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)" }}>Häufig gestellte Fragen</h2>
+                      <div style={{ display: "grid", gap: "1rem" }}>
+                        {(() => {
+                          try {
+                            const faq = JSON.parse(s.faqJson || "[]");
+                            return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                              <div key={idx} style={{ border: "1px solid #e0d7c6", borderRadius: "8px", padding: "1.5rem", background: "#fff" }}>
+                                <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)" }}>{item.question}</h3>
+                                <p style={{ fontSize: "0.9rem", color: "#666", lineHeight: 1.6 }}>{item.answer}</p>
+                              </div>
+                            )) : null;
+                          } catch {
+                            return null;
+                          }
+                        })()}
+                      </div>
+                    </div>
+                  </section>
+                ) : null;
               default:
                 return null;
             }

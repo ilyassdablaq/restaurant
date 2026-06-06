@@ -759,10 +759,13 @@ const MODERN_SECTIONS = [
   { key: "gallery" },
   { key: "testimonials" },
   { key: "blog" },
+  { key: "hours" },
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
-  { key: "hours" },
+  { key: "stats" },
+  { key: "locations" },
+  { key: "faq" },
 ];
 
 function getModernSectionOrder(json: string): string[] {
@@ -780,11 +783,20 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const ACCENT = "hsl(var(--accent))";
   const { t } = useTranslation();
   const { images: heroImages } = useHeroImages();
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   const careerVisible   = s.careerVisible   !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible     = s.menuVisible     !== "false";
+  const statsVisible    = s.statsVisible    !== "false";
+  const locationsVisible = s.locationsVisible !== "false";
+  const faqVisible      = s.faqVisible      !== "false";
   const hasHeroImg      = demo || heroImages.length > 0 || !!s.heroImageUrl;
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
 
   const sectionOrder = getModernSectionOrder(s.sectionOrder);
 
@@ -849,6 +861,56 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
           />
         );
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <StatCards s={s} accentColor={ACCENT} gap="2rem" />
+            </div>
+          </section>
+        ) : null;
+      case "locations":
+        return locationsVisible && locations.length > 0 ? (
+          <section key="locations" style={{ background: C.bgAlt, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Unsere Standorte</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "2rem" }}>
+                {locations.map(loc => (
+                  <div key={loc.id} style={{ border: `1px solid ${C.border}`, borderRadius: "8px", padding: "1.5rem", background: C.bg }}>
+                    {loc.name && <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem", fontFamily: "var(--font-serif)", color: C.text }}>{loc.name}</h3>}
+                    {loc.street && <p style={{ fontSize: "0.9rem", color: C.textMuted }}>{loc.street}</p>}
+                    {loc.city && <p style={{ fontSize: "0.9rem", color: C.textMuted }}>{loc.city}</p>}
+                    {loc.phone && <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}><a href={`tel:${loc.phone}`} style={{ color: ACCENT, textDecoration: "none" }}>{loc.phone_display || loc.phone}</a></p>}
+                    {loc.maps_query && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "1rem", color: ACCENT, textDecoration: "none", fontSize: "0.85rem", fontWeight: 600 }}>Auf Google Maps öffnen</a>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Häufig gestellte Fragen</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `1px solid ${C.border}`, borderRadius: "8px", padding: "1.5rem", background: C.bgAlt }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)", color: C.text }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: C.textMuted, lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
+        ) : null;
       default:
         return null;
     }

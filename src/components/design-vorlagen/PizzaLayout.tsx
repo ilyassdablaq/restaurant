@@ -1580,6 +1580,10 @@ const PIZZA_SECTION_DEFS = [
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
+  { key: "marquee" },
+  { key: "stats" },
+  { key: "locations" },
+  { key: "faq" },
 ];
 
 function getPizzaSectionOrder(json: string): string[] {
@@ -1594,9 +1598,18 @@ function getPizzaSectionOrder(json: string): string[] {
 export function PizzaLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
+  const statsVisible       = s.statsVisible       !== "false";
+  const locationsVisible   = s.locationsVisible   !== "false";
+  const faqVisible         = s.faqVisible         !== "false";
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
 
   const sectionOrder = getPizzaSectionOrder(s.sectionOrder);
 
@@ -1631,6 +1644,78 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
           <PizzaSection key="reservation" id="reservation" eyebrow="Reservierung" title="Book Your" titleOutline="Table" bg={P.cream} color={P.charcoal}>
             <ReservationSection demo={demo} />
           </PizzaSection>
+        ) : null;
+      case "marquee":
+        return <PizzaMarquee key="marquee" />;
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: P.charcoal, padding: "4rem 2rem", color: P.white }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              {(() => {
+                try {
+                  const stats = [
+                    { value: s.stat1Value, label: s.stat1Label },
+                    { value: s.stat2Value, label: s.stat2Label },
+                    { value: s.stat3Value, label: s.stat3Label },
+                  ].filter(st => st.value.trim());
+                  return stats.length > 0 ? (
+                    <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
+                      {stats.map((stat, i) => (
+                        <div key={i} style={{ textAlign: "center" }}>
+                          <div style={{ fontSize: "2rem", fontWeight: 700, color: P.red, marginBottom: "0.5rem" }}>{stat.value}</div>
+                          <div style={{ fontSize: "0.85rem", color: "rgba(255,255,255,0.7)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{stat.label}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null;
+                } catch {
+                  return null;
+                }
+              })()}
+            </div>
+          </section>
+        ) : null;
+      case "locations":
+        return locationsVisible && locations.length > 0 ? (
+          <section key="locations" style={{ background: P.creamDark, padding: "4rem 2rem", color: P.charcoal }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "'Bebas Neue', sans-serif", color: P.charcoal, letterSpacing: "0.02em" }}>OUR LOCATIONS</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "2rem" }}>
+                {locations.map(loc => (
+                  <div key={loc.id} style={{ border: `2px solid ${P.charcoal}`, borderRadius: "0", padding: "1.5rem", background: P.cream, boxShadow: `4px 4px 0px ${P.charcoal}` }}>
+                    {loc.name && <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem", fontFamily: "'Bebas Neue', sans-serif", color: P.charcoal }}>{loc.name}</h3>}
+                    {loc.street && <p style={{ fontSize: "0.9rem", color: P.textLight }}>{loc.street}</p>}
+                    {loc.city && <p style={{ fontSize: "0.9rem", color: P.textLight }}>{loc.city}</p>}
+                    {loc.phone && <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}><a href={`tel:${loc.phone}`} style={{ color: P.red, textDecoration: "none", fontWeight: 600 }}>{loc.phone_display || loc.phone}</a></p>}
+                    {loc.maps_query && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "1rem", color: P.red, textDecoration: "none", fontSize: "0.85rem", fontWeight: 600 }}>VIEW ON GOOGLE MAPS</a>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: P.charcoal, padding: "4rem 2rem", color: P.white }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "'Bebas Neue', sans-serif", color: P.white, letterSpacing: "0.02em" }}>FAQ</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `2px solid ${P.red}`, borderRadius: "0", padding: "1.5rem", background: P.charcoalMd, boxShadow: `4px 4px 0px ${P.red}` }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "'Bebas Neue', sans-serif", color: P.red, letterSpacing: "0.02em" }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: "rgba(255,255,255,0.7)", lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
         ) : null;
       default:
         return null;

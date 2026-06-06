@@ -17,6 +17,7 @@ import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { StatCards } from "@/components/StatCards";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
+import Seo from "@/components/Seo";
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string) {
@@ -697,6 +698,9 @@ const CAFE_SECTIONS = [
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
+  { key: "stats" },
+  { key: "locations" },
+  { key: "faq" },
 ];
 
 function getCafeSectionOrder(json: string): string[] {
@@ -712,9 +716,19 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const C = useCafeColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
+
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible        = s.menuVisible        !== "false";
+  const statsVisible       = s.statsVisible       !== "false";
+  const locationsVisible   = s.locationsVisible   !== "false";
+  const faqVisible         = s.faqVisible         !== "false";
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
 
   const sectionOrder = getCafeSectionOrder(s.sectionOrder);
 
@@ -751,6 +765,56 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
             wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
           />
         );
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: C.footerBg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <StatCards s={s} accentColor={ACCENT} gap="2rem" />
+            </div>
+          </section>
+        ) : null;
+      case "locations":
+        return locationsVisible && locations.length > 0 ? (
+          <section key="locations" style={{ background: C.footerBg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.footerText }}>Unsere Standorte</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "2rem" }}>
+                {locations.map(loc => (
+                  <div key={loc.id} style={{ border: `1px solid ${C.border}`, borderRadius: "8px", padding: "1.5rem", background: C.bg }}>
+                    {loc.name && <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem", fontFamily: "var(--font-serif)", color: C.text }}>{loc.name}</h3>}
+                    {loc.street && <p style={{ fontSize: "0.9rem", color: C.textMuted }}>{loc.street}</p>}
+                    {loc.city && <p style={{ fontSize: "0.9rem", color: C.textMuted }}>{loc.city}</p>}
+                    {loc.phone && <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}><a href={`tel:${loc.phone}`} style={{ color: ACCENT, textDecoration: "none" }}>{loc.phone_display || loc.phone}</a></p>}
+                    {loc.maps_query && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "1rem", color: ACCENT, textDecoration: "none", fontSize: "0.85rem", fontWeight: 600 }}>Auf Google Maps öffnen</a>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: C.footerBg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.footerText }}>Häufig gestellte Fragen</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `1px solid ${C.border}`, borderRadius: "8px", padding: "1.5rem", background: C.bg }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)", color: C.text }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: C.textMuted, lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
+        ) : null;
       default:
         return null;
     }

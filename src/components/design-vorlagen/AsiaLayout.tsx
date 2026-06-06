@@ -1162,6 +1162,9 @@ const ASIA_SECTION_DEFS = [
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
+  { key: "stats" },
+  { key: "locations" },
+  { key: "faq" },
 ];
 
 function getAsiaSectionOrder(json: string): string[] {
@@ -1177,10 +1180,19 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
   const C = useAsiaColors(s.bgColor, s.accentColor);
   const { images: heroImages } = useHeroImages();
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   const reservationVisible = s.reservationVisible !== "false";
   const careerVisible      = s.careerVisible      !== "false";
+  const statsVisible       = s.statsVisible       !== "false";
+  const locationsVisible   = s.locationsVisible   !== "false";
+  const faqVisible         = s.faqVisible         !== "false";
   const hasHeroImg         = demo || heroImages.length > 0 || !!s.heroImageUrl;
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
 
   const sectionOrder = getAsiaSectionOrder(s.sectionOrder);
 
@@ -1247,6 +1259,56 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
             separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
           />
         );
+      case "stats":
+        return statsVisible ? (
+          <section key="stats" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <StatCards s={s} accentColor={C.accent} gap="2rem" />
+            </div>
+          </section>
+        ) : null;
+      case "locations":
+        return locationsVisible && locations.length > 0 ? (
+          <section key="locations" style={{ background: C.sectionAlt, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Unsere Standorte</h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "2rem" }}>
+                {locations.map(loc => (
+                  <div key={loc.id} style={{ border: `1px solid ${C.accent}33`, borderRadius: "8px", padding: "1.5rem", background: C.bg }}>
+                    {loc.name && <h3 style={{ fontSize: "1.1rem", fontWeight: 600, marginBottom: "0.5rem", fontFamily: "var(--font-serif)", color: C.text }}>{loc.name}</h3>}
+                    {loc.street && <p style={{ fontSize: "0.9rem", color: "rgba(192,57,43,0.7)" }}>{loc.street}</p>}
+                    {loc.city && <p style={{ fontSize: "0.9rem", color: "rgba(192,57,43,0.7)" }}>{loc.city}</p>}
+                    {loc.phone && <p style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}><a href={`tel:${loc.phone}`} style={{ color: C.accent, textDecoration: "none" }}>{loc.phone_display || loc.phone}</a></p>}
+                    {loc.maps_query && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: "1rem", color: C.accent, textDecoration: "none", fontSize: "0.85rem", fontWeight: 600 }}>Auf Google Maps öffnen</a>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null;
+      case "faq":
+        return faqVisible ? (
+          <section key="faq" style={{ background: C.bg, padding: "4rem 2rem" }}>
+            <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+              <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: "2rem", fontFamily: "var(--font-serif)", color: C.text }}>Häufig gestellte Fragen</h2>
+              <div style={{ display: "grid", gap: "1rem" }}>
+                {(() => {
+                  try {
+                    const faq = JSON.parse(s.faqJson || "[]");
+                    return Array.isArray(faq) ? faq.map((item: { question: string; answer: string }, idx: number) => (
+                      <div key={idx} style={{ border: `1px solid ${C.accent}33`, borderRadius: "8px", padding: "1.5rem", background: C.sectionAlt }}>
+                        <h3 style={{ fontSize: "1rem", fontWeight: 600, marginBottom: "0.75rem", fontFamily: "var(--font-serif)", color: C.text }}>{item.question}</h3>
+                        <p style={{ fontSize: "0.9rem", color: "rgba(192,57,43,0.7)", lineHeight: 1.6 }}>{item.answer}</p>
+                      </div>
+                    )) : null;
+                  } catch {
+                    return null;
+                  }
+                })()}
+              </div>
+            </div>
+          </section>
+        ) : null;
       default:
         return null;
     }
