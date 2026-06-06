@@ -1,6 +1,8 @@
 import { useState, useEffect, useContext } from "react";
 import { StatCards } from "@/components/StatCards";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
+import { getTenantId } from "@/hooks/useTenant";
+import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
@@ -487,6 +489,124 @@ const ModernSection = ({ id, label, children, bg, color }: {
 };
 
 // ── Footer ────────────────────────────────────────────────────────────────────
+// ── Locations (only shown when 2+ branches exist) ─────────────────────────────
+const ModernLocations = () => {
+  const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
+  const C = useModernColors(s.bgColor);
+  const ACCENT = "hsl(var(--accent))";
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
+
+  if (locations.length < 2) return null;
+
+  return (
+    <section id="locations" style={{ background: C.bgAlt, padding: "6rem 2.5rem", borderTop: `1px solid ${C.border}` }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+        {/* Header */}
+        <div style={{ marginBottom: "3rem" }}>
+          <p style={{
+            fontSize: "0.6rem", letterSpacing: "0.28em",
+            textTransform: "uppercase", color: ACCENT, marginBottom: "0.75rem",
+          }}>
+            Unsere Standorte
+          </p>
+          <h2 style={{
+            fontFamily: "var(--font-serif)",
+            fontSize: "clamp(1.75rem, 3.5vw, 2.75rem)",
+            fontWeight: 700, color: C.text, lineHeight: 1.1, margin: 0,
+          }}>
+            Immer in Ihrer Nähe
+          </h2>
+        </div>
+
+        {/* Cards grid */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+          gap: "1px",
+          border: `1px solid ${C.border}`,
+        }}>
+          {locations.map((loc, i) => (
+            <div
+              key={loc.id}
+              style={{
+                background: C.bg,
+                borderRight: `1px solid ${C.border}`,
+                padding: "2rem",
+              }}
+            >
+              {/* Uppercase label */}
+              <p style={{
+                fontSize: "0.55rem", letterSpacing: "0.28em",
+                textTransform: "uppercase", color: C.textFaint,
+                marginBottom: "0.75rem",
+              }}>
+                Standort {String(i + 1).padStart(2, "0")}
+              </p>
+
+              {loc.name && (
+                <h3 style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "1.05rem", fontWeight: 700,
+                  color: C.text, marginBottom: "1rem", lineHeight: 1.2,
+                }}>
+                  {loc.name}
+                </h3>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.5rem" }}>
+                {(loc.street || loc.city) && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
+                    <MapPin size={12} style={{ color: ACCENT, flexShrink: 0, marginTop: 3 }} />
+                    <span style={{ fontSize: "0.82rem", color: C.textMuted, lineHeight: 1.5 }}>
+                      {loc.street}{loc.city ? `, ${loc.city}` : ""}
+                    </span>
+                  </div>
+                )}
+                {loc.phone && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                    <Phone size={12} style={{ color: ACCENT }} />
+                    <a href={`tel:${loc.phone}`} style={{
+                      fontSize: "0.82rem", color: C.textMuted,
+                      textDecoration: "none", transition: "color 0.2s",
+                    }}>
+                      {loc.phone_display || loc.phone}
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {loc.maps_query && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
+                    fontSize: "0.6rem", fontWeight: 600,
+                    letterSpacing: "0.18em", textTransform: "uppercase",
+                    color: ACCENT, textDecoration: "none",
+                    borderBottom: `1px solid ${ACCENT}`, paddingBottom: "1px",
+                    transition: "opacity 0.2s",
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.7")}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+                >
+                  Route planen <ArrowRight size={11} />
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const ModernFooter = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
@@ -697,6 +817,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
           </ModernSection>
         )}
 
+        <ModernLocations />
         <ModernFooter />
         <RatingWidget />
       </div>

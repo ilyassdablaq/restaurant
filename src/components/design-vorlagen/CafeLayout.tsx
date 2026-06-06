@@ -1,10 +1,12 @@
 import { motion, useInView } from "framer-motion";
-import { useState, useRef } from "react";
-import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X } from "lucide-react";
+import { useState, useRef, useEffect, useContext } from "react";
+import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
+import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { getTenantId } from "@/hooks/useTenant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import MenuSection from "../MenuSection";
 import GallerySection from "../GallerySection";
@@ -428,6 +430,132 @@ const CafeAbout = () => {
   );
 };
 
+// ── Locations (only shown when 2+ branches exist) ─────────────────────────────
+const CafeLocations = () => {
+  const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
+  const C = useCafeColors(s.bgColor);
+  const ACCENT = "hsl(var(--accent))";
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
+
+  if (locations.length < 2) return null;
+
+  return (
+    <section id="locations" style={{ background: C.footerBg, padding: "6rem 2rem" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+        {/* Header */}
+        <div style={{ marginBottom: "3rem" }}>
+          <p style={{
+            fontSize: "0.65rem", fontWeight: 600, letterSpacing: "0.35em",
+            textTransform: "uppercase", color: ACCENT, marginBottom: "0.75rem",
+          }}>
+            Find Us
+          </p>
+          <h2 style={{
+            fontFamily: "var(--font-serif)",
+            fontSize: "clamp(2rem, 4vw, 3rem)",
+            fontWeight: 700, color: "#f0ece4", lineHeight: 1.1, margin: 0,
+          }}>
+            Unsere Standorte
+          </h2>
+          <div style={{ width: 32, height: 1, background: ACCENT, opacity: 0.5, marginTop: "1rem" }} />
+        </div>
+
+        {/* Cards grid */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+          gap: "1.5rem",
+        }}>
+          {locations.map((loc, i) => (
+            <motion.div
+              key={loc.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: i * 0.08 }}
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: `1px solid rgba(255,255,255,0.08)`,
+                borderRadius: "clamp(8px,1.5vw,16px)",
+                padding: "1.75rem",
+              }}
+            >
+              {/* Number badge */}
+              <div style={{
+                width: 32, height: 32, borderRadius: "50%",
+                background: ACCENT, display: "flex",
+                alignItems: "center", justifyContent: "center",
+                marginBottom: "1rem",
+              }}>
+                <span style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "0.85rem", color: "#fff", fontWeight: 700, lineHeight: 1,
+                }}>{i + 1}</span>
+              </div>
+
+              {loc.name && (
+                <h3 style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "1.1rem", fontWeight: 700,
+                  color: "#f0ece4", marginBottom: "0.75rem", lineHeight: 1.2,
+                }}>
+                  {loc.name}
+                </h3>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.25rem" }}>
+                {(loc.street || loc.city) && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
+                    <MapPin size={12} style={{ color: ACCENT, flexShrink: 0, marginTop: 2 }} />
+                    <span style={{ fontSize: "0.82rem", color: "rgba(240,236,228,0.55)", lineHeight: 1.5 }}>
+                      {loc.street}{loc.city ? `, ${loc.city}` : ""}
+                    </span>
+                  </div>
+                )}
+                {loc.phone && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                    <Phone size={12} style={{ color: ACCENT }} />
+                    <a href={`tel:${loc.phone}`} style={{
+                      fontSize: "0.82rem", color: "rgba(240,236,228,0.55)",
+                      textDecoration: "none", transition: "opacity 0.2s",
+                    }}>
+                      {loc.phone_display || loc.phone}
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {loc.maps_query && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
+                    fontSize: "0.7rem", fontWeight: 600,
+                    letterSpacing: "0.12em", textTransform: "uppercase",
+                    color: ACCENT, textDecoration: "none",
+                    borderBottom: `1px solid ${ACCENT}`, paddingBottom: "1px",
+                    transition: "opacity 0.2s",
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.7")}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+                >
+                  Route planen <ArrowRight size={11} />
+                </a>
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 // ── Footer ────────────────────────────────────────────────────────────────────
 const CafeFooter = () => {
   const { t } = useTranslation();
@@ -578,6 +706,7 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
         {careerVisible && <CareerSection />}
         {reservationVisible && <ReservationSection demo={demo} />}
       </main>
+      <CafeLocations />
       <CafeFooter />
 
       {s.whatsappUrl && (

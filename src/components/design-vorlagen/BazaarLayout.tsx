@@ -7,6 +7,7 @@ import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
+import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
@@ -689,6 +690,129 @@ const BazaarHours = () => {
 };
 
 // ── Footer ────────────────────────────────────────────────────────────────────
+// ── Locations (only shown when 2+ branches exist) ─────────────────────────────
+const BazaarLocations = () => {
+  const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
+  const C = useBazaarColors(s.bgColor, s.accentColor);
+  const [locations, setLocations] = useState<RestaurantLocation[]>([]);
+
+  useEffect(() => {
+    if (demo) return;
+    loadLocations(getTenantId()).then(setLocations);
+  }, [demo]);
+
+  if (locations.length < 2) return null;
+
+  return (
+    <section id="locations" style={{ background: C.sectionAlt, padding: "6rem 2.5rem" }}>
+      <GeometricBorder color={C.gold} opacity={0.35} />
+      <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
+        {/* Header */}
+        <div style={{ marginBottom: "3rem" }}>
+          <ArabesqueEyebrow label="Find Us" color={C.gold} />
+          <h2 style={{
+            fontFamily: "var(--font-serif)",
+            fontSize: "clamp(2rem, 4vw, 3rem)",
+            fontWeight: 700, color: C.text, lineHeight: 1.1, margin: 0,
+            letterSpacing: "0.04em",
+          }}>
+            Unsere Standorte
+          </h2>
+          <StarDivider color={C.gold} />
+        </div>
+
+        {/* Cards grid */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+          gap: "1.5rem",
+        }}>
+          {locations.map((loc, i) => (
+            <div
+              key={loc.id}
+              style={{
+                background: C.cardBg,
+                border: `1px solid ${C.border}`,
+                padding: "1.75rem",
+              }}
+            >
+              {/* Ornament + number */}
+              <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "1rem" }}>
+                <svg width="18" height="18" viewBox="0 0 18 18">
+                  <g transform="translate(9,9)" fill={C.gold} opacity="0.75">
+                    <polygon points="0,-7 1.5,-1.5 7,0 1.5,1.5 0,7 -1.5,1.5 -7,0 -1.5,-1.5" />
+                    <circle cx="0" cy="0" r="1.8" />
+                  </g>
+                </svg>
+                <span style={{
+                  fontSize: "0.58rem", letterSpacing: "0.28em",
+                  textTransform: "uppercase", color: C.gold,
+                }}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              {loc.name && (
+                <h3 style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: "1.1rem", fontWeight: 700,
+                  color: C.text, marginBottom: "0.75rem", lineHeight: 1.2,
+                  letterSpacing: "0.04em",
+                }}>
+                  {loc.name}
+                </h3>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "1.25rem" }}>
+                {(loc.street || loc.city) && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "flex-start" }}>
+                    <MapPin size={12} style={{ color: C.gold, flexShrink: 0, marginTop: 2 }} />
+                    <span style={{ fontSize: "0.82rem", color: C.textMuted, lineHeight: 1.5 }}>
+                      {loc.street}{loc.city ? `, ${loc.city}` : ""}
+                    </span>
+                  </div>
+                )}
+                {loc.phone && (
+                  <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                    <Phone size={12} style={{ color: C.gold }} />
+                    <a href={`tel:${loc.phone}`} style={{
+                      fontSize: "0.82rem", color: C.textMuted,
+                      textDecoration: "none", transition: "color 0.2s",
+                    }}>
+                      {loc.phone_display || loc.phone}
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {loc.maps_query && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.maps_query)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: "0.4rem",
+                    fontSize: "0.58rem", fontWeight: 600,
+                    letterSpacing: "0.22em", textTransform: "uppercase",
+                    color: C.gold, textDecoration: "none",
+                    borderBottom: `1px solid ${C.gold}`, paddingBottom: "1px",
+                    transition: "opacity 0.2s",
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.opacity = "0.7")}
+                  onMouseLeave={e => (e.currentTarget.style.opacity = "1")}
+                >
+                  Route planen <ArrowRight size={11} />
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.35} /></div>
+    </section>
+  );
+};
+
 const BazaarFooter = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
@@ -828,6 +952,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
           </section>
         )}
 
+        <BazaarLocations />
         <BazaarFooter />
         <RatingWidget />
       </div>
