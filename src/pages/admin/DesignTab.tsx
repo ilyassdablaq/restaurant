@@ -176,6 +176,15 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     }
   };
 
+  const saveField = async (key: keyof RestaurantSettings, value: string) => {
+    if (!form) return;
+    const next = { ...form, [key]: value };
+    setForm(next);
+    const toSave = next.accentColor ? { ...next, footerNameColor: next.accentColor } : next;
+    await saveSettings(toSave, restaurantId);
+    setSavedSettings(toSave);
+  };
+
   const handleSave = async () => {
     if (!form) return;
     setIsSaving(true);
@@ -552,7 +561,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
               <button
                 key={key}
                 type="button"
-                onClick={() => set("testimonialStyle", key)}
+                onClick={() => void saveField("testimonialStyle", key)}
                 className={`flex items-center gap-2.5 rounded-lg border-2 px-4 py-3 text-sm text-left transition-all ${
                   active
                     ? "border-accent bg-accent/5 font-semibold text-accent"

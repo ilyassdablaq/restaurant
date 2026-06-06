@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useContext } from "react";
-import { motion, useInView } from "framer-motion";
+import { useEffect, useState, useContext } from "react";
+import { motion } from "framer-motion";
 import { Star, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -140,7 +140,7 @@ interface TestimonialsSectionProps {
 
 export default function TestimonialsSection({
   variant = "tape",
-  bg = "#f9f6f1",
+  bg = "#f5f5f5",
   text = "#1a1a1a",
   accent = "hsl(var(--accent))",
   eyebrowKey = "reviews.eyebrow",
@@ -148,8 +148,6 @@ export default function TestimonialsSection({
 }: TestimonialsSectionProps) {
   const { t } = useTranslation();
   const demo = useContext(DemoModeContext);
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref as React.RefObject<Element>, { once: true, margin: "-80px" });
   const [reviews, setReviews] = useState<Rating[]>([]);
 
   useEffect(() => {
@@ -196,11 +194,11 @@ export default function TestimonialsSection({
         padding: "6rem 2rem",
       }}
     >
-      <div ref={ref} style={{ maxWidth: 1200, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           style={{ textAlign: "center", marginBottom: "3.5rem" }}
         >
@@ -236,19 +234,19 @@ export default function TestimonialsSection({
             <motion.article
               key={r.id}
               initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.08 * i }}
               style={{
                 position: "relative",
-                background: "rgba(255,255,255,0.08)",
-                border: `1px solid ${text}18`,
+                background: "rgba(255,255,255,0.85)",
+                border: `1px solid rgba(0,0,0,0.08)`,
                 borderRadius: 8,
                 padding: "2rem 1.5rem 1.5rem",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
-                backdropFilter: "blur(4px)",
                 overflow: "visible",
+                boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
               }}
             >
               {/* Decoration */}
