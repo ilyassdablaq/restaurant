@@ -485,6 +485,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
     const next = { ...form, [key]: value };
     setForm(next);
     await saveSettings(next, restaurantId);
+    clearSettingsCache(restaurantId);
   };
 
   // Save FAQ

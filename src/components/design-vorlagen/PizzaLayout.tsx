@@ -1602,6 +1602,8 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
 
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
+  const menuVisible        = s.menuVisible        !== "false";
+  const marqueeVisible     = s.marqueeVisible     !== "false";
   const statsVisible       = s.statsVisible       !== "false";
   const locationsVisible   = s.locationsVisible   !== "false";
   const faqVisible         = s.faqVisible         !== "false";
