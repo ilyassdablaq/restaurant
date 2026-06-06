@@ -298,12 +298,12 @@ function LocationsSection({
             toast.success(form.locationsVisible === "false" ? "Standorte angezeigt" : "Standorte versteckt");
           }}
           className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-            form.locationsVisible !== "false"
+            getVisibility(form.locationsVisible)
               ? "bg-accent text-accent-foreground hover:bg-accent/90"
               : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
           }`}
         >
-          {form.locationsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+          {getVisibility(form.locationsVisible) ? "Sichtbar" : "Versteckt"}
         </button>
       </div>
 
@@ -478,6 +478,10 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
     });
   }, [restaurantId]);
 
+  // Normalize visibility: ensure it's always "true" or "false" string
+  const getVisibility = (val: string | null | undefined): boolean =>
+    val !== "false"; // default to true if not explicitly false
+
   // Persist a single key immediately (for order & other changes)
   const saveField = async (key: keyof RestaurantSettings, value: string) => {
     if (!form) return;
@@ -561,12 +565,12 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               toast.success(form.statsVisible === "false" ? "Statistiken angezeigt" : "Statistiken versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-              form.statsVisible !== "false"
+              getVisibility(form.statsVisible)
                 ? "bg-accent text-accent-foreground hover:bg-accent/90"
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.statsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {getVisibility(form.statsVisible) ? "Sichtbar" : "Versteckt"}
           </button>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -622,12 +626,12 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               toast.success(form.marqueeVisible === "false" ? "Ticker-Band angezeigt" : "Ticker-Band versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-              form.marqueeVisible !== "false"
+              getVisibility(form.marqueeVisible)
                 ? "bg-accent text-accent-foreground hover:bg-accent/90"
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.marqueeVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {getVisibility(form.marqueeVisible) ? "Sichtbar" : "Versteckt"}
           </button>
         </div>
         <div>
@@ -679,12 +683,12 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
               toast.success(form.faqVisible === "false" ? "FAQ angezeigt" : "FAQ versteckt");
             }}
             className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-              form.faqVisible !== "false"
+              getVisibility(form.faqVisible)
                 ? "bg-accent text-accent-foreground hover:bg-accent/90"
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.faqVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {getVisibility(form.faqVisible) ? "Sichtbar" : "Versteckt"}
           </button>
         </div>
         <div className="space-y-4">
