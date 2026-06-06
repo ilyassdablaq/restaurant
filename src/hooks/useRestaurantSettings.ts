@@ -193,7 +193,7 @@ const DEFAULT: RestaurantSettings = {
   faqVisible:         "false",
   faqJson:            "[]",
   extraSectionOrder:  '["locations","stats","marquee","faq"]',
-  sectionOrder:       '["about","marquee","menu","testimonials","gallery","locations","blog","career","reservation","faq"]',
+  sectionOrder:       '["about","marquee","menu","testimonials","gallery","blog","career","reservation","faq"]',
   currency: "€",
   footerSubtitle:    "",
   footerNameColor:   "#4d7060",

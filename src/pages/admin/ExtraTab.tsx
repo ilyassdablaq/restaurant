@@ -20,7 +20,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "menu",         label: "Speisekarte" },
     { key: "testimonials", label: "Bewertungen" },
     { key: "gallery",      label: "Galerie" },
-    { key: "locations",    label: "Standorte" },
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
@@ -35,7 +34,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
   modern: [
@@ -48,7 +46,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
   elegant: [
@@ -60,7 +57,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
   bazaar: [
@@ -72,7 +68,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
   asia: [
@@ -84,7 +79,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
   pizza: [
@@ -96,7 +90,6 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "marquee",      label: "Ticker-Band" },
-    { key: "locations",    label: "Standorte" },
     { key: "faq",          label: "FAQ" },
   ],
 };
