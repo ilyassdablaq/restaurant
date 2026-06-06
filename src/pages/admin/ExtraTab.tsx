@@ -487,7 +487,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
     setFaqDirty(true);
   };
 
-  if (isLoading || !form) {
+  if (isLoading) {
     return (
       <div className="space-y-4">
         {[1, 2, 3, 4].map(i => (
@@ -495,6 +495,15 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             <Skeleton className="h-8 w-full" />
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (!form) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4">
+        <p className="text-red-700 text-sm font-semibold">Einstellungen konnten nicht geladen werden</p>
+        <p className="text-red-600 text-xs mt-1">Bitte versuche die Seite neu zu laden.</p>
       </div>
     );
   }
