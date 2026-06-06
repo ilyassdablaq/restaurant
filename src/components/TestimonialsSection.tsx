@@ -162,43 +162,19 @@ function Decoration({ variant, accent }: { variant: TestimonialVariant; accent: 
     case "tied":
       return null;
 
-    // Magnet — klassischer Hufeisenmagnet mit rot/blau Polen
-    case "magnet": {
-      const magnetW = 52, magnetH = 34, thickness = 12, innerGap = 20;
+    // Magnet — schwarzer Kreis
+    case "magnet":
       return (
-        <div style={{ ...base, top: -magnetH - 4, left: "50%", transform: "translateX(-50%)", width: magnetW }}>
-          {/* Gebogener Körper oben — zwei Hälften links/rechts + Brücke */}
-          <svg width={magnetW} height={magnetH} viewBox={`0 0 ${magnetW} ${magnetH}`} style={{ display: "block", filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.4))" }}>
-            <defs>
-              <linearGradient id="mg-left" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#d32f2f" />
-                <stop offset="60%" stopColor="#ef5350" />
-                <stop offset="100%" stopColor="#c62828" />
-              </linearGradient>
-              <linearGradient id="mg-right" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#1565c0" />
-                <stop offset="60%" stopColor="#42a5f5" />
-                <stop offset="100%" stopColor="#0d47a1" />
-              </linearGradient>
-              <linearGradient id="mg-top" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#d32f2f" />
-                <stop offset="48%" stopColor="#b71c1c" />
-                <stop offset="52%" stopColor="#0d47a1" />
-                <stop offset="100%" stopColor="#1565c0" />
-              </linearGradient>
-            </defs>
-            {/* Rechtes Bein (Blau) */}
-            <rect x={magnetW - thickness} y={0} width={thickness} height={magnetH} rx={thickness / 2} fill="url(#mg-right)" />
-            {/* Linkes Bein (Rot) */}
-            <rect x={0} y={0} width={thickness} height={magnetH} rx={thickness / 2} fill="url(#mg-left)" />
-            {/* Brücke oben */}
-            <rect x={0} y={0} width={magnetW} height={thickness} rx={thickness / 2} fill="url(#mg-top)" />
-            {/* Glanzstreifen */}
-            <rect x={4} y={2} width={magnetW - 8} height={3} rx={1.5} fill="rgba(255,255,255,0.25)" />
-          </svg>
-        </div>
+        <div style={{
+          ...base,
+          top: -14, left: "50%",
+          transform: "translateX(-50%)",
+          width: 22, height: 22,
+          borderRadius: "50%",
+          background: "radial-gradient(circle at 35% 30%, #555, #111)",
+          boxShadow: "0 3px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.15)",
+        }} />
       );
-    }
   }
 }
 

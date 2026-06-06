@@ -103,6 +103,12 @@ export type VisibilitySettings = {
   showBlogSection: boolean;
   newsPostsJson: string;
   notifyAdminOnReservation: string; // "true" | "false"
+  locationsVisible: string;  // "true" | "false"
+  statsVisible: string;      // "true" | "false"
+  marqueeVisible: string;    // "true" | "false"
+  faqVisible: string;        // "true" | "false"
+  faqJson: string;           // JSON: [{question, answer}]
+  extraSectionOrder: string; // JSON: string[] — ordered section keys
 };
 
 export type DesignSettings = {
@@ -180,6 +186,12 @@ const DEFAULT: RestaurantSettings = {
   reservationVisible: "true",
   reviewsVisible: "true",
   menuVisible:     "true",
+  locationsVisible:   "true",
+  statsVisible:       "true",
+  marqueeVisible:     "true",
+  faqVisible:         "false",
+  faqJson:            "[]",
+  extraSectionOrder:  '["locations","stats","marquee","faq"]',
   currency: "€",
   footerSubtitle:    "",
   footerNameColor:   "#4d7060",
@@ -530,6 +542,12 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     reviewsVisible: map["reviewsVisible"] ?? DEFAULT.reviewsVisible,
     menuVisible:    map["menuVisible"]    ?? DEFAULT.menuVisible,
+    locationsVisible:   map["locationsVisible"]   ?? DEFAULT.locationsVisible,
+    statsVisible:       map["statsVisible"]        ?? DEFAULT.statsVisible,
+    marqueeVisible:     map["marqueeVisible"]      ?? DEFAULT.marqueeVisible,
+    faqVisible:         map["faqVisible"]          ?? DEFAULT.faqVisible,
+    faqJson:            map["faqJson"]             ?? DEFAULT.faqJson,
+    extraSectionOrder:  map["extraSectionOrder"]   ?? DEFAULT.extraSectionOrder,
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,
