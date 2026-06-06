@@ -356,7 +356,7 @@ function SectionOrderEditor({
   const template = form.template || "restaurant";
   const templateSections = TEMPLATE_SECTIONS[template] ?? TEMPLATE_SECTIONS["restaurant"];
 
-  const currentOrder = getSectionOrder(form.sectionOrder, templateSections);
+  const currentOrder = getSectionOrder(form.sectionOrder || "", templateSections);
   // Filter to only keys that exist in this template
   const validKeys = new Set(templateSections.map((s) => s.key));
   const orderedKeys = currentOrder.filter((k) => validKeys.has(k));
