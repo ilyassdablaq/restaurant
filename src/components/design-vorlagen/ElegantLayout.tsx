@@ -1136,6 +1136,26 @@ const ElegantFooter = () => {
   );
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const ELEGANT_SECTION_DEFS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "gallery" },
+  { key: "testimonials" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+  { key: "marquee" },
+];
+
+function getElegantSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return ELEGANT_SECTION_DEFS.map((d) => d.key);
+}
+
 // ── Main Export ───────────────────────────────────────────────────────────────
 export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
@@ -1145,32 +1165,56 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible        = s.menuVisible        !== "false";
 
+  const sectionOrder = getElegantSectionOrder(s.sectionOrder);
+
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <ElegantAbout key="about" />;
+      case "menu":
+        return menuVisible ? <ElegantMenu key="menu" currency={s.currency} /> : null;
+      case "gallery":
+        return <GallerySection key="gallery" />;
+      case "testimonials":
+        return (
+          <TestimonialsSection
+            key="testimonials"
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || "#111"}
+            text={s.testimonialsTextColor || "#f0ece4"}
+            accent={ACCENT}
+          />
+        );
+      case "blog":
+        return s.showBlogSection ? <BlogSection key="blog" /> : null;
+      case "career":
+        return careerVisible ? <CareerSection key="career" /> : null;
+      case "reservation":
+        return reservationVisible ? <ElegantReservation key="reservation" demo={demo} /> : null;
+      case "marquee":
+        return (
+          <MarqueeBand
+            key="marquee"
+            defaultBg="hsl(var(--accent))"
+            defaultText="#111"
+            wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+            itemStyle={{ fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}
+            separator={<span style={{ opacity: 0.6, fontSize: "0.55rem" }}>◆</span>}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
       {/* No separate Header — nav is embedded inside ElegantHero */}
       <main id="main">
         <ElegantHero />
-        <ElegantAbout />
-        {menuVisible && <ElegantMenu currency={s.currency} />}
-        <GallerySection />
-        <TestimonialsSection
-          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-          bg={s.testimonialsBgColor || "#111"}
-          text={s.testimonialsTextColor || "#f0ece4"}
-          accent={ACCENT}
-        />
-        {s.showBlogSection && <BlogSection />}
-        {careerVisible && <CareerSection />}
-        {reservationVisible && <ElegantReservation demo={demo} />}
+        {sectionOrder.map((key) => renderSection(key))}
       </main>
-      <MarqueeBand
-        defaultBg="hsl(var(--accent))"
-        defaultText="#111"
-        wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
-        itemStyle={{ fontSize: "0.7rem", letterSpacing: "0.16em", textTransform: "uppercase", fontWeight: 600 }}
-        separator={<span style={{ opacity: 0.6, fontSize: "0.55rem" }}>◆</span>}
-      />
       <ElegantLocations />
       <ElegantFooter />
 

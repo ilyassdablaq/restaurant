@@ -687,6 +687,26 @@ const CafeFooter = () => {
   );
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const CAFE_SECTIONS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "gallery" },
+  { key: "testimonials" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+  { key: "marquee" },
+];
+
+function getCafeSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return CAFE_SECTIONS.map((d) => d.key);
+}
+
 // ── Main Export ───────────────────────────────────────────────────────────────
 export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
@@ -696,30 +716,54 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible        = s.menuVisible        !== "false";
 
+  const sectionOrder = getCafeSectionOrder(s.sectionOrder);
+
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <CafeAbout key="about" />;
+      case "menu":
+        return menuVisible ? <MenuSection key="menu" currency={s.currency} /> : null;
+      case "gallery":
+        return <GallerySection key="gallery" />;
+      case "testimonials":
+        return (
+          <TestimonialsSection
+            key="testimonials"
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || C.bg}
+            text={s.testimonialsTextColor || C.text}
+            accent={ACCENT}
+          />
+        );
+      case "blog":
+        return s.showBlogSection ? <BlogSection key="blog" /> : null;
+      case "career":
+        return careerVisible ? <CareerSection key="career" /> : null;
+      case "reservation":
+        return reservationVisible ? <ReservationSection key="reservation" demo={demo} /> : null;
+      case "marquee":
+        return (
+          <MarqueeBand
+            key="marquee"
+            defaultBg={C.footerBg}
+            defaultText="rgba(240,236,228,0.7)"
+            wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
       <CafeNav />
       <main id="main">
         <CafeHero />
-        <CafeAbout />
-        {menuVisible && <MenuSection currency={s.currency} />}
-        <GallerySection />
-        <TestimonialsSection
-          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-          bg={s.testimonialsBgColor || C.bg}
-          text={s.testimonialsTextColor || C.text}
-          accent={ACCENT}
-        />
-        {s.showBlogSection && <BlogSection />}
-        {careerVisible && <CareerSection />}
-        {reservationVisible && <ReservationSection demo={demo} />}
+        {sectionOrder.map((key) => renderSection(key))}
       </main>
-      <MarqueeBand
-        defaultBg={C.footerBg}
-        defaultText="rgba(240,236,228,0.7)"
-        wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
-      />
       <CafeLocations />
       <CafeFooter />
 

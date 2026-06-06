@@ -24,6 +24,25 @@ import {
 } from "@/lib/seo";
 
 
+const RESTAURANT_SECTIONS = [
+  { key: "about" },
+  { key: "marquee" },
+  { key: "menu" },
+  { key: "testimonials" },
+  { key: "gallery" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+];
+
+function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return defaults.map((d) => d.key);
+}
+
 export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
@@ -69,23 +88,43 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
         <Header />
         <main id="main">
           <HeroSection />
-          <AboutSection />
-          <MarqueeBand
-            defaultBg="hsl(var(--accent))"
-            defaultText="#fff"
-            itemStyle={{ fontSize: "0.8rem" }}
-          />
-          {menuVisible && <MenuSection currency={s.currency} />}
-          <TestimonialsSection
-            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-            bg={s.testimonialsBgColor || undefined}
-            text={s.testimonialsTextColor || undefined}
-            accent="hsl(var(--accent))"
-          />
-          <GallerySection />
-          {s.showBlogSection && <BlogSection />}
-          {careerVisible && <CareerSection />}
-          {reservationVisible && <ReservationSection demo={demo} />}
+          {getSectionOrder(s.sectionOrder, RESTAURANT_SECTIONS).map((key) => {
+            switch (key) {
+              case "about":
+                return <AboutSection key="about" />;
+              case "marquee":
+                return (
+                  <MarqueeBand
+                    key="marquee"
+                    defaultBg="hsl(var(--accent))"
+                    defaultText="#fff"
+                    itemStyle={{ fontSize: "0.8rem" }}
+                  />
+                );
+              case "menu":
+                return menuVisible ? <MenuSection key="menu" currency={s.currency} /> : null;
+              case "testimonials":
+                return (
+                  <TestimonialsSection
+                    key="testimonials"
+                    variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+                    bg={s.testimonialsBgColor || undefined}
+                    text={s.testimonialsTextColor || undefined}
+                    accent="hsl(var(--accent))"
+                  />
+                );
+              case "gallery":
+                return <GallerySection key="gallery" />;
+              case "blog":
+                return s.showBlogSection ? <BlogSection key="blog" /> : null;
+              case "career":
+                return careerVisible ? <CareerSection key="career" /> : null;
+              case "reservation":
+                return reservationVisible ? <ReservationSection key="reservation" demo={demo} /> : null;
+              default:
+                return null;
+            }
+          })}
         </main>
         <ContactFooter />
         {s.whatsappUrl && (

@@ -905,6 +905,26 @@ const BazaarFooter = () => {
   );
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const BAZAAR_SECTION_DEFS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "gallery" },
+  { key: "testimonials" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+  { key: "marquee" },
+];
+
+function getBazaarSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return BAZAAR_SECTION_DEFS.map((d) => d.key);
+}
+
 // ── Main Layout ───────────────────────────────────────────────────────────────
 export function BazaarLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
@@ -915,59 +935,80 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
   const careerVisible      = s.careerVisible      !== "false";
   const hasHeroImg         = demo || heroImages.length > 0 || !!s.heroImageUrl;
 
-  return (
-    <DemoModeContext.Provider value={demo}>
-      <div style={{ background: C.bg }}>
-        <BazaarNav overlayMode={hasHeroImg} />
-        <BazaarHero />
-        <BazaarAbout />
-        <BazaarMenu />
-        <section id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
-          <GeometricBorder color={C.gold} opacity={0.3} />
-          <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
-            <GallerySection />
-          </div>
-          <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
-        </section>
+  const sectionOrder = getBazaarSectionOrder(s.sectionOrder);
 
-        <TestimonialsSection
-          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-          bg={s.testimonialsBgColor || C.sectionAlt}
-          text={s.testimonialsTextColor || C.text}
-          accent={C.gold}
-        />
-
-        {s.showBlogSection && (
-          <section id="blog" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <BazaarAbout key="about" />;
+      case "menu":
+        return <BazaarMenu key="menu" />;
+      case "gallery":
+        return (
+          <section key="gallery" id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+            <GeometricBorder color={C.gold} opacity={0.3} />
+            <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
+              <GallerySection />
+            </div>
+            <div style={{ marginTop: "3rem" }}><GeometricBorder color={C.gold} opacity={0.3} /></div>
+          </section>
+        );
+      case "testimonials":
+        return (
+          <TestimonialsSection
+            key="testimonials"
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || C.sectionAlt}
+            text={s.testimonialsTextColor || C.text}
+            accent={C.gold}
+          />
+        );
+      case "blog":
+        return s.showBlogSection ? (
+          <section key="blog" id="blog" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
             <GeometricBorder color={C.gold} opacity={0.3} />
             <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
               <BlogSection />
             </div>
           </section>
-        )}
-
-        {careerVisible && (
-          <section id="karriere" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+        ) : null;
+      case "career":
+        return careerVisible ? (
+          <section key="career" id="karriere" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
             <GeometricBorder color={C.gold} opacity={0.3} />
             <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
               <CareerSection />
             </div>
           </section>
-        )}
-
-        {reservationVisible && (
-          <section id="reservation" style={{ background: C.bg, padding: "0" }}>
+        ) : null;
+      case "reservation":
+        return reservationVisible ? (
+          <section key="reservation" id="reservation" style={{ background: C.bg, padding: "0" }}>
             <ReservationSection demo={demo} />
           </section>
-        )}
+        ) : null;
+      case "marquee":
+        return (
+          <MarqueeBand
+            key="marquee"
+            defaultBg="#2a1800"
+            defaultText="hsl(var(--accent))"
+            wrapperStyle={{ borderTop: "1px solid rgba(201,132,58,0.2)", borderBottom: "1px solid rgba(201,132,58,0.2)" }}
+            itemStyle={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 500 }}
+            separator={<span style={{ opacity: 0.5 }}>❖</span>}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
-        <MarqueeBand
-          defaultBg="#2a1800"
-          defaultText="hsl(var(--accent))"
-          wrapperStyle={{ borderTop: "1px solid rgba(201,132,58,0.2)", borderBottom: "1px solid rgba(201,132,58,0.2)" }}
-          itemStyle={{ fontSize: "0.78rem", letterSpacing: "0.1em", fontWeight: 500 }}
-          separator={<span style={{ opacity: 0.5 }}>❖</span>}
-        />
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <BazaarNav overlayMode={hasHeroImg} />
+        <BazaarHero />
+        {sectionOrder.map((key) => renderSection(key))}
         <BazaarLocations />
         <BazaarFooter />
         <RatingWidget />

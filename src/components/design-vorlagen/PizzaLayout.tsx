@@ -1571,6 +1571,25 @@ const PizzaRatingWidget = () => {
   return <RatingWidget />;
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const PIZZA_SECTION_DEFS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "testimonials" },
+  { key: "gallery" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+];
+
+function getPizzaSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return PIZZA_SECTION_DEFS.map((d) => d.key);
+}
+
 // ── Main Layout ───────────────────────────────────────────────────────────────
 export function PizzaLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
@@ -1578,6 +1597,45 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
 
   const careerVisible      = s.careerVisible      !== "false";
   const reservationVisible = s.reservationVisible !== "false";
+
+  const sectionOrder = getPizzaSectionOrder(s.sectionOrder);
+
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <PizzaAbout key="about" />;
+      case "menu":
+        return <PizzaMenuCarousel key="menu" />;
+      case "testimonials":
+        return <PizzaTestimonials key="testimonials" />;
+      case "gallery":
+        return (
+          <PizzaSection key="gallery" id="gallery" eyebrow="Gallery" title="Behind the" titleOutline="Oven Door" bg={P.creamDark} color={P.charcoal}>
+            <GallerySection />
+          </PizzaSection>
+        );
+      case "blog":
+        return s.showBlogSection ? (
+          <PizzaSection key="blog" id="blog" eyebrow="News" title="What's" titleOutline="Cooking" bg={P.cream} color={P.charcoal}>
+            <BlogSection />
+          </PizzaSection>
+        ) : null;
+      case "career":
+        return careerVisible ? (
+          <PizzaSection key="career" id="karriere" eyebrow="Join the Team" title="We're" titleOutline="Hiring" bg={P.charcoal} color={P.white}>
+            <CareerSection />
+          </PizzaSection>
+        ) : null;
+      case "reservation":
+        return reservationVisible ? (
+          <PizzaSection key="reservation" id="reservation" eyebrow="Reservierung" title="Book Your" titleOutline="Table" bg={P.cream} color={P.charcoal}>
+            <ReservationSection demo={demo} />
+          </PizzaSection>
+        ) : null;
+      default:
+        return null;
+    }
+  };
 
   return (
     <DemoModeContext.Provider value={demo}>
@@ -1587,34 +1645,8 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
 
         <PizzaHero />
         <PizzaMarquee />
-        <PizzaAbout />
-        <PizzaMenuCarousel />
-        <PizzaTestimonials />
-        <PizzaMarquee />
-
-        <PizzaSection id="gallery" eyebrow="Gallery" title="Behind the" titleOutline="Oven Door" bg={P.creamDark} color={P.charcoal}>
-          <GallerySection />
-        </PizzaSection>
-
+        {sectionOrder.map((key) => renderSection(key))}
         <PizzaHours />
-
-        {s.showBlogSection && (
-          <PizzaSection id="blog" eyebrow="News" title="What's" titleOutline="Cooking" bg={P.cream} color={P.charcoal}>
-            <BlogSection />
-          </PizzaSection>
-        )}
-
-        {careerVisible && (
-          <PizzaSection id="karriere" eyebrow="Join the Team" title="We're" titleOutline="Hiring" bg={P.charcoal} color={P.white}>
-            <CareerSection />
-          </PizzaSection>
-        )}
-
-        {reservationVisible && (
-          <PizzaSection id="reservation" eyebrow="Reservierung" title="Book Your" titleOutline="Table" bg={P.cream} color={P.charcoal}>
-            <ReservationSection demo={demo} />
-          </PizzaSection>
-        )}
 
         <PizzaLocations />
         <PizzaFooter />

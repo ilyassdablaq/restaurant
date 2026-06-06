@@ -1152,6 +1152,26 @@ const AsiaFooter = () => {
   );
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const ASIA_SECTION_DEFS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "gallery" },
+  { key: "testimonials" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+  { key: "marquee" },
+];
+
+function getAsiaSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return ASIA_SECTION_DEFS.map((d) => d.key);
+}
+
 // ── Main Layout ────────────────────────────────────────────────────────────────
 export function AsiaLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
@@ -1162,62 +1182,82 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
   const careerVisible      = s.careerVisible      !== "false";
   const hasHeroImg         = demo || heroImages.length > 0 || !!s.heroImageUrl;
 
-  return (
-    <DemoModeContext.Provider value={demo}>
-      <div style={{ background: C.bg }}>
-        <AsiaNav overlayMode={hasHeroImg} />
-        <AsiaHero />
-        <AsiaAbout />
-        <AsiaMenu />
+  const sectionOrder = getAsiaSectionOrder(s.sectionOrder);
 
-        <section id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
-          <WaveBorder color={C.accent} opacity={0.2} />
-          <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
-            <GallerySection />
-          </div>
-          <div style={{ marginTop: "3rem" }}><WaveBorder color={C.accent} opacity={0.2} /></div>
-        </section>
-
-        <TestimonialsSection
-          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-          bg={s.testimonialsBgColor || C.sectionAlt}
-          text={s.testimonialsTextColor || C.text}
-          accent={C.accent}
-        />
-
-        {s.showBlogSection && (
-          <section id="blog" style={{ background: C.sectionAlt, padding: "7rem 2.5rem" }}>
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <AsiaAbout key="about" />;
+      case "menu":
+        return <AsiaMenu key="menu" />;
+      case "gallery":
+        return (
+          <section key="gallery" id="gallery" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+            <WaveBorder color={C.accent} opacity={0.2} />
+            <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
+              <GallerySection />
+            </div>
+            <div style={{ marginTop: "3rem" }}><WaveBorder color={C.accent} opacity={0.2} /></div>
+          </section>
+        );
+      case "testimonials":
+        return (
+          <TestimonialsSection
+            key="testimonials"
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || C.sectionAlt}
+            text={s.testimonialsTextColor || C.text}
+            accent={C.accent}
+          />
+        );
+      case "blog":
+        return s.showBlogSection ? (
+          <section key="blog" id="blog" style={{ background: C.sectionAlt, padding: "7rem 2.5rem" }}>
             <WaveBorder color={C.accent} opacity={0.2} />
             <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
               <BlogSection />
             </div>
           </section>
-        )}
-
-        {careerVisible && (
-          <section id="karriere" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
+        ) : null;
+      case "career":
+        return careerVisible ? (
+          <section key="career" id="karriere" style={{ background: C.bg, padding: "7rem 2.5rem" }}>
             <WaveBorder color={C.accent} opacity={0.2} />
             <div style={{ maxWidth: 1280, margin: "3rem auto 0" }}>
               <CareerSection />
             </div>
           </section>
-        )}
-
-        <AsiaHours />
-
-        {reservationVisible && (
-          <section id="reservation" style={{ background: C.bg, padding: "0" }}>
+        ) : null;
+      case "hours":
+        return <AsiaHours key="hours" />;
+      case "reservation":
+        return reservationVisible ? (
+          <section key="reservation" id="reservation" style={{ background: C.bg, padding: "0" }}>
             <ReservationSection demo={demo} />
           </section>
-        )}
+        ) : null;
+      case "marquee":
+        return (
+          <MarqueeBand
+            key="marquee"
+            defaultBg="hsl(var(--accent))"
+            defaultText="#fff"
+            wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
+            itemStyle={{ fontSize: "0.75rem", letterSpacing: "0.14em", fontWeight: 500 }}
+            separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
+          />
+        );
+      default:
+        return null;
+    }
+  };
 
-        <MarqueeBand
-          defaultBg="hsl(var(--accent))"
-          defaultText="#fff"
-          wrapperStyle={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}
-          itemStyle={{ fontSize: "0.75rem", letterSpacing: "0.14em", fontWeight: 500 }}
-          separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
-        />
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <AsiaNav overlayMode={hasHeroImg} />
+        <AsiaHero />
+        {sectionOrder.map((key) => renderSection(key))}
         <AsiaLocations />
         <AsiaFooter />
         <RatingWidget />

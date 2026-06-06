@@ -752,6 +752,27 @@ const ModernFooter = () => {
   );
 };
 
+// ── Section order helpers ─────────────────────────────────────────────────────
+const MODERN_SECTIONS = [
+  { key: "about" },
+  { key: "menu" },
+  { key: "gallery" },
+  { key: "testimonials" },
+  { key: "blog" },
+  { key: "career" },
+  { key: "reservation" },
+  { key: "marquee" },
+  { key: "hours" },
+];
+
+function getModernSectionOrder(json: string): string[] {
+  try {
+    const parsed = JSON.parse(json);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+  } catch { /* fall through */ }
+  return MODERN_SECTIONS.map((d) => d.key);
+}
+
 // ── Main Layout ───────────────────────────────────────────────────────────────
 export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
@@ -765,60 +786,80 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
   const menuVisible     = s.menuVisible     !== "false";
   const hasHeroImg      = demo || heroImages.length > 0 || !!s.heroImageUrl;
 
+  const sectionOrder = getModernSectionOrder(s.sectionOrder);
+
+  const renderSection = (key: string) => {
+    switch (key) {
+      case "about":
+        return <ModernAbout key="about" />;
+      case "hours":
+        return <ModernHours key="hours" />;
+      case "menu":
+        return menuVisible ? (
+          <ModernSection key="menu" id="menu" label={t("nav.menu") || "Speisekarte"}
+            bg={s.menuBgColor || C.bg} color={s.menuTextColor || C.text}>
+            <MenuSection />
+          </ModernSection>
+        ) : null;
+      case "gallery":
+        return (
+          <ModernSection key="gallery" id="gallery" label={t("nav.gallery") || "Galerie"}
+            bg={s.galleryBgColor || C.bgAlt} color={s.galleryTextColor || C.text}>
+            <GallerySection />
+          </ModernSection>
+        );
+      case "testimonials":
+        return (
+          <TestimonialsSection
+            key="testimonials"
+            variant={(s.testimonialStyle || "tape") as TestimonialVariant}
+            bg={s.testimonialsBgColor || C.bgAlt}
+            text={s.testimonialsTextColor || C.text}
+            accent={ACCENT}
+          />
+        );
+      case "blog":
+        return s.showBlogSection ? (
+          <ModernSection key="blog" id="blog" label={t("nav.news") || "News"}
+            bg={s.blogBgColor || C.bg} color={s.blogTextColor || C.text}>
+            <BlogSection />
+          </ModernSection>
+        ) : null;
+      case "career":
+        return careerVisible ? (
+          <ModernSection key="career" id="karriere" label={t("nav.career") || "Karriere"}
+            bg={s.careerBgColor || C.bg} color={s.careerTextColor || C.text}>
+            <CareerSection />
+          </ModernSection>
+        ) : null;
+      case "reservation":
+        return reservationVisible ? (
+          <ModernSection key="reservation" id="reservation" label={t("hero.reserve") || "Reservierung"}
+            bg={s.reservationBgColor || C.bg} color={s.reservationTextColor || C.text}>
+            <ReservationSection />
+          </ModernSection>
+        ) : null;
+      case "marquee":
+        return (
+          <MarqueeBand
+            key="marquee"
+            defaultBg={C.text}
+            defaultText={C.bg}
+            wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
+            itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <DemoModeContext.Provider value={demo}>
       <div style={{ background: C.bg }}>
         <ModernNav overlayMode={hasHeroImg} />
         <ModernHero />
-        <ModernAbout />
-        <ModernHours />
-
-        {menuVisible && (
-          <ModernSection id="menu" label={t("nav.menu") || "Speisekarte"}
-            bg={s.menuBgColor || C.bg} color={s.menuTextColor || C.text}>
-            <MenuSection />
-          </ModernSection>
-        )}
-
-        <ModernSection id="gallery" label={t("nav.gallery") || "Galerie"}
-          bg={s.galleryBgColor || C.bgAlt} color={s.galleryTextColor || C.text}>
-          <GallerySection />
-        </ModernSection>
-
-        <TestimonialsSection
-          variant={(s.testimonialStyle || "tape") as TestimonialVariant}
-          bg={s.testimonialsBgColor || C.bgAlt}
-          text={s.testimonialsTextColor || C.text}
-          accent={ACCENT}
-        />
-
-        {s.showBlogSection && (
-          <ModernSection id="blog" label={t("nav.news") || "News"}
-            bg={s.blogBgColor || C.bg} color={s.blogTextColor || C.text}>
-            <BlogSection />
-          </ModernSection>
-        )}
-
-        {careerVisible && (
-          <ModernSection id="karriere" label={t("nav.career") || "Karriere"}
-            bg={s.careerBgColor || C.bg} color={s.careerTextColor || C.text}>
-            <CareerSection />
-          </ModernSection>
-        )}
-
-        {reservationVisible && (
-          <ModernSection id="reservation" label={t("hero.reserve") || "Reservierung"}
-            bg={s.reservationBgColor || C.bg} color={s.reservationTextColor || C.text}>
-            <ReservationSection />
-          </ModernSection>
-        )}
-
-        <MarqueeBand
-          defaultBg={C.text}
-          defaultText={C.bg}
-          wrapperStyle={{ borderTop: `1px solid ${C.border}` }}
-          itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
-        />
+        {sectionOrder.map((key) => renderSection(key))}
         <ModernLocations />
         <ModernFooter />
         <RatingWidget />

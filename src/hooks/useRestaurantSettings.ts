@@ -109,6 +109,7 @@ export type VisibilitySettings = {
   faqVisible: string;        // "true" | "false"
   faqJson: string;           // JSON: [{question, answer}]
   extraSectionOrder: string; // JSON: string[] — ordered section keys
+  sectionOrder: string;      // JSON array of section keys for current template
 };
 
 export type DesignSettings = {
@@ -192,6 +193,7 @@ const DEFAULT: RestaurantSettings = {
   faqVisible:         "false",
   faqJson:            "[]",
   extraSectionOrder:  '["locations","stats","marquee","faq"]',
+  sectionOrder:       '["about","menu","gallery","testimonials","blog","career","reservation"]',
   currency: "€",
   footerSubtitle:    "",
   footerNameColor:   "#4d7060",
@@ -548,6 +550,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     faqVisible:         map["faqVisible"]          ?? DEFAULT.faqVisible,
     faqJson:            map["faqJson"]             ?? DEFAULT.faqJson,
     extraSectionOrder:  map["extraSectionOrder"]   ?? DEFAULT.extraSectionOrder,
+    sectionOrder:       map["sectionOrder"]        ?? DEFAULT.sectionOrder,
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,
