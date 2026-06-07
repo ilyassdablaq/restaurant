@@ -4,6 +4,7 @@ import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useDemoMode } from "@/context/DemoModeContext";
 import { getTenantId } from "@/hooks/useTenant";
 import { reservationSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
@@ -17,7 +18,12 @@ type FieldErrors = Partial<Record<string, string>>;
 
 const getError = (errors: FieldErrors, field: string) => errors[field];
 
-const ReservationSection = ({ demo = false }: { demo?: boolean }) => {
+const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
+  // Fall back to DemoModeContext when the prop isn't passed, so demo mode is
+  // honoured even by layouts that render <ReservationSection/> without it
+  // (e.g. the default RestaurantLayout). Prevents real submits in demo previews.
+  const demoContext = useDemoMode();
+  const demo = demoProp || demoContext;
   const { t } = useTranslation();
   const s = useRestaurantSettings();
   const ref = useRef(null);

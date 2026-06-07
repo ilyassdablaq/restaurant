@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 /** Opens the mobile hamburger menu if the desktop nav is not visible. */
 async function openMobileMenuIfNeeded(page: import("@playwright/test").Page) {
@@ -12,9 +12,13 @@ test.describe("Navigation", () => {
   test("landing → /register via header CTA", async ({ page }) => {
     await page.goto("/");
     await openMobileMenuIfNeeded(page);
+    // Header renders both a desktop and a mobile CTA in the DOM; click the
+    // currently visible one to avoid a strict-mode 2-element match.
     await page
       .locator("header")
       .getByRole("link", { name: /Kostenlos starten/ })
+      .filter({ visible: true })
+      .first()
       .click();
     await expect(page).toHaveURL("/register");
   });
@@ -32,6 +36,8 @@ test.describe("Navigation", () => {
     await page
       .locator("header")
       .getByRole("link", { name: /Restaurant-Login/ })
+      .filter({ visible: true })
+      .first()
       .click();
     await expect(page).toHaveURL("/admin");
   });

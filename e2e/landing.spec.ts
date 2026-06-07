@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test.describe("Landing page", () => {
   test.beforeEach(async ({ page }) => {
@@ -18,19 +18,24 @@ test.describe("Landing page", () => {
   });
 
   test("stats bar shows the four key numbers", async ({ page }) => {
-    const statsBar = page.locator("section").filter({ hasText: "0 €" });
+    // Scope to the stats strip by its first stat label, then assert each number.
+    const statsBar = page
+      .locator("section")
+      .filter({ hasText: "Kostenloser Start" })
+      .first();
     await statsBar.scrollIntoViewIfNeeded();
     for (const value of ["0 €", "6", "<10", "100%"]) {
       await expect(statsBar.getByText(value, { exact: true })).toBeVisible();
     }
   });
 
-  test("features grid contains 7 cards", async ({ page }) => {
-    const featuresSection = page
+  test("bento feature grid contains 7 cards", async ({ page }) => {
+    const bento = page
       .locator("section")
-      .filter({ hasText: /Alles was dein Restaurant braucht/ });
-    await featuresSection.scrollIntoViewIfNeeded();
-    await expect(featuresSection.locator("h3")).toHaveCount(7);
+      .filter({ hasText: /Restaurant online braucht/ })
+      .first();
+    await bento.scrollIntoViewIfNeeded();
+    await expect(bento.locator("h3")).toHaveCount(7);
   });
 
   test("FAQ accordion opens and closes", async ({ page }) => {
@@ -41,15 +46,16 @@ test.describe("Landing page", () => {
     await expect(firstQuestion).toBeVisible();
 
     // Closed by default
-    await expect(page.getByText(/SaaS-Plattform/).first()).toBeHidden();
+    await expect(firstQuestion).toHaveAttribute("aria-expanded", "false");
 
     // Open
     await firstQuestion.click();
+    await expect(firstQuestion).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByText(/SaaS-Plattform/).first()).toBeVisible();
 
     // Close
     await firstQuestion.click();
-    await expect(page.getByText(/SaaS-Plattform/).first()).toBeHidden();
+    await expect(firstQuestion).toHaveAttribute("aria-expanded", "false");
   });
 
   test("multiple FAQ items can open independently", async ({ page }) => {
@@ -60,6 +66,8 @@ test.describe("Landing page", () => {
     await q1.click();
     await q2.click();
 
+    await expect(q1).toHaveAttribute("aria-expanded", "true");
+    await expect(q2).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByText(/SaaS-Plattform/).first()).toBeVisible();
     await expect(page.getByText(/ohne Programmierkenntnisse/)).toBeVisible();
   });

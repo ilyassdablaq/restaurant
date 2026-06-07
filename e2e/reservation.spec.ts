@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 // Uses /?demo=true — reservation section is visible and interactive,
 // but submit is intentionally disabled (no real restaurant context).

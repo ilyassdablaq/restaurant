@@ -89,6 +89,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
     <div className="border-b border-border/60 last:border-b-0">
       <button
         onClick={() => setOpen(!open)}
+        aria-expanded={open}
         className="w-full flex items-center justify-between gap-4 py-5 text-left group"
       >
         <span className="font-medium text-foreground text-base leading-snug group-hover:text-accent transition-colors">
