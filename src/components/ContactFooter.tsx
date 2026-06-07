@@ -77,6 +77,7 @@ const ContactFooter = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
   const hours = parsedHours(s.hoursJson);
+  const locationsVisible = s.locationsVisible !== "false";
   const [extraLocations, setExtraLocations] = useState<RestaurantLocation[]>([]);
 
   useEffect(() => {
@@ -259,7 +260,7 @@ const ContactFooter = () => {
           </div>
         </div>
 
-        {extraLocations.length > 0 && (
+        {extraLocations.length > 0 && locationsVisible && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
