@@ -1126,15 +1126,17 @@ const ASIA_SECTION_DEFS = [
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
-  { key: "stats" },
-  { key: "locations" },
   { key: "faq" },
 ];
 
+const VALID_ASIA_KEYS = new Set(ASIA_SECTION_DEFS.map((s) => s.key));
 function getAsiaSectionOrder(json: string): string[] {
   try {
     const parsed = JSON.parse(json);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const filtered = (parsed as string[]).filter((k) => VALID_ASIA_KEYS.has(k));
+      if (filtered.length > 0) return filtered;
+    }
   } catch { /* fall through */ }
   return ASIA_SECTION_DEFS.map((d) => d.key);
 }

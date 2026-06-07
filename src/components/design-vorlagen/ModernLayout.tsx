@@ -764,15 +764,18 @@ const MODERN_SECTIONS = [
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
-  { key: "stats" },
-  { key: "locations" },
   { key: "faq" },
 ];
 
+const VALID_Modern_KEYS = new Set(MODERN_SECTIONS.map((s) => s.key));
+const VALID_MODERN_KEYS = new Set(MODERN_SECTIONS.map((s) => s.key));
 function getModernSectionOrder(json: string): string[] {
   try {
     const parsed = JSON.parse(json);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const filtered = (parsed as string[]).filter((k) => VALID_MODERN_KEYS.has(k));
+      if (filtered.length > 0) return filtered;
+    }
   } catch { /* fall through */ }
   return MODERN_SECTIONS.map((d) => d.key);
 }

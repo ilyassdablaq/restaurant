@@ -37,10 +37,15 @@ const RESTAURANT_SECTIONS = [
   { key: "faq" },
 ];
 
+const VALID_SECTION_KEYS = new Set(RESTAURANT_SECTIONS.map((s) => s.key));
+
 function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
   try {
     const parsed = JSON.parse(json);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const filtered = (parsed as string[]).filter((k) => VALID_SECTION_KEYS.has(k));
+      if (filtered.length > 0) return filtered;
+    }
   } catch { /* fall through */ }
   return defaults.map((d) => d.key);
 }

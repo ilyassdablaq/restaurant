@@ -699,15 +699,18 @@ const CAFE_SECTIONS = [
   { key: "career" },
   { key: "reservation" },
   { key: "marquee" },
-  { key: "stats" },
-  { key: "locations" },
   { key: "faq" },
 ];
 
+const VALID_Cafe_KEYS = new Set(CAFE_SECTIONS.map((s) => s.key));
+const VALID_CAFE_KEYS = new Set(CAFE_SECTIONS.map((s) => s.key));
 function getCafeSectionOrder(json: string): string[] {
   try {
     const parsed = JSON.parse(json);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as string[];
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const filtered = (parsed as string[]).filter((k) => VALID_CAFE_KEYS.has(k));
+      if (filtered.length > 0) return filtered;
+    }
   } catch { /* fall through */ }
   return CAFE_SECTIONS.map((d) => d.key);
 }
