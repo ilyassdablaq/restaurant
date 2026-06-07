@@ -16,7 +16,6 @@ import TestimonialsSection, { type TestimonialVariant } from "@/components/Testi
 import { useTranslation } from "react-i18next";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { getTenantId } from "@/hooks/useTenant";
-import { StatCards } from "@/components/StatCards";
 import {
   restaurantJsonLd,
   organizationJsonLd,
@@ -26,14 +25,12 @@ import {
   absoluteUrl,
 } from "@/lib/seo";
 
-
 const RESTAURANT_SECTIONS = [
   { key: "about" },
   { key: "marquee" },
   { key: "menu" },
   { key: "testimonials" },
   { key: "gallery" },
-  { key: "stats" },
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
@@ -56,8 +53,7 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const careerVisible = s.careerVisible !== "false";
   const reservationVisible = s.reservationVisible !== "false";
   const menuVisible = s.menuVisible !== "false";
-  const statsVisible = s.statsVisible !== "false";
-  const locationsVisible = s.locationsVisible !== "false";
+  const marqueeVisible = s.marqueeVisible !== "false";
   const faqVisible = s.faqVisible !== "false";
 
   useEffect(() => {
@@ -107,14 +103,14 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
               case "about":
                 return <AboutSection key="about" />;
               case "marquee":
-                return (
+                return marqueeVisible ? (
                   <MarqueeBand
                     key="marquee"
                     defaultBg="hsl(var(--accent))"
                     defaultText="#fff"
                     itemStyle={{ fontSize: "0.8rem" }}
                   />
-                );
+                ) : null;
               case "menu":
                 return menuVisible ? <MenuSection key="menu" currency={s.currency} /> : null;
               case "testimonials":
@@ -129,3 +125,22 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
                 );
               case "gallery":
                 return <GallerySection key="gallery" />;
+              case "blog":
+                return s.showBlogSection ? <BlogSection key="blog" /> : null;
+              case "career":
+                return careerVisible ? <CareerSection key="career" /> : null;
+              case "reservation":
+                return reservationVisible ? <ReservationSection key="reservation" /> : null;
+              case "faq":
+                return null;
+              default:
+                return null;
+            }
+          })}
+          <ContactFooter />
+        </main>
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}
