@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
+import { Reorder, useDragControls } from "framer-motion";
 import {
   Save, Loader2, ChevronUp, ChevronDown,
-  Plus, Trash2, MapPin,
+  Plus, Trash2, MapPin, GripVertical,
 } from "lucide-react";
 import { loadSettings, saveSettings, clearSettingsCache, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
@@ -375,21 +376,42 @@ function SectionOrderEditor({
   const currentOrder = getSectionOrder(form.sectionOrder || "", templateSections);
   // Filter to only keys that exist in this template
   const validKeys = new Set(templateSections.map((s) => s.key));
-  const orderedKeys = currentOrder.filter((k) => validKeys.has(k));
+  const persistedKeys = currentOrder.filter((k) => validKeys.has(k));
   // Append any template sections not yet in the order
   templateSections.forEach((s) => {
-    if (!orderedKeys.includes(s.key)) orderedKeys.push(s.key);
+    if (!persistedKeys.includes(s.key)) persistedKeys.push(s.key);
   });
+
+  // Local order so drag feels instant; synced from props when they change.
+  const [order, setOrder] = useState<string[]>(persistedKeys);
+  useEffect(() => {
+    // Re-sync if the persisted order (or template) changes externally.
+    if (JSON.stringify(order) !== JSON.stringify(persistedKeys)) {
+      setOrder(persistedKeys);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.sectionOrder, template]);
 
   const labelOf = (key: string) =>
     templateSections.find((s) => s.key === key)?.label ?? key;
 
-  const move = async (idx: number, dir: -1 | 1) => {
-    const newOrder = [...orderedKeys];
+  const persist = (next: string[]) => {
+    void saveField("sectionOrder", JSON.stringify(next));
+  };
+
+  // Drag end: persist whatever order the list settled into.
+  const handleReorder = (next: string[]) => setOrder(next);
+  const commit = () => {
+    if (JSON.stringify(order) !== JSON.stringify(persistedKeys)) persist(order);
+  };
+
+  const move = (idx: number, dir: -1 | 1) => {
     const swapIdx = idx + dir;
-    if (swapIdx < 0 || swapIdx >= newOrder.length) return;
-    [newOrder[idx], newOrder[swapIdx]] = [newOrder[swapIdx], newOrder[idx]];
-    await saveField("sectionOrder", JSON.stringify(newOrder));
+    if (swapIdx < 0 || swapIdx >= order.length) return;
+    const next = [...order];
+    [next[idx], next[swapIdx]] = [next[swapIdx], next[idx]];
+    setOrder(next);
+    persist(next);
   };
 
   return (
@@ -397,50 +419,92 @@ function SectionOrderEditor({
       <div className="mb-3">
         <h3 className="font-serif text-xl font-semibold">Sektionsreihenfolge</h3>
         <p className="text-xs text-warm-dark/50 mt-0.5">
-          Lege fest, in welcher Reihenfolge die Sektionen auf der Website erscheinen.
+          Ziehe die Sektionen am Griff <GripVertical size={11} className="inline -mt-0.5 text-warm-dark/40" /> in die gewünschte Reihenfolge – oder nutze die Pfeile.
         </p>
         <p className="mt-1 text-xs text-warm-dark/40 italic">
           Hero und Footer sind immer an erster/letzter Position und nicht verschiebbar.
         </p>
       </div>
 
-      <div className="space-y-2">
-        {orderedKeys.map((key, idx) => (
-          <div
+      <Reorder.Group axis="y" values={order} onReorder={handleReorder} className="space-y-2">
+        {order.map((key, idx) => (
+          <SectionOrderRow
             key={key}
-            className="flex items-center gap-3 rounded-sm border border-warm-dark/15 bg-warm-cream/30 px-4 py-2.5"
-          >
-            {/* Move arrows */}
-            <div className="flex flex-col gap-0.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => void move(idx, -1)}
-                disabled={idx === 0}
-                className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
-                title="Nach oben"
-              >
-                <ChevronUp size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => void move(idx, 1)}
-                disabled={idx === orderedKeys.length - 1}
-                className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
-                title="Nach unten"
-              >
-                <ChevronDown size={14} />
-              </button>
-            </div>
-
-            {/* Position number */}
-            <span className="w-5 text-center text-xs text-warm-dark/35 shrink-0 font-mono">{idx + 1}</span>
-
-            {/* Section label */}
-            <span className="flex-1 text-sm font-medium text-warm-dark">{labelOf(key)}</span>
-          </div>
+            value={key}
+            label={labelOf(key)}
+            index={idx}
+            isFirst={idx === 0}
+            isLast={idx === order.length - 1}
+            onMove={move}
+            onCommit={commit}
+          />
         ))}
-      </div>
+      </Reorder.Group>
     </section>
+  );
+}
+
+function SectionOrderRow({
+  value, label, index, isFirst, isLast, onMove, onCommit,
+}: {
+  value: string;
+  label: string;
+  index: number;
+  isFirst: boolean;
+  isLast: boolean;
+  onMove: (idx: number, dir: -1 | 1) => void;
+  onCommit: () => void;
+}) {
+  const controls = useDragControls();
+
+  return (
+    <Reorder.Item
+      value={value}
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onCommit}
+      whileDrag={{ scale: 1.02, boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}
+      className="flex items-center gap-3 rounded-sm border border-warm-dark/15 bg-warm-cream/30 px-3 py-2.5 select-none"
+    >
+      {/* Drag handle */}
+      <button
+        type="button"
+        onPointerDown={(e) => controls.start(e)}
+        className="shrink-0 cursor-grab active:cursor-grabbing touch-none p-0.5 text-warm-dark/30 hover:text-warm-dark transition-colors"
+        title="Zum Verschieben ziehen"
+        aria-label={`${label} verschieben`}
+      >
+        <GripVertical size={16} />
+      </button>
+
+      {/* Move arrows */}
+      <div className="flex flex-col gap-0.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => onMove(index, -1)}
+          disabled={isFirst}
+          className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
+          title="Nach oben"
+        >
+          <ChevronUp size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={() => onMove(index, 1)}
+          disabled={isLast}
+          className="p-0.5 rounded text-warm-dark/30 hover:text-warm-dark disabled:opacity-20 transition-colors"
+          title="Nach unten"
+        >
+          <ChevronDown size={14} />
+        </button>
+      </div>
+
+      {/* Position number */}
+      <span className="w-5 text-center text-xs text-warm-dark/35 shrink-0 font-mono">{index + 1}</span>
+
+      {/* Section label */}
+      <span className="flex-1 text-sm font-medium text-warm-dark">{label}</span>
+    </Reorder.Item>
   );
 }
 

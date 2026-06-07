@@ -31,7 +31,8 @@ export function MarqueeBand({
 }: MarqueeBandProps) {
   const s = useRestaurantSettings();
 
-  // Only render if marqueeText is set
+  // Respect the visibility toggle, then require text content
+  if (s.marqueeVisible === "false") return null;
   if (!s.marqueeText?.trim()) return null;
 
   const items = s.marqueeText.split("|").map(t => t.trim()).filter(Boolean);

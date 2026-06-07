@@ -16,6 +16,7 @@ import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ────────────────────────────────────────────────────────────────
@@ -1013,3 +1014,37 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
             separator={<span style={{ opacity: 0.5 }}>❖</span>}
           />
         );
+      case "faq":
+        return faqVisible ? (
+          <FaqAccordion
+            key="faq"
+            theme={{
+              sectionBg: C.bg,
+              itemBg: C.sectionAlt,
+              itemBorder: `1px solid ${C.gold}40`,
+              radius: "8px",
+              headingColor: C.text,
+              answerColor: "rgba(201,132,58,0.85)",
+              accent: C.gold,
+              headingFont: "var(--font-serif)",
+            }}
+          />
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <BazaarNav overlayMode={hasHeroImg} />
+        <BazaarHero />
+        {sectionOrder.map((key) => renderSection(key))}
+        <BazaarLocations />
+        <BazaarFooter />
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}

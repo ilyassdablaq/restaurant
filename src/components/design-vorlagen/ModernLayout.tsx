@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
@@ -865,3 +866,38 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
             itemStyle={{ fontSize: "0.72rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
           />
         );
+      case "faq":
+        return faqVisible ? (
+          <FaqAccordion
+            key="faq"
+            theme={{
+              sectionBg: C.bg,
+              itemBg: C.bgAlt,
+              itemBorder: `1px solid ${C.border}`,
+              radius: "8px",
+              headingColor: C.text,
+              answerColor: C.textMuted,
+              accent: ACCENT,
+              headingFont: "var(--font-serif)",
+              headingStyle: { letterSpacing: "-0.01em" },
+            }}
+          />
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <ModernNav overlayMode={hasHeroImg} />
+        <ModernHero />
+        {sectionOrder.map((key) => renderSection(key))}
+        <ModernLocations />
+        <ModernFooter />
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}

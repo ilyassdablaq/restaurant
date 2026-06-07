@@ -76,6 +76,17 @@ describe("i18n — admin.settings_invoices_btn (all locales)", () => {
   it("it: defined and non-empty", () => { const v = adminKey(it_, "settings_invoices_btn"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
 });
 
+// ─── FAQ per-section color label (Design tab) ─────────────────
+
+describe("i18n — admin.design_section_faq (all locales)", () => {
+  it("de: defined and non-empty", () => { const v = adminKey(de, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("en: defined and non-empty", () => { const v = adminKey(en, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("fr: defined and non-empty", () => { const v = adminKey(fr, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("ar: defined and non-empty", () => { const v = adminKey(ar, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("es: defined and non-empty", () => { const v = adminKey(es, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("it: defined and non-empty", () => { const v = adminKey(it_, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+});
+
 // ─── jobs_intro no longer contains 'small team' phrase ────────
 
 describe("i18n — platform_pages.jobs_intro: 'small team' phrase removed", () => {

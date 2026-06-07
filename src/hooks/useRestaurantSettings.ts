@@ -146,6 +146,8 @@ export type DesignSettings = {
   locationsTextColor: string;
   testimonialsBgColor: string;
   testimonialsTextColor: string;
+  faqBgColor: string;
+  faqTextColor: string;
   testimonialStyle: string;
 };
 
@@ -260,6 +262,8 @@ const DEFAULT: RestaurantSettings = {
   locationsTextColor: "",
   testimonialsBgColor: "",
   testimonialsTextColor: "",
+  faqBgColor: "",
+  faqTextColor: "",
   testimonialStyle: "tape",
   buttonStyle:       "square",
   ornamentStyle:     "none",
@@ -617,6 +621,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     locationsTextColor:   map["locationsTextColor"]    ?? DEFAULT.locationsTextColor,
     testimonialsBgColor:  map["testimonialsBgColor"]   ?? DEFAULT.testimonialsBgColor,
     testimonialsTextColor: map["testimonialsTextColor"] ?? DEFAULT.testimonialsTextColor,
+    faqBgColor:           map["faqBgColor"]            ?? DEFAULT.faqBgColor,
+    faqTextColor:         map["faqTextColor"]          ?? DEFAULT.faqTextColor,
     testimonialStyle:     map["testimonialStyle"]      ?? DEFAULT.testimonialStyle,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,

@@ -81,6 +81,17 @@ function AppProviders({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Reset scroll to the top whenever the route (pathname) changes. Without this,
+// React Router preserves the previous page's scroll position, so navigating
+// (e.g. logging out → "/") can open the new page scrolled down.
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 function ThemeReset() {
   useEffect(() => {
     document.documentElement.style.removeProperty("--background");
@@ -101,6 +112,7 @@ const App = () => (
       <Sonner />
       <PwaUpdater />
       <BrowserRouter>
+        <ScrollToTop />
         <AppProviders>
         <CookieBanner />
         <Suspense fallback={<PageLoader />}>

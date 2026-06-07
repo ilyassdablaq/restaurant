@@ -247,6 +247,9 @@ const AdminDashboard = () => {
     }
 
     setIsAuthenticated(true);
+    // Reset scroll so the dashboard opens at the top (esp. on mobile, where the
+    // login form may have been scrolled down).
+    window.scrollTo(0, 0);
     if (data.session) {
       void loadRestaurantForUser(data.session.user.id);
     }
@@ -310,6 +313,9 @@ const AdminDashboard = () => {
     setRestaurantPlan(null);
     window.history.replaceState(null, "", "/admin");
     navigate("/");
+    // Land at the top of the page after logout instead of keeping the
+    // dashboard's scroll position.
+    window.scrollTo(0, 0);
   };
 
   const TAB_LABELS: Record<Tab, string> = {
@@ -327,7 +333,9 @@ const AdminDashboard = () => {
     extra: "Extra",
   };
 
-  const inputCls = "w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
+  // text-base (16px) on mobile prevents iOS Safari from auto-zooming when an input
+  // is focused; sm:text-sm keeps the original 14px look on larger screens.
+  const inputCls = "w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-base sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
   const labelCls = "block text-sm font-medium text-foreground mb-1.5";
   const btnCls = "w-full flex items-center justify-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
 

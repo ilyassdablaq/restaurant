@@ -10,6 +10,7 @@ import BlogSection from "@/components/BlogSection";
 import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import Seo from "@/components/Seo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
@@ -137,7 +138,21 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
               case "reservation":
                 return reservationVisible ? <ReservationSection key="reservation" /> : null;
               case "faq":
-                return null;
+                return faqVisible ? (
+                  <FaqAccordion
+                    key="faq"
+                    theme={{
+                      sectionBg: s.sectionBgColor || "hsl(var(--background))",
+                      itemBg: "hsl(var(--card))",
+                      itemBorder: "1px solid hsl(var(--border))",
+                      radius: "8px",
+                      headingColor: "hsl(var(--foreground))",
+                      answerColor: "hsl(var(--muted-foreground))",
+                      accent: "hsl(var(--accent))",
+                      headingFont: "var(--font-serif)",
+                    }}
+                  />
+                ) : null;
               default:
                 return null;
             }

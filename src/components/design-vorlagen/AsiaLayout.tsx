@@ -15,6 +15,7 @@ import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ─────────────────────────────────────────────────────────────────
@@ -1225,3 +1226,37 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
             separator={<span style={{ opacity: 0.6, fontSize: "0.5rem" }}>✦</span>}
           />
         );
+      case "faq":
+        return faqVisible ? (
+          <FaqAccordion
+            key="faq"
+            theme={{
+              sectionBg: C.bg,
+              itemBg: C.sectionAlt,
+              itemBorder: `1px solid ${C.accent}40`,
+              radius: "8px",
+              headingColor: C.text,
+              answerColor: C.textMuted,
+              accent: C.accent,
+              headingFont: "var(--font-serif)",
+            }}
+          />
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <DemoModeContext.Provider value={demo}>
+      <div style={{ background: C.bg }}>
+        <AsiaNav overlayMode={hasHeroImg} />
+        <AsiaHero />
+        {sectionOrder.map((key) => renderSection(key))}
+        <AsiaLocations />
+        <AsiaFooter />
+        <RatingWidget />
+      </div>
+    </DemoModeContext.Provider>
+  );
+}

@@ -105,4 +105,15 @@ describe("defaultSettings", () => {
     expect(defaultSettings.steuernummer).toBe("");
     expect(defaultSettings.ustId).toBe("");
   });
+
+  it("faqVisible defaults to 'false' and faqJson to empty array", () => {
+    expect(defaultSettings.faqVisible).toBe("false");
+    expect(defaultSettings.faqJson).toBe("[]");
+  });
+
+  it("per-section FAQ colors default to empty strings (inherit template)", () => {
+    // Empty means "use the template default" — the Design tab overrides these.
+    expect(defaultSettings.faqBgColor).toBe("");
+    expect(defaultSettings.faqTextColor).toBe("");
+  });
 });

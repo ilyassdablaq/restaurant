@@ -301,6 +301,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       careerBgColor: "", careerTextColor: "",
       footerBgColor: "", footerTextColor: "",
       testimonialsBgColor: "", testimonialsTextColor: "",
+      faqBgColor: "", faqTextColor: "",
     } : prev);
     toast.success(t("admin.design_colors_reset_ok"));
   };
@@ -501,6 +502,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                   { labelKey: "design_section_locations",   bgKey: "locationsBgColor",    textKey: "locationsTextColor",    defaultBg: "#ffffff" },
                   { labelKey: "design_section_marquee",     bgKey: "marqueeBgColor",      textKey: "marqueeTextColor",      defaultBg: "#000000" },
                   { labelKey: "design_section_testimonials", bgKey: "testimonialsBgColor", textKey: "testimonialsTextColor", defaultBg: "#f9f6f1" },
+                  { labelKey: "design_section_faq",         bgKey: "faqBgColor",          textKey: "faqTextColor",          defaultBg: "#f5f1e8" },
                 ] as { labelKey: string; bgKey: keyof RestaurantSettings; textKey: keyof RestaurantSettings; defaultBg: string }[]
               ).map(({ labelKey, bgKey, textKey, defaultBg }) => {
                 const label = t(`admin.${labelKey}`);
