@@ -1,5 +1,8 @@
-﻿import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
+import AdminDashboard from "@/pages/AdminDashboard";
 
-describe("AdminDashboard", () => {
-  it.todo("write tests here");
+describe("AdminDashboard page", () => {
+  it("exports a component function as default", () => {
+    expect(typeof AdminDashboard).toBe("function");
+  });
 });

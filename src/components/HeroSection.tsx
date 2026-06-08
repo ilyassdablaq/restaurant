@@ -5,6 +5,7 @@ import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import { useState, useEffect, useRef, useCallback, useContext } from "react";
 import { CoffeeBeans } from "@/components/CoffeeBeans";
+import { buildHeroSlides, heroGoToIndex } from "./HeroSection.logic";
 
 const SLIDE_INTERVAL = 5000;
 
@@ -87,21 +88,8 @@ const HeroSection = () => {
 
   const demo = useContext(DemoModeContext);
 
-  const DEMO_HERO_IMAGES: Record<string, string> = {
-    restaurant: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&q=80&auto=format&fit=crop",
-    cafe:       "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80&auto=format&fit=crop",
-    elegant:    "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600&q=80&auto=format&fit=crop",
-    modern:     "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=1600&q=80&auto=format&fit=crop",
-  };
-
   // Build slide list: DB images first, then heroImageUrl, then demo fallback per template
-  const slides: string[] = heroImages.length > 0
-    ? heroImages.map((i) => i.url)
-    : s.heroImageUrl
-      ? [s.heroImageUrl]
-      : demo && DEMO_HERO_IMAGES[s.template]
-        ? [DEMO_HERO_IMAGES[s.template]]
-        : [];
+  const slides: string[] = buildHeroSlides(heroImages, s.heroImageUrl, demo, s.template);
 
   const heroGradient = isCafe
     ? "bg-gradient-to-br from-amber-950 via-stone-800 to-stone-900"
@@ -114,7 +102,7 @@ const HeroSection = () => {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const goTo = useCallback((idx: number) => {
-    setCurrent((idx + slides.length) % slides.length);
+    setCurrent(heroGoToIndex(idx, slides.length));
   }, [slides.length]);
 
   const next = useCallback(() => goTo(current + 1), [current, goTo]);

@@ -1,9 +1,14 @@
 import type { RestaurantSettings } from "@/hooks/useRestaurantSettings";
-
-type Stat = { value: string; label: string };
+import {
+  buildStats,
+  statShapeOrDefault,
+  statColorOrAccent,
+  statCardTextColor,
+  type Stat,
+} from "./StatCards.logic";
 
 function SingleCard({ value, label, shape, color }: { value: string; label: string; shape: string; color: string }) {
-  const textColor = shape === "none" ? color : "#fff";
+  const textColor = statCardTextColor(shape, color);
   const mutedColor = shape === "none" ? `${color}80` : "rgba(255,255,255,.75)";
 
   const inner = (
@@ -49,16 +54,16 @@ type Props = {
 };
 
 export function StatCards({ s, accentColor, gap = "2rem", className }: Props) {
-  const stats: Stat[] = [
+  const stats: Stat[] = buildStats([
     { value: s.stat1Value, label: s.stat1Label },
     { value: s.stat2Value, label: s.stat2Label },
     { value: s.stat3Value, label: s.stat3Label },
-  ].filter((st) => st.value.trim() !== "");
+  ]);
 
   if (stats.length === 0) return null;
 
-  const shape = s.statShape || "none";
-  const color = s.statColor || accentColor;
+  const shape = statShapeOrDefault(s.statShape);
+  const color = statColorOrAccent(s.statColor, accentColor);
 
   return (
     <div className={className} style={{ display: "flex", gap, flexWrap: "wrap", alignItems: "center" }}>

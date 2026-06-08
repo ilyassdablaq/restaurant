@@ -26,30 +26,7 @@ import {
   absoluteUrl,
 } from "@/lib/seo";
 
-const RESTAURANT_SECTIONS = [
-  { key: "about" },
-  { key: "marquee" },
-  { key: "menu" },
-  { key: "testimonials" },
-  { key: "gallery" },
-  { key: "blog" },
-  { key: "career" },
-  { key: "reservation" },
-  { key: "faq" },
-];
-
-const VALID_SECTION_KEYS = new Set(RESTAURANT_SECTIONS.map((s) => s.key));
-
-function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
-  try {
-    const parsed = JSON.parse(json);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      const filtered = (parsed as string[]).filter((k) => VALID_SECTION_KEYS.has(k));
-      if (filtered.length > 0) return filtered;
-    }
-  } catch { /* fall through */ }
-  return defaults.map((d) => d.key);
-}
+import { RESTAURANT_SECTIONS, getSectionOrder } from "./RestaurantLayout.logic";
 
 export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();

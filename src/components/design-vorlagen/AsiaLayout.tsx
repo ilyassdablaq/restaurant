@@ -9,6 +9,7 @@ import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { useAsiaColors, statCardValueColor } from "./AsiaLayout.logic";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
@@ -186,32 +187,12 @@ const FloatingChopsticks = ({ accent }: { accent: string }) => {
   );
 };
 
-// ── Farbpalette ────────────────────────────────────────────────────────────────
-function useAsiaColors(bgHex: string, accentHex: string) {
-  const bg = bgHex || "#0d0d0d";
-  const accent = accentHex || "#c0392b";
-  const dark = parseInt((bg || "#0d0d0d").replace("#", "").slice(0, 2), 16) < 100;
-  return {
-    bg,
-    accent,
-    text:       dark ? "#f0ece4"              : "#1a0a00",
-    textMuted:  dark ? "rgba(240,236,228,.6)" : "rgba(26,10,0,.55)",
-    textFaint:  dark ? "rgba(240,236,228,.3)" : "rgba(26,10,0,.3)",
-    border:     dark ? `rgba(192,57,43,.18)`  : `rgba(192,57,43,.2)`,
-    cardBg:     dark ? "rgba(255,255,255,.04)": "#fff8f5",
-    sectionAlt: dark ? "#1a0808"              : "#fff0ee",
-    footerBg:   "#0d0000",
-    red:        accent,
-    gold:       "#c9a84c",
-  };
-}
-
 // ── Stat card shape helper ────────────────────────────────────────────────────
 function StatCard({ value, label, shape, color, accent }: { value: string; label: string; shape: string; color: string; accent: string }) {
   const bg = color || accent;
   const content = (
     <>
-      <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: 700, color: shape === "none" ? accent : "#fff", margin: 0, lineHeight: 1 }}>{value}</p>
+      <p style={{ fontFamily: "var(--font-serif)", fontSize: "1.6rem", fontWeight: 700, color: statCardValueColor(shape, accent), margin: 0, lineHeight: 1 }}>{value}</p>
       <p style={{ fontSize: "0.6rem", color: shape === "none" ? "rgba(240,236,228,.35)" : "rgba(255,255,255,.75)", textTransform: "uppercase", letterSpacing: "0.15em", margin: "0.3rem 0 0" }}>{label}</p>
     </>
   );

@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useSearchParams } from "react-router-dom";
+import { resolveEffectiveTemplate, templateLayoutKey } from "./Index.logic";
 
 const RestaurantLayout = lazy(() => import("@/components/design-vorlagen/RestaurantLayout").then(m => ({ default: m.RestaurantLayout })));
 const CafeLayout       = lazy(() => import("@/components/design-vorlagen/CafeLayout").then(m => ({ default: m.CafeLayout })));
@@ -18,20 +19,24 @@ function TemplateLoader() {
   );
 }
 
+const LAYOUTS = {
+  cafe: CafeLayout,
+  elegant: ElegantLayout,
+  modern: ModernLayout,
+  bazaar: BazaarLayout,
+  asia: AsiaLayout,
+  pizza: PizzaLayout,
+  restaurant: RestaurantLayout,
+} as const;
+
 const Index = ({ demo = false }: { demo?: boolean }) => {
   const s = useRestaurantSettings();
   const [params] = useSearchParams();
 
-  const effectiveTemplate = (demo && params.get("template")) || s.template;
+  const effectiveTemplate = resolveEffectiveTemplate(demo, params.get("template"), s.template);
+  const Layout = LAYOUTS[templateLayoutKey(effectiveTemplate) as keyof typeof LAYOUTS];
 
-  if (effectiveTemplate === "cafe")       return <Suspense fallback={<TemplateLoader />}><CafeLayout demo={demo} /></Suspense>;
-  if (effectiveTemplate === "elegant")    return <Suspense fallback={<TemplateLoader />}><ElegantLayout demo={demo} /></Suspense>;
-  if (effectiveTemplate === "modern")     return <Suspense fallback={<TemplateLoader />}><ModernLayout demo={demo} /></Suspense>;
-  if (effectiveTemplate === "bazaar")     return <Suspense fallback={<TemplateLoader />}><BazaarLayout demo={demo} /></Suspense>;
-  if (effectiveTemplate === "asia")       return <Suspense fallback={<TemplateLoader />}><AsiaLayout demo={demo} /></Suspense>;
-  if (effectiveTemplate === "pizza")      return <Suspense fallback={<TemplateLoader />}><PizzaLayout demo={demo} /></Suspense>;
-
-  return <Suspense fallback={<TemplateLoader />}><RestaurantLayout demo={demo} /></Suspense>;
+  return <Suspense fallback={<TemplateLoader />}><Layout demo={demo} /></Suspense>;
 };
 
 export default Index;

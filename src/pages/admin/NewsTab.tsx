@@ -10,6 +10,7 @@ import {
   type SupportedLang,
 } from "@/hooks/useTranslations";
 import { toast } from "@/components/ui/sonner";
+import { CATEGORY_SUGGESTIONS, emptyPostTr, type PostTranslations } from "./NewsTab.logic";
 
 type Post = {
   date: string;
@@ -20,23 +21,9 @@ type Post = {
 
 const EMPTY_POST: Post = { date: "", category: "", title: "", excerpt: "" };
 
-const CATEGORY_SUGGESTIONS = [
-  "Neuigkeiten", "Angebot", "Saison", "Event", "Frühstück",
-  "News", "Offer", "Season", "Nouveauté", "Offre",
-];
-
 const LANG_LABELS: Record<SupportedLang, string> = {
   de: "DE", en: "EN", fr: "FR", ar: "AR", es: "ES", it: "IT",
 };
-
-// Per-post translations keyed by lang → field
-type PostTranslations = Record<SupportedLang, { title: string; excerpt: string; category: string; date: string }>;
-
-function emptyPostTr(): PostTranslations {
-  return Object.fromEntries(
-    SUPPORTED_LANGS.map((l) => [l, { title: "", excerpt: "", category: "", date: "" }])
-  ) as PostTranslations;
-}
 
 function PostForm({
   initial,

@@ -1,5 +1,8 @@
-﻿import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
+import Datenschutz from "@/pages/Datenschutz";
 
-describe("Datenschutz", () => {
-  it.todo("write tests here");
+describe("Datenschutz page", () => {
+  it("exports a component function as default", () => {
+    expect(typeof Datenschutz).toBe("function");
+  });
 });

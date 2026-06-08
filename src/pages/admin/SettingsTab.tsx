@@ -11,6 +11,7 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/client";
+import { ABOUT_KEYS, emptyAboutLang, generateTxtToken, normalizeDomain } from "./SettingsTab.logic";
 
 const SQL_SETTINGS_SETUP = `create table public.restaurant_settings (
   key text primary key,
@@ -50,27 +51,11 @@ type AboutTranslations = Record<SupportedLang, {  // includes es, it via Support
   feature3_title: string; feature3_desc: string;
 }>;
 
-const ABOUT_KEYS = ["eyebrow","title","description","quote","body","feature1_title","feature1_desc","feature2_title","feature2_desc","feature3_title","feature3_desc"] as const;
-
-function emptyAboutLang() {
-  return { eyebrow:"", title:"", description:"", quote:"", body:"", feature1_title:"", feature1_desc:"", feature2_title:"", feature2_desc:"", feature3_title:"", feature3_desc:"" };
-}
-
 function emptyAboutTranslations(): AboutTranslations {
   return { de: emptyAboutLang(), en: emptyAboutLang(), fr: emptyAboutLang(), ar: emptyAboutLang(), es: emptyAboutLang(), it: emptyAboutLang() };
 }
 
 type CustomDomainRecord = { domain: string; verified: boolean; txt_token: string; created_at: string };
-
-function generateTxtToken(): string {
-  const arr = new Uint8Array(24);
-  crypto.getRandomValues(arr);
-  return Array.from(arr).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function normalizeDomain(raw: string): string {
-  return raw.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
-}
 
 function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
   const { t } = useTranslation();

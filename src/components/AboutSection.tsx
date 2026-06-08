@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { StatCards } from "@/components/StatCards";
+import { aboutStatsVisible, isCafeTemplate, resolveAboutCopy } from "./AboutSection.logic";
 
 const FadeIn = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
   const ref = useRef(null);
@@ -27,18 +28,18 @@ const AboutSection = () => {
   const s = useRestaurantSettings();
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
-  const statsVisible = s.statsVisible !== "false";
+  const statsVisible = aboutStatsVisible(s.statsVisible);
 
   const tr = (key: string) => getTranslation(translations, "about", "about", key, lang);
 
   // DB translations take priority, then old settings fallback, then i18n
-  const eyebrow     = tr("eyebrow")     || s.aboutEyebrow     || t("about.eyebrow");
-  const title       = tr("title")       || s.aboutTitle       || t("about.tradition");
-  const description = tr("description") || s.aboutDescription || t("about.description");
-  const quote       = tr("quote")       || s.aboutQuote       || t("about.quote");
-  const body        = tr("body")        || s.aboutBody        || t("about.body");
+  const eyebrow     = resolveAboutCopy(tr("eyebrow"),     s.aboutEyebrow,     t("about.eyebrow"));
+  const title       = resolveAboutCopy(tr("title"),       s.aboutTitle,       t("about.tradition"));
+  const description = resolveAboutCopy(tr("description"), s.aboutDescription, t("about.description"));
+  const quote       = resolveAboutCopy(tr("quote"),       s.aboutQuote,       t("about.quote"));
+  const body        = resolveAboutCopy(tr("body"),        s.aboutBody,        t("about.body"));
 
-  const isCafe = s.template === "cafe";
+  const isCafe = isCafeTemplate(s.template);
 
   const restaurantFeatures = [
     { icon: Wheat, title: tr("feature1_title") || s.feature1Title || t("about.feature1_title"), desc: tr("feature1_desc") || s.feature1Desc || t("about.feature1_desc") },

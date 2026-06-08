@@ -4,16 +4,7 @@ import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
-
-type Rating = {
-  id: number;
-  created_at: string;
-  stars_overall: number;
-  stars_food: number;
-  stars_service: number;
-  stars_atmosphere: number;
-  comment: string | null;
-};
+import { avg, reviewsHidden, type Rating } from "./ReviewsSection.logic";
 
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
@@ -27,11 +18,6 @@ function Stars({ value, size = 14 }: { value: number; size?: number }) {
       ))}
     </div>
   );
-}
-
-function avg(ratings: Rating[], key: keyof Rating): number {
-  if (!ratings.length) return 0;
-  return ratings.reduce((sum, r) => sum + (r[key] as number), 0) / ratings.length;
 }
 
 export default function ReviewsSection() {
@@ -58,7 +44,7 @@ export default function ReviewsSection() {
   const publicRatings = ratings.filter((r) => r.comment);
   const avgOverall = avg(ratings, "stars_overall");
 
-  if (isLoading || ratings.length === 0 || publicRatings.length === 0) return null;
+  if (reviewsHidden(isLoading, ratings)) return null;
 
   return (
     <section id="reviews" className="section-padding" data-custom-text={s.reviewsTextColor ? "1" : undefined} style={{ ...(s.reviewsBgColor ? { backgroundColor: s.reviewsBgColor } : {}), ...(s.reviewsTextColor ? { color: s.reviewsTextColor } : {}) }} ref={ref}>

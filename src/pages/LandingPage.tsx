@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { openCookieSettings } from "@/components/CookieBanner";
+import { openCookieSettings } from "@/components/CookieBanner.logic";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ChefHat, ArrowRight, Download, Menu, X,
@@ -9,14 +9,9 @@ import {
   Newspaper, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { toSlug, LANGS, CARD_W, CARD_GAP } from "./LandingPage.logic";
 
 // No framer-motion on LandingPage — all animations are pure CSS for fast mobile loading
-
-const LANGS = [
-  { code: "de", label: "Deutsch" },
-  { code: "en", label: "English" },
-  { code: "ar", label: "العربية" },
-];
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -113,18 +108,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-function toSlug(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 // ── Template Carousel ────────────────────────────────────────────────────────
-const CARD_W = 340;
-const CARD_GAP = 24;
 
 function TemplateCarousel({ children }: { children: React.ReactNode }) {
   const items = Array.isArray(children) ? children : [children];

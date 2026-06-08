@@ -8,15 +8,12 @@ import { useDemoMode } from "@/context/DemoModeContext";
 import { getTenantId } from "@/hooks/useTenant";
 import { reservationSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
+import { getError, reservationHasDarkBg, guestsToInt, type FieldErrors } from "./ReservationSection.logic";
 
 const RESERVE_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
   ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/reserve`
   : null;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-type FieldErrors = Partial<Record<string, string>>;
-
-const getError = (errors: FieldErrors, field: string) => errors[field];
 
 const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   // Fall back to DemoModeContext when the prop isn't passed, so demo mode is
@@ -103,7 +100,7 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
       // restaurantId; the DB column is restaurant_id, so reshape it here.
       // guests is an enum on the client ("1"..."8"|"more"); the DB column is integer.
       // "more" represents "more than 8" — map it to 9 so the integer cast succeeds.
-      const guestsNum = vGuests === "more" ? 9 : Number(vGuests);
+      const guestsNum = guestsToInt(vGuests);
       const dbRow = {
         name: vName,
         email: vEmail,
@@ -145,7 +142,7 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
 
   const reservationBg = s.reservationBgColor?.trim() || "";
   const reservationText = s.reservationTextColor?.trim() || "";
-  const hasDarkBg = reservationBg && reservationBg !== "#ffffff" && reservationBg !== "#fff";
+  const hasDarkBg = reservationHasDarkBg(reservationBg);
 
   const inputCls = (field: string) =>
     hasDarkBg

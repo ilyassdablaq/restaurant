@@ -4,17 +4,7 @@ import { Star, MessageCircle, X, Send, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
-import { z } from "zod";
-
-const ratingSchema = z.object({
-  stars_overall: z.number().int().min(1).max(5),
-  stars_food: z.number().int().min(1).max(5),
-  stars_service: z.number().int().min(1).max(5),
-  stars_atmosphere: z.number().int().min(1).max(5),
-  comment: z.string().max(1000).optional(),
-});
-
-type RatingData = z.infer<typeof ratingSchema>;
+import { ratingSchema, canSubmitRating } from "./RatingWidget.logic";
 
 function StarRow({
   label,
@@ -134,7 +124,7 @@ export default function RatingWidget() {
     setStep("done");
   };
 
-  const canSubmit = overall > 0 && food > 0 && service > 0 && atmosphere > 0;
+  const canSubmit = canSubmitRating(overall, food, service, atmosphere);
 
   return (
     <>

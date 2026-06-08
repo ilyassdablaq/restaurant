@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Star, Trash2, RefreshCw, Eye, EyeOff } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
+import { avg, togglePublishedSet, parsePublishedIds } from "./RatingsTab.logic";
 
 type Rating = {
   id: number;
@@ -41,12 +42,6 @@ function Stars({ value, size = 12 }: { value: number; size?: number }) {
   );
 }
 
-function avg(ratings: Rating[], key: keyof Rating): string {
-  if (!ratings.length) return "—";
-  const sum = ratings.reduce((s, r) => s + (r[key] as number), 0);
-  return (sum / ratings.length).toFixed(1);
-}
-
 const PAGE_SIZE = 50;
 
 export function RatingsTab({ restaurantId }: { restaurantId: string }) {
@@ -72,9 +67,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
     if (!data) return;
     data.forEach(row => {
       if (row.key === "reviewsVisible") setReviewsVisible(row.value !== "false");
-      if (row.key === "publishedRatingIds") {
-        try { setPublishedIds(new Set(JSON.parse(row.value))); } catch { /* ignore */ }
-      }
+      if (row.key === "publishedRatingIds") setPublishedIds(parsePublishedIds(row.value));
     });
   }, [restaurantId]);
 
@@ -96,8 +89,7 @@ export function RatingsTab({ restaurantId }: { restaurantId: string }) {
   const togglePublished = async (id: number) => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
     setTogglingId(id);
-    const next = new Set(publishedIds);
-    if (next.has(id)) next.delete(id); else next.add(id);
+    const next = togglePublishedSet(publishedIds, id);
     await supabase
       .from("restaurant_settings")
       .upsert(

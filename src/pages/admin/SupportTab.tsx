@@ -2,12 +2,13 @@ import { useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Loader2, Send, Paperclip, X, CheckCircle, ChevronDown, ChevronUp,
-  Clock, AlertCircle, Tag, Lock, Zap,
+  Tag, Lock, Zap,
 } from "lucide-react";
 import { supabase } from "@/integrations/client";
-
-type Category = "design" | "features" | "datenschutz" | "bugs" | "technisch" | "sonstiges";
-type TicketStatus = "offen" | "in_bearbeitung" | "erledigt";
+import {
+  CATEGORIES, STATUS_CONFIG, CATEGORY_LABELS, MAX_FILE_SIZE, ALLOWED_TYPES,
+  formatDate, formatBytes, type Category, type TicketStatus,
+} from "./SupportTab.logic";
 
 interface Attachment {
   id: string;
@@ -31,47 +32,6 @@ interface PendingFile {
   preview?: string;
 }
 
-const CATEGORIES: { value: Category; label: string }[] = [
-  { value: "design",       label: "Design" },
-  { value: "features",     label: "Features" },
-  { value: "datenschutz",  label: "Datenschutz" },
-  { value: "bugs",         label: "Bugs" },
-  { value: "technisch",    label: "Technische Probleme" },
-  { value: "sonstiges",    label: "Sonstiges" },
-];
-
-const STATUS_CONFIG: Record<TicketStatus, { label: string; cls: string; icon: typeof Clock }> = {
-  offen:          { label: "Offen",          cls: "bg-blue-100 text-blue-700",   icon: Clock },
-  in_bearbeitung: { label: "In Bearbeitung", cls: "bg-amber-100 text-amber-700", icon: AlertCircle },
-  erledigt:       { label: "Erledigt",       cls: "bg-green-100 text-green-700", icon: CheckCircle },
-};
-
-const CATEGORY_LABELS: Record<Category, string> = {
-  design:      "Design",
-  features:    "Features",
-  datenschutz: "Datenschutz",
-  bugs:        "Bugs",
-  technisch:   "Technische Probleme",
-  sonstiges:   "Sonstiges",
-};
-
-export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
-export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp", "application/pdf", "text/plain"];
-
-export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("de-DE", {
-    day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
-}
-
-export function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-export { CATEGORIES, STATUS_CONFIG, CATEGORY_LABELS };
 
 interface Props {
   restaurantId: string;

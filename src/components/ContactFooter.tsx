@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { getTenantId } from "@/hooks/useTenant";
+import { isClosedHours, splitCity, showExtraLocations, footerCopyright } from "./ContactFooter.logic";
 
 function LocationMapCard({ loc, restaurantName }: { loc: RestaurantLocation; restaurantName: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -77,7 +78,7 @@ const ContactFooter = () => {
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
   const hours = parsedHours(s.hoursJson);
-  const locationsVisible = s.locationsVisible !== "false";
+  const city = splitCity(s.city);
   const [extraLocations, setExtraLocations] = useState<RestaurantLocation[]>([]);
 
   useEffect(() => {
@@ -173,8 +174,8 @@ const ContactFooter = () => {
                     <p className="font-medium text-foreground">Restaurant {s.name}</p>
                     <p className="text-muted-foreground text-sm">
                       <span itemProp="streetAddress">{s.street}</span>,{" "}
-                      <span itemProp="postalCode">{s.city.split(" ")[0]}</span>{" "}
-                      <span itemProp="addressLocality">{s.city.split(" ").slice(1).join(" ")}</span>
+                      <span itemProp="postalCode">{city.postalCode}</span>{" "}
+                      <span itemProp="addressLocality">{city.locality}</span>
                     </p>
                   </div>
                 </div>
@@ -208,7 +209,7 @@ const ContactFooter = () => {
                   {hours.map((h, i) => (
                     <div key={i} className="flex justify-between text-sm border-b border-border/30 pb-2">
                       <dt className="text-foreground font-medium">{h.day}</dt>
-                      <dd className={!/\d/.test(h.time) ? "text-terracotta" : "text-muted-foreground"}>
+                      <dd className={isClosedHours(h.time) ? "text-terracotta" : "text-muted-foreground"}>
                         {h.time}
                       </dd>
                     </div>
@@ -260,7 +261,7 @@ const ContactFooter = () => {
           </div>
         </div>
 
-        {extraLocations.length > 0 && locationsVisible && (
+        {showExtraLocations(extraLocations.length, s.locationsVisible) && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
@@ -325,7 +326,7 @@ const ContactFooter = () => {
           </div>
 
           <div className="mt-8 pt-6 border-t border-warm-cream/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-            <p>{s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights")}`}</p>
+            <p>{footerCopyright(s.footerCopyright, new Date().getFullYear(), s.name, t("contact.rights"))}</p>
             <div className="flex gap-4 text-warm-cream/40">
               <Link to="/impressum" className="hover:text-warm-cream transition-colors">{t("contact.imprint") || "Impressum"}</Link>
               <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy") || "Datenschutz"}</Link>

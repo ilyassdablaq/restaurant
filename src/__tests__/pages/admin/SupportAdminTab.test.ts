@@ -6,7 +6,7 @@ import {
   CATEGORY_LABELS,
   CATEGORY_OPTIONS,
   STATUS_OPTIONS,
-} from "@/pages/admin/SupportAdminTab";
+} from "@/pages/admin/SupportAdminTab.logic";
 
 // ─── formatDate ───────────────────────────────────────────────
 

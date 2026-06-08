@@ -1,5 +1,8 @@
-﻿import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
+import PlatformAgb from "@/pages/PlatformAgb";
 
-describe("PlatformAgb", () => {
-  it.todo("write tests here");
+describe("PlatformAgb page", () => {
+  it("exports a component function as default", () => {
+    expect(typeof PlatformAgb).toBe("function");
+  });
 });

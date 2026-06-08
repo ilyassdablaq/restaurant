@@ -1,5 +1,8 @@
-﻿import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
+import Impressum from "@/pages/Impressum";
 
-describe("Impressum", () => {
-  it.todo("write tests here");
+describe("Impressum page", () => {
+  it("exports a component function as default", () => {
+    expect(typeof Impressum).toBe("function");
+  });
 });

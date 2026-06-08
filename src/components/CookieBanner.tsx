@@ -2,35 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
-
-const STORAGE_KEY = "cookie_consent_v2";
-
-interface ConsentState {
-  statistics: boolean;
-  marketing: boolean;
-}
-
-function loadConsent(): ConsentState | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as ConsentState) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveConsent(state: ConsentState) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch { /* ignore */ }
-}
-
-// Shared open-state so the footer link can trigger the modal
-let _setOpen: ((v: boolean) => void) | null = null;
-
-export function openCookieSettings() {
-  _setOpen?.(true);
-}
+import { loadConsent, saveConsent, setCookieSettingsOpener } from "./CookieBanner.logic";
 
 interface ToggleProps {
   checked: boolean;
@@ -70,8 +42,8 @@ export function CookieBanner() {
 
   // Register setter so openCookieSettings() works
   useEffect(() => {
-    _setOpen = setOpen;
-    return () => { _setOpen = null; };
+    setCookieSettingsOpener(setOpen);
+    return () => { setCookieSettingsOpener(null); };
   }, []);
 
   // Show banner on first visit (no consent stored yet)

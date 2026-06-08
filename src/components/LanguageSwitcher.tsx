@@ -1,25 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
-
-const ALL_LANGS = [
-  { code: "de", label: "DE", name: "Deutsch" },
-  { code: "en", label: "EN", name: "English" },
-  { code: "fr", label: "FR", name: "Français" },
-  { code: "ar", label: "ع",  name: "العربية" },
-  { code: "es", label: "ES", name: "Español" },
-  { code: "it", label: "IT", name: "Italiano" },
-];
+import { resolveEnabledLangs } from "./LanguageSwitcher.logic";
 
 const LanguageSwitcher = () => {
   const { i18n } = useTranslation();
   const s = useRestaurantSettings();
   const current = i18n.language?.slice(0, 2) ?? "de";
 
-  const enabled = s.enabledLanguages
-    ? s.enabledLanguages.split(",").map((l) => l.trim()).filter(Boolean)
-    : ["de", "en", "fr", "ar"];
-
-  const langs = ALL_LANGS.filter((l) => enabled.includes(l.code));
+  const langs = resolveEnabledLangs(s.enabledLanguages);
   if (langs.length <= 1) return null;
 
   return (

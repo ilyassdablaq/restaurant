@@ -5,6 +5,7 @@ import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useGalleryImages } from "@/hooks/useGalleryImages";
 import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
+import { selectGalleryImages, galleryNextIndex, galleryPrevIndex } from "./GallerySection.logic";
 
 const RESTAURANT_DEMO_IMAGES = [
   "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80&auto=format&fit=crop",
@@ -36,16 +37,14 @@ const GallerySection = () => {
   const demoFallback = (isCafe ? CAFE_DEMO_IMAGES : RESTAURANT_DEMO_IMAGES).map((src, i) => ({
     src, alt: `${t("gallery.title")} ${i + 1}`,
   }));
-  const images = galleryRows.length > 0
-    ? galleryRows.map((row, i) => ({ src: row.url, alt: `${t("gallery.title")} ${i + 1}` }))
-    : demoFallback;
+  const images = selectGalleryImages(galleryRows, demoFallback, t("gallery.title"));
 
   const prev = useCallback(() =>
-    setLightboxIndex((i) => (i !== null ? (i - 1 + images.length) % images.length : null)),
+    setLightboxIndex((i) => (i !== null ? galleryPrevIndex(i, images.length) : null)),
     [images.length]);
 
   const next = useCallback(() =>
-    setLightboxIndex((i) => (i !== null ? (i + 1) % images.length : null)),
+    setLightboxIndex((i) => (i !== null ? galleryNextIndex(i, images.length) : null)),
     [images.length]);
 
   const close = useCallback(() => setLightboxIndex(null), []);

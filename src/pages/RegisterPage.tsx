@@ -4,18 +4,7 @@ import { ChefHat, ArrowRight, ArrowLeft, CheckCircle2, Loader2 } from "lucide-re
 import { useTranslation } from "react-i18next";
 import { supabase, hasSupabaseConfig } from "@/integrations/client";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$|^[a-z0-9]$/;
-const PASSWORD_RE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
-
-function toSlug(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/\s+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+import { SLUG_RE, PASSWORD_RE, toSlug } from "./RegisterPage.logic";
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();

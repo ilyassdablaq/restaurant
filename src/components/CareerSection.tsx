@@ -4,15 +4,7 @@ import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSet
 import { useCareerJobs } from "@/hooks/useCareerJobs";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useContext } from "react";
-
-function hexBrightness(hex: string): number {
-  const h = (hex || "").replace("#", "");
-  if (h.length < 6) return 200;
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000;
-}
+import { careerIsDark, selectActiveJobs } from "./CareerSection.logic";
 
 const CareerSection = () => {
   const { t, i18n } = useTranslation();
@@ -21,11 +13,9 @@ const CareerSection = () => {
   const { jobs } = useCareerJobs();
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
-  const activeJobs = jobs.filter((j) => j.active);
+  const activeJobs = selectActiveJobs(jobs);
 
-  const darkTemplates = ["cafe", "bazaar", "asia"];
-  const hasDarkBg = s.careerBgColor ? hexBrightness(s.careerBgColor) < 128 : darkTemplates.includes(s.template ?? "");
-  const isDark = hasDarkBg;
+  const isDark = careerIsDark(s.careerBgColor, s.template ?? "");
 
   return (
     <section

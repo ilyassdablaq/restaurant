@@ -1,5 +1,8 @@
-﻿import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
+import PlatformAbout from "@/pages/PlatformAbout";
 
-describe("PlatformAbout", () => {
-  it.todo("write tests here");
+describe("PlatformAbout page", () => {
+  it("exports a component function as default", () => {
+    expect(typeof PlatformAbout).toBe("function");
+  });
 });

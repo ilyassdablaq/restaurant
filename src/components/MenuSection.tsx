@@ -4,9 +4,10 @@ import { Leaf, Vegan, Flame, UtensilsCrossed, Coffee, Snowflake, Coffee as Coffe
 import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { ALL_MENU_TAGS, defaultMenuData, defaultCafeMenuData, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, defaultCafeMenuData, type MenuTag } from "@/config/restaurant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
+import { resolveVisibleTags, resolveActiveCategory } from "./MenuSection.logic";
 
 type MenuItem = {
   name: string;
@@ -82,12 +83,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
     popular:      { icon: Heart,     label: t("menu.tag_popular",      { defaultValue: "Beliebt" }),     color: "text-rose-500" },
   };
 
-  const visibleTagKeys: Set<MenuTag> = (() => {
-    try {
-      const p = JSON.parse(s.visibleTags || "[]");
-      return new Set(Array.isArray(p) && p.length > 0 ? p as MenuTag[] : ALL_MENU_TAGS.map(td => td.key));
-    } catch { return new Set(ALL_MENU_TAGS.map(td => td.key)); }
-  })();
+  const visibleTagKeys: Set<MenuTag> = resolveVisibleTags(s.visibleTags);
 
   useEffect(() => {
     setMenuData([]);
@@ -109,7 +105,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
     });
   }, [demoMode, isCafe]);
 
-  const activeCategory = menuData.find((c) => c.id === active) ?? menuData[0];
+  const activeCategory = resolveActiveCategory(menuData, active);
 
   return (
     <section id="menu" className="section-padding relative overflow-hidden" data-custom-text={s.menuTextColor ? "1" : undefined} style={{ ...(s.menuBgColor ? { backgroundColor: s.menuBgColor } : {}), ...(s.menuTextColor ? { color: s.menuTextColor } : {}) }} ref={ref}>

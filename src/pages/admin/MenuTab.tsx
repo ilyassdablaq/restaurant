@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { logAudit } from "@/hooks/useAuditLog";
 import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import { Eye, EyeOff } from "lucide-react";
+import { emptyItem, ITEM_TR_KEYS } from "./MenuTab.logic";
 
 async function uploadMenuItemImage(file: File, restaurantId: string, itemName: string): Promise<string> {
   if (!supabase) throw new Error("Supabase nicht konfiguriert.");
@@ -25,19 +26,6 @@ async function uploadMenuItemImage(file: File, restaurantId: string, itemName: s
   const { data } = supabase.storage.from("media").getPublicUrl(path);
   return `${data.publicUrl}?t=${Date.now()}`;
 }
-
-// restaurant_id is added by saveItem from the current tenant; the form state
-// itself only carries the user-editable fields.
-const emptyItem = (): Omit<MenuItemRow, "id" | "created_at" | "restaurant_id"> => ({
-  category_id: "",
-  name: "",
-  description: "",
-  price: "",
-  tags: null,
-  image_url: null,
-  sort_order: 0,
-  active: true,
-});
 
 type ItemFormState = ReturnType<typeof emptyItem>;
 
@@ -67,7 +55,6 @@ create policy "auth_write_categories" on public.menu_categories for all to authe
 create policy "auth_write_items" on public.menu_items for all to authenticated using (true) with check (true);`;
 
 type ItemTranslations = Record<SupportedLang, { name: string; description: string }>;
-const ITEM_TR_KEYS = ["name", "description"] as const;
 
 function emptyItemTr(): ItemTranslations {
   const e = { name: "", description: "" };
