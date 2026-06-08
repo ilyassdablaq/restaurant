@@ -87,6 +87,35 @@ describe("i18n — admin.design_section_faq (all locales)", () => {
   it("it: defined and non-empty", () => { const v = adminKey(it_, "design_section_faq"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
 });
 
+// ─── Yearly reservation stats view keys ───────────────────────
+
+describe("i18n — admin.reservations_stats_by_year (all locales)", () => {
+  it("de: defined and non-empty", () => { const v = adminKey(de, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("en: defined and non-empty", () => { const v = adminKey(en, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("fr: defined and non-empty", () => { const v = adminKey(fr, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("ar: defined and non-empty", () => { const v = adminKey(ar, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("es: defined and non-empty", () => { const v = adminKey(es, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+  it("it: defined and non-empty", () => { const v = adminKey(it_, "reservations_stats_by_year"); expect(v).toBeDefined(); expect(v!.trim().length).toBeGreaterThan(0); });
+});
+
+describe("i18n — reservation stats granularity units (all locales)", () => {
+  const keys = [
+    "reservations_stats_group_by",
+    "reservations_stats_unit_day",
+    "reservations_stats_unit_week",
+    "reservations_stats_unit_month",
+  ];
+  for (const [name, file] of Object.entries({ de, en, fr, ar, es, it: it_ })) {
+    it(`${name}: all granularity keys defined and non-empty`, () => {
+      for (const k of keys) {
+        const v = adminKey(file, k);
+        expect(v, `${name}.${k}`).toBeDefined();
+        expect(v!.trim().length).toBeGreaterThan(0);
+      }
+    });
+  }
+});
+
 // ─── jobs_intro no longer contains 'small team' phrase ────────
 
 describe("i18n — platform_pages.jobs_intro: 'small team' phrase removed", () => {

@@ -37,10 +37,14 @@ const sortByDateAndTime = (rows: ReservationRow[]) =>
     return new Date(dateA).getTime() - new Date(dateB).getTime();
   });
 
-// Date string "YYYY-MM-DD" that was 30 days ago
+// Reservations are kept for a full year so the yearly statistics chart has
+// real history to draw. Older entries are auto-deleted.
+const RETENTION_DAYS = 365;
+
+// Date string "YYYY-MM-DD" that was RETENTION_DAYS ago
 function getCutoffDate(): string {
   const d = new Date();
-  d.setDate(d.getDate() - 30);
+  d.setDate(d.getDate() - RETENTION_DAYS);
   return d.toISOString().split("T")[0];
 }
 
@@ -61,6 +65,9 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
   const [deletingId, setDeletingId] = useState<number | string | null>(null);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
+  // Full set of (date,time,guests) for the statistics chart — independent of the
+  // 50-per-page table pagination, so the yearly view sees every reservation.
+  const [statsRows, setStatsRows] = useState<{ date: string | null; time: string | null; guests: number | string | null }[]>([]);
 
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase || !restaurantId) return;
@@ -76,6 +83,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
         if (map["notifyAdminOnReservation"] !== undefined) setNotifyAdmin(map["notifyAdminOnReservation"] !== "false");
       });
     void loadReservations(0);
+    void loadStats();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId]);
 
@@ -122,7 +130,8 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     setLoadError(null);
     setIsLoading(true);
 
-    // Auto-delete: silently remove reservations whose date is older than 30 days
+    // Auto-delete: silently remove reservations whose date is older than the
+    // retention window (1 year), keeping a full year of history for statistics.
     const cutoff = getCutoffDate();
     await supabase
       .from("Reservierung")
@@ -186,6 +195,28 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
     setPage(targetPage);
   };
 
+  // Load all reservations (only the fields the chart needs) so the statistics —
+  // especially the yearly line chart — aggregate the full history, not just the
+  // current 50-row table page.
+  const loadStats = async () => {
+    if (!hasSupabaseConfig || !supabase || !restaurantId) return;
+    const cols = "date, time, guests";
+    const run = (table: string) =>
+      (supabase as unknown as {
+        from(t: string): {
+          select(c: string): {
+            eq(col: string, val: string): Promise<{ data: typeof statsRows | null; error: { message?: string } | null }>;
+          };
+        };
+      }).from(table).select(cols).eq("restaurant_id", restaurantId);
+
+    let { data, error } = await run("Reservierung");
+    if (error?.message?.toLowerCase().includes("does not exist")) {
+      ({ data, error } = await run("reservierung"));
+    }
+    if (!error && data) setStatsRows(data);
+  };
+
   const deleteReservation = async (id: number | string) => {
     if (!hasSupabaseConfig || !supabase) return;
     setDeletingId(id);
@@ -198,6 +229,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
       .eq("id", numericId)
       .eq("restaurant_id", restaurantId);
     setRows(prev => prev.filter(r => r.id !== id));
+    void loadStats(); // keep the chart in sync after a deletion
     setConfirmDeleteId(null);
     setDeletingId(null);
     toast.success(t("admin.reservation_deleted", { defaultValue: "Reservierung gelöscht." }));
@@ -301,7 +333,7 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
         </article>
       </section>
 
-      <ReservationStats rows={rows} />
+      <ReservationStats rows={statsRows.length > 0 ? statsRows : rows} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
