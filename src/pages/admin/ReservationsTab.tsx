@@ -303,7 +303,6 @@ export function ReservationsTab({ restaurantId }: { restaurantId: string }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-serif text-2xl font-semibold">{t("admin.reservations_title")}</h2>
-            <p className="mt-0.5 text-xs text-warm-dark/40">{t("admin.reservation_auto_delete_hint")}</p>
           </div>
           <button
             onClick={() => void loadReservations(page)}

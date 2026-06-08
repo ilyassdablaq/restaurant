@@ -80,7 +80,7 @@ describe("FaqAccordion", () => {
   it("toggles a question open and closed on click", () => {
     settings.faqJson = JSON.stringify(FAQ);
     render(<FaqAccordion theme={baseTheme} />);
-    // First item starts open (aria-expanded true), second closed.
+    // All items start collapsed (aria-expanded false).
     const buttons = screen.getAllByRole("button");
     const second = buttons.find((b) => b.textContent?.includes("Kann ich reservieren?"))!;
     expect(second).toHaveAttribute("aria-expanded", "false");

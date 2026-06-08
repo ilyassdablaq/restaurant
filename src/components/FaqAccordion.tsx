@@ -53,7 +53,8 @@ function parseFaq(json: string): FaqItem[] {
 export function FaqAccordion({ theme: baseTheme }: { theme: FaqTheme }) {
   const s = useRestaurantSettings();
   const items = parseFaq(s.faqJson);
-  const [open, setOpen] = useState<number | null>(0);
+  // Start fully collapsed — answers appear only when the user clicks a question.
+  const [open, setOpen] = useState<number | null>(null);
 
   if (items.length === 0) return null;
 
