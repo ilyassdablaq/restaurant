@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useState, useRef, useEffect, useContext } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { MarqueeBand } from "@/components/MarqueeBand";
@@ -564,6 +565,7 @@ const CafeLocations = () => {
 // ── Footer ────────────────────────────────────────────────────────────────────
 const CafeFooter = () => {
   const { t } = useTranslation();
+  const q = useTenantSearch();
   const s = useRestaurantSettings();
   const hours = parsedHours(s.hoursJson);
   const ref = useRef<HTMLElement | null>(null);
@@ -680,8 +682,8 @@ const CafeFooter = () => {
             style={{ borderTop: "1px solid rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.2)" }}>
             <p>{s.footerCopyright || `© ${new Date().getFullYear()} ${s.name}. ${t("contact.rights") || "Alle Rechte vorbehalten."}`}</p>
             <div className="flex gap-5">
-              <Link to="/impressum" className="transition-opacity hover:opacity-60">{t("contact.imprint") || "Impressum"}</Link>
-              <Link to="/datenschutz" className="transition-opacity hover:opacity-60">{t("contact.privacy") || "Datenschutz"}</Link>
+              <Link to={`/impressum${q}`} className="transition-opacity hover:opacity-60">{t("contact.imprint") || "Impressum"}</Link>
+              <Link to={`/datenschutz${q}`} className="transition-opacity hover:opacity-60">{t("contact.privacy") || "Datenschutz"}</Link>
             </div>
           </div>
         </motion.div>

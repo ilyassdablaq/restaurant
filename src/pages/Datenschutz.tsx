@@ -1,12 +1,27 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useRestaurantSettings, getDemoSettings } from "@/hooks/useRestaurantSettings";
+import { useTenant } from "@/hooks/useTenant";
+import { useTenantSearch } from "@/lib/tenantLinks";
+import { useLegalPageTheme } from "@/hooks/useLegalPageTheme";
 import Seo from "@/components/Seo";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
 const Datenschutz = () => {
   const { t } = useTranslation();
-  const s = useRestaurantSettings();
+  const [params] = useSearchParams();
+  const isDemo = params.get("demo") === "true";
+  const template = params.get("template") ?? undefined;
+  const realSettings = useRestaurantSettings();
+  const tenant = useTenant();
+  // In demo mode use placeholder data and return to the demo template, never the
+  // owner's real restaurant or the platform landing page (RootRoute keys off ?r=).
+  const s = isDemo ? getDemoSettings(template) : realSettings;
+  useLegalPageTheme(s.datenschutzBgColor || s.bgColor, s.accentColor, s.datenschutzTextColor);
+  const q = useTenantSearch();
+  const homeHref = isDemo
+    ? `/?demo=true${template ? `&template=${encodeURIComponent(template)}` : ""}`
+    : tenant?.slug ? `/?r=${tenant.slug}` : "/";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -23,7 +38,7 @@ const Datenschutz = () => {
         <div className="container mx-auto max-w-3xl px-4 sm:px-6">
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-2">
-              <li><Link to="/" className="hover:text-accent">{t("legal.home")}</Link></li>
+              <li><Link to={homeHref} className="hover:text-accent">{t("legal.home")}</Link></li>
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="text-foreground">{t("legal.privacy_title")}</li>
             </ol>
@@ -123,8 +138,8 @@ const Datenschutz = () => {
           </div>
 
           <div className="mt-10 flex items-center gap-6">
-            <Link to="/impressum" className="text-accent hover:underline">{t("legal.to_imprint")}</Link>
-            <Link to="/" className="text-accent hover:underline">{t("legal.home")}</Link>
+            <Link to={`/impressum${q}`} className="text-accent hover:underline">{t("legal.to_imprint")}</Link>
+            <Link to={homeHref} className="text-accent hover:underline">{t("legal.home")}</Link>
           </div>
         </div>
       </section>

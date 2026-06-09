@@ -6,6 +6,7 @@ import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, 
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { Link } from "react-router-dom";
+import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
@@ -576,6 +577,7 @@ const ModernLocations = () => {
 const ModernFooter = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const q = useTenantSearch();
   const C = useModernColors(s.bgColor);
   const ACCENT = "hsl(var(--accent))";
   const hours = parsedHours(s.hoursJson);
@@ -715,8 +717,8 @@ const ModernFooter = () => {
           </p>
           <div style={{ display: "flex", gap: "1.25rem" }}>
             {[
-              { to: "/impressum",  label: t("contact.imprint")  || "Impressum" },
-              { to: "/datenschutz", label: t("contact.privacy") || "Datenschutz" },
+              { to: `/impressum${q}`,  label: t("contact.imprint")  || "Impressum" },
+              { to: `/datenschutz${q}`, label: t("contact.privacy") || "Datenschutz" },
             ].map(({ to, label }) => (
               <Link key={to} to={to} style={{ fontSize: "0.68rem", color: "rgba(255,255,255,.2)", textDecoration: "none", transition: "color .2s" }}
                 onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,.55)")}

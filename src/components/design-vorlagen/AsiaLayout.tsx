@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext, useRef } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, ArrowRight, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { useHeroImages } from "@/hooks/useHeroImages";
@@ -1010,6 +1011,7 @@ const AsiaLocations = () => {
 const AsiaFooter = () => {
   const s = useRestaurantSettings();
   const { t } = useTranslation();
+  const q = useTenantSearch();
   const C = useAsiaColors(s.bgColor, s.accentColor);
   const hours = parsedHours(s.hoursJson);
   const go = (id: string) => document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
@@ -1081,8 +1083,8 @@ const AsiaFooter = () => {
           </p>
           <div style={{ display: "flex", gap: "1.25rem" }}>
             {[
-              { to: "/impressum",   label: t("contact.imprint") || "Impressum" },
-              { to: "/datenschutz", label: t("contact.privacy") || "Datenschutz" },
+              { to: `/impressum${q}`,   label: t("contact.imprint") || "Impressum" },
+              { to: `/datenschutz${q}`, label: t("contact.privacy") || "Datenschutz" },
             ].map(({ to, label }) => (
               <Link key={to} to={to} style={{ fontSize: "0.65rem", color: "rgba(240,236,228,.18)", textDecoration: "none" }}
                 onMouseEnter={e => (e.currentTarget.style.color = C.accent)}

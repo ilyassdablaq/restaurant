@@ -148,6 +148,10 @@ export type DesignSettings = {
   testimonialsTextColor: string;
   faqBgColor: string;
   faqTextColor: string;
+  impressumBgColor: string;
+  impressumTextColor: string;
+  datenschutzBgColor: string;
+  datenschutzTextColor: string;
   testimonialStyle: string;
 };
 
@@ -264,6 +268,10 @@ const DEFAULT: RestaurantSettings = {
   testimonialsTextColor: "",
   faqBgColor: "",
   faqTextColor: "",
+  impressumBgColor: "",
+  impressumTextColor: "",
+  datenschutzBgColor: "",
+  datenschutzTextColor: "",
   testimonialStyle: "tape",
   buttonStyle:       "square",
   ornamentStyle:     "none",
@@ -287,8 +295,8 @@ const DEMO_OVERRIDES: Partial<Record<string, Partial<RestaurantSettings>>> = {
     name:             "La Trattoria",
     tagline:          "Cucina Italiana · Traditionell · Leidenschaftlich",
     template:         "restaurant",
-    accentColor:      "#8b2e2e",
-    bgColor:          "#1a1008",
+    accentColor:      "#5f7d66",
+    bgColor:          "#ffffff",
     footerSubtitle:   "Pizza · Pasta · Antipasti · Dolci",
     heroSubtitle:     "Pizza · Pasta · Antipasti · Dolci",
     heroDescription:  "Seit über 20 Jahren bringen wir die Aromen Italiens direkt auf Ihren Tisch — hausgemachte Pasta, knusprige Pizzen aus dem Holzofen und Tiramisu nach Nonna-Rezept.",
@@ -490,9 +498,25 @@ const DEMO_OVERRIDES: Partial<Record<string, Partial<RestaurantSettings>>> = {
   },
 };
 
+// Generic placeholder legal data for demo templates. The real legal fields are
+// empty by default, so without this a logged-in owner browsing the demo would
+// see no Impressum data at all (or, before the link fix, their own real data).
+// Deliberately fake "Muster…" values make it obvious this is a demo.
+const DEMO_LEGAL: Partial<RestaurantSettings> = {
+  companyName:       "Muster Gastro GmbH",
+  geschaeftsfuehrer: "Max Mustermann",
+  legalStreet:       "Musterstraße 1",
+  legalCity:         "12345 Musterstadt",
+  legalPhone:        "+49 30 1234567",
+  legalEmail:        "info@muster-restaurant.de",
+  hrNummer:          "HRB 12345, Amtsgericht Musterstadt",
+  steuernummer:      "12/345/67890",
+  ustId:             "DE123456789",
+};
+
 export function getDemoSettings(template?: string): RestaurantSettings {
   const override = template ? DEMO_OVERRIDES[template] : undefined;
-  return override ? { ...DEFAULT, ...override } : DEFAULT;
+  return { ...DEFAULT, ...DEMO_LEGAL, ...override };
 }
 
 // Pizza demo preset — added here so getDemoSettings("pizza") returns correct colors
@@ -623,6 +647,10 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     testimonialsTextColor: map["testimonialsTextColor"] ?? DEFAULT.testimonialsTextColor,
     faqBgColor:           map["faqBgColor"]            ?? DEFAULT.faqBgColor,
     faqTextColor:         map["faqTextColor"]          ?? DEFAULT.faqTextColor,
+    impressumBgColor:     map["impressumBgColor"]      ?? DEFAULT.impressumBgColor,
+    impressumTextColor:   map["impressumTextColor"]    ?? DEFAULT.impressumTextColor,
+    datenschutzBgColor:   map["datenschutzBgColor"]    ?? DEFAULT.datenschutzBgColor,
+    datenschutzTextColor: map["datenschutzTextColor"]  ?? DEFAULT.datenschutzTextColor,
     testimonialStyle:     map["testimonialStyle"]      ?? DEFAULT.testimonialStyle,
     buttonStyle:       map["buttonStyle"]       ?? DEFAULT.buttonStyle,
     ornamentStyle:     map["ornamentStyle"]     ?? DEFAULT.ornamentStyle,

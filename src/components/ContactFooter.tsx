@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
@@ -74,6 +75,7 @@ function LocationMapCard({ loc, restaurantName }: { loc: RestaurantLocation; res
 
 const ContactFooter = () => {
   const { t } = useTranslation();
+  const q = useTenantSearch();
   const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const s = useRestaurantSettings();
@@ -319,8 +321,8 @@ const ContactFooter = () => {
             <nav aria-label="Footer Rechtliches">
               <h2 className="text-warm-cream font-semibold mb-3 text-sm uppercase tracking-wider">{t("legal.label")}</h2>
               <ul className="space-y-2">
-                <li><Link to="/impressum"  className="hover:text-warm-cream transition-colors">{t("contact.imprint")}</Link></li>
-                <li><Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy")}</Link></li>
+                <li><Link to={`/impressum${q}`}  className="hover:text-warm-cream transition-colors">{t("contact.imprint")}</Link></li>
+                <li><Link to={`/datenschutz${q}`} className="hover:text-warm-cream transition-colors">{t("contact.privacy")}</Link></li>
               </ul>
             </nav>
           </div>
@@ -328,8 +330,8 @@ const ContactFooter = () => {
           <div className="mt-8 pt-6 border-t border-warm-cream/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
             <p>{footerCopyright(s.footerCopyright, new Date().getFullYear(), s.name, t("contact.rights"))}</p>
             <div className="flex gap-4 text-warm-cream/40">
-              <Link to="/impressum" className="hover:text-warm-cream transition-colors">{t("contact.imprint") || "Impressum"}</Link>
-              <Link to="/datenschutz" className="hover:text-warm-cream transition-colors">{t("contact.privacy") || "Datenschutz"}</Link>
+              <Link to={`/impressum${q}`} className="hover:text-warm-cream transition-colors">{t("contact.imprint") || "Impressum"}</Link>
+              <Link to={`/datenschutz${q}`} className="hover:text-warm-cream transition-colors">{t("contact.privacy") || "Datenschutz"}</Link>
             </div>
           </div>
         </div>
