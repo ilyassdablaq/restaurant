@@ -1243,10 +1243,10 @@ export default function LandingPage() {
             <p className="text-sm text-muted-foreground">
               {t("platform_pages.faq_more_text")}{" "}
               <a
-                href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}`}
+                href={`mailto:support@example.com?subject=${encodeURIComponent(t("landing.support_subject"))}`}
                 className="text-accent font-medium hover:underline"
               >
-                ilyassdablaq@outlook.de
+                support@example.com
               </a>
             </p>
           </FadeUp>
@@ -1330,7 +1330,7 @@ export default function LandingPage() {
                 <li><Link to="/platform/faq"     className="hover:text-foreground transition-colors">{t("landing.footer_faq")}</Link></li>
                 <li><Link to="/platform/jobs"    className="hover:text-foreground transition-colors">{t("landing.footer_jobs")}</Link></li>
                 <li>
-                  <a href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`} className="hover:text-foreground transition-colors">
+                  <a href={`mailto:support@example.com?subject=${encodeURIComponent(t("landing.support_subject"))}&body=${encodeURIComponent(t("landing.support_body"))}`} className="hover:text-foreground transition-colors">
                     {t("landing.support_btn")}
                   </a>
                 </li>

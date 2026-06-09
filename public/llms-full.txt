@@ -5,7 +5,7 @@
 Rest-OS richtet sich an deutschsprachige Gastronomen jeder Größe. Die Plattform ist DSGVO-konform, auf europäischen Servern gehostet und unterstützt 6 Sprachen: Deutsch, Englisch, Französisch, Arabisch, Spanisch und Italienisch.
 
 Website: https://restaurant-six-gules.vercel.app
-Kontakt: ilyassdablaq@outlook.de
+Kontakt: support@example.com
 
 ---
 

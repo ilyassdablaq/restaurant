@@ -34,6 +34,6 @@ Alle Daten werden sicher auf europäischen Servern über Supabase gespeichert un
 
 ---
 
-Noch offene Fragen? Schreib uns direkt an: ilyassdablaq@outlook.de
+Noch offene Fragen? Schreib uns direkt an: support@example.com
 
 [Zurück zur Startseite](/) · [Preise](/platform/pricing.md) · [Über uns](/platform/about.md)

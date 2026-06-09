@@ -36,11 +36,11 @@ export default function PlatformJobs() {
           <p className="font-semibold text-foreground mb-1">{t("platform_pages.jobs_spontaneous_title")}</p>
           <p className="mb-4">{t("platform_pages.jobs_spontaneous_text")}</p>
           <a
-            href={`mailto:ilyassdablaq@outlook.de?subject=${encodeURIComponent(t("platform_pages.jobs_spontaneous_subject"))}`}
+            href={`mailto:support@example.com?subject=${encodeURIComponent(t("platform_pages.jobs_spontaneous_subject"))}`}
             className="inline-flex items-center gap-2 font-medium text-accent hover:underline"
           >
             <MessageCircle size={13} />
-            ilyassdablaq@outlook.de
+            support@example.com
           </a>
         </div>
 
