@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { Calendar, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useEffectiveDarkBg } from "@/hooks/useEffectiveDarkBg";
 import { useDemoMode } from "@/context/DemoModeContext";
 import { useTranslations, type SupportedLang } from "@/hooks/useTranslations";
 import { resolveBasePosts, type Post } from "./BlogSection.logic";
@@ -72,16 +73,22 @@ const BlogSection = () => {
 
   const customBg = s.blogBgColor || "";
   const customText = s.blogTextColor || "";
-  const isDarkBg = customBg ? hexBrightness(customBg) < 128 : false;
-  const cardBg = customBg ? "rgba(255,255,255,0.05)" : undefined;
-  const cardBorder = customBg ? "rgba(255,255,255,0.1)" : undefined;
-  const titleColor = customText || undefined;
-  const mutedColor = customText ? `${customText}99` : undefined;
+  // With no per-section background the section is transparent. We measure the
+  // actual rendered background it sits on (the page bg on dark templates, or a
+  // cream wrapper on Pizza) rather than guessing from s.bgColor.
+  const { ref: bgRef, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${customBg}`);
+  const isDarkBg = customBg ? hexBrightness(customBg) < 128 : measuredDark;
+  const cardBg = isDarkBg ? "rgba(255,255,255,0.05)" : undefined;
+  const cardBorder = isDarkBg ? "rgba(255,255,255,0.1)" : undefined;
+  const lightDefault = isDarkBg ? "#f5f0e8" : undefined;
+  const titleColor = customText || lightDefault;
+  const mutedColor = customText ? `${customText}99` : (isDarkBg ? "rgba(245,240,232,0.66)" : undefined);
   const tagTextColor = isDarkBg ? "#ffffff" : undefined;
   const tagBorderColor = isDarkBg ? "rgba(255,255,255,0.3)" : undefined;
 
   return (
     <section
+      ref={bgRef as React.RefObject<HTMLElement>}
       id="blog"
       className="section-padding"
       data-custom-text={customText ? "1" : undefined}

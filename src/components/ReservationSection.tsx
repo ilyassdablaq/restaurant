@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { Calendar, Clock, Users, Send, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import { getTenantId } from "@/hooks/useTenant";
 import { reservationSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
 import { getError, reservationHasDarkBg, guestsToInt, type FieldErrors } from "./ReservationSection.logic";
+import { useEffectiveDarkBg } from "@/hooks/useEffectiveDarkBg";
 
 const RESERVE_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
   ? `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/reserve`
@@ -23,7 +24,7 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   const demo = demoProp || demoContext;
   const { t } = useTranslation();
   const s = useRestaurantSettings();
-  const ref = useRef(null);
+  const { ref, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${s.reservationBgColor}`);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -142,7 +143,10 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
 
   const reservationBg = s.reservationBgColor?.trim() || "";
   const reservationText = s.reservationTextColor?.trim() || "";
-  const hasDarkBg = reservationHasDarkBg(reservationBg);
+  // An explicit section colour decides synchronously (no flash); otherwise the
+  // section is transparent and we use the measured background it renders on
+  // (page bg on most templates, a cream wrapper on Pizza).
+  const hasDarkBg = reservationBg ? reservationHasDarkBg(reservationBg) : measuredDark;
 
   const inputCls = (field: string) =>
     hasDarkBg
@@ -154,7 +158,9 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
         }`;
 
   return (
-    <section id="reservation" className={`section-padding ${hasDarkBg ? "text-warm-cream" : "text-foreground"}`} data-custom-text={reservationText ? "1" : undefined} style={{ ...(reservationBg ? { backgroundColor: reservationBg } : {}), ...(reservationText ? { color: reservationText } : {}) }} ref={ref}>
+    <section id="reservation" className={`section-padding ${hasDarkBg ? "text-warm-cream" : "text-foreground"}`} data-custom-text={reservationText ? "1" : undefined} style={{ ...(reservationBg ? { backgroundColor: reservationBg } : {}), ...(reservationText ? { color: reservationText } : {}), // On a dark page the global --warm-cream is overridden to the (dark) bg
+      // colour, so scope it back to a real light cream for the dark scheme.
+      ...(hasDarkBg ? ({ "--warm-cream": "40 33% 95%" } as React.CSSProperties) : {}) }} ref={ref}>
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

@@ -200,6 +200,9 @@ export default function TestimonialsSection({
 }: TestimonialsSectionProps) {
   const { t } = useTranslation();
   const demo = useContext(DemoModeContext);
+  // The review cards are always a light paper colour, so their text must stay
+  // dark regardless of the section `text` (which is light on dark templates).
+  const cardText = "#262220";
   const [reviews, setReviews] = useState<Rating[]>([]);
 
   useEffect(() => {
@@ -310,7 +313,7 @@ export default function TestimonialsSection({
               <p style={{
                 fontSize: "0.85rem",
                 lineHeight: 1.75,
-                color: text,
+                color: cardText,
                 opacity: 0.85,
                 flex: 1,
                 fontStyle: "italic",
@@ -325,7 +328,7 @@ export default function TestimonialsSection({
                 alignItems: "center",
                 gap: 10,
                 paddingTop: "0.75rem",
-                borderTop: `1px solid ${text}14`,
+                borderTop: `1px solid ${cardText}14`,
               }}>
                 {/* Avatar */}
                 <div style={{
@@ -345,14 +348,14 @@ export default function TestimonialsSection({
                   {INITIALS[i % INITIALS.length]}
                 </div>
                 <div>
-                  <p style={{ fontSize: "0.75rem", fontWeight: 600, color: text, margin: 0 }}>
+                  <p style={{ fontSize: "0.75rem", fontWeight: 600, color: cardText, margin: 0 }}>
                     {r.created_at
                       ? new Date(r.created_at).toLocaleDateString("de-DE", { month: "short", year: "numeric" })
                       : "Gast"}
                   </p>
                   <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>
                     <MapPin size={10} style={{ color: accent }} />
-                    <span style={{ fontSize: "0.6rem", color: text, opacity: 0.5 }}>Verified Guest</span>
+                    <span style={{ fontSize: "0.6rem", color: cardText, opacity: 0.5 }}>Verified Guest</span>
                   </div>
                 </div>
               </div>
