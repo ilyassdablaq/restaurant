@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect, useContext } from "react";
+import { useState, useEffect, useContext } from "react";
 import { motion, useInView } from "framer-motion";
+import { useEffectiveDarkBg } from "@/hooks/useEffectiveDarkBg";
 import { Leaf, Vegan, Flame, UtensilsCrossed, Coffee, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles } from "lucide-react";
 import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
@@ -63,8 +64,12 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const isCafe = template === "cafe";
   const [menuData, setMenuData] = useState<MenuCategory[]>([]);
   const [active, setActive] = useState("");
-  const ref = useRef(null);
+  const { ref, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${s.menuBgColor}`);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  // No custom text colour + a measured dark background → scope light text so the
+  // section's text-foreground/-muted-foreground children stay readable on dark
+  // templates (Café renders the menu straight on the dark page).
+  const autoLight = measuredDark && !s.menuTextColor;
   const { translations } = useTranslations();
   const lang = i18n.language.split("-")[0] as SupportedLang;
 
@@ -108,7 +113,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   const activeCategory = resolveActiveCategory(menuData, active);
 
   return (
-    <section id="menu" className="section-padding relative overflow-hidden" data-custom-text={s.menuTextColor ? "1" : undefined} style={{ ...(s.menuBgColor ? { backgroundColor: s.menuBgColor } : {}), ...(s.menuTextColor ? { color: s.menuTextColor } : {}) }} ref={ref}>
+    <section id="menu" className="section-padding relative overflow-hidden" data-custom-text={(s.menuTextColor || autoLight) ? "1" : undefined} style={{ ...(s.menuBgColor ? { backgroundColor: s.menuBgColor } : {}), ...(s.menuTextColor ? { color: s.menuTextColor } : autoLight ? { color: "#f5f0e8" } : {}) }} ref={ref}>
       {isCafe && (
         <CoffeeBeans className="absolute top-0 right-0 w-64 h-64 text-accent" count={5} size={20} opacity={0.12} />
       )}

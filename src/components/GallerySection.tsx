@@ -1,8 +1,9 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useEffectiveDarkBg } from "@/hooks/useEffectiveDarkBg";
 import { useGalleryImages } from "@/hooks/useGalleryImages";
 import { buildSrcSet, defaultSizes, transformUrl } from "@/lib/imageUrl";
 import { selectGalleryImages, galleryNextIndex, galleryPrevIndex } from "./GallerySection.logic";
@@ -29,8 +30,11 @@ const GallerySection = () => {
   const { t } = useTranslation();
   const s = useRestaurantSettings();
   const { images: galleryRows } = useGalleryImages();
-  const ref = useRef(null);
+  const { ref, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${s.galleryBgColor}`);
   const inView = useInView(ref, { once: true, margin: "-80px" });
+  // Light text when sitting on a measured dark background and no custom colour
+  // (Bazaar/Asia wrap the gallery in a dark section).
+  const autoLight = measuredDark && !s.galleryTextColor;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const isCafe = s.template === "cafe";
@@ -66,7 +70,7 @@ const GallerySection = () => {
 
   return (
     <>
-      <section id="gallery" className="section-padding" data-custom-text={s.galleryTextColor ? "1" : undefined} style={{ ...(s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : {}), ...(s.galleryTextColor ? { color: s.galleryTextColor } : {}) }} ref={ref}>
+      <section id="gallery" className="section-padding" data-custom-text={(s.galleryTextColor || autoLight) ? "1" : undefined} style={{ ...(s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : {}), ...(s.galleryTextColor ? { color: s.galleryTextColor } : autoLight ? { color: "#f5f0e8" } : {}) }} ref={ref}>
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
