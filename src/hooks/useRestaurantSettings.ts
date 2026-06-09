@@ -514,16 +514,9 @@ const DEMO_LEGAL: Partial<RestaurantSettings> = {
   ustId:             "DE123456789",
 };
 
-// Demo WhatsApp number so the floating WhatsApp button is showcased in the demo
-// templates (real restaurants set their own under Settings → it stays empty by
-// default, which hides the button).
-const DEMO_CONTACT: Partial<RestaurantSettings> = {
-  whatsappUrl: "https://wa.me/491701234567",
-};
-
 export function getDemoSettings(template?: string): RestaurantSettings {
   const override = template ? DEMO_OVERRIDES[template] : undefined;
-  return { ...DEFAULT, ...DEMO_LEGAL, ...DEMO_CONTACT, ...override };
+  return { ...DEFAULT, ...DEMO_LEGAL, ...override };
 }
 
 // Pizza demo preset — added here so getDemoSettings("pizza") returns correct colors
