@@ -103,6 +103,18 @@ export type VisibilitySettings = {
   showBlogSection: boolean;
   newsPostsJson: string;
   notifyAdminOnReservation: string; // "true" | "false"
+  // ── Lieferung (delivery) ──
+  deliveryVisible: string;          // "true" | "false" — section on/off (default off)
+  deliveryMethod: string;           // "own" | "thirdparty"
+  deliveryOwnMode: string;          // "phone" | "system" — only relevant for "own"
+  deliveryFeeEnabled: string;       // "true" | "false"
+  deliveryFee: string;              // numeric string, e.g. "2.50"
+  deliveryNotes: string;            // newline-separated guest-visible hints
+  deliveryProvidersJson: string;    // JSON: [{name, url}] — third-party providers
+  deliveryEyebrow: string;          // optional custom eyebrow
+  deliveryTitle: string;            // optional custom title
+  notifyAdminOnDelivery: string;    // "true" | "false"
+  notifyGuestOnDelivery: string;    // "true" | "false"
   locationsVisible: string;  // "true" | "false"
   statsVisible: string;      // "true" | "false"
   marqueeVisible: string;    // "true" | "false"
@@ -126,6 +138,8 @@ export type DesignSettings = {
   footerCopyright: string;
   reservationBgColor: string;
   reservationTextColor: string;
+  deliveryBgColor: string;
+  deliveryTextColor: string;
   aboutBgColor: string;
   aboutTextColor: string;
   menuBgColor: string;
@@ -193,6 +207,17 @@ const DEFAULT: RestaurantSettings = {
   reservationVisible: "true",
   reviewsVisible: "true",
   menuVisible:     "true",
+  deliveryVisible:    "false",
+  deliveryMethod:     "own",
+  deliveryOwnMode:    "phone",
+  deliveryFeeEnabled: "false",
+  deliveryFee:        "",
+  deliveryNotes:      "",
+  deliveryProvidersJson: "[]",
+  deliveryEyebrow:    "",
+  deliveryTitle:      "",
+  notifyAdminOnDelivery: "true",
+  notifyGuestOnDelivery: "true",
   locationsVisible:   "true",
   statsVisible:       "true",
   marqueeVisible:     "true",
@@ -246,6 +271,8 @@ const DEFAULT: RestaurantSettings = {
   sectionBgColor:    "",
   reservationBgColor: "",
   reservationTextColor: "",
+  deliveryBgColor: "",
+  deliveryTextColor: "",
   aboutBgColor: "",
   aboutTextColor: "",
   menuBgColor: "",
@@ -514,9 +541,20 @@ const DEMO_LEGAL: Partial<RestaurantSettings> = {
   ustId:             "DE123456789",
 };
 
+// Delivery demo defaults — so the new "Lieferung" section is visible in every
+// template preview (it's off by default for real restaurants).
+const DEMO_DELIVERY: Partial<RestaurantSettings> = {
+  deliveryVisible:    "true",
+  deliveryMethod:     "own",
+  deliveryOwnMode:    "phone",
+  deliveryFeeEnabled: "true",
+  deliveryFee:        "2.50",
+  deliveryNotes:      "Keine Lieferung am Wochenende\nLieferung nur zwischen 18:00 und 23:00 Uhr\nMindestbestellwert: 15 €",
+};
+
 export function getDemoSettings(template?: string): RestaurantSettings {
   const override = template ? DEMO_OVERRIDES[template] : undefined;
-  return { ...DEFAULT, ...DEMO_LEGAL, ...override };
+  return { ...DEFAULT, ...DEMO_LEGAL, ...DEMO_DELIVERY, ...override };
 }
 
 // Pizza demo preset — added here so getDemoSettings("pizza") returns correct colors
@@ -572,6 +610,17 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     reviewsVisible: map["reviewsVisible"] ?? DEFAULT.reviewsVisible,
     menuVisible:    map["menuVisible"]    ?? DEFAULT.menuVisible,
+    deliveryVisible:       map["deliveryVisible"]       ?? DEFAULT.deliveryVisible,
+    deliveryMethod:        map["deliveryMethod"]        ?? DEFAULT.deliveryMethod,
+    deliveryOwnMode:       map["deliveryOwnMode"]       ?? DEFAULT.deliveryOwnMode,
+    deliveryFeeEnabled:    map["deliveryFeeEnabled"]    ?? DEFAULT.deliveryFeeEnabled,
+    deliveryFee:           map["deliveryFee"]           ?? DEFAULT.deliveryFee,
+    deliveryNotes:         map["deliveryNotes"]         ?? DEFAULT.deliveryNotes,
+    deliveryProvidersJson: map["deliveryProvidersJson"] ?? DEFAULT.deliveryProvidersJson,
+    deliveryEyebrow:       map["deliveryEyebrow"]       ?? DEFAULT.deliveryEyebrow,
+    deliveryTitle:         map["deliveryTitle"]         ?? DEFAULT.deliveryTitle,
+    notifyAdminOnDelivery: map["notifyAdminOnDelivery"] ?? DEFAULT.notifyAdminOnDelivery,
+    notifyGuestOnDelivery: map["notifyGuestOnDelivery"] ?? DEFAULT.notifyGuestOnDelivery,
     locationsVisible:   map["locationsVisible"]   ?? DEFAULT.locationsVisible,
     statsVisible:       map["statsVisible"]        ?? DEFAULT.statsVisible,
     marqueeVisible:     map["marqueeVisible"]      ?? DEFAULT.marqueeVisible,
@@ -625,6 +674,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     sectionBgColor:    map["sectionBgColor"]    ?? DEFAULT.sectionBgColor,
     reservationBgColor:   map["reservationBgColor"]   ?? DEFAULT.reservationBgColor,
     reservationTextColor: map["reservationTextColor"] ?? DEFAULT.reservationTextColor,
+    deliveryBgColor:      map["deliveryBgColor"]       ?? DEFAULT.deliveryBgColor,
+    deliveryTextColor:    map["deliveryTextColor"]     ?? DEFAULT.deliveryTextColor,
     aboutBgColor:         map["aboutBgColor"]         ?? DEFAULT.aboutBgColor,
     aboutTextColor:       map["aboutTextColor"]       ?? DEFAULT.aboutTextColor,
     menuBgColor:          map["menuBgColor"]           ?? DEFAULT.menuBgColor,

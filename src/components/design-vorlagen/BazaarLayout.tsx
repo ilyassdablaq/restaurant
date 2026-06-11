@@ -15,6 +15,7 @@ import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
+import DeliverySection from "../DeliverySection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
@@ -873,20 +874,24 @@ const BAZAAR_SECTION_DEFS = [
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
+  { key: "delivery" },
   { key: "marquee" },
   { key: "faq" },
 ];
 
 const VALID_BAZAAR_KEYS = new Set(BAZAAR_SECTION_DEFS.map((s) => s.key));
 function getBazaarSectionOrder(json: string): string[] {
+  const defaultKeys = BAZAAR_SECTION_DEFS.map((d) => d.key);
+  const appendMissing = (keys: string[]): string[] =>
+    keys.includes("delivery") ? keys : [...keys, "delivery"];
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
       const filtered = (parsed as string[]).filter((k) => VALID_BAZAAR_KEYS.has(k));
-      if (filtered.length > 0) return filtered;
+      if (filtered.length > 0) return appendMissing(filtered);
     }
   } catch { /* fall through */ }
-  return BAZAAR_SECTION_DEFS.map((d) => d.key);
+  return defaultKeys;
 }
 
 // ── Main Layout ───────────────────────────────────────────────────────────────
@@ -960,6 +965,12 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
             <ReservationSection demo={demo} />
           </section>
         ) : null;
+      case "delivery":
+        return (
+          <section key="delivery" id="delivery" style={{ background: C.bg, padding: "0" }}>
+            <DeliverySection demo={demo} />
+          </section>
+        );
       case "marquee":
         return (
           <MarqueeBand

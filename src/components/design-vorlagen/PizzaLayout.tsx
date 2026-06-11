@@ -14,6 +14,7 @@ import { defaultMenuData, defaultCafeMenuData } from "@/config/restaurant";
 import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
+import DeliverySection from "../DeliverySection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { FaqAccordion } from "../FaqAccordion";
@@ -1572,20 +1573,24 @@ const PIZZA_SECTION_DEFS = [
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
+  { key: "delivery" },
   { key: "marquee" },
   { key: "faq" },
 ];
 
 const VALID_PIZZA_KEYS = new Set(PIZZA_SECTION_DEFS.map((s) => s.key));
 function getPizzaSectionOrder(json: string): string[] {
+  const defaultKeys = PIZZA_SECTION_DEFS.map((d) => d.key);
+  const appendMissing = (keys: string[]): string[] =>
+    keys.includes("delivery") ? keys : [...keys, "delivery"];
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
       const filtered = (parsed as string[]).filter((k) => VALID_PIZZA_KEYS.has(k));
-      if (filtered.length > 0) return filtered;
+      if (filtered.length > 0) return appendMissing(filtered);
     }
   } catch { /* fall through */ }
-  return PIZZA_SECTION_DEFS.map((d) => d.key);
+  return defaultKeys;
 }
 
 // ── Main Layout ───────────────────────────────────────────────────────────────
@@ -1639,6 +1644,12 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
             <ReservationSection demo={demo} />
           </PizzaSection>
         ) : null;
+      case "delivery":
+        return (
+          <div key="delivery" style={{ background: P.cream }}>
+            <DeliverySection demo={demo} />
+          </div>
+        );
       case "marquee":
         return <PizzaMarquee key="marquee" />;
       case "faq":

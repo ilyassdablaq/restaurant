@@ -1,24 +1,30 @@
 import { Link } from "react-router-dom";
-import { ChefHat, Check, X, Zap, Globe, HeadphonesIcon, CalendarDays, BookOpen, Star } from "lucide-react";
+import { ChefHat, Check, X, Zap, Globe, HeadphonesIcon, CalendarDays, BookOpen, Star, Truck, BarChart3 } from "lucide-react";
 
 const FREE_FEATURES = [
   { icon: BookOpen,      label: "Professionelle Restaurant-Website" },
   { icon: BookOpen,      label: "Speisekarte verwalten" },
-  { icon: CalendarDays,  label: "Online-Reservierungen" },
+  { icon: CalendarDays,  label: "Erste 30 Reservierungen / Monat kostenlos" },
+  { icon: Truck,         label: "Erste 30 Lieferungen / Monat kostenlos" },
   { icon: Star,          label: "Bewertungen & Ratings" },
 ];
 
 const PRO_FEATURES = [
   { icon: Zap,              label: "Alles aus Free" },
+  { icon: CalendarDays,     label: "Unbegrenzte Reservierungen" },
+  { icon: Truck,            label: "Unbegrenzte Lieferungen" },
+  { icon: BarChart3,        label: "Erweiterte Statistiken" },
   { icon: Globe,            label: "Eigene Domain Verbindung" },
-  { icon: HeadphonesIcon,   label: "Prioritäts-Support" },
-  { icon: Star,             label: "Erweiterte Design-Vorlagen" },
+  { icon: HeadphonesIcon,   label: "Priorisierter Support" },
 ];
 
-const COMPARE_ROWS: { label: string; free: boolean; pro: boolean }[] = [
+const COMPARE_ROWS: { label: string; free: string | boolean; pro: string | boolean }[] = [
   { label: "Restaurant-Website",         free: true,  pro: true  },
   { label: "Speisekarte",               free: true,  pro: true  },
-  { label: "Online-Reservierungen",      free: true,  pro: true  },
+  { label: "Online-Reservierungen",      free: "30 / Monat",  pro: "Unbegrenzt"  },
+  { label: "Lieferungen",                free: "30 / Monat",  pro: "Unbegrenzt"  },
+  { label: "Statistiken & Diagramme",    free: "Basis",       pro: "Erweitert"   },
+  { label: "E-Mail-Benachrichtigungen",  free: true,  pro: true  },
   { label: "Galerie & Medien",           free: true,  pro: true  },
   { label: "Bewertungen",               free: true,  pro: true  },
   { label: "Karriere-Seite",            free: true,  pro: true  },
@@ -26,7 +32,7 @@ const COMPARE_ROWS: { label: string; free: boolean; pro: boolean }[] = [
   { label: "Mehrsprachige Inhalte",     free: true,  pro: true  },
   { label: "Eigene Domain Verbindung",  free: false, pro: true  },
   { label: "Design-Vorlagen (alle)",    free: false, pro: true  },
-  { label: "Prioritäts-Support",        free: false, pro: true  },
+  { label: "Priorisierter Support",     free: false, pro: true  },
 ];
 
 export default function PlatformPricing() {
@@ -132,13 +138,19 @@ export default function PlatformPricing() {
                 className={`grid grid-cols-3 items-center px-6 py-3.5 text-sm ${i % 2 === 0 ? "bg-white" : "bg-secondary/20"}`}
               >
                 <span className="text-foreground/80">{row.label}</span>
-                <span className="flex justify-center">
-                  {row.free
-                    ? <Check size={16} className="text-accent" strokeWidth={2.5} />
-                    : <X size={16} className="text-muted-foreground/30" />}
+                <span className="flex justify-center text-center text-xs font-medium text-foreground/70">
+                  {typeof row.free === "string"
+                    ? row.free
+                    : row.free
+                      ? <Check size={16} className="text-accent" strokeWidth={2.5} />
+                      : <X size={16} className="text-muted-foreground/30" />}
                 </span>
-                <span className="flex justify-center">
-                  <Check size={16} className="text-accent" strokeWidth={2.5} />
+                <span className="flex justify-center text-center text-xs font-medium text-foreground/70">
+                  {typeof row.pro === "string"
+                    ? row.pro
+                    : row.pro
+                      ? <Check size={16} className="text-accent" strokeWidth={2.5} />
+                      : <X size={16} className="text-muted-foreground/30" />}
                 </span>
               </div>
             ))}

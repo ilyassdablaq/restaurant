@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight, LifeBuoy, LayoutGrid,
+  ArrowLeft, ChevronRight, LifeBuoy, LayoutGrid, Truck,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -24,9 +24,10 @@ import { BillingTab } from "./admin/BillingTab";
 import { DesignTab } from "./admin/DesignTab";
 import { SupportTab } from "./admin/SupportTab";
 import { ExtraTab } from "./admin/ExtraTab";
+import { DeliveryTab } from "./admin/DeliveryTab";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 
-type Tab = "einstellungen" | "reservierungen" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design" | "support" | "extra";
+type Tab = "einstellungen" | "reservierungen" | "lieferung" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design" | "support" | "extra";
 
 // Icon per section — shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
@@ -37,6 +38,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
   medien:         ImageIcon,
   karriere:       Briefcase,
   reservierungen: CalendarDays,
+  lieferung:      Truck,
   bewertungen:    Star,
   abrechnung:     CreditCard,
   support:        LifeBuoy,
@@ -49,7 +51,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
 const MOBILE_TABS: Tab[] = [
   "einstellungen", "design", "neuigkeiten", "extra",
   "speisekarte", "medien", "karriere",
-  "reservierungen", "bewertungen", "abrechnung", "support", "konto",
+  "reservierungen", "lieferung", "bewertungen", "abrechnung", "support", "konto",
 ];
 
 const AdminDashboard = () => {
@@ -63,7 +65,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
+  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "lieferung", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
@@ -321,6 +323,7 @@ const AdminDashboard = () => {
   const TAB_LABELS: Record<Tab, string> = {
     einstellungen: t("admin.tab_settings"),
     reservierungen: t("admin.tab_reservations"),
+    lieferung: t("admin.tab_delivery", { defaultValue: "Lieferung" }),
     speisekarte: t("admin.tab_menu"),
     karriere: t("admin.tab_career"),
     bewertungen: t("admin.tab_ratings"),
@@ -666,7 +669,7 @@ const AdminDashboard = () => {
               {/* ── Desktop tabs (hidden on mobile) ───────────────────── */}
               <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-white/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
                 <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"] as Tab[]).map((tab) => (
+                  {(["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "lieferung", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"] as Tab[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => navigateTab(tab)}
@@ -686,6 +689,7 @@ const AdminDashboard = () => {
               {/* Hidden on mobile while in the list view; always visible on desktop. */}
               <div className={`pb-10 ${showMobileList ? "hidden sm:block" : ""}`}>
                 <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
+                <div className={activeTab === "lieferung" ? "" : "hidden"}><DeliveryTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>

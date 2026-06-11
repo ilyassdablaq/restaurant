@@ -67,3 +67,22 @@ export const settingsSchema = z.object({
 });
 
 export type SettingsData = z.infer<typeof settingsSchema>;
+
+// ── Lieferung (delivery, "Bestellung über das System" — Cash on Delivery) ──────
+export const deliveryItemSchema = z.object({
+  name: z.string().min(1).max(120),
+  price: z.string().max(20),
+  qty: z.number().int().min(1).max(50),
+});
+
+export const deliveryOrderSchema = z.object({
+  name: z.string().min(2, "Name muss mindestens 2 Zeichen haben").max(100, "Name zu lang"),
+  email: z.string().email("Ungültige E-Mail-Adresse"),
+  phone: z.string().min(5, "Telefonnummer ist erforderlich").max(30, "Telefonnummer zu lang"),
+  address: z.string().min(5, "Lieferadresse ist erforderlich").max(300, "Adresse zu lang"),
+  items: z.array(deliveryItemSchema).min(1, "Bitte mindestens ein Gericht auswählen"),
+  notes: z.string().max(500, "Notiz zu lang").optional(),
+});
+
+export type DeliveryItem = z.infer<typeof deliveryItemSchema>;
+export type DeliveryOrderData = z.infer<typeof deliveryOrderSchema>;

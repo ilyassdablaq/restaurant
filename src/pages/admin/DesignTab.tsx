@@ -245,6 +245,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       ornamentStyle: preset.ornamentStyle ?? "none",
       sectionBgColor: "",
       reservationBgColor: "", reservationTextColor: "",
+      deliveryBgColor: "", deliveryTextColor: "",
       aboutBgColor: "", aboutTextColor: "",
       menuBgColor: "", menuTextColor: "",
       galleryBgColor: "", galleryTextColor: "",
@@ -450,6 +451,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
                   { labelKey: "design_section_menu",        bgKey: "menuBgColor",         textKey: "menuTextColor",         defaultBg: "#ffffff" },
                   { labelKey: "design_section_gallery",     bgKey: "galleryBgColor",      textKey: "galleryTextColor",      defaultBg: "#ffffff" },
                   { labelKey: "design_section_reservation", bgKey: "reservationBgColor",  textKey: "reservationTextColor",  defaultBg: "#000000" },
+                  { labelKey: "design_section_delivery",    bgKey: "deliveryBgColor",     textKey: "deliveryTextColor",     defaultBg: "#ffffff" },
                   { labelKey: "design_section_contact",     bgKey: "contactBgColor",      textKey: "contactTextColor",      defaultBg: "#ffffff" },
                   { labelKey: "design_section_footer",      bgKey: "footerBgColor",       textKey: "footerTextColor",       defaultBg: "#1a1a1a" },
                   { labelKey: "design_section_news",        bgKey: "blogBgColor",         textKey: "blogTextColor",         defaultBg: "#ffffff" },
@@ -772,22 +774,22 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
       {/* ── Statistik-Karte ── */}
       <section className={sectionCls}>
-          <h3 className="font-serif text-xl font-semibold mb-1">Statistik-Karte</h3>
+          <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.statcard_title", { defaultValue: "Statistik-Karte" })}</h3>
           <p className="mb-5 text-xs text-warm-dark/50">
             {activeTemplate === "asia"
-              ? "Form und Farbe der Statistik-Karten im Hero und Über-uns-Bereich."
-              : "Form und Farbe der Statistik-Karten im Über-uns-Bereich. Karten erscheinen nur wenn unter Einstellungen → Statistiken ein Wert eingetragen ist."}
+              ? t("admin.statcard_desc_asia", { defaultValue: "Form und Farbe der Statistik-Karten im Hero und Über-uns-Bereich." })
+              : t("admin.statcard_desc", { defaultValue: "Form und Farbe der Statistik-Karten im Über-uns-Bereich. Karten erscheinen nur wenn unter Einstellungen → Statistiken ein Wert eingetragen ist." })}
           </p>
           <div className="space-y-5">
             <div>
-              <label className={labelCls}>Form</label>
+              <label className={labelCls}>{t("admin.statcard_shape", { defaultValue: "Form" })}</label>
               <div className="flex gap-3 flex-wrap">
                 {([
-                  { value: "none",    label: "Keiner",  preview: null },
-                  { value: "square",  label: "Würfel",  preview: "rounded-sm" },
-                  { value: "circle",  label: "Kreis",   preview: "rounded-full" },
-                  { value: "diamond", label: "Raute",   preview: null },
-                  { value: "hexagon", label: "Hexagon", preview: null },
+                  { value: "none",    label: t("admin.statshape_none",    { defaultValue: "Keiner" }),  preview: null },
+                  { value: "square",  label: t("admin.statshape_square",  { defaultValue: "Würfel" }),  preview: "rounded-sm" },
+                  { value: "circle",  label: t("admin.statshape_circle",  { defaultValue: "Kreis" }),   preview: "rounded-full" },
+                  { value: "diamond", label: t("admin.statshape_diamond", { defaultValue: "Raute" }),   preview: null },
+                  { value: "hexagon", label: t("admin.statshape_hexagon", { defaultValue: "Hexagon" }), preview: null },
                 ] as { value: string; label: string; preview: string | null }[]).map(({ value, label, preview }) => {
                   const active = (form.statShape || "none") === value;
                   const shapeColor = form.statColor || "#c0392b";
@@ -822,7 +824,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
 
             {(form.statShape || "none") !== "none" && (
               <div>
-                <label className={labelCls}>Kartenfarbe</label>
+                <label className={labelCls}>{t("admin.statcard_color", { defaultValue: "Kartenfarbe" })}</label>
                 <div className="flex items-center gap-3">
                   <input
                     type="color"

@@ -24,6 +24,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "faq",          label: "FAQ" },
   ],
   cafe: [
@@ -34,6 +35,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -46,6 +48,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "hours",        label: "Öffnungszeiten" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -57,6 +60,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -68,6 +72,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -79,6 +84,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -90,6 +96,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "blog",         label: "News" },
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
+    { key: "delivery",     label: "Lieferung" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -273,8 +280,8 @@ function LocationsSection({
     <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-serif text-xl font-semibold">Standorte</h3>
-          <p className="text-xs text-warm-dark/50 mt-0.5">Mehrere Filialen oder Adressen verwalten</p>
+          <h3 className="font-serif text-xl font-semibold">{t("admin.section_locations_title", { defaultValue: "Standorte" })}</h3>
+          <p className="text-xs text-warm-dark/50 mt-0.5">{t("admin.section_locations_desc", { defaultValue: "Mehrere Filialen oder Adressen verwalten" })}</p>
         </div>
         <button
           type="button"
@@ -291,7 +298,7 @@ function LocationsSection({
               : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
           }`}
         >
-          {form.locationsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+          {form.locationsVisible !== "false" ? t("admin.section_visible", { defaultValue: "Sichtbar" }) : t("admin.section_hidden", { defaultValue: "Versteckt" })}
         </button>
       </div>
 
@@ -300,13 +307,13 @@ function LocationsSection({
           onClick={() => { setShowAdd((s) => !s); setErrMsg(null); }}
           className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-2 text-sm hover:bg-warm-dark hover:text-warm-cream transition-colors"
         >
-          <Plus size={14} /> Standort hinzufügen
+          <Plus size={14} /> {t("admin.section_locations_add", { defaultValue: "Standort hinzufügen" })}
         </button>
       </div>
 
       {errMsg && (
         <div className="mb-3 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
-          <p className="font-semibold mb-1">Fehler</p>
+          <p className="font-semibold mb-1">{t("admin.error", { defaultValue: "Fehler" })}</p>
           <pre className="whitespace-pre-wrap break-all">{errMsg}</pre>
         </div>
       )}
@@ -363,6 +370,23 @@ function LocationsSection({
 
 
 // ── SectionOrderEditor ────────────────────────────────────────────────────────
+// Maps a section key to its i18n label key (reusing the design-tab section
+// labels). Anything without a mapping falls back to the hardcoded German label.
+const SECTION_LABEL_KEY: Record<string, string> = {
+  about: "admin.design_section_about",
+  menu: "admin.design_section_menu",
+  gallery: "admin.design_section_gallery",
+  testimonials: "admin.design_section_testimonials",
+  blog: "admin.design_section_news",
+  career: "admin.design_section_career",
+  reservation: "admin.design_section_reservation",
+  delivery: "admin.design_section_delivery",
+  marquee: "admin.design_section_marquee",
+  locations: "admin.design_section_locations",
+  faq: "admin.design_section_faq",
+  hours: "admin.section_hours",
+};
+
 function SectionOrderEditor({
   form,
   saveField,
@@ -370,6 +394,7 @@ function SectionOrderEditor({
   form: RestaurantSettings;
   saveField: (key: keyof RestaurantSettings, value: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const template = form.template || "restaurant";
   const templateSections = TEMPLATE_SECTIONS[template] ?? TEMPLATE_SECTIONS["restaurant"];
 
@@ -392,8 +417,11 @@ function SectionOrderEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.sectionOrder, template]);
 
-  const labelOf = (key: string) =>
-    templateSections.find((s) => s.key === key)?.label ?? key;
+  const labelOf = (key: string) => {
+    const fallback = templateSections.find((s) => s.key === key)?.label ?? key;
+    const i18nKey = SECTION_LABEL_KEY[key];
+    return i18nKey ? t(i18nKey, { defaultValue: fallback }) : fallback;
+  };
 
   const persist = (next: string[]) => {
     void saveField("sectionOrder", JSON.stringify(next));
@@ -417,12 +445,12 @@ function SectionOrderEditor({
   return (
     <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
       <div className="mb-3">
-        <h3 className="font-serif text-xl font-semibold">Sektionsreihenfolge</h3>
+        <h3 className="font-serif text-xl font-semibold">{t("admin.section_order_title", { defaultValue: "Sektionsreihenfolge" })}</h3>
         <p className="text-xs text-warm-dark/50 mt-0.5">
-          Ziehe die Sektionen am Griff <GripVertical size={11} className="inline -mt-0.5 text-warm-dark/40" /> in die gewünschte Reihenfolge – oder nutze die Pfeile.
+          {t("admin.section_order_desc_pre", { defaultValue: "Ziehe die Sektionen am Griff" })} <GripVertical size={11} className="inline -mt-0.5 text-warm-dark/40" /> {t("admin.section_order_desc_post", { defaultValue: "in die gewünschte Reihenfolge – oder nutze die Pfeile." })}
         </p>
         <p className="mt-1 text-xs text-warm-dark/40 italic">
-          Hero und Footer sind immer an erster/letzter Position und nicht verschiebbar.
+          {t("admin.section_order_hint", { defaultValue: "Hero und Footer sind immer an erster/letzter Position und nicht verschiebbar." })}
         </p>
       </div>
 
@@ -510,6 +538,7 @@ function SectionOrderRow({
 
 // ── Main ExtraTab ─────────────────────────────────────────────────────────────
 export function ExtraTab({ restaurantId }: { restaurantId: string }) {
+  const { t } = useTranslation();
   const [form, setForm]               = useState<RestaurantSettings | null>(null);
   const [isLoading, setIsLoading]     = useState(true);
   const [isSaving, setIsSaving]       = useState(false);
@@ -584,7 +613,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       {/* Intro */}
       <div className="rounded-lg border border-warm-dark/15 bg-warm-cream/40 px-4 py-3">
         <p className="text-xs text-warm-dark/60 leading-relaxed">
-          Verwalte die Reihenfolge aller Sektionen auf deiner Website. Nutze die Pfeile um zu sortieren und die Toggle-Buttons um Sektionen ein-/auszublenden.
+          {t("admin.extra_intro", { defaultValue: "Verwalte die Reihenfolge aller Sektionen auf deiner Website. Nutze die Pfeile um zu sortieren und die Toggle-Buttons um Sektionen ein-/auszublenden." })}
         </p>
       </div>
 
@@ -598,9 +627,9 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-xl font-semibold">Statistiken</h3>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.section_stats_title", { defaultValue: "Statistiken" })}</h3>
             <p className="text-xs text-warm-dark/50 mt-0.5">
-              Bearbeite die drei Statistiken, die in deinem Template angezeigt werden.
+              {t("admin.section_stats_desc", { defaultValue: "Bearbeite die drei Statistiken, die in deinem Template angezeigt werden." })}
             </p>
           </div>
           <button
@@ -619,7 +648,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.statsVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {form.statsVisible !== "false" ? t("admin.section_visible", { defaultValue: "Sichtbar" }) : t("admin.section_hidden", { defaultValue: "Versteckt" })}
           </button>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -653,7 +682,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
           disabled={isSaving}
         >
           {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-          Speichern
+          {t("admin.settings_save", { defaultValue: "Speichern" })}
         </button>
       </section>
 
@@ -661,9 +690,9 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-xl font-semibold">Ticker-Band</h3>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.section_marquee_title", { defaultValue: "Ticker-Band" })}</h3>
             <p className="text-xs text-warm-dark/50 mt-0.5">
-              Ein horizontales Laufband mit deinen Angeboten und News.
+              {t("admin.section_marquee_desc", { defaultValue: "Ein horizontales Laufband mit deinen Angeboten und News." })}
             </p>
           </div>
           <button
@@ -683,11 +712,11 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.marqueeVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {form.marqueeVisible !== "false" ? t("admin.section_visible", { defaultValue: "Sichtbar" }) : t("admin.section_hidden", { defaultValue: "Versteckt" })}
           </button>
         </div>
         <div>
-          <label className={labelCls}>Ticker-Text</label>
+          <label className={labelCls}>{t("admin.marquee_text_label", { defaultValue: "Ticker-Text" })}</label>
           <input
             type="text"
             value={(form.marqueeText as string) || ""}
@@ -696,7 +725,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             className={inputCls}
           />
           <p className="mt-1 text-xs text-warm-dark/40">
-            Einträge mit <code className="bg-warm-dark/8 px-1 rounded">|</code> trennen
+            {t("admin.marquee_sep_pre", { defaultValue: "Einträge mit" })} <code className="bg-warm-dark/8 px-1 rounded">|</code> {t("admin.marquee_sep_post", { defaultValue: "trennen" })}
           </p>
         </div>
         <button
@@ -713,7 +742,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
           disabled={isSaving}
         >
           {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-          Speichern
+          {t("admin.settings_save", { defaultValue: "Speichern" })}
         </button>
       </section>
 
@@ -721,9 +750,9 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
-            <h3 className="font-serif text-xl font-semibold">FAQ</h3>
+            <h3 className="font-serif text-xl font-semibold">{t("admin.section_faq_title", { defaultValue: "FAQ" })}</h3>
             <p className="text-xs text-warm-dark/50 mt-0.5">
-              Häufig gestellte Fragen und Antworten für deine Website.
+              {t("admin.section_faq_desc", { defaultValue: "Häufig gestellte Fragen und Antworten für deine Website." })}
             </p>
           </div>
           <button
@@ -743,31 +772,31 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
                 : "bg-warm-dark/10 text-warm-dark hover:bg-warm-dark/20"
             }`}
           >
-            {form.faqVisible !== "false" ? "Sichtbar" : "Versteckt"}
+            {form.faqVisible !== "false" ? t("admin.section_visible", { defaultValue: "Sichtbar" }) : t("admin.section_hidden", { defaultValue: "Versteckt" })}
           </button>
         </div>
         <div className="space-y-4">
           {faqItems.length === 0 && (
-            <p className="text-xs text-warm-dark/40 italic">Noch keine FAQ-Einträge. Klicke auf „Frage hinzufügen".</p>
+            <p className="text-xs text-warm-dark/40 italic">{t("admin.faq_empty", { defaultValue: "Noch keine FAQ-Einträge. Klicke auf „Frage hinzufügen“." })}</p>
           )}
           {faqItems.map((item, i) => (
             <div key={i} className="rounded-sm border border-warm-dark/15 p-3 space-y-2 bg-warm-cream/20">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-warm-dark/50 uppercase tracking-wide">Frage {i + 1}</span>
+                <span className="text-xs font-semibold text-warm-dark/50 uppercase tracking-wide">{t("admin.faq_question", { defaultValue: "Frage" })} {i + 1}</span>
                 <button type="button" onClick={() => removeFaq(i)}
-                  className="p-1 text-red-400 hover:text-red-600 transition-colors" title="Entfernen">
+                  className="p-1 text-red-400 hover:text-red-600 transition-colors" title={t("admin.remove", { defaultValue: "Entfernen" })}>
                   <Trash2 size={13} />
                 </button>
               </div>
               <div>
-                <label className={labelCls}>Frage</label>
-                <input type="text" value={item.question} placeholder="Wie kann ich reservieren?"
+                <label className={labelCls}>{t("admin.faq_question_label", { defaultValue: "Frage" })}</label>
+                <input type="text" value={item.question} placeholder={t("admin.faq_question_ph", { defaultValue: "Wie kann ich reservieren?" })}
                   onChange={e => updateFaq(i, "question", e.target.value)}
                   className={inputCls} />
               </div>
               <div>
-                <label className={labelCls}>Antwort</label>
-                <textarea value={item.answer} placeholder="Sie können online, telefonisch oder per E-Mail reservieren."
+                <label className={labelCls}>{t("admin.faq_answer_label", { defaultValue: "Antwort" })}</label>
+                <textarea value={item.answer} placeholder={t("admin.faq_answer_ph", { defaultValue: "Sie können online, telefonisch oder per E-Mail reservieren." })}
                   onChange={e => updateFaq(i, "answer", e.target.value)}
                   rows={3} className={inputCls + " resize-none"} />
               </div>
@@ -776,14 +805,14 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
           <div className="flex items-center gap-3 pt-1">
             <button type="button" onClick={addFaqItem}
               className="flex items-center gap-2 rounded-sm border border-warm-dark/20 px-3 py-2 text-xs hover:bg-warm-dark hover:text-warm-cream transition-colors">
-              <Plus size={13} /> Frage hinzufügen
+              <Plus size={13} /> {t("admin.faq_add", { defaultValue: "Frage hinzufügen" })}
             </button>
             {faqDirty && (
               <button type="button" onClick={() => void saveFaq()}
                 disabled={isSaving}
                 className="flex items-center gap-2 rounded-sm bg-accent px-3 py-2 text-xs font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50">
                 {isSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-                FAQ speichern
+                {t("admin.faq_save", { defaultValue: "FAQ speichern" })}
               </button>
             )}
           </div>

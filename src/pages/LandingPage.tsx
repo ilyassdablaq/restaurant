@@ -7,6 +7,7 @@ import {
   Languages, Briefcase, Images, Star, ShieldCheck, Zap,
   Plus, LogIn, ArrowUpRight, Clock,
   Newspaper, ChevronLeft, ChevronRight,
+  Truck, BarChart3,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toSlug, LANGS, CARD_W, CARD_GAP } from "./LandingPage.logic";
@@ -598,6 +599,39 @@ export default function LandingPage() {
                 </div>
                 <h3 className="font-serif text-lg font-semibold mb-2 leading-snug">{t("landing.bento_news_title")}</h3>
                 <p className="text-sm text-muted-foreground font-light leading-relaxed">{t("landing.bento_news_desc")}</p>
+              </div>
+            </FadeUp>
+
+            {/* Lieferung / Delivery (wide) */}
+            <FadeUp delay={0.4} className="md:col-span-2">
+              <div className="group relative h-full rounded-xl border border-border/70 bg-card overflow-hidden hover:border-foreground/25 transition-all duration-300 p-6 sm:p-7">
+                <div className="flex items-start gap-5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent/10">
+                    <Truck size={18} className="text-accent" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif text-xl font-semibold mb-2 leading-snug">{t("landing.bento_delivery_title", { defaultValue: "Liefermanagement" })}</h3>
+                    <p className="text-sm text-muted-foreground font-light leading-relaxed">{t("landing.bento_delivery_desc", { defaultValue: "Eigene Lieferung oder Drittanbieter wie Lieferando & Uber Eats. Bestellungen direkt über die Seite – Barzahlung bei Lieferung, Liefergebühren und individuelle Lieferzeiten inklusive." })}</p>
+                  </div>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-1.5">
+                  {["Eigene Lieferung", "Lieferando", "Uber Eats", "Cash on Delivery", "Liefergebühren"].map((c, i) => (
+                    <span key={c} className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                      i === 0 ? "border-accent/40 bg-accent/10 text-accent" : "border-border/70 bg-secondary/40 text-muted-foreground"
+                    }`}>{c}</span>
+                  ))}
+                </div>
+              </div>
+            </FadeUp>
+
+            {/* Statistiken / Statistics */}
+            <FadeUp delay={0.45}>
+              <div className="group relative h-full rounded-xl border border-border/70 bg-card overflow-hidden hover:border-foreground/25 transition-all duration-300 p-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent/10 mb-4">
+                  <BarChart3 size={18} className="text-accent" />
+                </div>
+                <h3 className="font-serif text-lg font-semibold mb-2 leading-snug">{t("landing.bento_stats_title", { defaultValue: "Statistiken & Analysen" })}</h3>
+                <p className="text-sm text-muted-foreground font-light leading-relaxed">{t("landing.bento_stats_desc", { defaultValue: "Übersichtliche Diagramme zu Reservierungen und Lieferungen – pro Stunde, Tag, Woche und Monat, inklusive durchschnittlichem Bestellwert." })}</p>
               </div>
             </FadeUp>
 
@@ -1229,7 +1263,7 @@ export default function LandingPage() {
 
           <FadeUp delay={0.05}>
             <div className="rounded-xl border border-border/70 bg-card px-5 sm:px-7">
-              {([1, 2, 3, 4, 5, 6, 7] as const).map((n) => (
+              {([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const).map((n) => (
                 <FaqItem
                   key={n}
                   question={t(`platform_pages.faq_q${n}` as never)}

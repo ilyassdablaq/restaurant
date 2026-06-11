@@ -14,6 +14,7 @@ import MenuSection from "../MenuSection";
 import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
+import DeliverySection from "../DeliverySection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { StatCards } from "@/components/StatCards";
@@ -701,6 +702,7 @@ const CAFE_SECTIONS = [
   { key: "blog" },
   { key: "career" },
   { key: "reservation" },
+  { key: "delivery" },
   { key: "marquee" },
   { key: "faq" },
 ];
@@ -708,14 +710,17 @@ const CAFE_SECTIONS = [
 const VALID_Cafe_KEYS = new Set(CAFE_SECTIONS.map((s) => s.key));
 const VALID_CAFE_KEYS = new Set(CAFE_SECTIONS.map((s) => s.key));
 function getCafeSectionOrder(json: string): string[] {
+  const defaultKeys = CAFE_SECTIONS.map((d) => d.key);
+  const appendMissing = (keys: string[]): string[] =>
+    keys.includes("delivery") ? keys : [...keys, "delivery"];
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
       const filtered = (parsed as string[]).filter((k) => VALID_CAFE_KEYS.has(k));
-      if (filtered.length > 0) return filtered;
+      if (filtered.length > 0) return appendMissing(filtered);
     }
   } catch { /* fall through */ }
-  return CAFE_SECTIONS.map((d) => d.key);
+  return defaultKeys;
 }
 
 // ── Main Export ───────────────────────────────────────────────────────────────
@@ -763,6 +768,8 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
         return careerVisible ? <CareerSection key="career" /> : null;
       case "reservation":
         return reservationVisible ? <ReservationSection key="reservation" demo={demo} /> : null;
+      case "delivery":
+        return <DeliverySection key="delivery" demo={demo} />;
       case "marquee":
         return (
           <MarqueeBand
