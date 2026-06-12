@@ -376,10 +376,24 @@ export default function LandingPage() {
 
       {/* ── Hero ────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden min-h-[100svh] flex items-center px-4 sm:px-6 pt-20 sm:pt-24 pb-16 sm:pb-20">
-        {/* Background composition */}
+        {/* Background composition — clean white, decorated */}
         <div className="absolute inset-0 -z-10 pointer-events-none">
-          <div className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[700px] rounded-full bg-accent/[0.05] blur-[140px]" />
-          <div className="hidden sm:block absolute top-40 right-[15%] w-[420px] h-[420px] rounded-full bg-accent/[0.04] blur-[100px]" />
+          {/* Soft ambient glows: sage behind the headline, warm gold right */}
+          <div className="hidden sm:block absolute -top-40 left-1/2 -translate-x-1/2 w-[1100px] h-[640px] rounded-full bg-accent/[0.07] blur-[140px]" />
+          <div
+            className="hidden sm:block absolute top-32 right-[8%] w-[420px] h-[420px] rounded-full blur-[110px]"
+            style={{ background: "hsl(38 70% 62% / 0.08)" }}
+          />
+          {/* Decorative concentric rings behind the headline */}
+          <div className="absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2">
+            {[440, 680, 940].map((size) => (
+              <div
+                key={size}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground/[0.05]"
+                style={{ width: size, height: size }}
+              />
+            ))}
+          </div>
           {/* Subtle grid lines */}
           <div
             className="absolute inset-0 opacity-[0.025]"
@@ -391,6 +405,42 @@ export default function LandingPage() {
               WebkitMaskImage: "radial-gradient(ellipse at center top, black 30%, transparent 75%)",
             }}
           />
+        </div>
+
+        {/* Floating UI cards — decorative, desktop only */}
+        <div
+          className="hidden xl:block absolute left-[5%] top-[30%] pointer-events-none"
+          style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.7s both" }}
+        >
+          <div
+            className="animate-hero-float flex items-center gap-3 rounded-xl border border-border/70 bg-card/90 backdrop-blur-sm px-4 py-3 shadow-lg shadow-foreground/[0.06]"
+            style={{ "--float-rotate": "-5deg" } as React.CSSProperties}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
+              <CalendarDays size={16} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-foreground">{t("landing.hero_card_res_title")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("landing.hero_card_res_sub")}</p>
+            </div>
+          </div>
+        </div>
+        <div
+          className="hidden xl:block absolute right-[5%] top-[56%] pointer-events-none"
+          style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.9s both" }}
+        >
+          <div
+            className="animate-hero-float flex items-center gap-3 rounded-xl border border-border/70 bg-card/90 backdrop-blur-sm px-4 py-3 shadow-lg shadow-foreground/[0.06]"
+            style={{ "--float-rotate": "4deg", animationDelay: "1.6s" } as React.CSSProperties}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
+              <Truck size={16} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-foreground">{t("landing.hero_card_order_title")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("landing.hero_card_order_sub")}</p>
+            </div>
+          </div>
         </div>
 
         <div className="container mx-auto max-w-6xl w-full">
