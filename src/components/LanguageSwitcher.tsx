@@ -2,13 +2,32 @@ import { useTranslation } from "react-i18next";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { resolveEnabledLangs } from "./LanguageSwitcher.logic";
 
-const LanguageSwitcher = () => {
+const LanguageSwitcher = ({ variant = "inline" }: { variant?: "inline" | "dropdown" }) => {
   const { i18n } = useTranslation();
   const s = useRestaurantSettings();
   const current = i18n.language?.slice(0, 2) ?? "de";
 
   const langs = resolveEnabledLangs(s.enabledLanguages);
   if (langs.length <= 1) return null;
+
+  // Dropdown: single compact select on every viewport (used in the SaaS
+  // admin topbar). The default "inline" keeps the original pill row.
+  if (variant === "dropdown") {
+    return (
+      <select
+        className="h-8 cursor-pointer rounded-md border border-border bg-white px-2 text-xs font-medium text-foreground focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+        value={current}
+        onChange={(e) => i18n.changeLanguage(e.target.value)}
+        aria-label="Sprache wählen"
+      >
+        {langs.map((lang) => (
+          <option key={lang.code} value={lang.code}>
+            {lang.name}
+          </option>
+        ))}
+      </select>
+    );
+  }
 
   return (
     <>

@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight, LifeBuoy, LayoutGrid, Truck, Sprout,
+  ArrowLeft, ChevronRight, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -27,6 +27,10 @@ import { ExtraTab } from "./admin/ExtraTab";
 import { DeliveryTab } from "./admin/DeliveryTab";
 import { TgtwTab } from "./admin/TgtwTab";
 import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
+// SaaS admin theme — scoped via data-admin-theme="saas" on <html> (set in an
+// effect below while this page is mounted), imported here so it ships in the
+// lazy admin chunk, not the landing bundle.
+import "@/styles/admin-saas.css";
 
 type Tab = "einstellungen" | "reservierungen" | "lieferung" | "toogood" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design" | "support" | "extra";
 
@@ -59,6 +63,13 @@ const MOBILE_TABS: Tab[] = [
 const AdminDashboard = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // The SaaS shell (sidebar + topbar, Linear/Vercel-style) is the only admin
+  // design. The attribute activates the scoped theme CSS and is removed when
+  // leaving /admin so it never leaks into the public site.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-admin-theme", "saas");
+    return () => document.documentElement.removeAttribute("data-admin-theme");
+  }, []);
 
   const [inputEmail, setInputEmail] = useState("");
   const [inputPassword, setInputPassword] = useState("");
@@ -339,6 +350,14 @@ const AdminDashboard = () => {
     extra: "Extra",
   };
 
+  // SaaS sidebar: identical tabs, grouped Linear/Supabase-style.
+  const SAAS_NAV_GROUPS: { label: string | null; tabs: Tab[] }[] = [
+    { label: null, tabs: ["einstellungen", "design", "extra"] },
+    { label: t("admin.nav_group_content", { defaultValue: "Inhalte" }), tabs: ["speisekarte", "medien", "neuigkeiten", "karriere"] },
+    { label: t("admin.nav_group_operations", { defaultValue: "Betrieb" }), tabs: ["reservierungen", "lieferung", "toogood", "bewertungen"] },
+    { label: t("admin.nav_group_account", { defaultValue: "Konto" }), tabs: ["abrechnung", "support", "konto"] },
+  ];
+
   // text-base (16px) on mobile prevents iOS Safari from auto-zooming when an input
   // is focused; sm:text-sm keeps the original 14px look on larger screens.
   const inputCls = "w-full rounded-sm border border-border bg-white px-3.5 py-2.5 text-base sm:text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent transition-colors";
@@ -350,7 +369,7 @@ const AdminDashboard = () => {
     return (
       <>
         <Seo title={`${t("admin.dashboard")}`} description="Internes Admin-Dashboard." path="/admin" noindex hreflang={false} />
-        <div className="min-h-screen bg-white font-sans">
+        <div className="admin-shell min-h-screen bg-white font-sans">
           {/* Header */}
           <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border/40">
             <div className="container mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
@@ -502,35 +521,84 @@ const AdminDashboard = () => {
         noindex
         hreflang={false}
       />
-      <main className="min-h-screen bg-white text-warm-dark overflow-x-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-10">
-          {/* Header */}
-          <div className="mb-5 sm:mb-8">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-serif text-2xl font-bold sm:text-4xl">{t("admin.dashboard")}</h1>
-                  {restaurantPlan === "pro" && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                      ⚡ Pro
-                    </span>
+      <main className="admin-shell min-h-screen bg-white text-warm-dark overflow-x-hidden">
+        {/* ── Fixed sidebar, desktop (lg+) only ─────────────────────────── */}
+        {restaurantId && (
+          <aside className="saas-sidebar fixed inset-y-0 left-0 z-30 hidden w-72 flex-col lg:flex">
+            <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-5">
+              <ChefHat size={20} className="text-accent" />
+              <span className="text-base font-semibold tracking-tight">Rest-OS</span>
+              {restaurantPlan === "pro" && (
+                <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">PRO</span>
+              )}
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4">
+              {SAAS_NAV_GROUPS.map((group) => (
+                <div key={group.label ?? "general"} className="mb-6 last:mb-0">
+                  {group.label && (
+                    <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-warm-dark/35">
+                      {group.label}
+                    </p>
                   )}
+                  <ul className="space-y-1">
+                    {group.tabs.map((tab) => {
+                      const Icon = TAB_ICONS[tab];
+                      const active = activeTab === tab;
+                      return (
+                        <li key={tab}>
+                          <button
+                            type="button"
+                            onClick={() => navigateTab(tab)}
+                            className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                              active
+                                ? "bg-warm-dark/[0.06] text-warm-dark"
+                                : "text-warm-dark/55 hover:bg-warm-dark/[0.04] hover:text-warm-dark"
+                            }`}
+                          >
+                            <Icon size={17} className={active ? "text-accent" : "text-warm-dark/40"} />
+                            <span className="truncate">{TAB_LABELS[tab]}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
+              ))}
+            </nav>
+            <div className="shrink-0 border-t border-border px-3 py-4">
+              {userEmail && <p className="truncate px-3 pb-2.5 text-xs text-warm-dark/45">{userEmail}</p>}
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-warm-dark/55 transition-colors hover:bg-red-50 hover:text-red-600"
+              >
+                <LogOut size={17} />
+                {t("admin.sign_out")}
+              </button>
+            </div>
+          </aside>
+        )}
+
+        <div className={restaurantId ? "lg:pl-72" : ""}>
+          {/* ── Top bar (all viewports) ───────────────────────────────── */}
+          <header className="saas-topbar sticky top-0 z-20 flex h-16 items-center gap-3 px-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-2 lg:hidden">
+                <ChefHat size={18} className="text-accent" />
+                <span className="text-sm font-semibold tracking-tight">Rest-OS</span>
+                {restaurantPlan === "pro" && (
+                  <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">PRO</span>
+                )}
               </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {/* Theme + language: only in main row on desktop */}
-                <div className="hidden sm:flex items-center gap-2">
-                  <LanguageSwitcher />
-                </div>
-                {sessionChecked && (isAuthenticated && restaurantSlug ? (
+              <h1 className="hidden min-w-0 truncate text-[15px] font-semibold tracking-tight lg:block">
+                {TAB_LABELS[activeTab]}
+              </h1>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <LanguageSwitcher variant="dropdown" />
+                {restaurantSlug && (
                   <>
                     <button
                       type="button"
                       onClick={() => {
-                        // Open the public site in a narrow popup so the owner can
-                        // sanity-check mobile layout without DevTools. Some browsers
-                        // ignore the size hint when popup blocking kicks in — the
-                        // user can still resize the new window manually.
                         window.open(
                           `/?r=${encodeURIComponent(restaurantSlug)}`,
                           "rs-mobile-preview",
@@ -539,9 +607,7 @@ const AdminDashboard = () => {
                       }}
                       aria-label={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
                       title={t("admin.open_mobile", { defaultValue: "Mobile-Vorschau" })}
-                      // Hidden on mobile — the device IS mobile, so a phone-shaped
-                      // popup of the same browser isn't useful.
-                      className="hidden sm:flex items-center justify-center rounded-sm border border-warm-dark/20 p-2 text-warm-dark/70 transition-colors hover:bg-warm-dark hover:text-warm-cream"
+                      className="hidden h-8 w-8 items-center justify-center rounded-md border border-border bg-white text-warm-dark/60 transition-colors hover:bg-muted hover:text-warm-dark sm:flex"
                     >
                       <Smartphone size={14} />
                     </button>
@@ -549,38 +615,16 @@ const AdminDashboard = () => {
                       href={`/?r=${restaurantSlug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
+                      className="flex h-8 items-center rounded-md border border-border bg-white px-3 text-xs font-medium transition-colors hover:bg-muted"
                     >
                       {t("admin.to_website")}
                     </a>
                   </>
-                ) : (
-                  <a
-                    href="https://restaurant-six-gules.vercel.app"
-                    className="rounded-sm border border-warm-dark/20 px-3 py-2 text-xs font-medium transition-colors hover:bg-warm-dark hover:text-warm-cream sm:px-4 sm:text-sm"
-                  >
-                    Homepage
-                  </a>
-                ))}
-                {isAuthenticated && (
-                  /* Hidden on mobile — same action lives at the bottom of the
-                     mobile drill-down list so it doesn't crowd the header. */
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    className="hidden sm:inline-flex rounded-sm border border-red-200 px-3 py-2 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 sm:px-4 sm:text-sm"
-                  >
-                    {t("admin.sign_out")}
-                  </button>
                 )}
               </div>
-            </div>
-            {/* Mobile: language switcher on a second row */}
-            <div className="mt-2 flex items-center gap-2 sm:hidden">
-              <LanguageSwitcher />
-            </div>
-          </div>
+            </header>
 
+          <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {showOnboarding && restaurantId && (
             <OnboardingWizard
               restaurantId={restaurantId}
@@ -608,7 +652,9 @@ const AdminDashboard = () => {
             <>
               {/* ── Mobile: iOS-Settings-style drill-down list ────────── */}
               {showMobileList && (
-                <div className="sm:hidden space-y-5">
+                /* Sidebar only exists at lg+, so the drill-down list also
+                   covers tablets (sm–lg). */
+                <div className="lg:hidden space-y-5">
                   {/* One continuous card holding every section row. */}
                   <div className="overflow-hidden rounded-xl border border-warm-dark/12 bg-white shadow-sm">
                     {MOBILE_TABS.map((tab, idx) => {
@@ -653,7 +699,7 @@ const AdminDashboard = () => {
                   the page like a normal subheading, keeping the main header
                   visible above (matches the previous layout). */}
               {!showMobileList && (
-                <div className="sm:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-muted/60 px-4 py-2.5">
+                <div className="lg:hidden -mx-4 mb-4 flex items-center gap-2 border-b border-warm-dark/10 bg-muted/60 px-4 py-2.5">
                   <button
                     type="button"
                     onClick={backToMobileList}
@@ -669,28 +715,9 @@ const AdminDashboard = () => {
                 </div>
               )}
 
-              {/* ── Desktop tabs (hidden on mobile) ───────────────────── */}
-              <div className="hidden sm:block sticky top-0 z-10 mb-5 bg-white/95 backdrop-blur-sm sm:static sm:bg-transparent sm:backdrop-blur-none">
-                <div className="flex gap-0.5 overflow-x-auto border-b border-warm-dark/15 scrollbar-none">
-                  {(["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "lieferung", "toogood", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"] as Tab[]).map((tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => navigateTab(tab)}
-                      className={`whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors min-h-[48px] sm:px-5 ${
-                        activeTab === tab
-                          ? "border-b-2 border-accent text-accent"
-                          : "text-warm-dark/50 hover:text-warm-dark"
-                      }`}
-                    >
-                      {TAB_LABELS[tab]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* ── Tab content ───────────────────────────────────────── */}
               {/* Hidden on mobile while in the list view; always visible on desktop. */}
-              <div className={`pb-10 ${showMobileList ? "hidden sm:block" : ""}`}>
+              <div className={`pb-10 ${showMobileList ? "hidden lg:block" : ""}`}>
                 <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "lieferung" ? "" : "hidden"}><DeliveryTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "toogood" ? "" : "hidden"}><TgtwTab restaurantId={restaurantId} /></div>
@@ -708,6 +735,7 @@ const AdminDashboard = () => {
               </div>
             </>
           ) : null}
+          </div>
         </div>
       </main>
     </>

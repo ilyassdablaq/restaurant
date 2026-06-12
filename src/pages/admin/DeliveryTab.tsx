@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Loader2, Trash2, Plus, Truck, Phone, ListOrdered, ExternalLink } from "lucide-react";
+import { Trash2, Plus, Truck, Phone, ListOrdered, ExternalLink } from "lucide-react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
@@ -37,16 +37,19 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
 
   const [orders, setOrders] = useState<DeliveryOrderRow[]>([]);
   const [statsRows, setStatsRows] = useState<DeliveryStatRow[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | string | null>(null);
 
+  // Skips the auto-save that the initial setForm() after loading would trigger.
+  const skipAutoSave = useRef(true);
+
   useEffect(() => {
     setIsLoading(true);
     loadSettings(restaurantId).then((s) => {
+      skipAutoSave.current = true;
       setForm(s);
       setIsLoading(false);
     });
@@ -54,6 +57,20 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
     void loadStats();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restaurantId]);
+
+  // Auto-save: like the Reservations/Reviews tabs there is no explicit save
+  // button — every change persists on its own, debounced so typing in the
+  // notes/provider fields results in a single write per pause.
+  useEffect(() => {
+    if (!form) return;
+    if (skipAutoSave.current) { skipAutoSave.current = false; return; }
+    const timer = setTimeout(() => {
+      void saveSettings(form, restaurantId).then((err) => {
+        if (err) toast.error(`Fehler: ${err}`);
+      });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [form, restaurantId]);
 
   // Full order history (only the fields the charts need) so the yearly view
   // aggregates everything, not just the latest 100 rows shown in the table.
@@ -89,15 +106,6 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
 
   const setProviders = (next: ProviderRow[]) =>
     set("deliveryProvidersJson", JSON.stringify(next));
-
-  const handleSave = async () => {
-    if (!form) return;
-    setIsSaving(true);
-    const err = await saveSettings(form, restaurantId);
-    setIsSaving(false);
-    if (err) toast.error(`Fehler: ${err}`);
-    else toast.success(t("admin.settings_saved", { defaultValue: "Gespeichert." }));
-  };
 
   const deleteOrder = async (id: number | string) => {
     if (!hasSupabaseConfig || !supabase) return;
@@ -141,24 +149,8 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
     </button>
   );
 
-  const SaveButton = () => (
-    <button
-      type="button"
-      onClick={() => void handleSave()}
-      disabled={isSaving}
-      className="flex items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-medium text-accent-foreground hover:bg-accent/90 disabled:opacity-50"
-    >
-      {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-      {isSaving ? t("admin.settings_saving", { defaultValue: "Speichern…" }) : t("admin.settings_save", { defaultValue: "Speichern" })}
-    </button>
-  );
-
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <SaveButton />
-      </div>
-
       {/* ── Aktivierung ── */}
       <section className={sectionCls}>
         <div className="flex items-center justify-between gap-4">
@@ -404,10 +396,6 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
           )}
         </>
       )}
-
-      <div className="flex justify-end">
-        <SaveButton />
-      </div>
     </div>
   );
 }
