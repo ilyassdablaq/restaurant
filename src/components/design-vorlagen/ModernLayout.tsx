@@ -16,6 +16,7 @@ import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
 import DeliverySection from "../DeliverySection";
+import TgtwSection from "../TgtwSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
@@ -744,6 +745,7 @@ const MODERN_SECTIONS = [
   { key: "career" },
   { key: "reservation" },
   { key: "delivery" },
+  { key: "tgtw" },
   { key: "marquee" },
   { key: "faq" },
 ];
@@ -752,8 +754,11 @@ const VALID_Modern_KEYS = new Set(MODERN_SECTIONS.map((s) => s.key));
 const VALID_MODERN_KEYS = new Set(MODERN_SECTIONS.map((s) => s.key));
 function getModernSectionOrder(json: string): string[] {
   const defaultKeys = MODERN_SECTIONS.map((d) => d.key);
-  const appendMissing = (keys: string[]): string[] =>
-    keys.includes("delivery") ? keys : [...keys, "delivery"];
+  const appendMissing = (keys: string[]): string[] => {
+    let next = keys.includes("delivery") ? keys : [...keys, "delivery"];
+    if (!next.includes("tgtw")) next = [...next, "tgtw"];
+    return next;
+  };
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -841,6 +846,8 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
         ) : null;
       case "delivery":
         return <DeliverySection key="delivery" />;
+      case "tgtw":
+        return <TgtwSection key="tgtw" />;
       case "marquee":
         return (
           <MarqueeBand

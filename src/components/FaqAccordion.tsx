@@ -25,6 +25,8 @@ export type FaqTheme = {
   questionFont?: string;
   /** Heading transform/letterSpacing for display-style templates */
   headingStyle?: React.CSSProperties;
+  /** Small uppercase eyebrow shown above the heading */
+  eyebrow?: string;
   /** Section heading text */
   title?: string;
 };
@@ -67,24 +69,43 @@ export function FaqAccordion({ theme: baseTheme }: { theme: FaqTheme }) {
     answerColor: s.faqTextColor || baseTheme.answerColor,
   };
 
-  const title = theme.title ?? "Häufig gestellte Fragen";
+  // User-set values from the Extra tab take precedence, then the template's own
+  // theme, then a sensible default — mirroring how the other sections resolve
+  // their eyebrow/title.
+  const eyebrow = s.faqEyebrow?.trim() || theme.eyebrow || "FAQ";
+  const title = s.faqTitle?.trim() || theme.title || "Häufig gestellte Fragen";
 
   return (
     <section id="faq" style={{ background: theme.sectionBg, padding: "5rem 2rem" }}>
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
-        <h2
-          style={{
-            fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
-            fontWeight: 700,
-            marginBottom: "2.5rem",
-            textAlign: "center",
-            fontFamily: theme.headingFont,
-            color: theme.headingColor,
-            ...theme.headingStyle,
-          }}
-        >
-          {title}
-        </h2>
+        <div style={{ textAlign: "center", marginBottom: "2.5rem" }}>
+          {eyebrow && (
+            <p
+              style={{
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                color: theme.accent,
+                marginBottom: "0.75rem",
+              }}
+            >
+              {eyebrow}
+            </p>
+          )}
+          <h2
+            style={{
+              fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
+              fontWeight: 700,
+              margin: 0,
+              fontFamily: theme.headingFont,
+              color: theme.headingColor,
+              ...theme.headingStyle,
+            }}
+          >
+            {title}
+          </h2>
+        </div>
 
         <div style={{ display: "grid", gap: "0.85rem" }}>
           {items.map((item, idx) => {

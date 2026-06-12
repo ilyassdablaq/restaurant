@@ -7,6 +7,7 @@ import GallerySection from "@/components/GallerySection";
 import CareerSection from "@/components/CareerSection";
 import ReservationSection from "@/components/ReservationSection";
 import DeliverySection from "@/components/DeliverySection";
+import TgtwSection from "@/components/TgtwSection";
 import BlogSection from "@/components/BlogSection";
 import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
@@ -117,6 +118,8 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
                 return reservationVisible ? <ReservationSection key="reservation" /> : null;
               case "delivery":
                 return <DeliverySection key="delivery" />;
+              case "tgtw":
+                return <TgtwSection key="tgtw" />;
               case "faq":
                 return faqVisible ? (
                   <FaqAccordion

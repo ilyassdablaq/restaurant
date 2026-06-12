@@ -16,6 +16,7 @@ import BlogSection from "../BlogSection";
 import GallerySection from "../GallerySection";
 import ReservationSection from "../ReservationSection";
 import DeliverySection from "../DeliverySection";
+import TgtwSection from "../TgtwSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { FaqAccordion } from "@/components/FaqAccordion";
@@ -1111,6 +1112,7 @@ const ASIA_SECTION_DEFS = [
   { key: "career" },
   { key: "reservation" },
   { key: "delivery" },
+  { key: "tgtw" },
   { key: "marquee" },
   { key: "faq" },
 ];
@@ -1118,8 +1120,11 @@ const ASIA_SECTION_DEFS = [
 const VALID_ASIA_KEYS = new Set(ASIA_SECTION_DEFS.map((s) => s.key));
 function getAsiaSectionOrder(json: string): string[] {
   const defaultKeys = ASIA_SECTION_DEFS.map((d) => d.key);
-  const appendMissing = (keys: string[]): string[] =>
-    keys.includes("delivery") ? keys : [...keys, "delivery"];
+  const appendMissing = (keys: string[]): string[] => {
+    let next = keys.includes("delivery") ? keys : [...keys, "delivery"];
+    if (!next.includes("tgtw")) next = [...next, "tgtw"];
+    return next;
+  };
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1207,6 +1212,12 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
         return (
           <section key="delivery" id="delivery" style={{ background: C.bg, padding: "0" }}>
             <DeliverySection demo={demo} />
+          </section>
+        );
+      case "tgtw":
+        return (
+          <section key="tgtw" id="tgtw" style={{ background: C.bg, padding: "0" }}>
+            <TgtwSection demo={demo} />
           </section>
         );
       case "marquee":

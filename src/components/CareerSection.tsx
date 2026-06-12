@@ -28,7 +28,7 @@ const CareerSection = () => {
     >
       <div className="career__container container mx-auto">
         <header className="career__header" role="banner">
-          <p className="career__eyebrow">{t("career.eyebrow")} {s.name}</p>
+          <p className="career__eyebrow">{s.careerEyebrow?.trim() || `${t("career.eyebrow")} ${s.name}`}</p>
           <h2 id="career-title" className="career__title">{t("career.title")}</h2>
           <p className="career__subtitle">{t("career.subtitle")}</p>
         </header>

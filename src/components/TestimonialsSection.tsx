@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Star, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { DemoModeContext } from "@/hooks/useRestaurantSettings";
+import { DemoModeContext, useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { getTenantId } from "@/hooks/useTenant";
 
 export type TestimonialVariant = "tape" | "pin" | "staple" | "clip" | "tied" | "magnet";
@@ -200,6 +200,7 @@ export default function TestimonialsSection({
 }: TestimonialsSectionProps) {
   const { t } = useTranslation();
   const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
   // The review cards are always a light paper colour, so their text must stay
   // dark regardless of the section `text` (which is light on dark templates).
   const cardText = "#262220";
@@ -263,7 +264,7 @@ export default function TestimonialsSection({
             color: accent,
             marginBottom: "0.75rem",
           }}>
-            {t(eyebrowKey)}
+            {s.reviewsEyebrow?.trim() || t(eyebrowKey)}
           </p>
           <h2 style={{
             fontFamily: "var(--font-heading, Georgia, serif)",

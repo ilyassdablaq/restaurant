@@ -168,7 +168,7 @@ const ReservationSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("reservation.eyebrow")}</p>
+          <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{s.reservationEyebrow?.trim() || t("reservation.eyebrow")}</p>
           <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
           <div className="section-accent-bar" />
           <h2 className="font-serif text-3xl md:text-5xl font-bold">{t("reservation.title")}</h2>

@@ -1,5 +1,5 @@
 ﻿import { describe, it, expect } from "vitest";
-import { reservationSchema, menuItemSchema, careerJobSchema, settingsSchema } from "@/lib/schemas";
+import { reservationSchema, menuItemSchema, careerJobSchema, settingsSchema, tgtwReservationSchema } from "@/lib/schemas";
 
 const today = new Date();
 today.setHours(0, 0, 0, 0);
@@ -337,5 +337,49 @@ describe("settingsSchema", () => {
   it('"pizza" template parses to the literal string "pizza"', () => {
     const result = settingsSchema.parse({ template: "pizza" });
     expect(result.template).toBe("pizza");
+  });
+});
+
+// ─── tgtwReservationSchema (Too Good To Waste — Pay on Pickup) ──
+
+describe("tgtwReservationSchema", () => {
+  const valid = {
+    name: "Max Mustermann",
+    email: "max@example.com",
+    phone: "+49 30 1234567",
+    quantity: 1,
+  };
+
+  it("accepts a fully valid reservation", () => {
+    expect(() => tgtwReservationSchema.parse(valid)).not.toThrow();
+  });
+
+  it("rejects a name shorter than 2 chars", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, name: "A" })).toThrow();
+  });
+
+  it("rejects a malformed email", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, email: "notanemail" })).toThrow();
+  });
+
+  it("rejects a phone number shorter than 5 chars", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, phone: "123" })).toThrow();
+  });
+
+  it("rejects a quantity below 1", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, quantity: 0 })).toThrow();
+  });
+
+  it("rejects a quantity above 20", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, quantity: 21 })).toThrow();
+  });
+
+  it("rejects a non-integer quantity", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, quantity: 1.5 })).toThrow();
+  });
+
+  it("accepts the boundary quantities 1 and 20", () => {
+    expect(() => tgtwReservationSchema.parse({ ...valid, quantity: 1 })).not.toThrow();
+    expect(() => tgtwReservationSchema.parse({ ...valid, quantity: 20 })).not.toThrow();
   });
 });

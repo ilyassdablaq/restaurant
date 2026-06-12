@@ -101,7 +101,7 @@ const BlogSection = () => {
         <FadeIn>
           <div className="text-center max-w-2xl mx-auto mb-16">
             <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">
-              {labels.eyebrow}
+              {s.newsEyebrow?.trim() || labels.eyebrow}
             </p>
             <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
             <div className="section-accent-bar" />

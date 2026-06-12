@@ -86,3 +86,13 @@ export const deliveryOrderSchema = z.object({
 
 export type DeliveryItem = z.infer<typeof deliveryItemSchema>;
 export type DeliveryOrderData = z.infer<typeof deliveryOrderSchema>;
+
+// ── Too Good To Waste (surplus food, reservation — Pay on Pickup) ──────────────
+export const tgtwReservationSchema = z.object({
+  name: z.string().min(2, "Name muss mindestens 2 Zeichen haben").max(100, "Name zu lang"),
+  email: z.string().email("Ungültige E-Mail-Adresse"),
+  phone: z.string().min(5, "Telefonnummer ist erforderlich").max(30, "Telefonnummer zu lang"),
+  quantity: z.number().int().min(1, "Mindestens eine Tüte").max(20, "Zu viele auf einmal"),
+});
+
+export type TgtwReservationData = z.infer<typeof tgtwReservationSchema>;

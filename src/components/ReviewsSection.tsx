@@ -56,7 +56,7 @@ export default function ReviewsSection() {
           className="text-center mb-12"
         >
           <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">
-            {t("reviews.eyebrow")}
+            {s.reviewsEyebrow?.trim() || t("reviews.eyebrow")}
           </p>
           <h2 className="font-serif text-3xl md:text-5xl font-bold text-warm-dark">
             {t("reviews.title")}

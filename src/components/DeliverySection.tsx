@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, useInView } from "framer-motion";
-import { Truck, Phone, Send, Plus, Minus, ExternalLink, BadgeEuro, Info } from "lucide-react";
+import { Truck, Phone, Send, Plus, Minus, ExternalLink, BadgeEuro, Info, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
@@ -60,6 +60,7 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -97,6 +98,11 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
     .filter((m) => (qty[m.name] ?? 0) > 0)
     .map((m) => ({ name: m.name, price: m.price, qty: qty[m.name] }));
   const total = cartTotal(cart, fee);
+
+  // Collapse the (potentially long) dish list by default so it doesn't dominate
+  // the section. Force it open when there's a "no item selected" validation error.
+  const totalItems = cart.reduce((n, l) => n + l.qty, 0);
+  const showMenu = menuOpen || Boolean(getError(fieldErrors, "items"));
 
   const setItemQty = (itemName: string, next: number) =>
     setQty((p) => ({ ...p, [itemName]: Math.max(0, Math.min(50, next)) }));
@@ -185,7 +191,7 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
     setTimeout(() => setSubmitted(false), 4000);
   };
 
-  const eyebrow = s.deliveryEyebrow?.trim() || t("delivery.eyebrow", { defaultValue: "Lieferservice" });
+  const eyebrow = s.deliveryEyebrow?.trim() || t("delivery.eyebrow", { defaultValue: "Bestellservice" });
   const title = s.deliveryTitle?.trim() || t("delivery.title", { defaultValue: "Lieferung nach Hause" });
   const noteLines = (s.deliveryNotes || "").split("\n").map((l) => l.trim()).filter(Boolean);
 
@@ -313,50 +319,70 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
             noValidate
             className="space-y-8"
           >
-            {/* Gerichte-Auswahl */}
+            {/* Gerichte-Auswahl (aufklappbar) */}
             <div>
-              <h3 className="font-serif text-xl font-semibold mb-4">{t("delivery.choose_items", { defaultValue: "Gerichte auswählen" })}</h3>
               {menu.length === 0 ? (
-                <p className={`text-sm ${hasDarkBg ? "text-warm-cream/50" : "text-foreground/50"}`}>
-                  {t("delivery.no_items", { defaultValue: "Noch keine Gerichte hinterlegt." })}
-                </p>
+                <>
+                  <h3 className="font-serif text-xl font-semibold mb-4">{t("delivery.choose_items", { defaultValue: "Gerichte auswählen" })}</h3>
+                  <p className={`text-sm ${hasDarkBg ? "text-warm-cream/50" : "text-foreground/50"}`}>
+                    {t("delivery.no_items", { defaultValue: "Noch keine Gerichte hinterlegt." })}
+                  </p>
+                </>
               ) : (
-                <div className={`divide-y rounded-sm border ${hasDarkBg ? "divide-warm-cream/10 border-warm-cream/15" : "divide-border/60 border-border"}`}>
-                  {menu.map((item) => {
-                    const q = qty[item.name] ?? 0;
-                    return (
-                      <div key={item.name} className="flex items-center justify-between gap-3 px-4 py-3">
-                        <div className="min-w-0">
-                          <p className="font-medium truncate">{item.name}</p>
-                          <p className="text-sm text-accent font-semibold">{item.price} {s.currency}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setItemQty(item.name, q - 1)}
-                            disabled={q === 0}
-                            aria-label={t("delivery.decrease", { defaultValue: "Weniger" })}
-                            className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors disabled:opacity-30 ${
-                              hasDarkBg ? "border-warm-cream/25 hover:bg-warm-cream/10" : "border-border hover:bg-secondary"
-                            }`}
-                          >
-                            <Minus size={15} />
-                          </button>
-                          <span className="w-6 text-center font-semibold tabular-nums">{q}</span>
-                          <button
-                            type="button"
-                            onClick={() => setItemQty(item.name, q + 1)}
-                            aria-label={t("delivery.increase", { defaultValue: "Mehr" })}
-                            className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors ${
-                              hasDarkBg ? "border-warm-cream/25 hover:bg-warm-cream/10" : "border-border hover:bg-secondary"
-                            }`}
-                          >
-                            <Plus size={15} />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className={`rounded-sm border ${hasDarkBg ? "border-warm-cream/15" : "border-border"}`}>
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((o) => !o)}
+                    aria-expanded={showMenu}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+                  >
+                    <span className="flex items-center gap-2 font-serif text-xl font-semibold">
+                      {t("delivery.choose_items", { defaultValue: "Gerichte auswählen" })}
+                      {totalItems > 0 && (
+                        <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground tabular-nums">{totalItems}</span>
+                      )}
+                    </span>
+                    <ChevronDown size={20} className={`shrink-0 text-accent transition-transform duration-200 ${showMenu ? "rotate-180" : ""}`} />
+                  </button>
+                  {showMenu && (
+                    <div className={`divide-y border-t ${hasDarkBg ? "divide-warm-cream/10 border-warm-cream/15" : "divide-border/60 border-border"}`}>
+                      {menu.map((item) => {
+                        const q = qty[item.name] ?? 0;
+                        return (
+                          <div key={item.name} className="flex items-center justify-between gap-3 px-4 py-3">
+                            <div className="min-w-0">
+                              <p className="font-medium truncate">{item.name}</p>
+                              <p className="text-sm text-accent font-semibold">{item.price} {s.currency}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setItemQty(item.name, q - 1)}
+                                disabled={q === 0}
+                                aria-label={t("delivery.decrease", { defaultValue: "Weniger" })}
+                                className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors disabled:opacity-30 ${
+                                  hasDarkBg ? "border-warm-cream/25 hover:bg-warm-cream/10" : "border-border hover:bg-secondary"
+                                }`}
+                              >
+                                <Minus size={15} />
+                              </button>
+                              <span className="w-6 text-center font-semibold tabular-nums">{q}</span>
+                              <button
+                                type="button"
+                                onClick={() => setItemQty(item.name, q + 1)}
+                                aria-label={t("delivery.increase", { defaultValue: "Mehr" })}
+                                className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors ${
+                                  hasDarkBg ? "border-warm-cream/25 hover:bg-warm-cream/10" : "border-border hover:bg-secondary"
+                                }`}
+                              >
+                                <Plus size={15} />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
               {getError(fieldErrors, "items") && <p className="mt-2 text-xs text-red-400">{getError(fieldErrors, "items")}</p>}

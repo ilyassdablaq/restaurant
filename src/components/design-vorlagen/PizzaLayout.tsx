@@ -15,6 +15,7 @@ import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
 import DeliverySection from "../DeliverySection";
+import TgtwSection from "../TgtwSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { FaqAccordion } from "../FaqAccordion";
@@ -1574,6 +1575,7 @@ const PIZZA_SECTION_DEFS = [
   { key: "career" },
   { key: "reservation" },
   { key: "delivery" },
+  { key: "tgtw" },
   { key: "marquee" },
   { key: "faq" },
 ];
@@ -1581,8 +1583,11 @@ const PIZZA_SECTION_DEFS = [
 const VALID_PIZZA_KEYS = new Set(PIZZA_SECTION_DEFS.map((s) => s.key));
 function getPizzaSectionOrder(json: string): string[] {
   const defaultKeys = PIZZA_SECTION_DEFS.map((d) => d.key);
-  const appendMissing = (keys: string[]): string[] =>
-    keys.includes("delivery") ? keys : [...keys, "delivery"];
+  const appendMissing = (keys: string[]): string[] => {
+    let next = keys.includes("delivery") ? keys : [...keys, "delivery"];
+    if (!next.includes("tgtw")) next = [...next, "tgtw"];
+    return next;
+  };
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -1650,6 +1655,12 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
             <DeliverySection demo={demo} />
           </div>
         );
+      case "tgtw":
+        return (
+          <div key="tgtw" style={{ background: P.cream }}>
+            <TgtwSection demo={demo} />
+          </div>
+        );
       case "marquee":
         return <PizzaMarquee key="marquee" />;
       case "faq":
@@ -1657,7 +1668,8 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
           <FaqAccordion
             key="faq"
             theme={{
-              title: "FAQ",
+              eyebrow: "FAQ",
+              title: "Got Questions?",
               sectionBg: P.charcoal,
               itemBg: P.charcoalMd,
               itemBorder: `2px solid ${P.red}`,

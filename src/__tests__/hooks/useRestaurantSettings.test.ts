@@ -116,4 +116,23 @@ describe("defaultSettings", () => {
     expect(defaultSettings.faqBgColor).toBe("");
     expect(defaultSettings.faqTextColor).toBe("");
   });
+
+  it("per-section eyebrows default to empty strings (inherit translated default)", () => {
+    expect(defaultSettings.faqEyebrow).toBe("");
+    expect(defaultSettings.faqTitle).toBe("");
+    expect(defaultSettings.galleryEyebrow).toBe("");
+    expect(defaultSettings.reviewsEyebrow).toBe("");
+    expect(defaultSettings.reservationEyebrow).toBe("");
+    expect(defaultSettings.careerEyebrow).toBe("");
+    expect(defaultSettings.newsEyebrow).toBe("");
+    expect(defaultSettings.contactEyebrow).toBe("");
+  });
+
+  it("Too Good To Waste section defaults to off / own management", () => {
+    expect(defaultSettings.tgtwVisible).toBe("false");
+    expect(defaultSettings.tgtwMethod).toBe("own");
+    expect(defaultSettings.tgtwProvidersJson).toBe("[]");
+    expect(defaultSettings.tgtwBgColor).toBe("");
+    expect(defaultSettings.tgtwTextColor).toBe("");
+  });
 });

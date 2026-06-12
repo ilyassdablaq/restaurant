@@ -24,13 +24,15 @@ describe("getSectionOrder", () => {
     expect(getSectionOrder('"about"', RESTAURANT_SECTIONS)).toEqual(defaultKeys);
   });
 
-  it("honours a valid custom order", () => {
-    expect(getSectionOrder('["menu","about"]', RESTAURANT_SECTIONS)).toEqual(["menu", "about"]);
+  // Newly-introduced sections ("delivery", then "tgtw") are auto-appended when a
+  // persisted order predates them, so they still render for existing restaurants.
+  it("honours a valid custom order (appending newer sections)", () => {
+    expect(getSectionOrder('["menu","about"]', RESTAURANT_SECTIONS)).toEqual(["menu", "about", "delivery", "tgtw"]);
   });
 
   it("filters out stale / unknown keys (e.g. stats, locations)", () => {
     const result = getSectionOrder('["menu","stats","locations","faq"]', RESTAURANT_SECTIONS);
-    expect(result).toEqual(["menu", "faq"]);
+    expect(result).toEqual(["menu", "faq", "delivery", "tgtw"]);
   });
 
   it("falls back to defaults if every key is unknown", () => {
@@ -39,7 +41,7 @@ describe("getSectionOrder", () => {
 
   it("preserves the caller-supplied order of valid keys", () => {
     const result = getSectionOrder('["faq","menu","about"]', RESTAURANT_SECTIONS);
-    expect(result).toEqual(["faq", "menu", "about"]);
+    expect(result).toEqual(["faq", "menu", "about", "delivery", "tgtw"]);
   });
 
   it("every default key is a recognised section", () => {

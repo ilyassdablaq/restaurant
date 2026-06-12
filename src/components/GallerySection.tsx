@@ -78,7 +78,7 @@ const GallerySection = () => {
             transition={{ duration: 0.6 }}
             className="text-center max-w-2xl mx-auto mb-12"
           >
-            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{t("gallery.eyebrow")}</p>
+            <p className="text-accent text-sm uppercase tracking-[0.2em] mb-3 font-sans font-medium">{s.galleryEyebrow?.trim() || t("gallery.eyebrow")}</p>
             <div className="ornament-divider"><span className="ornament-symbol">✦</span></div>
             <div className="section-accent-bar" />
             <h2

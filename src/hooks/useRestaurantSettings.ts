@@ -115,11 +115,29 @@ export type VisibilitySettings = {
   deliveryTitle: string;            // optional custom title
   notifyAdminOnDelivery: string;    // "true" | "false"
   notifyGuestOnDelivery: string;    // "true" | "false"
+  // ── Too Good To Waste (surplus food offers) ──
+  tgtwVisible: string;              // "true" | "false" — section on/off (default off)
+  tgtwMethod: string;              // "own" | "thirdparty"
+  tgtwProvidersJson: string;       // JSON: [{name, url}] — third-party providers (e.g. Too Good To Go)
+  tgtwEyebrow: string;             // optional custom eyebrow
+  tgtwTitle: string;               // optional custom title
+  notifyAdminOnTgtw: string;       // "true" | "false"
+  notifyGuestOnTgtw: string;       // "true" | "false"
   locationsVisible: string;  // "true" | "false"
   statsVisible: string;      // "true" | "false"
   marqueeVisible: string;    // "true" | "false"
   faqVisible: string;        // "true" | "false"
+  faqEyebrow: string;        // optional custom eyebrow above the FAQ title
+  faqTitle: string;          // optional custom FAQ section title
   faqJson: string;           // JSON: [{question, answer}]
+  // ── Per-section eyebrows (small heading above each section title) ──
+  // Empty = fall back to the section's translated default.
+  galleryEyebrow: string;
+  reviewsEyebrow: string;
+  reservationEyebrow: string;
+  careerEyebrow: string;
+  newsEyebrow: string;
+  contactEyebrow: string;
   extraSectionOrder: string; // JSON: string[] — ordered section keys
   sectionOrder: string;      // JSON array of section keys for current template
 };
@@ -140,6 +158,8 @@ export type DesignSettings = {
   reservationTextColor: string;
   deliveryBgColor: string;
   deliveryTextColor: string;
+  tgtwBgColor: string;
+  tgtwTextColor: string;
   aboutBgColor: string;
   aboutTextColor: string;
   menuBgColor: string;
@@ -218,11 +238,26 @@ const DEFAULT: RestaurantSettings = {
   deliveryTitle:      "",
   notifyAdminOnDelivery: "true",
   notifyGuestOnDelivery: "true",
+  tgtwVisible:        "false",
+  tgtwMethod:         "own",
+  tgtwProvidersJson:  "[]",
+  tgtwEyebrow:        "",
+  tgtwTitle:          "",
+  notifyAdminOnTgtw:  "true",
+  notifyGuestOnTgtw:  "true",
   locationsVisible:   "true",
   statsVisible:       "true",
   marqueeVisible:     "true",
   faqVisible:         "false",
+  faqEyebrow:         "",
+  faqTitle:           "",
   faqJson:            "[]",
+  galleryEyebrow:     "",
+  reviewsEyebrow:     "",
+  reservationEyebrow: "",
+  careerEyebrow:      "",
+  newsEyebrow:        "",
+  contactEyebrow:     "",
   extraSectionOrder:  '["locations","stats","marquee","faq"]',
   sectionOrder:       '["about","marquee","menu","testimonials","gallery","blog","career","reservation","faq"]',
   currency: "€",
@@ -273,6 +308,8 @@ const DEFAULT: RestaurantSettings = {
   reservationTextColor: "",
   deliveryBgColor: "",
   deliveryTextColor: "",
+  tgtwBgColor: "",
+  tgtwTextColor: "",
   aboutBgColor: "",
   aboutTextColor: "",
   menuBgColor: "",
@@ -552,9 +589,16 @@ const DEMO_DELIVERY: Partial<RestaurantSettings> = {
   deliveryNotes:      "Keine Lieferung am Wochenende\nLieferung nur zwischen 18:00 und 23:00 Uhr\nMindestbestellwert: 15 €",
 };
 
+// Too Good To Waste demo defaults — so the new surplus-food section is visible
+// in every template preview (it's off by default for real restaurants).
+const DEMO_TGTW: Partial<RestaurantSettings> = {
+  tgtwVisible: "true",
+  tgtwMethod:  "own",
+};
+
 export function getDemoSettings(template?: string): RestaurantSettings {
   const override = template ? DEMO_OVERRIDES[template] : undefined;
-  return { ...DEFAULT, ...DEMO_LEGAL, ...DEMO_DELIVERY, ...override };
+  return { ...DEFAULT, ...DEMO_LEGAL, ...DEMO_DELIVERY, ...DEMO_TGTW, ...override };
 }
 
 // Pizza demo preset — added here so getDemoSettings("pizza") returns correct colors
@@ -621,11 +665,26 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     deliveryTitle:         map["deliveryTitle"]         ?? DEFAULT.deliveryTitle,
     notifyAdminOnDelivery: map["notifyAdminOnDelivery"] ?? DEFAULT.notifyAdminOnDelivery,
     notifyGuestOnDelivery: map["notifyGuestOnDelivery"] ?? DEFAULT.notifyGuestOnDelivery,
+    tgtwVisible:        map["tgtwVisible"]        ?? DEFAULT.tgtwVisible,
+    tgtwMethod:         map["tgtwMethod"]         ?? DEFAULT.tgtwMethod,
+    tgtwProvidersJson:  map["tgtwProvidersJson"]  ?? DEFAULT.tgtwProvidersJson,
+    tgtwEyebrow:        map["tgtwEyebrow"]        ?? DEFAULT.tgtwEyebrow,
+    tgtwTitle:          map["tgtwTitle"]          ?? DEFAULT.tgtwTitle,
+    notifyAdminOnTgtw:  map["notifyAdminOnTgtw"]  ?? DEFAULT.notifyAdminOnTgtw,
+    notifyGuestOnTgtw:  map["notifyGuestOnTgtw"]  ?? DEFAULT.notifyGuestOnTgtw,
     locationsVisible:   map["locationsVisible"]   ?? DEFAULT.locationsVisible,
     statsVisible:       map["statsVisible"]        ?? DEFAULT.statsVisible,
     marqueeVisible:     map["marqueeVisible"]      ?? DEFAULT.marqueeVisible,
     faqVisible:         map["faqVisible"]          ?? DEFAULT.faqVisible,
+    faqEyebrow:         map["faqEyebrow"]          ?? DEFAULT.faqEyebrow,
+    faqTitle:           map["faqTitle"]            ?? DEFAULT.faqTitle,
     faqJson:            map["faqJson"]             ?? DEFAULT.faqJson,
+    galleryEyebrow:     map["galleryEyebrow"]      ?? DEFAULT.galleryEyebrow,
+    reviewsEyebrow:     map["reviewsEyebrow"]      ?? DEFAULT.reviewsEyebrow,
+    reservationEyebrow: map["reservationEyebrow"]  ?? DEFAULT.reservationEyebrow,
+    careerEyebrow:      map["careerEyebrow"]       ?? DEFAULT.careerEyebrow,
+    newsEyebrow:        map["newsEyebrow"]         ?? DEFAULT.newsEyebrow,
+    contactEyebrow:     map["contactEyebrow"]      ?? DEFAULT.contactEyebrow,
     extraSectionOrder:  map["extraSectionOrder"]   ?? DEFAULT.extraSectionOrder,
     sectionOrder:       map["sectionOrder"]        ?? DEFAULT.sectionOrder,
     currency: map["currency"] ?? DEFAULT.currency,
@@ -676,6 +735,8 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     reservationTextColor: map["reservationTextColor"] ?? DEFAULT.reservationTextColor,
     deliveryBgColor:      map["deliveryBgColor"]       ?? DEFAULT.deliveryBgColor,
     deliveryTextColor:    map["deliveryTextColor"]     ?? DEFAULT.deliveryTextColor,
+    tgtwBgColor:          map["tgtwBgColor"]           ?? DEFAULT.tgtwBgColor,
+    tgtwTextColor:        map["tgtwTextColor"]         ?? DEFAULT.tgtwTextColor,
     aboutBgColor:         map["aboutBgColor"]         ?? DEFAULT.aboutBgColor,
     aboutTextColor:       map["aboutTextColor"]       ?? DEFAULT.aboutTextColor,
     menuBgColor:          map["menuBgColor"]           ?? DEFAULT.menuBgColor,

@@ -410,13 +410,6 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
             placeholder={t("admin.settings_menu_section_title_placeholder")}
             hint={t("admin.settings_menu_section_title_hint")}
           />
-          <Field
-            label={t("admin.settings_menu_eyebrow_label")}
-            value={form.menuEyebrow}
-            onChange={(v) => set("menuEyebrow", v)}
-            placeholder="z.B. Unsere Küche, La Nostra Cucina …"
-            hint={t("admin.settings_menu_eyebrow_hint")}
-          />
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.settings_hero_description_label")}</label>
             <textarea

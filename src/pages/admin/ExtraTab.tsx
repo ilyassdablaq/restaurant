@@ -25,6 +25,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "faq",          label: "FAQ" },
   ],
   cafe: [
@@ -36,6 +37,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -49,6 +51,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -61,6 +64,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -73,6 +77,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -85,6 +90,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -97,6 +103,7 @@ const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
     { key: "career",       label: "Karriere" },
     { key: "reservation",  label: "Reservierung" },
     { key: "delivery",     label: "Lieferung" },
+    { key: "tgtw",         label: "Too Good To Waste" },
     { key: "marquee",      label: "Ticker-Band" },
     { key: "faq",          label: "FAQ" },
   ],
@@ -381,11 +388,28 @@ const SECTION_LABEL_KEY: Record<string, string> = {
   career: "admin.design_section_career",
   reservation: "admin.design_section_reservation",
   delivery: "admin.design_section_delivery",
+  tgtw: "admin.design_section_tgtw",
   marquee: "admin.design_section_marquee",
   locations: "admin.design_section_locations",
   faq: "admin.design_section_faq",
   hours: "admin.section_hours",
 };
+
+// Every section that renders an eyebrow, mapped to its setting key + the section
+// label (reuses the design-tab section labels). Edited together in one card.
+const EYEBROW_FIELDS: { key: keyof RestaurantSettings; labelKey: string; placeholder: string }[] = [
+  { key: "aboutEyebrow",       labelKey: "admin.design_section_about",        placeholder: "Über uns" },
+  { key: "menuEyebrow",        labelKey: "admin.design_section_menu",         placeholder: "Speisekarte" },
+  { key: "galleryEyebrow",     labelKey: "admin.design_section_gallery",      placeholder: "Galerie" },
+  { key: "reviewsEyebrow",     labelKey: "admin.design_section_testimonials", placeholder: "Bewertungen" },
+  { key: "reservationEyebrow", labelKey: "admin.design_section_reservation",  placeholder: "Reservierung" },
+  { key: "deliveryEyebrow",    labelKey: "admin.design_section_delivery",     placeholder: "Bestellservice" },
+  { key: "tgtwEyebrow",        labelKey: "admin.design_section_tgtw",         placeholder: "Too Good To Waste" },
+  { key: "careerEyebrow",      labelKey: "admin.design_section_career",       placeholder: "Karriere" },
+  { key: "newsEyebrow",        labelKey: "admin.design_section_news",         placeholder: "News" },
+  { key: "contactEyebrow",     labelKey: "admin.design_section_contact",      placeholder: "Kontakt" },
+  { key: "faqEyebrow",         labelKey: "admin.design_section_faq",          placeholder: "FAQ" },
+];
 
 function SectionOrderEditor({
   form,
@@ -620,6 +644,31 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
       {/* ── Section Order Editor ── */}
       {form && <SectionOrderEditor form={form} saveField={saveField} />}
 
+      {/* ── Section Eyebrows ── */}
+      <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
+        <div className="mb-3">
+          <h3 className="font-serif text-xl font-semibold">{t("admin.eyebrows_title", { defaultValue: "Eyebrows der Sektionen" })}</h3>
+          <p className="mt-0.5 text-xs text-warm-dark/50">
+            {t("admin.eyebrows_desc", { defaultValue: "Die kleine Überschrift über jedem Sektionstitel. Leer lassen, um den Standardtext zu verwenden." })}
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {EYEBROW_FIELDS.map((f) => (
+            <div key={f.key}>
+              <label className={labelCls}>{t(f.labelKey, { defaultValue: f.placeholder })}</label>
+              <input
+                type="text"
+                value={(form[f.key] as string) || ""}
+                placeholder={f.placeholder}
+                onChange={(e) => setForm((prev) => (prev ? { ...prev, [f.key]: e.target.value } : prev))}
+                onBlur={() => void saveField(f.key, (form[f.key] as string) || "")}
+                className={inputCls}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ── Locations Section ── */}
       <LocationsSection restaurantId={restaurantId} form={form} setForm={setForm} saveSettings={saveSettings} />
 
@@ -775,6 +824,33 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             {form.faqVisible !== "false" ? t("admin.section_visible", { defaultValue: "Sichtbar" }) : t("admin.section_hidden", { defaultValue: "Versteckt" })}
           </button>
         </div>
+
+        {/* Eyebrow + Titel der Sektion (wie bei den anderen Sektionen) */}
+        <div className="mb-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className={labelCls}>{t("admin.faq_eyebrow_label", { defaultValue: "Eyebrow (kleine Überschrift)" })}</label>
+            <input
+              type="text"
+              value={form.faqEyebrow || ""}
+              placeholder="FAQ"
+              onChange={e => setForm(f => f ? { ...f, faqEyebrow: e.target.value } : f)}
+              onBlur={() => void saveField("faqEyebrow", form.faqEyebrow || "")}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>{t("admin.faq_title_label", { defaultValue: "Titel" })}</label>
+            <input
+              type="text"
+              value={form.faqTitle || ""}
+              placeholder="Häufig gestellte Fragen"
+              onChange={e => setForm(f => f ? { ...f, faqTitle: e.target.value } : f)}
+              onBlur={() => void saveField("faqTitle", form.faqTitle || "")}
+              className={inputCls}
+            />
+          </div>
+        </div>
+
         <div className="space-y-4">
           {faqItems.length === 0 && (
             <p className="text-xs text-warm-dark/40 italic">{t("admin.faq_empty", { defaultValue: "Noch keine FAQ-Einträge. Klicke auf „Frage hinzufügen“." })}</p>

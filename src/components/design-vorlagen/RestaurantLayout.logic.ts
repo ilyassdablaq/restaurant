@@ -11,6 +11,7 @@ export const RESTAURANT_SECTIONS = [
   { key: "career" },
   { key: "reservation" },
   { key: "delivery" },
+  { key: "tgtw" },
   { key: "faq" },
 ];
 
@@ -22,10 +23,13 @@ export const VALID_SECTION_KEYS = new Set(RESTAURANT_SECTIONS.map((s) => s.key))
 // order) is appended at the end so newly-introduced sections still render.
 export function getSectionOrder(json: string, defaults: { key: string }[]): string[] {
   const defaultKeys = defaults.map((d) => d.key);
-  // Only the newly-introduced "delivery" section is auto-appended when missing
-  // from a persisted order; other sections keep their existing behaviour.
-  const appendMissing = (keys: string[]): string[] =>
-    keys.includes("delivery") ? keys : [...keys, "delivery"];
+  // Newly-introduced sections ("delivery", then "tgtw") are auto-appended when
+  // missing from a persisted order; other sections keep their existing behaviour.
+  const appendMissing = (keys: string[]): string[] => {
+    let next = keys.includes("delivery") ? keys : [...keys, "delivery"];
+    if (!next.includes("tgtw")) next = [...next, "tgtw"];
+    return next;
+  };
   try {
     const parsed = JSON.parse(json);
     if (Array.isArray(parsed) && parsed.length > 0) {

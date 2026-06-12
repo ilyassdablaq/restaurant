@@ -7,6 +7,8 @@ const settings: Record<string, string> = {
   faqJson: "[]",
   faqBgColor: "",
   faqTextColor: "",
+  faqEyebrow: "",
+  faqTitle: "",
 };
 
 vi.mock("@/hooks/useRestaurantSettings", () => ({
@@ -34,6 +36,8 @@ describe("FaqAccordion", () => {
     settings.faqJson = "[]";
     settings.faqBgColor = "";
     settings.faqTextColor = "";
+    settings.faqEyebrow = "";
+    settings.faqTitle = "";
   });
 
   it("returns null when there are no FAQ items", () => {
@@ -75,6 +79,33 @@ describe("FaqAccordion", () => {
     settings.faqJson = JSON.stringify(FAQ);
     render(<FaqAccordion theme={baseTheme} />);
     expect(screen.getByRole("heading", { name: "Häufig gestellte Fragen" })).toBeInTheDocument();
+  });
+
+  it("renders the default 'FAQ' eyebrow above the title", () => {
+    settings.faqJson = JSON.stringify(FAQ);
+    render(<FaqAccordion theme={baseTheme} />);
+    expect(screen.getByText("FAQ")).toBeInTheDocument();
+  });
+
+  it("uses the theme eyebrow when provided", () => {
+    settings.faqJson = JSON.stringify(FAQ);
+    render(<FaqAccordion theme={{ ...baseTheme, eyebrow: "Gut zu wissen" }} />);
+    expect(screen.getByText("Gut zu wissen")).toBeInTheDocument();
+  });
+
+  it("lets the Extra-tab faqEyebrow override the eyebrow", () => {
+    settings.faqJson = JSON.stringify(FAQ);
+    settings.faqEyebrow = "Antworten";
+    render(<FaqAccordion theme={{ ...baseTheme, eyebrow: "Gut zu wissen" }} />);
+    expect(screen.getByText("Antworten")).toBeInTheDocument();
+    expect(screen.queryByText("Gut zu wissen")).not.toBeInTheDocument();
+  });
+
+  it("lets the Extra-tab faqTitle override the heading", () => {
+    settings.faqJson = JSON.stringify(FAQ);
+    settings.faqTitle = "Eure Fragen";
+    render(<FaqAccordion theme={baseTheme} />);
+    expect(screen.getByRole("heading", { name: "Eure Fragen" })).toBeInTheDocument();
   });
 
   it("toggles a question open and closed on click", () => {
