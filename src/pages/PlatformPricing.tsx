@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-import { ChefHat, Check, X, Zap, Globe, HeadphonesIcon, CalendarDays, BookOpen, Star, Truck, BarChart3 } from "lucide-react";
+import { ChefHat, Check, X, Zap, Globe, HeadphonesIcon, CalendarDays, BookOpen, Star, Truck, BarChart3, Sprout } from "lucide-react";
 
 const FREE_FEATURES = [
   { icon: BookOpen,      label: "Professionelle Restaurant-Website" },
   { icon: BookOpen,      label: "Speisekarte verwalten" },
   { icon: CalendarDays,  label: "Erste 30 Reservierungen / Monat kostenlos" },
   { icon: Truck,         label: "Erste 30 Lieferungen / Monat kostenlos" },
+  { icon: Sprout,        label: "Erste 30 Too Good To Waste-Tüten / Monat kostenlos" },
   { icon: Star,          label: "Bewertungen & Ratings" },
 ];
 
@@ -13,6 +14,7 @@ const PRO_FEATURES = [
   { icon: Zap,              label: "Alles aus Free" },
   { icon: CalendarDays,     label: "Unbegrenzte Reservierungen" },
   { icon: Truck,            label: "Unbegrenzte Lieferungen" },
+  { icon: Sprout,           label: "Unbegrenzte Too Good To Waste-Tüten" },
   { icon: BarChart3,        label: "Erweiterte Statistiken" },
   { icon: Globe,            label: "Eigene Domain Verbindung" },
   { icon: HeadphonesIcon,   label: "Priorisierter Support" },
@@ -23,6 +25,7 @@ const COMPARE_ROWS: { label: string; free: string | boolean; pro: string | boole
   { label: "Speisekarte",               free: true,  pro: true  },
   { label: "Online-Reservierungen",      free: "30 / Monat",  pro: "Unbegrenzt"  },
   { label: "Lieferungen",                free: "30 / Monat",  pro: "Unbegrenzt"  },
+  { label: "Too Good To Waste",          free: "30 / Monat",  pro: "Unbegrenzt"  },
   { label: "Statistiken & Diagramme",    free: "Basis",       pro: "Erweitert"   },
   { label: "E-Mail-Benachrichtigungen",  free: true,  pro: true  },
   { label: "Galerie & Medien",           free: true,  pro: true  },

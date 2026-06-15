@@ -409,7 +409,7 @@ export default function LandingPage() {
 
         {/* Floating UI cards — decorative, desktop only */}
         <div
-          className="hidden xl:block absolute left-[5%] top-[30%] pointer-events-none"
+          className="hidden xl:block absolute left-[5%] top-[26%] pointer-events-none"
           style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.7s both" }}
         >
           <div
@@ -426,7 +426,7 @@ export default function LandingPage() {
           </div>
         </div>
         <div
-          className="hidden xl:block absolute right-[5%] top-[56%] pointer-events-none"
+          className="hidden xl:block absolute right-[5%] top-[30%] pointer-events-none"
           style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 0.9s both" }}
         >
           <div
@@ -439,6 +439,40 @@ export default function LandingPage() {
             <div>
               <p className="text-xs font-semibold text-foreground">{t("landing.hero_card_order_title")}</p>
               <p className="text-[11px] text-muted-foreground">{t("landing.hero_card_order_sub")}</p>
+            </div>
+          </div>
+        </div>
+        <div
+          className="hidden xl:block absolute left-[7%] top-[62%] pointer-events-none"
+          style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 1.1s both" }}
+        >
+          <div
+            className="animate-hero-float flex items-center gap-3 rounded-xl border border-border/70 bg-card/90 backdrop-blur-sm px-4 py-3 shadow-lg shadow-foreground/[0.06]"
+            style={{ "--float-rotate": "5deg", animationDelay: "0.8s" } as React.CSSProperties}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
+              <Star size={16} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-foreground">{t("landing.hero_card_review_title")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("landing.hero_card_review_sub")}</p>
+            </div>
+          </div>
+        </div>
+        <div
+          className="hidden xl:block absolute right-[6%] top-[64%] pointer-events-none"
+          style={{ animation: "fadeUp 0.8s cubic-bezier(0.22,1,0.36,1) 1.3s both" }}
+        >
+          <div
+            className="animate-hero-float flex items-center gap-3 rounded-xl border border-border/70 bg-card/90 backdrop-blur-sm px-4 py-3 shadow-lg shadow-foreground/[0.06]"
+            style={{ "--float-rotate": "-4deg", animationDelay: "2.2s" } as React.CSSProperties}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
+              <Sprout size={16} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-foreground">{t("landing.hero_card_tgtw_title")}</p>
+              <p className="text-[11px] text-muted-foreground">{t("landing.hero_card_tgtw_sub")}</p>
             </div>
           </div>
         </div>
