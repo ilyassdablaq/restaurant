@@ -44,7 +44,7 @@ export default function ReviewsSection() {
   const publicRatings = ratings.filter((r) => r.comment);
   const avgOverall = avg(ratings, "stars_overall");
 
-  if (reviewsHidden(isLoading, ratings)) return null;
+  if (s.reviewsVisible === "false" || reviewsHidden(isLoading, ratings)) return null;
 
   return (
     <section id="reviews" className="section-padding" data-custom-text={s.reviewsTextColor ? "1" : undefined} style={{ ...(s.reviewsBgColor ? { backgroundColor: s.reviewsBgColor } : {}), ...(s.reviewsTextColor ? { color: s.reviewsTextColor } : {}) }} ref={ref}>

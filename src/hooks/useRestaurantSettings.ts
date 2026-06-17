@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useMemo } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { restaurantConfig } from "@/config/restaurant";
 import { getTenantId, loadTenant } from "./useTenant";
@@ -99,6 +99,7 @@ export type VisibilitySettings = {
   careerVisible: string;     // "true" | "false"
   reservationVisible: string;
   reviewsVisible: string;
+  galleryVisible: string;
   menuVisible: string;
   showBlogSection: boolean;
   newsPostsJson: string;
@@ -226,6 +227,7 @@ const DEFAULT: RestaurantSettings = {
   careerVisible:     "true",
   reservationVisible: "true",
   reviewsVisible: "true",
+  galleryVisible: "true",
   menuVisible:     "true",
   deliveryVisible:    "false",
   deliveryMethod:     "own",
@@ -653,6 +655,7 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     careerVisible:     map["careerVisible"]     ?? DEFAULT.careerVisible,
     reservationVisible: map["reservationVisible"] ?? DEFAULT.reservationVisible,
     reviewsVisible: map["reviewsVisible"] ?? DEFAULT.reviewsVisible,
+    galleryVisible: map["galleryVisible"] ?? DEFAULT.galleryVisible,
     menuVisible:    map["menuVisible"]    ?? DEFAULT.menuVisible,
     deliveryVisible:       map["deliveryVisible"]       ?? DEFAULT.deliveryVisible,
     deliveryMethod:        map["deliveryMethod"]        ?? DEFAULT.deliveryMethod,
@@ -907,7 +910,12 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
   const demoTemplate = demoMode
     ? (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("template") ?? undefined : undefined)
     : undefined;
-  const demoSettings = demoMode ? getDemoSettings(demoTemplate) : DEFAULT;
+  // Memoized so the effect below (which depends on it) doesn't refire every
+  // render — getDemoSettings() builds a fresh object each call.
+  const demoSettings = useMemo(
+    () => (demoMode ? getDemoSettings(demoTemplate) : DEFAULT),
+    [demoMode, demoTemplate]
+  );
 
   // In demo mode: skip all Supabase loading, always return demo settings
   const effectiveId = demoMode ? null : (restaurantId ?? getTenantId());
@@ -948,7 +956,7 @@ export function useRestaurantSettings(restaurantId?: string | null): RestaurantS
       listeners.delete(setSettings);
       window.removeEventListener("storage", handleStorage);
     };
-  }, [effectiveId, demoMode]);
+  }, [effectiveId, demoMode, demoSettings]);
 
   return demoMode ? demoSettings : settings;
 }

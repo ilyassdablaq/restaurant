@@ -50,6 +50,13 @@ const BlogSection = () => {
   const isDemo = useDemoMode();
   const { translations } = useTranslations();
   const { template, newsPostsJson, showBlogSection } = s;
+  const customBg = s.blogBgColor || "";
+  const customText = s.blogTextColor || "";
+  // With no per-section background the section is transparent. We measure the
+  // actual rendered background it sits on (the page bg on dark templates, or a
+  // cream wrapper on Pizza) rather than guessing from s.bgColor.
+  const { ref: bgRef, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${customBg}`);
+
   if (!showBlogSection) return null;
   const isCafe = template === "cafe";
   const lang = (i18n.language?.slice(0, 2) || "de") as SupportedLang;
@@ -71,12 +78,6 @@ const BlogSection = () => {
     };
   });
 
-  const customBg = s.blogBgColor || "";
-  const customText = s.blogTextColor || "";
-  // With no per-section background the section is transparent. We measure the
-  // actual rendered background it sits on (the page bg on dark templates, or a
-  // cream wrapper on Pizza) rather than guessing from s.bgColor.
-  const { ref: bgRef, dark: measuredDark } = useEffectiveDarkBg(`${s.bgColor}|${customBg}`);
   const isDarkBg = customBg ? hexBrightness(customBg) < 128 : measuredDark;
   const cardBg = isDarkBg ? "rgba(255,255,255,0.05)" : undefined;
   const cardBorder = isDarkBg ? "rgba(255,255,255,0.1)" : undefined;

@@ -657,10 +657,30 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
       {/* Gallery — unlimited */}
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between mb-1">
-          <h3 className="font-serif text-xl font-semibold">{t("admin.media_gallery_title")}</h3>
-          <span className="text-xs text-warm-dark/40">{galleryImages.length} {t("admin.media_gallery_count")}</span>
+          <div className="flex items-center gap-3">
+            <h3 className="font-serif text-xl font-semibold">{t("admin.media_gallery_title")}</h3>
+            <span className="text-xs text-warm-dark/40">{galleryImages.length} {t("admin.media_gallery_count")}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={form.galleryVisible !== "false"}
+            onClick={() => set("galleryVisible", form.galleryVisible === "false" ? "true" : "false")}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+              form.galleryVisible !== "false" ? "bg-accent" : "bg-warm-dark/20"
+            }`}
+          >
+            <span className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow ring-0 transition duration-200 ${
+              form.galleryVisible !== "false" ? "translate-x-5" : "translate-x-0"
+            }`} />
+          </button>
         </div>
-        <p className="mb-4 text-xs text-warm-dark/50">{t("admin.media_gallery_desc")}</p>
+        <p className="mb-1 text-xs text-warm-dark/50">{t("admin.media_gallery_desc")}</p>
+        <p className="mb-4 text-xs text-warm-dark/40">
+          Status: <span className={form.galleryVisible !== "false" ? "text-green-600 font-medium" : "text-red-500 font-medium"}>
+            {form.galleryVisible !== "false" ? t("admin.delivery_on", { defaultValue: "Sichtbar" }) : t("admin.delivery_off", { defaultValue: "Ausgeblendet" })}
+          </span>
+        </p>
 
         {gallerySqlMissing && (
           <div className="mb-4 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

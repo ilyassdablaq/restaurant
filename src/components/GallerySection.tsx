@@ -68,6 +68,8 @@ const GallerySection = () => {
     };
   }, [lightboxIndex, prev, next, close]);
 
+  if (s.galleryVisible === "false") return null;
+
   return (
     <>
       <section id="gallery" className="section-padding" data-custom-text={(s.galleryTextColor || autoLight) ? "1" : undefined} style={{ ...(s.galleryBgColor ? { backgroundColor: s.galleryBgColor } : {}), ...(s.galleryTextColor ? { color: s.galleryTextColor } : autoLight ? { color: "#f5f0e8" } : {}) }} ref={ref}>

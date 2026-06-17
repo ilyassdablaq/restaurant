@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/client";
 import {
-  CATEGORIES, STATUS_CONFIG, CATEGORY_LABELS, MAX_FILE_SIZE, ALLOWED_TYPES,
+  CATEGORIES, STATUS_CONFIG, CATEGORY_LABEL_KEYS, MAX_FILE_SIZE, ALLOWED_TYPES,
   formatDate, formatBytes, type Category, type TicketStatus,
 } from "./SupportTab.logic";
 
@@ -87,11 +87,11 @@ export function SupportTab({ restaurantId, plan }: Props) {
     const valid: PendingFile[] = [];
     for (const file of arr) {
       if (file.size > MAX_FILE_SIZE) {
-        setSubmitError(`"${file.name}" ist zu groß (max. 10 MB).`);
+        setSubmitError(t("admin.support_file_too_large", { name: file.name }));
         continue;
       }
       if (!ALLOWED_TYPES.includes(file.type)) {
-        setSubmitError(`"${file.name}" hat ein nicht erlaubtes Dateiformat.`);
+        setSubmitError(t("admin.support_file_invalid_type", { name: file.name }));
         continue;
       }
       const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
@@ -152,7 +152,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) { setSubmitError("Sitzung abgelaufen."); return; }
+      if (!token) { setSubmitError(t("admin.support_session_expired")); return; }
 
       // First create the ticket (without attachments to get the ID)
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/support-ticket`, {
@@ -163,7 +163,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
       const data = await res.json() as { success?: boolean; ticket?: { id: string }; error?: string };
 
       if (!res.ok || data.error || !data.ticket) {
-        setSubmitError(data.error ?? "Ticket konnte nicht erstellt werden.");
+        setSubmitError(data.error ?? t("admin.support_ticket_create_failed"));
         return;
       }
 
@@ -190,7 +190,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
       void loadTickets();
 
     } catch (err) {
-      setSubmitError("Verbindungsfehler. Bitte erneut versuchen.");
+      setSubmitError(t("admin.support_connection_error"));
       console.error(err);
     } finally {
       setSubmitting(false);
@@ -240,15 +240,15 @@ export function SupportTab({ restaurantId, plan }: Props) {
         >
           <CheckCircle size={18} className="mt-0.5 shrink-0 text-green-600" />
           <div>
-            <p className="text-sm font-semibold text-green-800">Ticket erfolgreich erstellt!</p>
+            <p className="text-sm font-semibold text-green-800">{t("admin.support_success_title")}</p>
             <p className="text-xs text-green-700 mt-0.5">
-              Deine Anfrage wurde übermittelt. Du erhältst eine Rückmeldung von uns so schnell wie möglich.
+              {t("admin.support_success_desc")}
             </p>
           </div>
           <button
             onClick={() => setSubmitSuccess(false)}
             className="ml-auto p-0.5 text-green-600 hover:text-green-800"
-            aria-label="Schließen"
+            aria-label={t("admin.support_close")}
           >
             <X size={14} />
           </button>
@@ -257,13 +257,13 @@ export function SupportTab({ restaurantId, plan }: Props) {
 
       {/* Ticket Form */}
       <section className="rounded-xl border border-warm-dark/12 bg-white p-5 shadow-sm">
-        <h3 className="font-medium text-warm-dark mb-4">Neue Anfrage erstellen</h3>
+        <h3 className="font-medium text-warm-dark mb-4">{t("admin.support_new_request_title")}</h3>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
           {/* Category */}
           <div>
             <label className="block text-xs font-medium text-warm-dark/70 mb-1.5">
-              Kategorie <span className="text-red-500">*</span>
+              {t("admin.support_category_label")} <span className="text-red-500">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CATEGORIES.map((cat) => (
@@ -277,7 +277,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
                       : "border-warm-dark/15 text-warm-dark/60 hover:border-accent/50 hover:text-warm-dark"
                   }`}
                 >
-                  {cat.label}
+                  {t(cat.labelKey)}
                 </button>
               ))}
             </div>
@@ -286,24 +286,24 @@ export function SupportTab({ restaurantId, plan }: Props) {
           {/* Message */}
           <div>
             <label htmlFor="support-message" className="block text-xs font-medium text-warm-dark/70 mb-1.5">
-              Nachricht <span className="text-red-500">*</span>
+              {t("admin.support_message_label")} <span className="text-red-500">*</span>
             </label>
             <textarea
               id="support-message"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Beschreibe dein Anliegen so detailliert wie möglich…"
+              placeholder={t("admin.support_message_placeholder")}
               rows={5}
               required
               className="w-full resize-none rounded-lg border border-warm-dark/20 px-3.5 py-3 text-sm placeholder:text-warm-dark/35 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/20 transition-colors"
             />
-            <p className="mt-1 text-xs text-warm-dark/35">{message.length} / 5000 Zeichen</p>
+            <p className="mt-1 text-xs text-warm-dark/35">{t("admin.support_char_count", { count: message.length, max: 5000 })}</p>
           </div>
 
           {/* File Upload */}
           <div>
             <label className="block text-xs font-medium text-warm-dark/70 mb-1.5">
-              Anhänge <span className="text-warm-dark/40">(optional, max. 10 MB pro Datei)</span>
+              {t("admin.support_attachments_label")} <span className="text-warm-dark/40">{t("admin.support_attachments_hint")}</span>
             </label>
             <div
               ref={dropZoneRef}
@@ -314,9 +314,9 @@ export function SupportTab({ restaurantId, plan }: Props) {
             >
               <Paperclip size={20} className="text-warm-dark/30" />
               <p className="text-xs text-warm-dark/50">
-                Klicken oder Dateien hierher ziehen
+                {t("admin.support_dropzone_text")}
               </p>
-              <p className="text-xs text-warm-dark/35">PNG, JPG, GIF, WebP, PDF, TXT</p>
+              <p className="text-xs text-warm-dark/35">{t("admin.support_allowed_types")}</p>
             </div>
             <input
               ref={fileInputRef}
@@ -326,6 +326,9 @@ export function SupportTab({ restaurantId, plan }: Props) {
               className="sr-only"
               onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }}
             />
+            {pendingFiles.length === 0 && (
+              <p className="mt-1.5 text-xs text-warm-dark/35">{t("admin.support_no_files_selected")}</p>
+            )}
 
             {pendingFiles.length > 0 && (
               <div className="mt-2 space-y-1.5">
@@ -363,9 +366,9 @@ export function SupportTab({ restaurantId, plan }: Props) {
             className="flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-all hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? (
-              <><Loader2 size={15} className="animate-spin" /> Wird gesendet…</>
+              <><Loader2 size={15} className="animate-spin" /> {t("admin.support_sending")}</>
             ) : (
-              <><Send size={15} /> Anfrage senden</>
+              <><Send size={15} /> {t("admin.support_send")}</>
             )}
           </button>
         </form>
@@ -374,14 +377,14 @@ export function SupportTab({ restaurantId, plan }: Props) {
       {/* Ticket History */}
       <section className="rounded-xl border border-warm-dark/12 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium text-warm-dark">Meine Anfragen</h3>
+          <h3 className="font-medium text-warm-dark">{t("admin.support_my_requests")}</h3>
           <button
             onClick={() => { setTicketsLoaded(false); void loadTickets(); }}
             className="text-xs text-accent hover:underline"
           >
             {loadingTickets ? (
               <Loader2 size={13} className="animate-spin inline" />
-            ) : "Aktualisieren"}
+            ) : t("admin.support_refresh")}
           </button>
         </div>
 
@@ -390,7 +393,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
             onClick={() => void loadTickets()}
             className="w-full rounded-md border border-warm-dark/15 py-3 text-sm text-warm-dark/50 hover:text-warm-dark transition-colors"
           >
-            Anfragen laden
+            {t("admin.support_load_tickets")}
           </button>
         )}
 
@@ -401,7 +404,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
         )}
 
         {ticketsLoaded && tickets.length === 0 && (
-          <p className="py-8 text-center text-sm text-warm-dark/40">Noch keine Anfragen vorhanden.</p>
+          <p className="py-8 text-center text-sm text-warm-dark/40">{t("admin.support_no_tickets")}</p>
         )}
 
         {ticketsLoaded && tickets.length > 0 && (
@@ -420,11 +423,11 @@ export function SupportTab({ restaurantId, plan }: Props) {
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="text-xs font-semibold text-warm-dark/50 uppercase tracking-wide">
-                          {CATEGORY_LABELS[ticket.category]}
+                          {t(CATEGORY_LABEL_KEYS[ticket.category])}
                         </span>
                         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${sc.cls}`}>
                           <StatusIcon size={10} />
-                          {sc.label}
+                          {t(sc.labelKey)}
                         </span>
                       </div>
                       <p className="text-sm text-warm-dark line-clamp-2">{ticket.message}</p>
@@ -442,7 +445,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
                       </div>
                       {ticket.support_ticket_attachments?.length > 0 && (
                         <div>
-                          <p className="text-xs font-medium text-warm-dark/50 mb-1.5">Anhänge ({ticket.support_ticket_attachments.length})</p>
+                          <p className="text-xs font-medium text-warm-dark/50 mb-1.5">{t("admin.support_attachments_count", { count: ticket.support_ticket_attachments.length })}</p>
                           <div className="flex flex-wrap gap-2">
                             {ticket.support_ticket_attachments.map((att) => (
                               <div key={att.id} className="flex items-center gap-1.5 rounded-md border border-warm-dark/10 bg-white px-2.5 py-1.5 text-xs text-warm-dark/60">
@@ -455,7 +458,7 @@ export function SupportTab({ restaurantId, plan }: Props) {
                         </div>
                       )}
                       <p className="text-xs text-warm-dark/35">
-                        Ticket-ID: <span className="font-mono">{ticket.id.slice(0, 8)}</span>
+                        {t("admin.support_ticket_id")} <span className="font-mono">{ticket.id.slice(0, 8)}</span>
                       </p>
                     </div>
                   )}
