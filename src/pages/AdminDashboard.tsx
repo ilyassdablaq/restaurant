@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut,
+  ArrowLeft, ChevronRight, ChevronDown, Check, Store, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -100,10 +100,15 @@ const AdminDashboard = () => {
     return !VALID_TABS.includes(hash as Tab);
   });
 
+  // Preserves ?restaurant=<id> (set by selectRestaurant) across tab/hash
+  // changes — otherwise switching tabs would drop which restaurant is active
+  // and a reload would fall back to the first one a super admin owns.
+  const currentSearch = () => window.location.search;
+
   const navigateTab = (tab: Tab) => {
     setActiveTab(tab);
     setShowMobileList(false);
-    window.history.replaceState(null, "", `/admin#${tab}`);
+    window.history.replaceState(null, "", `/admin${currentSearch()}#${tab}`);
     // Each transition resets the scroll so the next screen always lands at
     // its own top — otherwise the section opens already scrolled down to
     // wherever the user was in the list.
@@ -112,7 +117,7 @@ const AdminDashboard = () => {
 
   const backToMobileList = () => {
     setShowMobileList(true);
-    window.history.replaceState(null, "", `/admin`);
+    window.history.replaceState(null, "", `/admin${currentSearch()}`);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
@@ -130,12 +135,28 @@ const AdminDashboard = () => {
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
 
-  // restaurant_id + slug des eingeloggten Admins
+  // restaurant_id + slug des aktuell ausgewählten Restaurants
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [restaurantSlug, setRestaurantSlug] = useState<string | null>(null);
   const [restaurantPlan, setRestaurantPlan] = useState<"free" | "pro" | null>(null);
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [noRestaurantError, setNoRestaurantError] = useState(false);
+
+  // Alle Restaurants, die dem eingeloggten Account gehören. Normalerweise
+  // genau eines — ein Super-Admin kann aber mehrere "Vorlagen" besitzen, um
+  // Interessenten zu zeigen, wie ihre Webseite aussehen könnte (siehe
+  // RestaurantSwitcher unten).
+  type OwnedRestaurant = { id: string; slug: string; name: string; plan: string | null };
+  const [ownedRestaurants, setOwnedRestaurants] = useState<OwnedRestaurant[]>([]);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  // True when a super admin opened a restaurant they don't own via the
+  // "Bearbeiten" button in /super-admin (?preview=<id>) — e.g. to help a
+  // real customer who's stuck. Billing/Account are hidden in this mode since
+  // those act on the logged-in super admin's own account, not the previewed
+  // restaurant.
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [previewRestaurantName, setPreviewRestaurantName] = useState<string | null>(null);
 
   // User account data
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -144,47 +165,97 @@ const AdminDashboard = () => {
   // Onboarding
   const [showOnboarding, setShowOnboarding] = useState(false);
 
+  const checkOnboarding = async (id: string) => {
+    if (!supabase) return;
+    // Onboarding state lives in the DB so a second browser/incognito session
+    // doesn't re-prompt; localStorage acts only as a fast warm cache.
+    const lsKey = `ros_onboarding_${id}`;
+    if (localStorage.getItem(lsKey)) return;
+    const { data: row } = await supabase
+      .from("restaurant_settings")
+      .select("value")
+      .eq("restaurant_id", id)
+      .eq("key", "onboardingCompleted")
+      .maybeSingle();
+    if (row?.value) {
+      // Completed in another browser — warm the cache and skip the wizard.
+      localStorage.setItem(lsKey, "1");
+    } else {
+      setShowOnboarding(true);
+    }
+  };
+
+  const selectRestaurant = (r: OwnedRestaurant) => {
+    setRestaurantId(r.id);
+    setRestaurantSlug(r.slug);
+    setRestaurantPlan((r.plan as "free" | "pro") ?? "free");
+    setTenantCache({ id: r.id, slug: r.slug, name: r.name });
+    setShowOnboarding(false);
+    setSwitcherOpen(false);
+    void checkOnboarding(r.id);
+    // Persist which restaurant is active across reloads.
+    const url = new URL(window.location.href);
+    url.searchParams.set("restaurant", r.id);
+    window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+  };
+
   const loadRestaurantForUser = async (userId: string) => {
     if (!supabase) return;
     setLoadingRestaurant(true);
     setNoRestaurantError(false);
+
+    // ?preview=<id> lets a super admin help out on a restaurant they don't
+    // own — e.g. a real customer asked for support. Verified server-side too
+    // (RLS only allows writes here for is_super_admin()), this check is just
+    // so a regular owner's stray ?preview= param is silently ignored.
+    const previewId = new URLSearchParams(window.location.search).get("preview");
+    if (previewId) {
+      const { data: saRow } = await supabase
+        .from("super_admins")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (saRow) {
+        const { data: previewData } = await supabase
+          .from("restaurants")
+          .select("id, slug, name, plan")
+          .eq("id", previewId)
+          .maybeSingle();
+
+        setLoadingRestaurant(false);
+        if (previewData) {
+          setRestaurantId(previewData.id);
+          setRestaurantSlug(previewData.slug);
+          setRestaurantPlan((previewData.plan as "free" | "pro") ?? "free");
+          setTenantCache({ id: previewData.id, slug: previewData.slug, name: previewData.name });
+          setIsPreviewMode(true);
+          setPreviewRestaurantName(previewData.name);
+        } else {
+          setNoRestaurantError(true);
+        }
+        return;
+      }
+      // Not a super admin — ignore the param, fall through to the normal lookup.
+    }
 
     const { data } = await supabase
       .from("restaurants")
       .select("id, slug, name, plan")
       .eq("owner_user_id", userId)
       .eq("active", true)
-      .maybeSingle();
+      .order("created_at", { ascending: true });
 
     setLoadingRestaurant(false);
 
-    if (data) {
-      setRestaurantId(data.id);
-      setRestaurantSlug(data.slug);
-      setRestaurantPlan(data.plan ?? "free");
-      setTenantCache({ id: data.id, slug: data.slug, name: data.name });
-      // Onboarding state lives in the DB so a second browser/incognito session
-      // doesn't re-prompt; localStorage acts only as a fast warm cache.
-      const lsKey = `ros_onboarding_${data.id}`;
-      if (localStorage.getItem(lsKey)) {
-        // Already completed in this browser — trust the cache, skip the DB check.
-      } else {
-        const { data: row } = await supabase
-          .from("restaurant_settings")
-          .select("value")
-          .eq("restaurant_id", data.id)
-          .eq("key", "onboardingCompleted")
-          .maybeSingle();
-        if (row?.value) {
-          // Completed in another browser — warm the cache and skip the wizard.
-          localStorage.setItem(lsKey, "1");
-        } else {
-          setShowOnboarding(true);
-        }
-      }
-    } else {
+    if (!data || data.length === 0) {
       setNoRestaurantError(true);
+      return;
     }
+
+    setOwnedRestaurants(data);
+    const wantedId = new URLSearchParams(window.location.search).get("restaurant");
+    selectRestaurant(data.find((r) => r.id === wantedId) ?? data[0]);
   };
 
   useEffect(() => {
@@ -231,6 +302,7 @@ const AdminDashboard = () => {
       }
     });
     return () => listener.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
@@ -351,12 +423,16 @@ const AdminDashboard = () => {
   };
 
   // SaaS sidebar: identical tabs, grouped Linear/Supabase-style.
+  // Billing and Account act on the LOGGED-IN user's own subscription/account,
+  // not the previewed restaurant — hide them in preview mode so a super admin
+  // can't accidentally cancel their own plan or delete their own account
+  // while helping out on a restaurant they don't own.
   const SAAS_NAV_GROUPS: { label: string | null; tabs: Tab[] }[] = [
     { label: null, tabs: ["einstellungen", "design", "extra"] },
     { label: t("admin.nav_group_content", { defaultValue: "Inhalte" }), tabs: ["speisekarte", "medien", "neuigkeiten", "karriere"] },
     { label: t("admin.nav_group_operations", { defaultValue: "Betrieb" }), tabs: ["reservierungen", "lieferung", "toogood", "bewertungen"] },
-    { label: t("admin.nav_group_account", { defaultValue: "Konto" }), tabs: ["abrechnung", "support", "konto"] },
-  ];
+    { label: t("admin.nav_group_account", { defaultValue: "Konto" }), tabs: isPreviewMode ? ["support"] : ["abrechnung", "support", "konto"] },
+  ].filter((group) => group.tabs.length > 0);
 
   // text-base (16px) on mobile prevents iOS Safari from auto-zooming when an input
   // is focused; sm:text-sm keeps the original 14px look on larger screens.
@@ -532,6 +608,37 @@ const AdminDashboard = () => {
                 <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">PRO</span>
               )}
             </div>
+            {ownedRestaurants.length > 1 && (
+              <div className="relative shrink-0 border-b border-border px-3 py-3">
+                <button
+                  type="button"
+                  onClick={() => setSwitcherOpen((v) => !v)}
+                  className="flex w-full items-center gap-2 rounded-md border border-border bg-white px-3 py-2 text-sm font-medium hover:bg-muted"
+                >
+                  <Store size={15} className="shrink-0 text-warm-dark/40" />
+                  <span className="flex-1 truncate text-left">
+                    {ownedRestaurants.find((r) => r.id === restaurantId)?.name ?? "Restaurant wählen"}
+                  </span>
+                  <ChevronDown size={14} className="shrink-0 text-warm-dark/40" />
+                </button>
+                {switcherOpen && (
+                  <ul className="absolute left-3 right-3 top-full z-40 mt-1 max-h-72 overflow-y-auto rounded-md border border-border bg-white py-1 shadow-lg">
+                    {ownedRestaurants.map((r) => (
+                      <li key={r.id}>
+                        <button
+                          type="button"
+                          onClick={() => selectRestaurant(r)}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted"
+                        >
+                          {r.id === restaurantId ? <Check size={14} className="shrink-0 text-accent" /> : <span className="w-3.5 shrink-0" />}
+                          <span className="truncate">{r.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             <nav className="flex-1 overflow-y-auto px-3 py-4">
               {SAAS_NAV_GROUPS.map((group) => (
                 <div key={group.label ?? "general"} className="mb-6 last:mb-0">
@@ -625,6 +732,14 @@ const AdminDashboard = () => {
             </header>
 
           <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {isPreviewMode && restaurantId && (
+            <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+              <span>
+                Vorschau-Modus (Super-Admin) — du bearbeitest <strong>{previewRestaurantName ?? "dieses Restaurant"}</strong>. Änderungen werden direkt auf der öffentlichen Webseite sichtbar.
+              </span>
+              <a href="/super-admin" className="ml-auto shrink-0 underline hover:no-underline">Zur Restaurant-Übersicht</a>
+            </div>
+          )}
           {showOnboarding && restaurantId && (
             <OnboardingWizard
               restaurantId={restaurantId}
@@ -657,7 +772,7 @@ const AdminDashboard = () => {
                 <div className="lg:hidden space-y-5">
                   {/* One continuous card holding every section row. */}
                   <div className="overflow-hidden rounded-xl border border-warm-dark/12 bg-white shadow-sm">
-                    {MOBILE_TABS.map((tab, idx) => {
+                    {MOBILE_TABS.filter((tab) => !isPreviewMode || (tab !== "abrechnung" && tab !== "konto")).map((tab, idx) => {
                       const Icon = TAB_ICONS[tab];
                       return (
                         <button
@@ -725,13 +840,17 @@ const AdminDashboard = () => {
                 <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={() => navigateTab("abrechnung")} /></div>
+                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
-                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={() => navigateTab("abrechnung")} /></div>
-                <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
+                {!isPreviewMode && (
+                  <>
+                    <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
+                    <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
+                  </>
+                )}
+                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
               </div>
             </>
           ) : null}

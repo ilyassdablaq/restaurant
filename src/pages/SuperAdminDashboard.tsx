@@ -25,6 +25,7 @@ export default function SuperAdminDashboard() {
   const [authed, setAuthed] = useState(false);
   const [checking, setChecking] = useState(true);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [superAdminUserId, setSuperAdminUserId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -63,6 +64,7 @@ export default function SuperAdminDashboard() {
       if (!data.session) { setChecking(false); return; }
       setAuthed(true);
       const uid = data.session.user.id;
+      setSuperAdminUserId(uid);
       const { data: saRow } = await supabase
         .from("super_admins")
         .select("user_id")
@@ -156,10 +158,13 @@ export default function SuperAdminDashboard() {
       return;
     }
 
-    // No email: create without owner
+    // No email: create as a template owned by the super admin's own account,
+    // so it shows up in their own /admin (with the restaurant switcher if
+    // they already own others) to fill in photos/menu before showing it to
+    // a prospect.
     const { error } = await supabase
       .from("restaurants")
-      .insert([{ slug, name: newName.trim(), owner_user_id: null, active: true }]);
+      .insert([{ slug, name: newName.trim(), owner_user_id: superAdminUserId, active: true }]);
 
     setCreating(false);
     if (error) {
@@ -369,7 +374,9 @@ export default function SuperAdminDashboard() {
               <label htmlFor="sa-new-email" className="mb-1 block text-xs font-medium text-warm-dark/70">Admin E-Mail — Einladung senden (optional)</label>
               <input id="sa-new-email" value={newOwnerEmail} onChange={(e) => setNewOwnerEmail(e.target.value)} placeholder="admin@cuccineta.de" type="email"
                 className="w-full rounded-sm border border-warm-dark/20 px-3 py-2 text-sm focus:border-accent focus:outline-none" />
-              <p className="mt-0.5 text-xs text-warm-dark/40">Der Kunde erhält eine Einladungs-E-Mail zum Konto-Setup.</p>
+              <p className="mt-0.5 text-xs text-warm-dark/40">
+                Mit E-Mail: Kunde erhält eine Einladung. Ohne E-Mail: Restaurant gehört dir selbst als Vorlage — bearbeitbar über "Bearbeiten" unten, später per "Inhaber zuordnen" übertragbar.
+              </p>
             </div>
           </div>
           <button
@@ -412,8 +419,16 @@ export default function SuperAdminDashboard() {
                             Free
                           </span>
                         )}
-                        {r.owner_email && (
+                        {r.owner_user_id === superAdminUserId ? (
+                          <span className="text-xs rounded-full px-2 py-0.5 bg-blue-100 text-blue-700">
+                            Vorlage (eigene)
+                          </span>
+                        ) : r.owner_email ? (
                           <span className="text-xs text-warm-dark/40">{r.owner_email}</span>
+                        ) : (
+                          <span className="text-xs rounded-full px-2 py-0.5 bg-blue-100 text-blue-700">
+                            Vorlage — kein Inhaber
+                          </span>
                         )}
                       </div>
                       <p className="text-xs text-warm-dark/50 mt-0.5">Slug: <code className="bg-warm-cream px-1 rounded">{r.slug}</code></p>
@@ -488,13 +503,13 @@ export default function SuperAdminDashboard() {
                         </button>
                       )}
                       <a
-                        href={`/admin`}
+                        href={r.owner_user_id === superAdminUserId ? `/admin?restaurant=${r.id}` : `/admin?preview=${r.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 text-warm-dark/40 hover:text-warm-dark"
-                        title="Admin öffnen"
+                        className="flex items-center gap-1 px-2 py-1 text-xs rounded-sm border border-warm-dark/20 hover:bg-warm-dark hover:text-warm-cream whitespace-nowrap"
+                        title="Webseite bearbeiten — Medien, Menü, Texte usw."
                       >
-                        <ExternalLink size={15} />
+                        <ExternalLink size={12} /> Bearbeiten
                       </a>
                       <button
                         onClick={() => void toggleActive(r.id, r.active)}
