@@ -725,12 +725,12 @@ const AdminDashboard = () => {
                 <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} /></div>
+                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={() => navigateTab("abrechnung")} /></div>
                 <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
                 <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
-                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} /></div>
+                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={() => navigateTab("abrechnung")} /></div>
                 <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
               </div>
             </>

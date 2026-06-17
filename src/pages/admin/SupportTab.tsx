@@ -36,9 +36,10 @@ interface PendingFile {
 interface Props {
   restaurantId: string;
   plan: "free" | "pro" | null;
+  onNavigateToBilling?: () => void;
 }
 
-export function SupportTab({ restaurantId, plan }: Props) {
+export function SupportTab({ restaurantId, plan, onNavigateToBilling }: Props) {
   const { t } = useTranslation();
   const isPro = plan === "pro";
 
@@ -212,9 +213,19 @@ export function SupportTab({ restaurantId, plan }: Props) {
           <Zap size={15} className="text-amber-600" />
           <span className="text-sm font-semibold text-amber-700">{t("admin.support_pro_only")}</span>
         </div>
-        <p className="mt-4 text-xs text-warm-dark/40">
-          {t("admin.support_pro_cta")}
-        </p>
+        {onNavigateToBilling ? (
+          <button
+            type="button"
+            onClick={onNavigateToBilling}
+            className="mt-5 flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-all hover:bg-accent/90"
+          >
+            <Zap size={15} /> {t("admin.upgrade_to_pro")}
+          </button>
+        ) : (
+          <p className="mt-4 text-xs text-warm-dark/40">
+            {t("admin.support_pro_cta")}
+          </p>
+        )}
       </div>
     );
   }

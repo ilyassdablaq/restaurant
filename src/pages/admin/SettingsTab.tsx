@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2 } from "lucide-react";
+import { Save, Plus, X, Globe, CheckCircle2, Clock, Trash2, Zap } from "lucide-react";
 import { loadSettings, saveSettings, parsedHours, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { logAudit } from "@/hooks/useAuditLog";
 import { settingsSchema } from "@/lib/schemas";
@@ -57,7 +57,7 @@ function emptyAboutTranslations(): AboutTranslations {
 
 type CustomDomainRecord = { domain: string; verified: boolean; txt_token: string; created_at: string };
 
-function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
+function CustomDomainSection({ restaurantId, plan, onNavigateToBilling }: { restaurantId: string; plan?: "free" | "pro" | null; onNavigateToBilling?: () => void }) {
   const { t } = useTranslation();
   const [record, setRecord] = useState<CustomDomainRecord | null>(null);
   const [loadingRecord, setLoadingRecord] = useState(true);
@@ -87,6 +87,15 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
           <h3 className="font-serif text-xl font-semibold">{t("admin.custom_domain_title")}</h3>
         </div>
         <p className="text-sm text-warm-dark/50">{t("admin.custom_domain_pro_only")}</p>
+        {onNavigateToBilling && (
+          <button
+            type="button"
+            onClick={onNavigateToBilling}
+            className="mt-4 flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-all hover:bg-accent/90"
+          >
+            <Zap size={15} /> {t("admin.upgrade_to_pro")}
+          </button>
+        )}
       </section>
     );
   }
@@ -227,7 +236,7 @@ function CustomDomainSection({ restaurantId, plan }: { restaurantId: string; pla
 }
 
 
-export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan?: "free" | "pro" | null }) {
+export function SettingsTab({ restaurantId, plan, onNavigateToBilling }: { restaurantId: string; plan?: "free" | "pro" | null; onNavigateToBilling?: () => void }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [hours, setHours] = useState<HourRow[]>([]);
@@ -523,7 +532,7 @@ export function SettingsTab({ restaurantId, plan }: { restaurantId: string; plan
         })}
       </section>
 
-      <CustomDomainSection restaurantId={restaurantId} plan={plan} />
+      <CustomDomainSection restaurantId={restaurantId} plan={plan} onNavigateToBilling={onNavigateToBilling} />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 sm:p-5 shadow-sm">
         <h3 className="font-serif text-xl font-semibold mb-1">{t("admin.settings_contact")}</h3>
