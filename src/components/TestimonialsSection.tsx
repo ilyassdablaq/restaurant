@@ -238,7 +238,7 @@ export default function TestimonialsSection({
       });
   }, [demo]);
 
-  if (!demo && !reviews.length) return null;
+  if (s.reviewsVisible === "false" || (!demo && !reviews.length)) return null;
 
   return (
     <section

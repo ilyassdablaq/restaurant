@@ -1005,6 +1005,7 @@ function initials(index: number): string {
 
 const PizzaTestimonials = () => {
   const demo = useContext(DemoModeContext);
+  const s = useRestaurantSettings();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const [reviews, setReviews] = useState<PizzaRating[]>([]);
@@ -1038,7 +1039,7 @@ const PizzaTestimonials = () => {
       });
   }, [demo]);
 
-  if (!reviews.length) return null;
+  if (s.reviewsVisible === "false" || !reviews.length) return null;
 
   return (
     <section style={{ background: P.charcoal, padding: "6rem 2rem", overflow: "hidden" }}>
