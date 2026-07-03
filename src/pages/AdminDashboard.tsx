@@ -158,6 +158,11 @@ const AdminDashboard = () => {
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [previewRestaurantName, setPreviewRestaurantName] = useState<string | null>(null);
 
+  // Owning several "template" restaurants — and the sidebar switcher that goes
+  // with it — is a super-admin-only capability. Regular customers always manage
+  // exactly one restaurant.
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+
   // User account data
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userCreatedAt, setUserCreatedAt] = useState<string | null>(null);
@@ -204,39 +209,40 @@ const AdminDashboard = () => {
     setLoadingRestaurant(true);
     setNoRestaurantError(false);
 
-    // ?preview=<id> lets a super admin help out on a restaurant they don't
-    // own — e.g. a real customer asked for support. Verified server-side too
-    // (RLS only allows writes here for is_super_admin()), this check is just
-    // so a regular owner's stray ?preview= param is silently ignored.
+    // Super-admin status gates two capabilities: the ?preview= flow (editing a
+    // restaurant they don't own, e.g. for support) and the multi-restaurant
+    // switcher — owning several "template" restaurants is super-admin-only.
+    // Verified server-side too via RLS (is_super_admin()); resolved once here.
+    const { data: saRow } = await supabase
+      .from("super_admins")
+      .select("user_id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const superAdmin = !!saRow;
+    setIsSuperAdmin(superAdmin);
+
+    // ?preview=<id> lets a super admin help out on a restaurant they don't own.
+    // A regular owner's stray ?preview= param is silently ignored.
     const previewId = new URLSearchParams(window.location.search).get("preview");
-    if (previewId) {
-      const { data: saRow } = await supabase
-        .from("super_admins")
-        .select("user_id")
-        .eq("user_id", userId)
+    if (previewId && superAdmin) {
+      const { data: previewData } = await supabase
+        .from("restaurants")
+        .select("id, slug, name, plan")
+        .eq("id", previewId)
         .maybeSingle();
 
-      if (saRow) {
-        const { data: previewData } = await supabase
-          .from("restaurants")
-          .select("id, slug, name, plan")
-          .eq("id", previewId)
-          .maybeSingle();
-
-        setLoadingRestaurant(false);
-        if (previewData) {
-          setRestaurantId(previewData.id);
-          setRestaurantSlug(previewData.slug);
-          setRestaurantPlan((previewData.plan as "free" | "pro") ?? "free");
-          setTenantCache({ id: previewData.id, slug: previewData.slug, name: previewData.name });
-          setIsPreviewMode(true);
-          setPreviewRestaurantName(previewData.name);
-        } else {
-          setNoRestaurantError(true);
-        }
-        return;
+      setLoadingRestaurant(false);
+      if (previewData) {
+        setRestaurantId(previewData.id);
+        setRestaurantSlug(previewData.slug);
+        setRestaurantPlan((previewData.plan as "free" | "pro") ?? "free");
+        setTenantCache({ id: previewData.id, slug: previewData.slug, name: previewData.name });
+        setIsPreviewMode(true);
+        setPreviewRestaurantName(previewData.name);
+      } else {
+        setNoRestaurantError(true);
       }
-      // Not a super admin — ignore the param, fall through to the normal lookup.
+      return;
     }
 
     const { data } = await supabase
@@ -254,7 +260,9 @@ const AdminDashboard = () => {
     }
 
     setOwnedRestaurants(data);
-    const wantedId = new URLSearchParams(window.location.search).get("restaurant");
+    // Only super admins may switch between several restaurants; a regular owner
+    // always lands on their (single) restaurant, ignoring any ?restaurant= param.
+    const wantedId = superAdmin ? new URLSearchParams(window.location.search).get("restaurant") : null;
     selectRestaurant(data.find((r) => r.id === wantedId) ?? data[0]);
   };
 
@@ -608,7 +616,7 @@ const AdminDashboard = () => {
                 <span className="ml-auto rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent">PRO</span>
               )}
             </div>
-            {ownedRestaurants.length > 1 && (
+            {isSuperAdmin && ownedRestaurants.length > 1 && (
               <div className="relative shrink-0 border-b border-border px-3 py-3">
                 <button
                   type="button"
@@ -846,7 +854,7 @@ const AdminDashboard = () => {
                 <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
                 {!isPreviewMode && (
                   <>
-                    <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab /></div>
+                    <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
                   </>
                 )}
