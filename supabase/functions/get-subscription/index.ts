@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { resolveBillingRestaurant, readRestaurantId } from "../_shared/billing.ts";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -17,7 +18,8 @@ Deno.serve(async (req: Request) => {
   const cors = buildCorsHeaders(req.headers.get("origin"));
 
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  if (req.method !== "GET") {
+  // Accept GET (legacy) and POST (carries the selected restaurant_id in its body).
+  if (req.method !== "GET" && req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
       headers: { ...cors, "Content-Type": "application/json" },
@@ -41,19 +43,15 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    const { data: restaurant } = await supabase
-      .from("restaurants")
-      .select("id, plan")
-      .eq("owner_user_id", user.id)
-      .eq("active", true)
-      .maybeSingle();
-
-    if (!restaurant) {
-      return new Response(JSON.stringify({ error: "Restaurant not found" }), {
-        status: 404,
+    const requestedId = await readRestaurantId(req);
+    const resolved = await resolveBillingRestaurant(supabase, user.id, requestedId);
+    if (!resolved.ok) {
+      return new Response(JSON.stringify({ error: resolved.error }), {
+        status: resolved.status,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
+    const restaurant = resolved.restaurant;
 
     // Get active subscription (prefer active over pending)
     const { data: subscription } = await supabase

@@ -95,11 +95,11 @@ const PRO_FEATURE_KEYS = [
   { key: "billing_pro_feat_4", on: true },
 ];
 
-export function BillingTab() {
+export function BillingTab({ restaurantId }: { restaurantId?: string | null }) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const { data, isLoading, error, refetch } = useSubscription();
+  const { data, isLoading, error, refetch } = useSubscription(restaurantId);
 
   const [checkoutLoading, setCheckoutLoading] = useState<"stripe" | "paypal" | null>(null);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -151,7 +151,7 @@ export function BillingTab() {
         const poll = setInterval(async () => {
           attempts++;
           await queryClient.invalidateQueries({ queryKey: ["subscription"] });
-          const cached = queryClient.getQueryData<{ plan?: string }>(["subscription"]);
+          const cached = queryClient.getQueryData<{ plan?: string }>(["subscription", restaurantId ?? null]);
           if (cached?.plan === "pro" || attempts >= 8) clearInterval(poll);
         }, 2000);
       } else {
@@ -167,7 +167,9 @@ export function BillingTab() {
     setActionError(null);
     setCheckoutLoading("stripe");
     try {
-      const { data: result, error: fnErr } = await supabase.functions.invoke("create-checkout-session");
+      const { data: result, error: fnErr } = await supabase.functions.invoke("create-checkout-session", {
+        body: restaurantId ? { restaurant_id: restaurantId } : {},
+      });
       if (fnErr || !result?.url) {
         setActionError(t("admin.billing_checkout_error"));
         return;
@@ -198,6 +200,7 @@ export function BillingTab() {
           "Authorization": `Bearer ${token}`,
           "apikey": supabaseKey,
         },
+        body: JSON.stringify(restaurantId ? { restaurant_id: restaurantId } : {}),
       });
       const result = await res.json().catch(() => ({}));
       if (!res.ok || !result?.approvalUrl) {
@@ -216,7 +219,9 @@ export function BillingTab() {
     setActionError(null);
     setPortalLoading(true);
     try {
-      const { data: result, error: fnErr } = await supabase.functions.invoke("billing-portal");
+      const { data: result, error: fnErr } = await supabase.functions.invoke("billing-portal", {
+        body: restaurantId ? { restaurant_id: restaurantId } : {},
+      });
       if (fnErr || !result?.url) {
         setActionError(t("admin.billing_portal_error"));
         return;
