@@ -9,7 +9,8 @@ import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/use
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, ALL_MENU_TAGS, type MenuTag, type MenuVariant } from "@/config/restaurant";
+import { parseVariants } from "@/lib/menuVariants";
 import { useAsiaColors, statCardValueColor } from "./AsiaLayout.logic";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
@@ -224,14 +225,14 @@ function StatCard({ value, label, shape, color, accent }: { value: string; label
 }
 
 // ── Menu data ──────────────────────────────────────────────────────────────────
-type MenuItem = { name: string; description: string; price: string; tags?: MenuTag[]; image_url?: string };
+type MenuItem = { name: string; description: string; price: string; tags?: MenuTag[]; image_url?: string; variants?: MenuVariant[] };
 type MenuCategory = { id: string; label: string; items: MenuItem[] };
 
 async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory[] | null> {
   if (!hasSupabaseConfig || !supabase || !restaurantId) return null;
   const { data: cats } = await supabase.from("menu_categories").select("id,label,sort_order").eq("restaurant_id", restaurantId).order("sort_order");
   if (!cats?.length) return null;
-  const { data: items } = await supabase.from("menu_items").select("category_id,name,description,price,tags,image_url,sort_order").eq("restaurant_id", restaurantId).eq("active", true).order("sort_order");
+  const { data: items } = await supabase.from("menu_items").select("category_id,name,description,price,tags,image_url,variants,sort_order").eq("restaurant_id", restaurantId).eq("active", true).order("sort_order");
   if (!items) return null;
   const VALID: Set<MenuTag> = new Set(ALL_MENU_TAGS.map(td => td.key));
   return cats.map((c) => ({
@@ -240,6 +241,7 @@ async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory
       name: i.name, description: i.description, price: i.price,
       tags: i.tags?.filter((t): t is MenuTag => VALID.has(t as MenuTag)),
       image_url: i.image_url,
+      variants: parseVariants(i.variants),
     })),
   }));
 }
@@ -815,7 +817,17 @@ const AsiaMenu = () => {
                       background: C.accent, color: "#fff",
                       padding: "0.3rem 0.8rem",
                       fontFamily: "var(--font-serif)", fontSize: "0.9rem", fontWeight: 700,
-                    }}>{item.price} {s.currency || "€"}</div>
+                      display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.1rem", lineHeight: 1.25,
+                    }}>
+                      {item.variants && item.variants.length > 0
+                        ? item.variants.map((v) => (
+                            <span key={v.label} style={{ whiteSpace: "nowrap" }}>
+                              <span style={{ fontSize: "0.62rem", fontWeight: 600, opacity: 0.85, textTransform: "uppercase", marginRight: "0.3rem" }}>{v.label}</span>
+                              {v.price} {s.currency || "€"}
+                            </span>
+                          ))
+                        : `${item.price} ${s.currency || "€"}`}
+                    </div>
                   </div>
 
                   <div style={{ padding: "1.2rem" }}>

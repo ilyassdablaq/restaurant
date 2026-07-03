@@ -10,6 +10,7 @@ import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { parseVariants } from "@/lib/menuVariants";
 import { useBazaarColors, DEMO_MENU, type MenuItem, type MenuCategory } from "./BazaarLayout.logic";
 import CareerSection from "../CareerSection";
 import BlogSection from "../BlogSection";
@@ -112,7 +113,7 @@ async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory
   if (!hasSupabaseConfig || !supabase || !restaurantId) return null;
   const { data: cats } = await supabase.from("menu_categories").select("id,label,sort_order").eq("restaurant_id", restaurantId).order("sort_order");
   if (!cats?.length) return null;
-  const { data: items } = await supabase.from("menu_items").select("category_id,name,description,price,tags,image_url,sort_order").eq("restaurant_id", restaurantId).eq("active", true).order("sort_order");
+  const { data: items } = await supabase.from("menu_items").select("category_id,name,description,price,tags,image_url,variants,sort_order").eq("restaurant_id", restaurantId).eq("active", true).order("sort_order");
   if (!items) return null;
   const VALID: Set<MenuTag> = new Set(ALL_MENU_TAGS.map(td => td.key));
   return cats.map((c) => ({
@@ -121,6 +122,7 @@ async function fetchMenuData(restaurantId?: string | null): Promise<MenuCategory
       name: i.name, description: i.description, price: i.price,
       tags: i.tags?.filter((t): t is MenuTag => VALID.has(t as MenuTag)),
       image_url: i.image_url,
+      variants: parseVariants(i.variants),
     })),
   }));
 }
@@ -572,7 +574,17 @@ const BazaarMenu = () => {
                       background: C.gold, color: "#1a0e00",
                       padding: "0.25rem 0.7rem",
                       fontFamily: "var(--font-serif)", fontSize: "0.9rem", fontWeight: 700,
-                    }}>{item.price} {s.currency || "€"}</div>
+                      display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.1rem", lineHeight: 1.25,
+                    }}>
+                      {item.variants && item.variants.length > 0
+                        ? item.variants.map((v) => (
+                            <span key={v.label} style={{ whiteSpace: "nowrap" }}>
+                              <span style={{ fontSize: "0.62rem", fontWeight: 600, opacity: 0.8, textTransform: "uppercase", marginRight: "0.3rem" }}>{v.label}</span>
+                              {v.price} {s.currency || "€"}
+                            </span>
+                          ))
+                        : `${item.price} ${s.currency || "€"}`}
+                    </div>
                   </div>
 
                   {/* Card body */}

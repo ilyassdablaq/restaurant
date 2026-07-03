@@ -95,11 +95,19 @@ export const ALL_MENU_TAGS: MenuTagDef[] = [
   { key: "popular",      emoji: "❤",  labelKey: "menu.tag_popular" },
 ];
 
+// A single size a dish can be ordered in — e.g. { label: "Groß", price: "14,90" }.
+// Dishes without variants just use the flat `price` field.
+export type MenuVariant = {
+  label: string;
+  price: string;
+};
+
 export type MenuItemConfig = {
   name: string;
   description: string;
   price: string;
   tags?: MenuTag[];
+  variants?: MenuVariant[];
 };
 
 export type MenuCategoryConfig = {

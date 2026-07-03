@@ -1,7 +1,8 @@
 import { motion, useInView } from "framer-motion";
 import { useState, useRef, useEffect, useContext } from "react";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, Leaf, Vegan, Flame, Send, Snowflake, Coffee as CoffeeHot, Wheat, Droplets, Heart, Sparkles, ArrowRight } from "lucide-react";
-import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { ALL_MENU_TAGS, type MenuTag, type MenuVariant } from "@/config/restaurant";
+import { parseVariants } from "@/lib/menuVariants";
 import { Link } from "react-router-dom";
 import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
@@ -507,7 +508,7 @@ const ElegantAbout = () => {
 };
 
 // ── Menu (Split-Screen) ───────────────────────────────────────────────────────
-type MenuItem = { name: string; description: string; price: string; tags?: string[] };
+type MenuItem = { name: string; description: string; price: string; tags?: string[]; variants?: MenuVariant[] };
 type MenuCategory = { id: string; label: string; items: MenuItem[] };
 
 async function fetchMenuData(): Promise<MenuCategory[] | null> {
@@ -516,13 +517,13 @@ async function fetchMenuData(): Promise<MenuCategory[] | null> {
     .from("menu_categories").select("id, label, sort_order").order("sort_order", { ascending: true });
   if (catErr || !cats?.length) return null;
   const { data: items, error: itemErr } = await supabase
-    .from("menu_items").select("category_id, name, description, price, tags, sort_order")
+    .from("menu_items").select("category_id, name, description, price, tags, variants, sort_order")
     .eq("active", true).order("sort_order", { ascending: true });
   if (itemErr || !items) return null;
   return cats.map((cat) => ({
     id: cat.id, label: cat.label,
     items: items.filter((i) => i.category_id === cat.id)
-      .map((i) => ({ name: i.name, description: i.description, price: i.price, tags: i.tags ?? undefined })),
+      .map((i) => ({ name: i.name, description: i.description, price: i.price, tags: i.tags ?? undefined, variants: parseVariants(i.variants) })),
   }));
 }
 
@@ -633,9 +634,20 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
                     </div>
                     {itemDesc && <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.38)", margin: 0, lineHeight: 1.5 }}>{itemDesc}</p>}
                   </div>
-                  <span style={{ fontFamily: "var(--font-serif)", fontSize: "0.95rem", color: GOLD, whiteSpace: "nowrap", fontWeight: 600 }}>
-                    {item.price} {currency}
-                  </span>
+                  {item.variants && item.variants.length > 0 ? (
+                    <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.15rem" }}>
+                      {item.variants.map((v) => (
+                        <span key={v.label} style={{ display: "flex", alignItems: "baseline", gap: "0.4rem", whiteSpace: "nowrap" }}>
+                          <span style={{ fontSize: "0.62rem", color: "rgba(255,255,255,0.45)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{v.label}</span>
+                          <span style={{ fontFamily: "var(--font-serif)", fontSize: "0.9rem", color: GOLD, fontWeight: 600 }}>{v.price} {currency}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ) : (
+                    <span style={{ fontFamily: "var(--font-serif)", fontSize: "0.95rem", color: GOLD, whiteSpace: "nowrap", fontWeight: 600 }}>
+                      {item.price} {currency}
+                    </span>
+                  )}
                 </div>
               );
             })}

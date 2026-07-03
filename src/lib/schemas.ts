@@ -17,16 +17,37 @@ export const reservationSchema = z.object({
 
 export type ReservationData = z.infer<typeof reservationSchema>;
 
-export const menuItemSchema = z.object({
-  category_id: z.string().min(1, "Kategorie auswählen"),
-  name: z.string().min(1, "Name ist erforderlich").max(120, "Name zu lang"),
-  description: z.string().min(1, "Beschreibung ist erforderlich").max(400, "Beschreibung zu lang"),
-  price: z.string().regex(/^\d+([.,]\d{1,2})?$/, "Preis ungültig (z.B. 12 oder 12,90)"),
-  tags: z.array(z.enum(["v", "vg", "spicy"])).nullable(),
-  image_url: z.string().url().nullable().optional(),
-  sort_order: z.number().int().min(0),
-  active: z.boolean(),
+const PRICE_RE = /^\d+([.,]\d{1,2})?$/;
+
+// A single size a dish can be ordered in, e.g. { label: "Groß", price: "14,90" }.
+export const menuVariantSchema = z.object({
+  label: z.string().min(1, "Größenname fehlt").max(40, "Größenname zu lang"),
+  price: z.string().regex(PRICE_RE, "Preis ungültig (z.B. 12 oder 12,90)"),
 });
+
+export const menuItemSchema = z
+  .object({
+    category_id: z.string().min(1, "Kategorie auswählen"),
+    name: z.string().min(1, "Name ist erforderlich").max(120, "Name zu lang"),
+    description: z.string().min(1, "Beschreibung ist erforderlich").max(400, "Beschreibung zu lang"),
+    // Optional at field level: a dish either has a flat price OR size variants.
+    price: z.string(),
+    variants: z.array(menuVariantSchema).max(10, "Höchstens 10 Größen").nullable().optional(),
+    tags: z.array(z.enum(["v", "vg", "spicy"])).nullable(),
+    image_url: z.string().url().nullable().optional(),
+    sort_order: z.number().int().min(0),
+    active: z.boolean(),
+  })
+  .superRefine((data, ctx) => {
+    // With size variants the flat price is optional; without them it is required.
+    if (!data.variants?.length && !PRICE_RE.test(data.price)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["price"],
+        message: "Preis ungültig (z.B. 12 oder 12,90) — oder Größen mit Preis hinzufügen",
+      });
+    }
+  });
 
 export type MenuItemData = z.infer<typeof menuItemSchema>;
 

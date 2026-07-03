@@ -197,6 +197,41 @@ describe("menuItemSchema", () => {
   it("rejects negative sort_order", () => {
     expect(() => menuItemSchema.parse({ ...valid, sort_order: -1 })).toThrow();
   });
+
+  // ── size variants (Klein / Medium / Groß …) ──
+  it("accepts a dish with size variants", () => {
+    expect(() => menuItemSchema.parse({
+      ...valid,
+      variants: [{ label: "Klein", price: "8,90" }, { label: "Groß", price: "14,90" }],
+    })).not.toThrow();
+  });
+
+  it("allows an empty price when size variants are present", () => {
+    expect(() => menuItemSchema.parse({
+      ...valid,
+      price: "",
+      variants: [{ label: "Klein", price: "8,90" }],
+    })).not.toThrow();
+  });
+
+  it("rejects a variant with an empty label", () => {
+    expect(() => menuItemSchema.parse({
+      ...valid,
+      variants: [{ label: "", price: "8,90" }],
+    })).toThrow();
+  });
+
+  it("rejects a variant with an invalid price", () => {
+    expect(() => menuItemSchema.parse({
+      ...valid,
+      price: "",
+      variants: [{ label: "Klein", price: "abc" }],
+    })).toThrow();
+  });
+
+  it("accepts null variants (plain single-price dish)", () => {
+    expect(() => menuItemSchema.parse({ ...valid, variants: null })).not.toThrow();
+  });
 });
 
 // ─── careerJobSchema ──────────────────────────────────────────

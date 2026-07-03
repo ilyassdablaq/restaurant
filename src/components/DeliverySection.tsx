@@ -7,6 +7,7 @@ import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useDemoMode } from "@/context/DemoModeContext";
 import { getTenantId } from "@/hooks/useTenant";
 import { deliveryOrderSchema } from "@/lib/schemas";
+import { parseVariants } from "@/lib/menuVariants";
 import type { ZodIssue } from "zod";
 import { useEffectiveDarkBg } from "@/hooks/useEffectiveDarkBg";
 import {
@@ -25,23 +26,37 @@ const DELIVER_FUNCTION_URL = import.meta.env.VITE_SUPABASE_URL
   : null;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-type DeliveryMenuItem = { name: string; price: string };
+// One orderable line. A dish with size variants (Klein/Groß …) expands into
+// one entry per size — `key` is unique for the quantity map and `name` is the
+// order/display label (dish name incl. size, e.g. "Margherita (Groß)").
+type DeliveryMenuItem = { key: string; name: string; price: string };
 
-// Flat list of orderable items (name + price) for the "system" ordering mode.
-// Scoped to the current tenant so a guest only ever orders this restaurant's
-// dishes (the public read policy on menu_items is otherwise cross-tenant).
+// Flat list of orderable items for the "system" ordering mode. Scoped to the
+// current tenant so a guest only ever orders this restaurant's dishes (the
+// public read policy on menu_items is otherwise cross-tenant).
 async function fetchDeliveryMenu(restaurantId: string | null): Promise<DeliveryMenuItem[]> {
   if (!hasSupabaseConfig || !supabase || !restaurantId) return [];
   const { data, error } = await supabase
     .from("menu_items")
-    .select("name, price, sort_order")
+    .select("name, price, variants, sort_order")
     .eq("active", true)
     .eq("restaurant_id", restaurantId)
     .order("sort_order", { ascending: true });
   if (error || !data) return [];
-  return data
-    .filter((i) => i.name && i.price)
-    .map((i) => ({ name: i.name as string, price: String(i.price) }));
+  const out: DeliveryMenuItem[] = [];
+  for (const i of data) {
+    if (!i.name) continue;
+    const variants = parseVariants(i.variants);
+    if (variants.length > 0) {
+      // Each size becomes its own orderable line at its own price.
+      for (const v of variants) {
+        out.push({ key: `${i.name}::${v.label}`, name: `${i.name} (${v.label})`, price: v.price });
+      }
+    } else if (i.price) {
+      out.push({ key: i.name as string, name: i.name as string, price: String(i.price) });
+    }
+  }
+  return out;
 }
 
 const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
@@ -77,11 +92,13 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   useEffect(() => {
     if (!visible || !isSystem) return;
     if (demo) {
-      // In demo mode show a couple of placeholder dishes so the flow is visible.
+      // In demo mode show a couple of placeholder dishes so the flow is visible,
+      // including a pizza with sizes to demonstrate variant ordering.
       setMenu([
-        { name: "Margherita", price: "9,90" },
-        { name: "Salatteller", price: "7,50" },
-        { name: "Tiramisu", price: "4,90" },
+        { key: "Pizza Margherita::Klein", name: "Pizza Margherita (Klein)", price: "8,90" },
+        { key: "Pizza Margherita::Groß", name: "Pizza Margherita (Groß)", price: "13,90" },
+        { key: "Salatteller", name: "Salatteller", price: "7,50" },
+        { key: "Tiramisu", name: "Tiramisu", price: "4,90" },
       ]);
       return;
     }
@@ -95,8 +112,8 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   const hasDarkBg = deliveryBg ? deliveryHasDarkBg(deliveryBg) : measuredDark;
 
   const cart: CartLine[] = menu
-    .filter((m) => (qty[m.name] ?? 0) > 0)
-    .map((m) => ({ name: m.name, price: m.price, qty: qty[m.name] }));
+    .filter((m) => (qty[m.key] ?? 0) > 0)
+    .map((m) => ({ name: m.name, price: m.price, qty: qty[m.key] }));
   const total = cartTotal(cart, fee);
 
   // Collapse the (potentially long) dish list by default so it doesn't dominate
@@ -104,8 +121,8 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   const totalItems = cart.reduce((n, l) => n + l.qty, 0);
   const showMenu = menuOpen || Boolean(getError(fieldErrors, "items"));
 
-  const setItemQty = (itemName: string, next: number) =>
-    setQty((p) => ({ ...p, [itemName]: Math.max(0, Math.min(50, next)) }));
+  const setItemQty = (itemKey: string, next: number) =>
+    setQty((p) => ({ ...p, [itemKey]: Math.max(0, Math.min(50, next)) }));
 
   const inputCls = (field: string) =>
     hasDarkBg
@@ -347,9 +364,9 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
                   {showMenu && (
                     <div className={`divide-y border-t ${hasDarkBg ? "divide-warm-cream/10 border-warm-cream/15" : "divide-border/60 border-border"}`}>
                       {menu.map((item) => {
-                        const q = qty[item.name] ?? 0;
+                        const q = qty[item.key] ?? 0;
                         return (
-                          <div key={item.name} className="flex items-center justify-between gap-3 px-4 py-3">
+                          <div key={item.key} className="flex items-center justify-between gap-3 px-4 py-3">
                             <div className="min-w-0">
                               <p className="font-medium truncate">{item.name}</p>
                               <p className="text-sm text-accent font-semibold">{item.price} {s.currency}</p>
@@ -357,7 +374,7 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
                             <div className="flex items-center gap-2 shrink-0">
                               <button
                                 type="button"
-                                onClick={() => setItemQty(item.name, q - 1)}
+                                onClick={() => setItemQty(item.key, q - 1)}
                                 disabled={q === 0}
                                 aria-label={t("delivery.decrease", { defaultValue: "Weniger" })}
                                 className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors disabled:opacity-30 ${
@@ -369,7 +386,7 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
                               <span className="w-6 text-center font-semibold tabular-nums">{q}</span>
                               <button
                                 type="button"
-                                onClick={() => setItemQty(item.name, q + 1)}
+                                onClick={() => setItemQty(item.key, q + 1)}
                                 aria-label={t("delivery.increase", { defaultValue: "Mehr" })}
                                 className={`flex h-8 w-8 items-center justify-center rounded-sm border transition-colors ${
                                   hasDarkBg ? "border-warm-cream/25 hover:bg-warm-cream/10" : "border-border hover:bg-secondary"
