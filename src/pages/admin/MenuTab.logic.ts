@@ -10,6 +10,7 @@ export const emptyItem = (): Omit<MenuItemRow, "id" | "created_at" | "restaurant
   description: "",
   price: "",
   tags: null,
+  variants: null,
   image_url: null,
   sort_order: 0,
   active: true,

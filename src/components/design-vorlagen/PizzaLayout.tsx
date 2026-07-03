@@ -10,7 +10,8 @@ import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/use
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { defaultMenuData, defaultCafeMenuData } from "@/config/restaurant";
+import { defaultMenuData, defaultCafeMenuData, type MenuVariant } from "@/config/restaurant";
+import { parseVariants } from "@/lib/menuVariants";
 import GallerySection from "../GallerySection";
 import CareerSection from "../CareerSection";
 import ReservationSection from "../ReservationSection";
@@ -621,6 +622,7 @@ type PizzaMenuItem = {
   price: string;
   tags?: string[];
   img?: string;
+  variants?: MenuVariant[];
 };
 type PizzaMenuCategory = { id: string; label: string; items: PizzaMenuItem[] };
 
@@ -645,7 +647,7 @@ async function fetchPizzaMenu(): Promise<PizzaMenuCategory[] | null> {
   if (catErr || !cats?.length) return null;
   const { data: items, error: itemErr } = await supabase
     .from("menu_items")
-    .select("category_id, name, description, price, tags, sort_order")
+    .select("category_id, name, description, price, tags, variants, sort_order")
     .eq("active", true)
     .order("sort_order", { ascending: true });
   if (itemErr || !items) return null;
@@ -654,7 +656,7 @@ async function fetchPizzaMenu(): Promise<PizzaMenuCategory[] | null> {
     label: cat.label,
     items: items
       .filter((it) => it.category_id === cat.id)
-      .map((it) => ({ name: it.name, description: it.description, price: it.price, tags: it.tags ?? [] })),
+      .map((it) => ({ name: it.name, description: it.description, price: it.price, tags: it.tags ?? [], variants: parseVariants(it.variants) })),
   }));
 }
 
@@ -930,9 +932,23 @@ const PizzaMenuCarousel = () => {
                         borderTop: `2px solid ${P.charcoal}`, paddingTop: "0.85rem",
                         display: "flex", alignItems: "center", justifyContent: "space-between",
                       }}>
-                        <div className="pizza-display-font" style={{ fontSize: "1.6rem", color: P.red, lineHeight: 1 }}>
-                          {item.price ? (item.price.startsWith("€") || item.price.startsWith("$") ? item.price : `€${item.price}`) : "—"}
-                        </div>
+                        {item.variants && item.variants.length > 0 ? (
+                          <div className="pizza-body-font" style={{ display: "flex", flexDirection: "column", gap: "0.15rem", lineHeight: 1.2 }}>
+                            {item.variants.map((v) => {
+                              const p = v.price.startsWith("€") || v.price.startsWith("$") ? v.price : `€${v.price}`;
+                              return (
+                                <span key={v.label} style={{ display: "flex", alignItems: "baseline", gap: "0.4rem", whiteSpace: "nowrap" }}>
+                                  <span style={{ fontSize: "0.58rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: P.textLight }}>{v.label}</span>
+                                  <span className="pizza-display-font" style={{ fontSize: "1.15rem", color: P.red }}>{p}</span>
+                                </span>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="pizza-display-font" style={{ fontSize: "1.6rem", color: P.red, lineHeight: 1 }}>
+                            {item.price ? (item.price.startsWith("€") || item.price.startsWith("$") ? item.price : `€${item.price}`) : "—"}
+                          </div>
+                        )}
                         <div style={{
                           padding: "0.4rem 0.9rem",
                           background: P.charcoal,

@@ -32,21 +32,23 @@ export interface SubscriptionData {
   invoices: Invoice[];
 }
 
-async function fetchSubscription(): Promise<SubscriptionData> {
+async function fetchSubscription(restaurantId?: string | null): Promise<SubscriptionData> {
   if (!supabase) throw new Error("Supabase not configured");
 
+  // POST carries the selected restaurant so owners with several restaurants get
+  // the right one's billing (a GET owner-lookup breaks on multiple ownership).
   const { data, error } = await supabase.functions.invoke("get-subscription", {
-    method: "GET",
+    body: restaurantId ? { restaurant_id: restaurantId } : {},
   });
 
   if (error) throw error;
   return data as SubscriptionData;
 }
 
-export function useSubscription() {
+export function useSubscription(restaurantId?: string | null) {
   return useQuery<SubscriptionData, Error>({
-    queryKey: ["subscription"],
-    queryFn: fetchSubscription,
+    queryKey: ["subscription", restaurantId ?? null],
+    queryFn: () => fetchSubscription(restaurantId),
     staleTime: 60_000,
     retry: 1,
   });

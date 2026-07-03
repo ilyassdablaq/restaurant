@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { resolveBillingRestaurant, readRestaurantId } from "../_shared/billing.ts";
 
 function buildCorsHeaders(origin: string | null): Record<string, string> {
   const allowed = (Deno.env.get("ALLOWED_ORIGIN") ?? "").split(",").map(s => s.trim()).filter(Boolean);
@@ -65,20 +66,16 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Get restaurant for this user
-    const { data: restaurant } = await supabase
-      .from("restaurants")
-      .select("id, name, plan")
-      .eq("owner_user_id", user.id)
-      .eq("active", true)
-      .maybeSingle();
-
-    if (!restaurant) {
-      return new Response(JSON.stringify({ error: "Restaurant not found" }), {
-        status: 404,
+    // Resolve the selected restaurant (supports owners with several restaurants)
+    const requestedId = await readRestaurantId(req);
+    const resolved = await resolveBillingRestaurant(supabase, user.id, requestedId);
+    if (!resolved.ok) {
+      return new Response(JSON.stringify({ error: resolved.error }), {
+        status: resolved.status,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
+    const restaurant = resolved.restaurant;
 
     if (restaurant.plan === "pro") {
       return new Response(JSON.stringify({ error: "Already on Pro plan" }), {
@@ -100,7 +97,7 @@ Deno.serve(async (req: Request) => {
     if (!customerId) {
       const customer = await stripePost("/customers", {
         email: user.email ?? "",
-        name: restaurant.name,
+        name: restaurant.name ?? "",
         "metadata[restaurant_id]": restaurant.id,
       }, stripeKey);
 

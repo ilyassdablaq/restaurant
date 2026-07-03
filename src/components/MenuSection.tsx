@@ -5,7 +5,8 @@ import { Leaf, Vegan, Flame, UtensilsCrossed, Coffee, Snowflake, Coffee as Coffe
 import { CoffeeBeans } from "@/components/CoffeeBeans";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { defaultMenuData, defaultCafeMenuData, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, defaultCafeMenuData, type MenuTag, type MenuVariant } from "@/config/restaurant";
+import { parseVariants } from "@/lib/menuVariants";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import { resolveVisibleTags, resolveActiveCategory } from "./MenuSection.logic";
@@ -15,6 +16,7 @@ type MenuItem = {
   description: string;
   price: string;
   tags?: MenuTag[];
+  variants?: MenuVariant[];
 };
 
 type MenuCategory = {
@@ -35,7 +37,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
 
   const { data: items, error: itemErr } = await supabase
     .from("menu_items")
-    .select("category_id, name, description, price, tags, sort_order")
+    .select("category_id, name, description, price, tags, variants, sort_order")
     .eq("active", true)
     .order("sort_order", { ascending: true });
 
@@ -52,6 +54,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
         description: item.description,
         price: item.price,
         tags: item.tags?.filter((tag): tag is MenuTag => VALID_TAGS.has(tag as MenuTag)),
+        variants: parseVariants(item.variants),
       })),
   }));
 }
@@ -208,7 +211,18 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
                       </div>
                       <p className="text-muted-foreground text-sm font-light">{itemDesc}</p>
                     </div>
-                    <span className="font-serif text-lg font-semibold text-accent whitespace-nowrap">{item.price} {currency}</span>
+                    {item.variants && item.variants.length > 0 ? (
+                      <div className="flex flex-col items-end gap-0.5">
+                        {item.variants.map((v) => (
+                          <span key={v.label} className="flex items-baseline gap-2 whitespace-nowrap">
+                            <span className="text-muted-foreground text-xs font-light uppercase tracking-wide">{v.label}</span>
+                            <span className="font-serif text-base font-semibold text-accent">{v.price} {currency}</span>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="font-serif text-lg font-semibold text-accent whitespace-nowrap">{item.price} {currency}</span>
+                    )}
                   </div>
                 );
               })}

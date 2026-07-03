@@ -370,6 +370,7 @@ export type Database = {
           restaurant_id: string | null
           sort_order: number
           tags: string[] | null
+          variants: Json | null
         }
         Insert: {
           active?: boolean
@@ -383,6 +384,7 @@ export type Database = {
           restaurant_id?: string | null
           sort_order?: number
           tags?: string[] | null
+          variants?: Json | null
         }
         Update: {
           active?: boolean
@@ -396,6 +398,7 @@ export type Database = {
           restaurant_id?: string | null
           sort_order?: number
           tags?: string[] | null
+          variants?: Json | null
         }
         Relationships: [
           {

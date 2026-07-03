@@ -1,6 +1,6 @@
 // Pure colour helper, menu types and demo data for BazaarLayout — kept in a
 // separate module so the component file only exports a component.
-import { defaultMenuData, type MenuTag } from "@/config/restaurant";
+import { defaultMenuData, type MenuTag, type MenuVariant } from "@/config/restaurant";
 
 export function useBazaarColors(bgHex: string, accentHex: string) {
   const bg = bgHex || "#1a0e00";
@@ -20,7 +20,7 @@ export function useBazaarColors(bgHex: string, accentHex: string) {
   };
 }
 
-export type MenuItem = { name: string; description: string; price: string; tags?: MenuTag[]; image_url?: string };
+export type MenuItem = { name: string; description: string; price: string; tags?: MenuTag[]; image_url?: string; variants?: MenuVariant[] };
 export type MenuCategory = { id: string; label: string; items: MenuItem[] };
 
 // Demo menu with placeholder food images

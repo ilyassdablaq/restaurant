@@ -13,7 +13,8 @@ import {
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { logAudit } from "@/hooks/useAuditLog";
-import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { ALL_MENU_TAGS, type MenuTag, type MenuVariant } from "@/config/restaurant";
+import { parseVariants, formatVariants } from "@/lib/menuVariants";
 import { Eye, EyeOff } from "lucide-react";
 import { emptyItem, ITEM_TR_KEYS } from "./MenuTab.logic";
 
@@ -74,6 +75,7 @@ function ItemForm({
 }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<ItemFormState>(initial);
+  const [variants, setVariants] = useState<MenuVariant[]>(parseVariants(initial.variants));
   const [tr, setTr] = useState<ItemTranslations>(initialTr);
   const [activeLang, setActiveLang] = useState<SupportedLang>("de");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -93,13 +95,26 @@ function ItemForm({
   const setTrField = (lang: SupportedLang, key: keyof ItemTranslations[SupportedLang], v: string) =>
     setTr((p) => ({ ...p, [lang]: { ...p[lang], [key]: v } }));
 
+  const setVariant = (idx: number, key: keyof MenuVariant, value: string) => {
+    setVariants((prev) => prev.map((v, i) => (i === idx ? { ...v, [key]: value } : v)));
+    setFieldErrors((prev) => ({ ...prev, variants: "" }));
+  };
+  const addVariant = () => setVariants((prev) => [...prev, { label: "", price: "" }]);
+  const removeVariant = (idx: number) => setVariants((prev) => prev.filter((_, i) => i !== idx));
+
   const handleSave = () => {
     // Use DE translation as canonical for the base record
     const deTr = tr.de;
+    // Keep rows the user actually started filling; drop fully-empty ones. Half-filled
+    // rows stay so the schema flags them instead of silently vanishing.
+    const cleanVariants = variants
+      .map((v) => ({ label: v.label.trim(), price: v.price.trim() }))
+      .filter((v) => v.label || v.price);
     const merged: ItemFormState = {
       ...form,
       name: deTr.name || form.name,
       description: deTr.description || form.description,
+      variants: cleanVariants.length ? cleanVariants : null,
     };
     const parsed = menuItemSchema.safeParse(merged);
     if (!parsed.success) {
@@ -147,7 +162,12 @@ function ItemForm({
           {err("category_id") && <p className="mt-0.5 text-xs text-red-600">{err("category_id")}</p>}
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-warm-dark/70">{t("admin.menu_price_label")}</label>
+          <label className="mb-1 block text-xs font-medium text-warm-dark/70">
+            {t("admin.menu_price_label")}
+            {variants.length > 0 && (
+              <span className="text-warm-dark/40 font-normal"> {t("admin.menu_price_optional_hint", { defaultValue: "(optional bei Größen)" })}</span>
+            )}
+          </label>
           <input
             value={form.price}
             onChange={(e) => set("price", e.target.value)}
@@ -156,6 +176,52 @@ function ItemForm({
           />
           {err("price") && <p className="mt-0.5 text-xs text-red-600">{err("price")}</p>}
         </div>
+      </div>
+
+      {/* Sizes / variants — e.g. Klein / Medium / Groß, or 0,3l / 0,5l */}
+      <div>
+        <label className="mb-1 block text-xs font-medium text-warm-dark/70">
+          {t("admin.menu_sizes_label", { defaultValue: "Größen" })}{" "}
+          <span className="text-warm-dark/40 font-normal">
+            {t("admin.menu_sizes_hint", { defaultValue: "(optional — z.B. Klein / Medium / Groß, jede mit eigenem Preis)" })}
+          </span>
+        </label>
+        {variants.length > 0 && (
+          <div className="space-y-2 mb-2">
+            {variants.map((v, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  value={v.label}
+                  onChange={(e) => setVariant(idx, "label", e.target.value)}
+                  placeholder={t("admin.menu_size_name_placeholder", { defaultValue: "Größe (z.B. Klein)" })}
+                  className="flex-1 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                />
+                <input
+                  value={v.price}
+                  onChange={(e) => setVariant(idx, "price", e.target.value)}
+                  placeholder={t("admin.menu_price_placeholder")}
+                  className="w-28 rounded-sm border border-warm-dark/20 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeVariant(idx)}
+                  className="p-2 text-red-400 hover:text-red-600 min-h-[40px] min-w-[40px] flex items-center justify-center"
+                  title={t("admin.menu_size_remove", { defaultValue: "Größe entfernen" })}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {err("variants") && <p className="mb-2 text-xs text-red-600">{err("variants")}</p>}
+        <button
+          type="button"
+          onClick={addVariant}
+          className="flex items-center gap-1.5 rounded-sm border border-warm-dark/20 px-3 py-1.5 text-xs text-warm-dark/70 hover:bg-warm-dark/5 min-h-[36px]"
+        >
+          <Plus size={13} /> {t("admin.menu_size_add", { defaultValue: "Größe hinzufügen" })}
+        </button>
       </div>
 
       {/* Language tabs for name + description */}
@@ -773,6 +839,7 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                         description: item.description,
                         price: item.price,
                         tags: item.tags as MenuTag[] | null,
+                        variants: item.variants ?? null,
                         image_url: (item as MenuItemRow).image_url ?? null,
                         sort_order: item.sort_order,
                         active: item.active,
@@ -795,7 +862,11 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
                         {!item.active ? ` · ${t("admin.menu_hidden")}` : ""}
                       </p>
                     </div>
-                    <span className="font-serif font-semibold whitespace-nowrap text-accent">{item.price} {currency}</span>
+                    <span className="font-serif font-semibold whitespace-nowrap text-accent text-right">
+                      {parseVariants(item.variants).length > 0
+                        ? formatVariants(parseVariants(item.variants), currency)
+                        : `${item.price} ${currency}`}
+                    </span>
                     <button onClick={() => setEditingId(item.id)} className="p-2.5 text-warm-dark/40 hover:text-warm-dark min-h-[44px] min-w-[44px] flex items-center justify-center"><Pencil size={16} /></button>
                     <button onClick={() => void deleteItem(item.id)} className="p-2.5 text-red-400 hover:text-red-600 min-h-[44px] min-w-[44px] flex items-center justify-center"><Trash2 size={16} /></button>
                   </div>
