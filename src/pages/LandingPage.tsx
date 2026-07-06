@@ -1250,6 +1250,81 @@ export default function LandingPage() {
               </a>
             </FadeUp>
 
+            {/* ── Döner / Shawarma ── */}
+            <FadeUp delay={0.7} className="h-full">
+              <a
+                href="/?demo=true&template=doener"
+                className="group flex flex-col h-full rounded-xl overflow-hidden border border-border/70 hover:border-foreground/30 hover:shadow-2xl hover:shadow-foreground/[0.06] transition-all duration-300 bg-card hover:-translate-y-1"
+              >
+                <div className="relative overflow-hidden" style={{ height: 240, background: "#14100c" }}>
+                  {/* Real photo: döner wraps with fries */}
+                  <img
+                    src="https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&q=80&auto=format&fit=crop"
+                    alt="Döner / Shawarma Vorlage"
+                    className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {/* Dark warm overlay */}
+                  <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(20,16,12,.55) 0%, rgba(20,16,12,.15) 40%, rgba(20,16,12,.88) 100%)" }} />
+
+                  {/* Flame accent top stripe */}
+                  <div className="absolute top-0 left-0 right-0" style={{ height: 3, background: "#e8590c" }} />
+
+                  {/* Nav mock */}
+                  <div className="absolute top-3 left-0 right-0 flex items-center justify-between px-3">
+                    <div className="flex items-center gap-1">
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#e8590c" strokeWidth="2.5"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                      <span className="font-bold uppercase tracking-wider" style={{ fontSize: 8, color: "#f8ead8", fontFamily: "sans-serif" }}>Döner Grill</span>
+                    </div>
+                    <div className="flex gap-2">
+                      {["Menu","Über","Kontakt"].map(l => <span key={l} className="text-[4.5px] uppercase tracking-widest" style={{ color: "rgba(248,234,216,.6)" }}>{l}</span>)}
+                    </div>
+                    <div className="text-[4.5px] uppercase tracking-widest px-1.5 py-0.5 font-bold rounded-full" style={{ background: "#e8590c", color: "#14100c" }}>Bestellen</div>
+                  </div>
+
+                  {/* Hero text unten links */}
+                  <div className="absolute left-3 right-3" style={{ bottom: 52 }}>
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <span className="text-[4.5px] uppercase tracking-widest font-bold" style={{ color: "#e8590c", letterSpacing: "0.28em" }}>Döner · Shawarma · Falafel</span>
+                    </div>
+                    <div className="font-bold uppercase" style={{ fontSize: 17, color: "#f8ead8", letterSpacing: "-0.01em", lineHeight: 0.95, fontFamily: "sans-serif" }}>Sultan</div>
+                    <div className="font-bold uppercase" style={{ fontSize: 17, color: "#f8ead8", letterSpacing: "-0.01em", lineHeight: 0.95, fontFamily: "sans-serif" }}>Grill</div>
+                    <div style={{ width: 30, height: 3, background: "#e8590c", marginTop: 4 }} />
+                  </div>
+
+                  {/* Menü-Karten unten */}
+                  <div className="absolute left-3 right-3 grid grid-cols-3 gap-1.5" style={{ bottom: 6 }}>
+                    {[
+                      { name: "Döner", price: "8,00" },
+                      { name: "Dürüm", price: "9,00" },
+                      { name: "Falafel", price: "7,50" },
+                    ].map((dish) => (
+                      <div key={dish.name} style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(232,89,12,.3)", borderRadius: 4, padding: "0.3rem 0.35rem" }}>
+                        <div style={{ width: "100%", height: 22, background: "rgba(232,89,12,.15)", borderRadius: 2, marginBottom: "0.25rem" }} />
+                        <p className="text-center font-bold uppercase" style={{ fontSize: 5, color: "#f8ead8", marginBottom: "0.15rem", fontFamily: "sans-serif" }}>{dish.name}</p>
+                        <p className="text-center font-bold" style={{ fontSize: 5, color: "#e8590c" }}>{dish.price} €</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-5 flex flex-col flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="font-serif text-lg font-semibold text-foreground">Döner / Shawarma</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full border border-accent/30 bg-accent/5 text-accent uppercase tracking-wider font-medium">Street Grill</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground font-light leading-relaxed flex-1" style={{ minHeight: "3.5rem" }}>
+                    Kräftiges Street-Grill-Design für Döner-, Shawarma- und Falafel-Läden — mit Flammen-Akzenten, Bestell-Fokus und Speisekarte mit Größen (Klein/Normal/XXL).
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-foreground group-hover:text-accent transition-colors">
+                    {t("landing.templates_demo")}
+                    <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </div>
+              </a>
+            </FadeUp>
+
         </TemplateCarousel>
       </section>
 

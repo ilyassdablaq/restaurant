@@ -9,6 +9,7 @@ export type AuditAction =
   | "menu.category.create"
   | "menu.category.update"
   | "menu.category.delete"
+  | "menu.ocr.import"
   | "career.job.create"
   | "career.job.update"
   | "career.job.delete"

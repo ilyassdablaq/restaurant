@@ -10,6 +10,7 @@ const ModernLayout     = lazy(() => import("@/components/design-vorlagen/ModernL
 const BazaarLayout     = lazy(() => import("@/components/design-vorlagen/BazaarLayout").then(m => ({ default: m.BazaarLayout })));
 const AsiaLayout       = lazy(() => import("@/components/design-vorlagen/AsiaLayout").then(m => ({ default: m.AsiaLayout })));
 const PizzaLayout      = lazy(() => import("@/components/design-vorlagen/PizzaLayout").then(m => ({ default: m.PizzaLayout })));
+const DoenerLayout     = lazy(() => import("@/components/design-vorlagen/DoenerLayout").then(m => ({ default: m.DoenerLayout })));
 
 function TemplateLoader() {
   return (
@@ -26,6 +27,7 @@ const LAYOUTS = {
   bazaar: BazaarLayout,
   asia: AsiaLayout,
   pizza: PizzaLayout,
+  doener: DoenerLayout,
   restaurant: RestaurantLayout,
 } as const;
 

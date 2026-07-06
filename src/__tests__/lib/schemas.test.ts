@@ -354,7 +354,7 @@ describe("settingsSchema", () => {
   });
 
   it('accepts all built-in template values', () => {
-    const templates = ["restaurant", "cafe", "elegant", "modern", "bazaar", "asia", "pizza"];
+    const templates = ["restaurant", "cafe", "elegant", "modern", "bazaar", "asia", "pizza", "doener"];
     for (const template of templates) {
       expect(() => settingsSchema.parse({ template })).not.toThrow();
     }
