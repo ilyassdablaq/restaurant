@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Utensils, Pizza } from "lucide-react";
+import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Utensils, Pizza, Flame } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ACCENT_SWATCHES, BG_SWATCHES, SECTION_BG_SWATCHES } from "./DesignTab.logic";
 
-type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar" | "asia" | "pizza";
+type TemplateKey = "restaurant" | "cafe" | "elegant" | "modern" | "bazaar" | "asia" | "pizza" | "doener";
 
 const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
   restaurant: {
@@ -58,6 +58,13 @@ const TEMPLATE_PRESETS: Record<TemplateKey, Partial<RestaurantSettings>> = {
     buttonStyle: "square",
     ornamentStyle: "none",
   },
+  doener: {
+    template: "doener",
+    accentColor: "#e8590c",
+    bgColor: "#14100c",
+    buttonStyle: "pill",
+    ornamentStyle: "none",
+  },
 };
 
 export function DesignTab({ restaurantId }: { restaurantId: string }) {
@@ -97,7 +104,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const applyTemplate = async (tpl: TemplateKey) => {
     if (!form) return;
     const preset = TEMPLATE_PRESETS[tpl];
-    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza" }[tpl];
+    const label = { restaurant: "Restaurant", cafe: "Café", elegant: "Elegant", modern: "Modern", bazaar: "Bazaar", asia: "Asia / Sushi", pizza: "Pizza", doener: "Döner / Shawarma" }[tpl];
 
     // Build the new form state directly — no closure trick needed
     const next: RestaurantSettings = (savedSettings && tpl === savedSettings.template)
@@ -229,6 +236,14 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       swatches: ["#E8260A", "#1A1A1A"],
       badge: "Street",
       icon: <Pizza size={22} className={activeTemplate === "pizza" ? "text-accent" : "text-warm-dark/50"} />,
+    },
+    {
+      key: "doener",
+      label: "Döner / Shawarma",
+      desc: "Street Grill · Drehspieß · Bestell-Fokus",
+      swatches: ["#e8590c", "#14100c"],
+      badge: "Grill",
+      icon: <Flame size={22} className={activeTemplate === "doener" ? "text-accent" : "text-warm-dark/50"} />,
     },
   ];
 

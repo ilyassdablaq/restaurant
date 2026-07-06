@@ -17,6 +17,7 @@ import { ALL_MENU_TAGS, type MenuTag, type MenuVariant } from "@/config/restaura
 import { parseVariants, formatVariants } from "@/lib/menuVariants";
 import { Eye, EyeOff } from "lucide-react";
 import { emptyItem, ITEM_TR_KEYS } from "./MenuTab.logic";
+import { MenuOcrImport } from "./MenuOcrImport";
 
 async function uploadMenuItemImage(file: File, restaurantId: string, itemName: string): Promise<string> {
   if (!supabase) throw new Error("Supabase nicht konfiguriert.");
@@ -74,6 +75,7 @@ function ItemForm({
   isSaving: boolean;
 }) {
   const { t } = useTranslation();
+  const s = useRestaurantSettings(restaurantId);
   const [form, setForm] = useState<ItemFormState>(initial);
   const [variants, setVariants] = useState<MenuVariant[]>(parseVariants(initial.variants));
   const [tr, setTr] = useState<ItemTranslations>(initialTr);
@@ -408,7 +410,7 @@ function TagVisibilityPanel({ restaurantId }: { restaurantId: string }) {
     const all = await loadSettings(restaurantId);
     // leer = alle sichtbar (Standardzustand)
     const value = next.length === ALL_MENU_TAGS.length ? "" : JSON.stringify(next);
-    await saveSettings(restaurantId, { ...all, visibleTags: value });
+    await saveSettings({ ...all, visibleTags: value }, restaurantId);
     setSaving(false);
   };
 
@@ -720,6 +722,16 @@ export function MenuTab({ restaurantId }: { restaurantId: string }) {
       </section>
 
       <TagVisibilityPanel restaurantId={restaurantId} />
+
+      <MenuOcrImport
+        restaurantId={restaurantId}
+        categories={categories}
+        itemCountByCat={items.reduce<Record<string, number>>((acc, i) => {
+          acc[i.category_id] = (acc[i.category_id] ?? 0) + 1;
+          return acc;
+        }, {})}
+        onImported={() => void load()}
+      />
 
       <section className="rounded-lg border border-warm-dark/15 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">

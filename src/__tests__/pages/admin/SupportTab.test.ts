@@ -6,7 +6,7 @@ import {
   ALLOWED_TYPES,
   CATEGORIES,
   STATUS_CONFIG,
-  CATEGORY_LABELS,
+  CATEGORY_LABEL_KEYS,
 } from "@/pages/admin/SupportTab.logic";
 
 // ─── formatDate ───────────────────────────────────────────────
@@ -122,7 +122,7 @@ describe("ALLOWED_TYPES", () => {
 
 describe("CATEGORIES", () => {
   const values = CATEGORIES.map((c) => c.value);
-  const labels = CATEGORIES.map((c) => c.label);
+  const labelKeys = CATEGORIES.map((c) => c.labelKey);
 
   it("contains exactly 6 entries", () => {
     expect(CATEGORIES).toHaveLength(6);
@@ -152,9 +152,9 @@ describe("CATEGORIES", () => {
     expect(values).toContain("sonstiges");
   });
 
-  it("every entry has a non-empty label", () => {
-    labels.forEach((label) => {
-      expect(label.length).toBeGreaterThan(0);
+  it("every entry has a non-empty labelKey", () => {
+    labelKeys.forEach((labelKey) => {
+      expect(labelKey.length).toBeGreaterThan(0);
     });
   });
 
@@ -185,8 +185,8 @@ describe("STATUS_CONFIG", () => {
     expect(STATUS_CONFIG).toHaveProperty("erledigt");
   });
 
-  it("'offen' label is non-empty string", () => {
-    expect(STATUS_CONFIG.offen.label.length).toBeGreaterThan(0);
+  it("'offen' labelKey is non-empty string", () => {
+    expect(STATUS_CONFIG.offen.labelKey.length).toBeGreaterThan(0);
   });
 
   it("'in_bearbeitung' cls contains amber", () => {
@@ -216,27 +216,27 @@ describe("STATUS_CONFIG", () => {
   });
 });
 
-// ─── CATEGORY_LABELS ──────────────────────────────────────────
+// ─── CATEGORY_LABEL_KEYS ──────────────────────────────────────
 
-describe("CATEGORY_LABELS", () => {
-  it("maps 'design' to 'Design'", () => {
-    expect(CATEGORY_LABELS.design).toBe("Design");
+describe("CATEGORY_LABEL_KEYS", () => {
+  it("maps 'design' to its i18n key", () => {
+    expect(CATEGORY_LABEL_KEYS.design).toBe("admin.support_category_design");
   });
 
-  it("maps 'bugs' to 'Bugs'", () => {
-    expect(CATEGORY_LABELS.bugs).toBe("Bugs");
+  it("maps 'bugs' to its i18n key", () => {
+    expect(CATEGORY_LABEL_KEYS.bugs).toBe("admin.support_category_bugs");
   });
 
-  it("maps 'technisch' to a human-readable label", () => {
-    expect(CATEGORY_LABELS.technisch.length).toBeGreaterThan(5);
+  it("maps 'technisch' to a human-readable i18n key", () => {
+    expect(CATEGORY_LABEL_KEYS.technisch.length).toBeGreaterThan(5);
   });
 
-  it("maps 'datenschutz' to a non-empty string", () => {
-    expect(CATEGORY_LABELS.datenschutz.length).toBeGreaterThan(0);
+  it("maps 'datenschutz' to a non-empty i18n key", () => {
+    expect(CATEGORY_LABEL_KEYS.datenschutz.length).toBeGreaterThan(0);
   });
 
   it("covers all 6 categories", () => {
-    const keys = Object.keys(CATEGORY_LABELS);
+    const keys = Object.keys(CATEGORY_LABEL_KEYS);
     expect(keys).toHaveLength(6);
   });
 });
