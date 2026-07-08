@@ -840,6 +840,11 @@ const PizzaMenuCarousel = () => {
               gap: CARD_GAP_PX,
               paddingLeft: "3.5rem",
               paddingRight: "3.5rem",
+              // Pin ltr: translateX()/offset is a fixed left-to-right pixel
+              // calculation, but CSS direction otherwise mirrors flex item
+              // order — under dir="rtl" (Arabic) the two desync and the
+              // slider stops lining up with the arrows/drag gesture.
+              direction: "ltr",
               transform: `translateX(${translateX}px)`,
               transition: isDragging ? "none" : "transform 0.45s cubic-bezier(0.25, 1, 0.35, 1)",
               willChange: "transform",
