@@ -146,8 +146,15 @@ function TemplateCarousel({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={containerRef} style={{ width: "100%" }}>
-      {/* Track + arrows in a row */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 12px 16px" }}>
+      {/* Track + arrows in a row.
+          direction: "ltr" is deliberate on all three flex rows below: CSS
+          `direction` mirrors flex item order automatically, but translateX()
+          and `offset` here are a fixed left-to-right pixel calculation. On an
+          Arabic (dir="rtl") page the two would desync — the browser reorders
+          the cards/arrows while the slide math keeps assuming the old order —
+          so cards stop lining up with clicks/swipes. Pinning ltr keeps this
+          carousel's internal geometry consistent regardless of page language. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "4px 12px 16px", direction: "ltr" }}>
         {/* Left arrow */}
         <button onClick={prev} disabled={offset === 0} aria-label="Previous" style={arrowStyle(offset === 0)}>
           <ChevronLeft size={20} color="hsl(var(--background))" />
@@ -157,6 +164,7 @@ function TemplateCarousel({ children }: { children: React.ReactNode }) {
         <div style={{ flex: 1, overflow: "hidden" }}>
           <div style={{
             display: "flex", gap: CARD_GAP,
+            direction: "ltr",
             transform: `translateX(${translateX}px)`,
             transition: "transform 0.42s cubic-bezier(0.25,1,0.35,1)",
             alignItems: "stretch",
@@ -177,7 +185,7 @@ function TemplateCarousel({ children }: { children: React.ReactNode }) {
 
       {/* Dots */}
       {maxOffset > 0 && (
-        <div style={{ display: "flex", justifyContent: "center", gap: 6 }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: 6, direction: "ltr" }}>
           {Array.from({ length: maxOffset + 1 }).map((_, i) => (
             <button
               key={i} onClick={() => setOffset(i)} aria-label={`Slide ${i + 1}`}
