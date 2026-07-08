@@ -1175,7 +1175,7 @@
     "dispute_text2": "We are neither obligated nor willing to participate in dispute resolution proceedings before a consumer arbitration board.",
     "liability_title": "Liability Notice",
     "liability_text": "The contents of our pages were created with the utmost care. However, we cannot guarantee the accuracy, completeness and timeliness of the content.",
-    "privacy_intro": "This privacy policy informs you about the nature, scope and purpose of the processing of personal data on the Rest-OS platform, operated by Rest-OS UG (haftungsbeschränkt).",
+    "privacy_intro": "This privacy policy informs you about the nature, scope and purpose of the processing of personal data on the Rest-OS platform.",
     "p_responsible_title": "Data Controller",
     "p_data_title": "Data Collected",
     "p_data_intro": "The following data is processed when using the platform:",
@@ -1202,7 +1202,7 @@
     "p_supervisory_title": "Right to Lodge a Complaint",
     "p_supervisory_text": "You have the right to lodge a complaint with a data protection supervisory authority, in particular in the member state of your habitual residence, place of work or place of the alleged infringement.",
     "agb_s1_title": "Scope",
-    "agb_s1_text": "These Terms of Service apply to all contracts between Rest-OS UG (haftungsbeschränkt) and its customers (restaurant operators) for the use of the Rest-OS SaaS platform.",
+    "agb_s1_text": "These Terms of Service apply to all contracts between Rest-OS and its customers (restaurant operators) for the use of the Rest-OS SaaS platform.",
     "agb_s2_title": "Contract Formation",
     "agb_s2_text": "The contract is concluded upon registration on the platform and confirmation by Rest-OS. Customers must be at least 18 years old and legally capable of entering into contracts.",
     "agb_s3_title": "Scope of Services",
@@ -1223,7 +1223,7 @@
     "agb_s9_title": "Termination",
     "agb_s9_text": "The contract may be terminated by either party with 30 days' notice to the end of the month. The right to extraordinary termination for good cause remains unaffected.",
     "agb_s10_title": "Applicable Law",
-    "agb_s10_text": "The law of the Federal Republic of Germany applies. The place of jurisdiction is the registered office of Rest-OS UG (haftungsbeschränkt), to the extent permitted by law."
+    "agb_s10_text": "The law of the Federal Republic of Germany applies. The place of jurisdiction is the registered office of Rest-OS, to the extent permitted by law."
   },
   "cookie_banner": {
     "text": "This website uses only technically necessary cookies. More info in our",

@@ -1574,15 +1574,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="border-t border-border/60 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+          <div className="border-t border-border/60 pt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-xs text-muted-foreground">
             <p>© {new Date().getFullYear()} Rest-OS. {t("landing.footer_rights")}</p>
-            <div className="flex items-center gap-1.5">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-              </span>
-              All systems operational
-            </div>
           </div>
         </div>
       </footer>
