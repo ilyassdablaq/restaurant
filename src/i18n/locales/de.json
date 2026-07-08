@@ -1129,7 +1129,7 @@
     "dispute_text2": "Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
     "liability_title": "Haftungshinweis",
     "liability_text": "Die Inhalte unserer Seiten wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen.",
-    "privacy_intro": "Diese Datenschutzerklärung informiert Sie über Art, Umfang und Zweck der Verarbeitung personenbezogener Daten auf der Plattform Rest-OS, betrieben durch Rest-OS UG (haftungsbeschränkt).",
+    "privacy_intro": "Diese Datenschutzerklärung informiert Sie über Art, Umfang und Zweck der Verarbeitung personenbezogener Daten auf der Plattform Rest-OS.",
     "p_responsible_title": "Verantwortlicher",
     "p_data_title": "Erhobene Daten",
     "p_data_intro": "Im Rahmen der Nutzung der Plattform werden folgende Daten verarbeitet:",
@@ -1156,7 +1156,7 @@
     "p_supervisory_title": "Beschwerderecht",
     "p_supervisory_text": "Sie haben das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, insbesondere in dem Mitgliedstaat Ihres gewöhnlichen Aufenthalts, Ihres Arbeitsplatzes oder des Orts eines mutmaßlichen Verstoßes.",
     "agb_s1_title": "Geltungsbereich",
-    "agb_s1_text": "Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen Rest-OS UG (haftungsbeschränkt) und ihren Kunden (Restaurantbetreibern) über die Nutzung der SaaS-Plattform Rest-OS.",
+    "agb_s1_text": "Diese Allgemeinen Geschäftsbedingungen gelten für alle Verträge zwischen Rest-OS und ihren Kunden (Restaurantbetreibern) über die Nutzung der SaaS-Plattform Rest-OS.",
     "agb_s2_title": "Vertragsschluss",
     "agb_s2_text": "Der Vertrag kommt durch Registrierung auf der Plattform und Bestätigung durch Rest-OS zustande. Kunden müssen mindestens 18 Jahre alt und rechtlich handlungsfähig sein.",
     "agb_s3_title": "Leistungsumfang",
@@ -1177,7 +1177,7 @@
     "agb_s9_title": "Kündigung",
     "agb_s9_text": "Der Vertrag kann von beiden Seiten mit einer Frist von 30 Tagen zum Monatsende gekündigt werden. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.",
     "agb_s10_title": "Anwendbares Recht",
-    "agb_s10_text": "Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand ist der Sitz von Rest-OS UG (haftungsbeschränkt), soweit gesetzlich zulässig."
+    "agb_s10_text": "Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand ist der Sitz von Rest-OS, soweit gesetzlich zulässig."
   },
   "cookie_banner": {
     "text": "Diese Website verwendet ausschließlich technisch notwendige Cookies. Mehr Infos in unserer",
