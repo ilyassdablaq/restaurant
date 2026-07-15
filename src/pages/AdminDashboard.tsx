@@ -1,4 +1,4 @@
-import { FormEvent, useState, useEffect } from "react";
+import { FormEvent, useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Loader2, ChefHat, Smartphone,
@@ -141,6 +141,14 @@ const AdminDashboard = () => {
   const [restaurantPlan, setRestaurantPlan] = useState<"free" | "pro" | null>(null);
   const [loadingRestaurant, setLoadingRestaurant] = useState(false);
   const [noRestaurantError, setNoRestaurantError] = useState(false);
+
+  // Which user we've already loaded the dashboard for. Supabase re-fires
+  // onAuthStateChange (SIGNED_IN / TOKEN_REFRESHED / INITIAL_SESSION) every time
+  // the browser tab regains focus; without this guard each tab switch would
+  // re-run loadRestaurantForUser — and the SIGNED_IN branch would strip the
+  // ?restaurant= param from the URL, snapping a super admin back to the first
+  // template they own instead of the one they had open.
+  const loadedUserIdRef = useRef<string | null>(null);
 
   // Alle Restaurants, die dem eingeloggten Account gehören. Normalerweise
   // genau eines — ein Super-Admin kann aber mehrere "Vorlagen" besitzen, um
@@ -289,7 +297,8 @@ const AdminDashboard = () => {
     }
 
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
+      if (data.session && loadedUserIdRef.current !== data.session.user.id) {
+        loadedUserIdRef.current = data.session.user.id;
         setIsAuthenticated(true);
         setUserEmail(data.session.user.email ?? null);
         setUserCreatedAt(data.session.user.created_at ?? null);
@@ -302,8 +311,18 @@ const AdminDashboard = () => {
         setIsInviteFlow(true);
         return;
       }
+      // Supabase re-fires SIGNED_IN / TOKEN_REFRESHED / INITIAL_SESSION every
+      // time the tab regains focus. Once the dashboard is loaded for this user,
+      // ignore the repeats — otherwise switching to another tab and back would
+      // reset the URL (dropping ?restaurant=) and snap a super admin back to
+      // the first template instead of the one they had open.
+      if (session && loadedUserIdRef.current === session.user.id) {
+        setIsAuthenticated(true);
+        return;
+      }
       // type=signup confirmation link: Supabase signs the user in automatically
       if (event === "SIGNED_IN" && session) {
+        loadedUserIdRef.current = session.user.id;
         setIsAuthenticated(true);
         setSessionChecked(true);
         setUserEmail(session.user.email ?? null);
@@ -314,8 +333,10 @@ const AdminDashboard = () => {
       }
       setIsAuthenticated(!!session);
       if (session) {
+        loadedUserIdRef.current = session.user.id;
         void loadRestaurantForUser(session.user.id);
       } else {
+        loadedUserIdRef.current = null;
         setRestaurantId(null);
         setRestaurantSlug(null);
       }
@@ -380,6 +401,7 @@ const AdminDashboard = () => {
     // login form may have been scrolled down).
     window.scrollTo(0, 0);
     if (data.session) {
+      loadedUserIdRef.current = data.session.user.id;
       void loadRestaurantForUser(data.session.user.id);
     }
   };
@@ -406,6 +428,7 @@ const AdminDashboard = () => {
     // Password set — now get session and load restaurant
     const { data } = await supabase.auth.getSession();
     if (data.session) {
+      loadedUserIdRef.current = data.session.user.id;
       setIsInviteFlow(false);
       setIsAuthenticated(true);
       window.history.replaceState(null, "", "/admin");
