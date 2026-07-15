@@ -150,6 +150,11 @@ const AdminDashboard = () => {
   // template they own instead of the one they had open.
   const loadedUserIdRef = useRef<string | null>(null);
 
+  // Mirror of restaurantId readable from callbacks. loadRestaurantForUser is
+  // invoked from the auth listener, whose closure captures the state from the
+  // first render (always null) — the ref gives it the live value.
+  const restaurantIdRef = useRef<string | null>(null);
+
   // Alle Restaurants, die dem eingeloggten Account gehören. Normalerweise
   // genau eines — ein Super-Admin kann aber mehrere "Vorlagen" besitzen, um
   // Interessenten zu zeigen, wie ihre Webseite aussehen könnte (siehe
@@ -199,6 +204,7 @@ const AdminDashboard = () => {
   };
 
   const selectRestaurant = (r: OwnedRestaurant) => {
+    restaurantIdRef.current = r.id;
     setRestaurantId(r.id);
     setRestaurantSlug(r.slug);
     setRestaurantPlan((r.plan as "free" | "pro") ?? "free");
@@ -241,6 +247,7 @@ const AdminDashboard = () => {
 
       setLoadingRestaurant(false);
       if (previewData) {
+        restaurantIdRef.current = previewData.id;
         setRestaurantId(previewData.id);
         setRestaurantSlug(previewData.slug);
         setRestaurantPlan((previewData.plan as "free" | "pro") ?? "free");
@@ -272,17 +279,23 @@ const AdminDashboard = () => {
     // always lands on their (single) restaurant, ignoring any ?restaurant= param.
     const wantedId = superAdmin ? new URLSearchParams(window.location.search).get("restaurant") : null;
     const found = data.find((r) => r.id === wantedId);
-    // Only use URL param if it points to a valid owned restaurant.
-    // If URL param is set but restaurant not found, keep current restaurantId or use first.
     if (found) {
       selectRestaurant(found);
-    } else if (wantedId && restaurantId === wantedId) {
-      // URL param is set and matches current restaurantId — keep it, don't load from URL param
       return;
-    } else if (!wantedId) {
-      // No URL param — select first restaurant
-      selectRestaurant(data[0]);
     }
+
+    // Nothing to switch to. Never *leave* a restaurant that's already open:
+    // this function re-runs on auth events (token refresh on tab refocus), and
+    // falling through to data[0] here is what bounced a super admin from the
+    // template they were editing back to their first one. It also covers the
+    // super_admins lookup above failing silently — that would blank out
+    // wantedId and, before this guard, silently switch templates.
+    if (restaurantIdRef.current && data.some((r) => r.id === restaurantIdRef.current)) {
+      return;
+    }
+
+    // First load with no usable ?restaurant= — fall back to the first one.
+    selectRestaurant(data[0]);
   };
 
   useEffect(() => {
@@ -327,7 +340,11 @@ const AdminDashboard = () => {
         setSessionChecked(true);
         setUserEmail(session.user.email ?? null);
         setUserCreatedAt(session.user.created_at ?? null);
-        window.history.replaceState(null, "", "/admin");
+        // Supabase leaves its auth tokens in the URL *hash* after a confirmation
+        // or invite link — drop the hash but keep the query string, so
+        // ?restaurant= (and ?preview=) survive. Replacing with a bare "/admin"
+        // wiped them, which sent a super admin back to their first template.
+        window.history.replaceState(null, "", `/admin${currentSearch()}`);
         void loadRestaurantForUser(session.user.id);
         return;
       }
@@ -337,6 +354,7 @@ const AdminDashboard = () => {
         void loadRestaurantForUser(session.user.id);
       } else {
         loadedUserIdRef.current = null;
+        restaurantIdRef.current = null;
         setRestaurantId(null);
         setRestaurantSlug(null);
       }
@@ -459,6 +477,8 @@ const AdminDashboard = () => {
     // Clear all caches so demo and other slugs resolve fresh after logout
     if (restaurantId) clearSettingsCache(restaurantId);
     clearTenantCache();
+    loadedUserIdRef.current = null;
+    restaurantIdRef.current = null;
     setIsAuthenticated(false);
     setRestaurantId(null);
     setRestaurantSlug(null);
@@ -914,7 +934,7 @@ const AdminDashboard = () => {
                     {!isPreviewMode && (
                       <>
                         <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab restaurantId={restaurantId} /></div>
-                        <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
+                        <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { loadedUserIdRef.current = null; restaurantIdRef.current = null; setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
                       </>
                     )}
                     <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
