@@ -313,6 +313,29 @@ const AdminDashboard = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Respond to ?restaurant= URL changes (e.g. when super admin creates a new template
+  // and clicks "Bearbeiten" link) — ensures restaurantId state stays in sync with URL
+  useEffect(() => {
+    if (!isSuperAdmin || ownedRestaurants.length === 0) return;
+
+    const checkAndSwitchRestaurant = () => {
+      const wantedId = new URLSearchParams(window.location.search).get("restaurant");
+      // Only switch if a restaurant ID is in the URL and differs from current
+      if (wantedId && wantedId !== restaurantId) {
+        const found = ownedRestaurants.find((r) => r.id === wantedId);
+        if (found) {
+          selectRestaurant(found);
+        }
+      }
+    };
+
+    checkAndSwitchRestaurant();
+
+    // Also respond to browser back/forward (popstate) events
+    window.addEventListener("popstate", checkAndSwitchRestaurant);
+    return () => window.removeEventListener("popstate", checkAndSwitchRestaurant);
+  }, [isSuperAdmin, ownedRestaurants]);
+
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase) {
@@ -841,24 +864,32 @@ const AdminDashboard = () => {
               {/* ── Tab content ───────────────────────────────────────── */}
               {/* Hidden on mobile while in the list view; always visible on desktop. */}
               <div className={`pb-10 ${showMobileList ? "hidden lg:block" : ""}`}>
-                <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "lieferung" ? "" : "hidden"}><DeliveryTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "toogood" ? "" : "hidden"}><TgtwTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
-                <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
-                <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
-                {!isPreviewMode && (
+                {restaurantId ? (
                   <>
-                    <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab restaurantId={restaurantId} /></div>
-                    <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
+                    <div className={activeTab === "reservierungen" ? "" : "hidden"}><ReservationsTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "lieferung" ? "" : "hidden"}><DeliveryTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "toogood" ? "" : "hidden"}><TgtwTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "speisekarte" ? "" : "hidden"}><MenuTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "karriere" ? "" : "hidden"}><CareerTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
+                    <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
+                    {!isPreviewMode && (
+                      <>
+                        <div className={activeTab === "abrechnung" ? "" : "hidden"}><BillingTab restaurantId={restaurantId} /></div>
+                        <div className={activeTab === "konto" ? "" : "hidden"}><AccountTab userEmail={userEmail} createdAt={userCreatedAt} plan={restaurantPlan} onAccountDeleted={() => { setIsAuthenticated(false); setRestaurantId(null); setRestaurantSlug(null); }} /></div>
+                      </>
+                    )}
+                    <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
                   </>
+                ) : (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 size={24} className="animate-spin text-warm-dark/40" />
+                  </div>
                 )}
-                <div className={activeTab === "support" ? "" : "hidden"}><SupportTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
               </div>
             </>
           ) : null}
