@@ -17,3 +17,23 @@ export function resolveVisibleTags(visibleTags: string | undefined): Set<MenuTag
 export function resolveActiveCategory<T extends { id: string }>(menuData: T[], active: string): T | undefined {
   return menuData.find((c) => c.id === active) ?? menuData[0];
 }
+
+// Tags for the legend below the menu: only the ones dishes actually carry, and
+// only those the restaurant chose to show. The legend used to be a hardcoded
+// Vegetarisch/Vegan/Scharf row that appeared even when no dish had those tags —
+// and even on an empty menu. Ordered by ALL_MENU_TAGS so the row stays stable
+// regardless of the order dishes happen to be in.
+export function resolveLegendTags(
+  menuData: { items: { tags?: MenuTag[] }[] }[],
+  visibleTags: Set<MenuTag>,
+): MenuTag[] {
+  const used = new Set<MenuTag>();
+  for (const cat of menuData) {
+    for (const item of cat.items) {
+      for (const tag of item.tags ?? []) {
+        if (visibleTags.has(tag)) used.add(tag);
+      }
+    }
+  }
+  return ALL_MENU_TAGS.map((td) => td.key).filter((key) => used.has(key));
+}

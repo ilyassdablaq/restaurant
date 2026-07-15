@@ -9,7 +9,7 @@ import { defaultMenuData, defaultCafeMenuData, type MenuTag, type MenuVariant } 
 import { parseVariants } from "@/lib/menuVariants";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
-import { resolveVisibleTags, resolveActiveCategory } from "./MenuSection.logic";
+import { resolveVisibleTags, resolveActiveCategory, resolveLegendTags } from "./MenuSection.logic";
 
 type MenuItem = {
   name: string;
@@ -114,6 +114,9 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
   }, [demoMode, isCafe]);
 
   const activeCategory = resolveActiveCategory(menuData, active);
+  // Legend covers the whole menu, not just the open category — the icons stay
+  // explained while switching between categories.
+  const legendTags = resolveLegendTags(menuData, visibleTagKeys);
 
   return (
     <section id="menu" className="section-padding relative overflow-hidden" data-custom-text={(s.menuTextColor || autoLight) ? "1" : undefined} style={{ ...(s.menuBgColor ? { backgroundColor: s.menuBgColor } : {}), ...(s.menuTextColor ? { color: s.menuTextColor } : autoLight ? { color: "#f5f0e8" } : {}) }} ref={ref}>
@@ -230,11 +233,18 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
           </>
         )}
 
-        <div className="flex justify-center gap-6 mt-8 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1"><Leaf size={12} className="text-accent" /> {t("menu.vegetarian")}</span>
-          <span className="flex items-center gap-1"><Vegan size={12} className="text-accent" /> {t("menu.vegan")}</span>
-          <span className="flex items-center gap-1"><Flame size={12} className="text-terracotta" /> {t("menu.spicy")}</span>
-        </div>
+        {legendTags.length > 0 && (
+          <div className="flex justify-center gap-6 mt-8 text-xs text-muted-foreground">
+            {legendTags.map((tag) => {
+              const tg = tagIcons[tag];
+              return (
+                <span key={tag} className="flex items-center gap-1">
+                  <tg.icon size={12} className={tg.color} /> {tg.label}
+                </span>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

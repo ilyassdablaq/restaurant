@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { resolveVisibleTags, resolveActiveCategory } from "@/components/MenuSection.logic";
-import { ALL_MENU_TAGS } from "@/config/restaurant";
+import { resolveVisibleTags, resolveActiveCategory, resolveLegendTags } from "@/components/MenuSection.logic";
+import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 
 // resolveVisibleTags parses a persisted JSON array; an empty/invalid value means
 // "show all tags". resolveActiveCategory returns the matching category, or the
@@ -45,5 +45,37 @@ describe("MenuSection.resolveActiveCategory", () => {
 
   it("returns undefined for an empty menu", () => {
     expect(resolveActiveCategory([], "x")).toBeUndefined();
+  });
+});
+
+describe("MenuSection.resolveLegendTags", () => {
+  const all = new Set<MenuTag>(ALL_KEYS);
+  const menu = (...tags: (MenuTag[] | undefined)[]) => [
+    { items: tags.map((t) => ({ tags: t })) },
+  ];
+
+  it("lists only tags a dish actually carries", () => {
+    expect(resolveLegendTags(menu(["v"], ["spicy"]), all)).toEqual(["v", "spicy"]);
+  });
+
+  it("is empty when no dish is tagged", () => {
+    expect(resolveLegendTags(menu(undefined, []), all)).toEqual([]);
+  });
+
+  it("is empty for an empty menu", () => {
+    expect(resolveLegendTags([], all)).toEqual([]);
+  });
+
+  it("deduplicates a tag used by several dishes", () => {
+    expect(resolveLegendTags(menu(["v"], ["v"], ["v"]), all)).toEqual(["v"]);
+  });
+
+  it("omits tags the restaurant hid, even if dishes carry them", () => {
+    const visible = new Set<MenuTag>(["v"]);
+    expect(resolveLegendTags(menu(["v"], ["spicy"]), visible)).toEqual(["v"]);
+  });
+
+  it("orders by ALL_MENU_TAGS, not by dish order", () => {
+    expect(resolveLegendTags(menu(["spicy"], ["v"]), all)).toEqual(["v", "spicy"]);
   });
 });
