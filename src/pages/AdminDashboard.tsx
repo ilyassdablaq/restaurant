@@ -263,7 +263,18 @@ const AdminDashboard = () => {
     // Only super admins may switch between several restaurants; a regular owner
     // always lands on their (single) restaurant, ignoring any ?restaurant= param.
     const wantedId = superAdmin ? new URLSearchParams(window.location.search).get("restaurant") : null;
-    selectRestaurant(data.find((r) => r.id === wantedId) ?? data[0]);
+    const found = data.find((r) => r.id === wantedId);
+    // Only use URL param if it points to a valid owned restaurant.
+    // If URL param is set but restaurant not found, keep current restaurantId or use first.
+    if (found) {
+      selectRestaurant(found);
+    } else if (wantedId && restaurantId === wantedId) {
+      // URL param is set and matches current restaurantId — keep it, don't load from URL param
+      return;
+    } else if (!wantedId) {
+      // No URL param — select first restaurant
+      selectRestaurant(data[0]);
+    }
   };
 
   useEffect(() => {
@@ -314,8 +325,7 @@ const AdminDashboard = () => {
   }, []);
 
   // Respond to ?restaurant= URL changes (e.g. when super admin creates a new template
-  // and clicks "Bearbeiten" link) — ensures restaurantId state stays in sync with URL.
-  // Also syncs when tab regains focus after switching to another tab/app.
+  // and clicks "Bearbeiten" link) — ensures restaurantId state stays in sync with URL
   useEffect(() => {
     if (!isSuperAdmin || ownedRestaurants.length === 0) return;
 
@@ -334,14 +344,7 @@ const AdminDashboard = () => {
 
     // Respond to browser back/forward (popstate) events
     window.addEventListener("popstate", checkAndSwitchRestaurant);
-
-    // Respond to tab regaining focus (user was on another tab and comes back)
-    window.addEventListener("focus", checkAndSwitchRestaurant);
-
-    return () => {
-      window.removeEventListener("popstate", checkAndSwitchRestaurant);
-      window.removeEventListener("focus", checkAndSwitchRestaurant);
-    };
+    return () => window.removeEventListener("popstate", checkAndSwitchRestaurant);
   }, [isSuperAdmin, ownedRestaurants, restaurantId]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
