@@ -314,7 +314,8 @@ const AdminDashboard = () => {
   }, []);
 
   // Respond to ?restaurant= URL changes (e.g. when super admin creates a new template
-  // and clicks "Bearbeiten" link) — ensures restaurantId state stays in sync with URL
+  // and clicks "Bearbeiten" link) — ensures restaurantId state stays in sync with URL.
+  // Also syncs when tab regains focus after switching to another tab/app.
   useEffect(() => {
     if (!isSuperAdmin || ownedRestaurants.length === 0) return;
 
@@ -331,10 +332,17 @@ const AdminDashboard = () => {
 
     checkAndSwitchRestaurant();
 
-    // Also respond to browser back/forward (popstate) events
+    // Respond to browser back/forward (popstate) events
     window.addEventListener("popstate", checkAndSwitchRestaurant);
-    return () => window.removeEventListener("popstate", checkAndSwitchRestaurant);
-  }, [isSuperAdmin, ownedRestaurants]);
+
+    // Respond to tab regaining focus (user was on another tab and comes back)
+    window.addEventListener("focus", checkAndSwitchRestaurant);
+
+    return () => {
+      window.removeEventListener("popstate", checkAndSwitchRestaurant);
+      window.removeEventListener("focus", checkAndSwitchRestaurant);
+    };
+  }, [isSuperAdmin, ownedRestaurants, restaurantId]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
