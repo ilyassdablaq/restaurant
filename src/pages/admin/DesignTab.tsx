@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Save, UtensilsCrossed, Coffee, Sparkles, Check, Loader2, RotateCcw, Minimize2, Gem, Utensils, Pizza, Flame } from "lucide-react";
 import { loadSettings, saveSettings, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
@@ -73,6 +73,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const [savedSettings, setSavedSettings] = useState<RestaurantSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setIsLoading(true);
@@ -97,6 +98,26 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
       setIsLoading(false);
     });
   }, [restaurantId]);
+
+  // Auto-save: debounce 1.5s after form changes to save without user clicking
+  // "Speichern". This prevents data loss if the user navigates away.
+  useEffect(() => {
+    if (!form || !savedSettings || form === savedSettings) return;
+
+    if (autoSaveTimeoutRef.current) clearTimeout(autoSaveTimeoutRef.current);
+
+    autoSaveTimeoutRef.current = setTimeout(async () => {
+      const toSave = form.accentColor ? { ...form, footerNameColor: form.accentColor } : form;
+      const err = await saveSettings(toSave, restaurantId);
+      if (!err) {
+        setSavedSettings(toSave);
+      }
+    }, 1500);
+
+    return () => {
+      if (autoSaveTimeoutRef.current) clearTimeout(autoSaveTimeoutRef.current);
+    };
+  }, [form, savedSettings, restaurantId]);
 
   const set = (key: keyof RestaurantSettings, value: string) =>
     setForm((prev) => prev ? { ...prev, [key]: value } : prev);
