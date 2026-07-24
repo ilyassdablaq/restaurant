@@ -141,6 +141,16 @@ export type VisibilitySettings = {
   contactEyebrow: string;
   extraSectionOrder: string; // JSON: string[] — ordered section keys
   sectionOrder: string;      // JSON array of section keys for current template
+  // ── Pop-up announcement (shown once per visitor session on the public site) ──
+  popupVisible: string;      // "true" | "false" — default off, admin must publish
+  popupTitle: string;
+  popupMessage: string;
+  popupButtonLabel: string;  // custom CTA text — empty falls back to the translated default
+  popupIcon: string;         // key into POPUP_ICONS (src/lib/popupIcons.ts), default "megaphone"
+  popupBgColor: string;      // custom card background — empty falls back to auto light/dark
+  popupTextColor: string;    // custom title/message color — empty falls back to auto contrast
+  popupAccentColor: string;  // custom badge/button color — empty falls back to the site accentColor
+  popupShowSocial: string;   // "true" | "false" — show Instagram/Facebook/WhatsApp icons from Settings
 };
 
 export type DesignSettings = {
@@ -262,6 +272,15 @@ const DEFAULT: RestaurantSettings = {
   contactEyebrow:     "",
   extraSectionOrder:  '["locations","stats","marquee","faq"]',
   sectionOrder:       '["about","marquee","menu","testimonials","gallery","blog","career","reservation","faq"]',
+  popupVisible:       "false",
+  popupTitle:         "",
+  popupMessage:       "",
+  popupButtonLabel:   "",
+  popupIcon:          "megaphone",
+  popupBgColor:       "",
+  popupTextColor:     "",
+  popupAccentColor:   "",
+  popupShowSocial:    "false",
   currency: "€",
   footerSubtitle:    "",
   footerNameColor:   "#4d7060",
@@ -725,6 +744,15 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     contactEyebrow:     map["contactEyebrow"]      ?? DEFAULT.contactEyebrow,
     extraSectionOrder:  map["extraSectionOrder"]   ?? DEFAULT.extraSectionOrder,
     sectionOrder:       map["sectionOrder"]        ?? DEFAULT.sectionOrder,
+    popupVisible:       map["popupVisible"]        ?? DEFAULT.popupVisible,
+    popupTitle:         map["popupTitle"]          ?? DEFAULT.popupTitle,
+    popupMessage:       map["popupMessage"]        ?? DEFAULT.popupMessage,
+    popupButtonLabel:   map["popupButtonLabel"]    ?? DEFAULT.popupButtonLabel,
+    popupIcon:          map["popupIcon"]           ?? DEFAULT.popupIcon,
+    popupBgColor:       map["popupBgColor"]        ?? DEFAULT.popupBgColor,
+    popupTextColor:     map["popupTextColor"]      ?? DEFAULT.popupTextColor,
+    popupAccentColor:   map["popupAccentColor"]    ?? DEFAULT.popupAccentColor,
+    popupShowSocial:    map["popupShowSocial"]     ?? DEFAULT.popupShowSocial,
     currency: map["currency"] ?? DEFAULT.currency,
     footerSubtitle:    map["footerSubtitle"]    ?? DEFAULT.footerSubtitle,
     footerNameColor:   map["footerNameColor"]   ?? DEFAULT.footerNameColor,

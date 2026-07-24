@@ -18,6 +18,10 @@ function platformKey(file: LocaleFile, k: string): string | undefined {
   return file["platform_pages"]?.[k];
 }
 
+function popupKey(file: LocaleFile, k: string): string | undefined {
+  return file["popup"]?.[k];
+}
+
 // ─── Billing keys added in the SEPA + invoices session ────────
 
 describe("i18n — admin.billing_upgrade_stripe (all locales)", () => {
@@ -112,6 +116,79 @@ describe("i18n — reservation stats granularity units (all locales)", () => {
         expect(v, `${name}.${k}`).toBeDefined();
         expect(v!.trim().length).toBeGreaterThan(0);
       }
+    });
+  }
+});
+
+// ─── Pop-up announcement feature (admin tab + public modal) ───
+
+describe("i18n — admin.tab_popup (all locales)", () => {
+  const locales = { de, en, fr, ar, es, it: it_ };
+  for (const [name, file] of Object.entries(locales)) {
+    it(`${name}: defined and non-empty`, () => {
+      const v = adminKey(file, "tab_popup");
+      expect(v, `${name}.tab_popup`).toBeDefined();
+      expect(v!.trim().length).toBeGreaterThan(0);
+    });
+  }
+});
+
+describe("i18n — admin.popup_* content & builder keys (all locales)", () => {
+  const keys = [
+    "popup_section_title",
+    "popup_section_desc",
+    "popup_visible",
+    "popup_hidden",
+    "popup_field_title",
+    "popup_field_message",
+    "popup_title_placeholder",
+    "popup_message_placeholder",
+    "popup_save_ok",
+    "popup_empty_warning",
+    "popup_preview_title",
+    "popup_field_button_label",
+    "popup_field_icon",
+    "popup_social_title",
+    "popup_social_desc",
+    "popup_social_hint",
+    "popup_social_none_configured",
+  ];
+  const locales = { de, en, fr, ar, es, it: it_ };
+  for (const [name, file] of Object.entries(locales)) {
+    it(`${name}: all popup admin keys defined and non-empty`, () => {
+      for (const k of keys) {
+        const v = adminKey(file, k);
+        expect(v, `${name}.${k}`).toBeDefined();
+        expect(v!.trim().length).toBeGreaterThan(0);
+      }
+    });
+  }
+});
+
+describe("i18n — admin.popup_icon_* labels match POPUP_ICON_KEYS (all locales)", () => {
+  const iconKeys = [
+    "megaphone", "bell", "gift", "percent", "star", "sparkles",
+    "party", "calendar", "info", "utensils", "heart", "flame",
+  ];
+  const locales = { de, en, fr, ar, es, it: it_ };
+  for (const [name, file] of Object.entries(locales)) {
+    it(`${name}: every icon key has a translated label`, () => {
+      for (const icon of iconKeys) {
+        const v = adminKey(file, `popup_icon_${icon}`);
+        expect(v, `${name}.popup_icon_${icon}`).toBeDefined();
+        expect(v!.trim().length).toBeGreaterThan(0);
+      }
+    });
+  }
+});
+
+describe("i18n — popup.close_btn (public CTA default label, all locales)", () => {
+  const locales = { de, en, fr, ar, es, it: it_ };
+  for (const [name, file] of Object.entries(locales)) {
+    it(`${name}: defined and non-empty`, () => {
+      const v = popupKey(file, "close_btn");
+      expect(v, `${name}.popup.close_btn`).toBeDefined();
+      expect(v!.trim().length).toBeGreaterThan(0);
     });
   }
 });

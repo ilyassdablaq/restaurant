@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight, ChevronDown, Check, Store, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut,
+  ArrowLeft, ChevronRight, ChevronDown, Check, Store, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut, Megaphone,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -20,6 +20,7 @@ import { SettingsTab } from "./admin/SettingsTab";
 import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
+import { PopupTab } from "./admin/PopupTab";
 import { BillingTab } from "./admin/BillingTab";
 import { DesignTab } from "./admin/DesignTab";
 import { SupportTab } from "./admin/SupportTab";
@@ -32,13 +33,14 @@ import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 // lazy admin chunk, not the landing bundle.
 import "@/styles/admin-saas.css";
 
-type Tab = "einstellungen" | "reservierungen" | "lieferung" | "toogood" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "abrechnung" | "design" | "support" | "extra";
+type Tab = "einstellungen" | "reservierungen" | "lieferung" | "toogood" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "popup" | "abrechnung" | "design" | "support" | "extra";
 
 // Icon per section — shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
   einstellungen:  Settings,
   design:         Palette,
   neuigkeiten:    Newspaper,
+  popup:          Megaphone,
   speisekarte:    UtensilsCrossed,
   medien:         ImageIcon,
   karriere:       Briefcase,
@@ -55,7 +57,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
 // Mobile menu order — single continuous list, no group separators.
 // Same sequence as the desktop tab row.
 const MOBILE_TABS: Tab[] = [
-  "einstellungen", "design", "neuigkeiten", "extra",
+  "einstellungen", "design", "neuigkeiten", "popup", "extra",
   "speisekarte", "medien", "karriere",
   "reservierungen", "lieferung", "toogood", "bewertungen", "abrechnung", "support", "konto",
 ];
@@ -78,7 +80,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "extra", "reservierungen", "lieferung", "toogood", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
+  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "popup", "extra", "reservierungen", "lieferung", "toogood", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
@@ -501,6 +503,7 @@ const AdminDashboard = () => {
     medien: t("admin.tab_media"),
     konto: t("admin.tab_account"),
     neuigkeiten: t("admin.tab_news"),
+    popup: t("admin.tab_popup", { defaultValue: "Pop-up" }),
     abrechnung: t("admin.tab_billing"),
     design: t("admin.tab_design"),
     support: "Support",
@@ -514,7 +517,7 @@ const AdminDashboard = () => {
   // while helping out on a restaurant they don't own.
   const SAAS_NAV_GROUPS: { label: string | null; tabs: Tab[] }[] = [
     { label: null, tabs: ["einstellungen", "design", "extra"] },
-    { label: t("admin.nav_group_content", { defaultValue: "Inhalte" }), tabs: ["speisekarte", "medien", "neuigkeiten", "karriere"] },
+    { label: t("admin.nav_group_content", { defaultValue: "Inhalte" }), tabs: ["speisekarte", "medien", "neuigkeiten", "popup", "karriere"] },
     { label: t("admin.nav_group_operations", { defaultValue: "Betrieb" }), tabs: ["reservierungen", "lieferung", "toogood", "bewertungen"] },
     { label: t("admin.nav_group_account", { defaultValue: "Konto" }), tabs: isPreviewMode ? ["support"] : ["abrechnung", "support", "konto"] },
   ].filter((group) => group.tabs.length > 0);
@@ -929,6 +932,7 @@ const AdminDashboard = () => {
                     <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
                     <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
+                    <div className={activeTab === "popup" ? "" : "hidden"}><PopupTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "extra" ? "" : "hidden"}><ExtraTab restaurantId={restaurantId} /></div>
                     {!isPreviewMode && (

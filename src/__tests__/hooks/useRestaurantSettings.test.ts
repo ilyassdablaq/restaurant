@@ -135,4 +135,25 @@ describe("defaultSettings", () => {
     expect(defaultSettings.tgtwBgColor).toBe("");
     expect(defaultSettings.tgtwTextColor).toBe("");
   });
+
+  it("popup announcement defaults to off with no content", () => {
+    expect(defaultSettings.popupVisible).toBe("false");
+    expect(defaultSettings.popupTitle).toBe("");
+    expect(defaultSettings.popupMessage).toBe("");
+    expect(defaultSettings.popupButtonLabel).toBe("");
+  });
+
+  it("popup announcement defaults to the megaphone icon", () => {
+    expect(defaultSettings.popupIcon).toBe("megaphone");
+  });
+
+  it("popup colors default to empty strings (inherit auto contrast)", () => {
+    expect(defaultSettings.popupBgColor).toBe("");
+    expect(defaultSettings.popupTextColor).toBe("");
+    expect(defaultSettings.popupAccentColor).toBe("");
+  });
+
+  it("popup social icons default to hidden", () => {
+    expect(defaultSettings.popupShowSocial).toBe("false");
+  });
 });

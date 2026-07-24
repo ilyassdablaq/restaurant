@@ -9,6 +9,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 const AccentColorProvider = lazy(() =>
   import("@/components/AccentColorProvider").then(m => ({ default: m.AccentColorProvider }))
 );
+// Same reasoning as AccentColorProvider above — only restaurant pages need it.
+const PopupAnnouncement = lazy(() =>
+  import("@/components/PopupAnnouncement").then(m => ({ default: m.PopupAnnouncement }))
+);
 import { CookieBanner } from "@/components/CookieBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { DemoModeContext } from "@/context/DemoModeContext";
@@ -58,6 +62,7 @@ function RootRoute() {
           demo-preset colors instead of the real DB accent when demo=true */}
       <Suspense fallback={null}><AccentColorProvider adminMode={false} /></Suspense>
       <Index demo={isDemo} />
+      <Suspense fallback={null}><PopupAnnouncement /></Suspense>
     </DemoModeContext.Provider>
   );
 }
