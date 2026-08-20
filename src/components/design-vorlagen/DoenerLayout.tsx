@@ -22,6 +22,7 @@ import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo images ───────────────────────────────────────────────────────────────
@@ -959,6 +960,7 @@ export function DoenerLayout({ demo = false }: { demo?: boolean }) {
   return (
     <DemoModeContext.Provider value={demo}>
       <div style={{ background: C.bg }}>
+        <RestaurantSeo path="/" />
         <DoenerNav overlayMode={hasHeroImg} />
         <DoenerHero />
         {sectionOrder.map((key) => renderSection(key))}

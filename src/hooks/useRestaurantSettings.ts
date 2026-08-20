@@ -200,6 +200,24 @@ export type DesignSettings = {
   testimonialStyle: string;
 };
 
+export type SeoSettings = {
+  seoTitle: string;                  // Custom <title> — falls back to an auto-generated title when empty
+  seoMetaDescription: string;        // Custom <meta name="description">
+  seoMainKeyword: string;            // Haupt-Schlüsselwort
+  seoKeywordsJson: string;           // JSON string[] — weitere Schlüsselwörter
+  seoLocalKeywordsJson: string;      // JSON string[] — lokale Schlüsselwörter (z. B. "Restaurant Stuttgart")
+  seoAlternateNamesJson: string;     // JSON string[] — alternative Bezeichnungen / Suchbegriffe
+  seoCuisineJson: string;            // JSON string[] — Küche / Spezialisierung, speist servesCuisine
+  seoCategory: string;               // Restaurant-Kategorie, speist das schema.org @type
+  seoDistrict: string;               // Stadtteil / Gegend
+  seoCountry: string;                // Land
+  seoPriceRange: string;             // "" | "€" | "€€" | "€€€" | "€€€€"
+  seoLatitude: string;               // GEO-Koordinaten
+  seoLongitude: string;
+  seoSearchDescription: string;      // Beschreibung für Suchmaschinen (JSON-LD description)
+  seoGeoDescription: string;         // Beschreibung für KI-/GEO-Systeme (JSON-LD disambiguatingDescription)
+};
+
 // Flat intersection — all existing consumers (s.name, s.accentColor, …) work unchanged.
 export type RestaurantSettings =
   IdentitySettings &
@@ -210,7 +228,8 @@ export type RestaurantSettings =
   MediaSettings &
   Omit<MenuSettings, "menuVisible"> &
   VisibilitySettings &
-  DesignSettings;
+  DesignSettings &
+  SeoSettings;
 
 const DEFAULT: RestaurantSettings = {
   name:              restaurantConfig.name,
@@ -372,6 +391,21 @@ const DEFAULT: RestaurantSettings = {
   newsPostsJson:     "",
   showBlogSection:   true,
   notifyAdminOnReservation: "true",
+  seoTitle:              "",
+  seoMetaDescription:    "",
+  seoMainKeyword:        "",
+  seoKeywordsJson:       "[]",
+  seoLocalKeywordsJson:  "[]",
+  seoAlternateNamesJson: "[]",
+  seoCuisineJson:        "[]",
+  seoCategory:           "",
+  seoDistrict:           "",
+  seoCountry:            "Deutschland",
+  seoPriceRange:         "",
+  seoLatitude:           "",
+  seoLongitude:          "",
+  seoSearchDescription:  "",
+  seoGeoDescription:     "",
 };
 
 // ── Template-spezifische Demo-Overrides ───────────────────────────────────────
@@ -844,6 +878,21 @@ function rowsToSettings(rows: { key: string; value: string }[]): RestaurantSetti
     newsPostsJson:     map["newsPostsJson"]     ?? DEFAULT.newsPostsJson,
     showBlogSection:   map["showBlogSection"] !== undefined ? map["showBlogSection"] !== "false" : DEFAULT.showBlogSection,
     notifyAdminOnReservation: map["notifyAdminOnReservation"] ?? DEFAULT.notifyAdminOnReservation,
+    seoTitle:              map["seoTitle"]              ?? DEFAULT.seoTitle,
+    seoMetaDescription:    map["seoMetaDescription"]    ?? DEFAULT.seoMetaDescription,
+    seoMainKeyword:        map["seoMainKeyword"]        ?? DEFAULT.seoMainKeyword,
+    seoKeywordsJson:       map["seoKeywordsJson"]       ?? DEFAULT.seoKeywordsJson,
+    seoLocalKeywordsJson:  map["seoLocalKeywordsJson"]  ?? DEFAULT.seoLocalKeywordsJson,
+    seoAlternateNamesJson: map["seoAlternateNamesJson"] ?? DEFAULT.seoAlternateNamesJson,
+    seoCuisineJson:        map["seoCuisineJson"]        ?? DEFAULT.seoCuisineJson,
+    seoCategory:           map["seoCategory"]           ?? DEFAULT.seoCategory,
+    seoDistrict:           map["seoDistrict"]           ?? DEFAULT.seoDistrict,
+    seoCountry:            map["seoCountry"]            ?? DEFAULT.seoCountry,
+    seoPriceRange:         map["seoPriceRange"]         ?? DEFAULT.seoPriceRange,
+    seoLatitude:           map["seoLatitude"]           ?? DEFAULT.seoLatitude,
+    seoLongitude:          map["seoLongitude"]          ?? DEFAULT.seoLongitude,
+    seoSearchDescription:  map["seoSearchDescription"]  ?? DEFAULT.seoSearchDescription,
+    seoGeoDescription:     map["seoGeoDescription"]     ?? DEFAULT.seoGeoDescription,
   };
 }
 

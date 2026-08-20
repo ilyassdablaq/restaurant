@@ -24,6 +24,7 @@ import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // Zusammenpassendes Fine-Dining Set — alle Bilder: dunkle Atmosphäre, Kerzenlicht, weißes Porzellan
@@ -1247,6 +1248,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
   return (
     <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
+      <RestaurantSeo path="/" />
       {/* No separate Header — nav is embedded inside ElegantHero */}
       <main id="main">
         <ElegantHero />

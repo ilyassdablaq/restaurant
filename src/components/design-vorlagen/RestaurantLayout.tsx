@@ -13,26 +13,16 @@ import ContactFooter from "@/components/ContactFooter";
 import RatingWidget from "@/components/RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import Seo from "@/components/Seo";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
-import { useTranslation } from "react-i18next";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { getTenantId } from "@/hooks/useTenant";
-import {
-  restaurantJsonLd,
-  organizationJsonLd,
-  websiteJsonLd,
-  menuJsonLd,
-  breadcrumbJsonLd,
-  absoluteUrl,
-} from "@/lib/seo";
 
 import { RESTAURANT_SECTIONS, getSectionOrder } from "./RestaurantLayout.logic";
 
 export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
   const s = useRestaurantSettings();
-  const { t } = useTranslation();
   const [locations, setLocations] = useState<RestaurantLocation[]>([]);
 
   const careerVisible = s.careerVisible !== "false";
@@ -46,40 +36,10 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
     loadLocations(getTenantId()).then(setLocations);
   }, [demo]);
 
-  const restaurantInfo = {
-    name: `Restaurant ${s.name}`,
-    street: s.street,
-    city: s.city,
-    phone: s.phone,
-    email: s.email,
-    hoursJson: s.hoursJson,
-    instagramUrl: s.instagramUrl,
-    facebookUrl: s.facebookUrl,
-    description: t("hero.description"),
-    image: s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined,
-    priceRange: "€€",
-    servesCuisine: ["Italienisch", "Pizza", "Pasta", "Grill"],
-  };
-
-  const jsonLd = [
-    restaurantJsonLd(restaurantInfo),
-    organizationJsonLd(restaurantInfo),
-    websiteJsonLd(),
-    menuJsonLd([]),
-    breadcrumbJsonLd([{ name: t("nav.about"), path: "/" }]),
-  ];
-
   return (
     <DemoModeContext.Provider value={demo}>
       <div className="min-h-screen">
-        <Seo
-          title={`${s.name} – Deine professionelle Website | Schnell & einfach erstellt`}
-          description={`${s.name}: Professionelle Website mit modernem Design und vollständiger Funktionalität. Erstellt mit unserer Website-Builder-Plattform. ${t("hero.description")} Jetzt kennenlernen.`}
-          path="/"
-          type="restaurant.menu"
-          image={s.heroImageUrl ? absoluteUrl(s.heroImageUrl) : undefined}
-          jsonLd={jsonLd}
-        />
+        <RestaurantSeo path="/" />
         <Header />
         <main id="main">
           <HeroSection />

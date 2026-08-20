@@ -19,6 +19,7 @@ type SeoProps = {
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   hreflang?: boolean;               // default true
+  keywords?: string;                // comma-separated <meta name="keywords">
 };
 
 const MANAGED_ATTR = "data-seo-managed";
@@ -99,6 +100,7 @@ const Seo = ({
   noindex = false,
   jsonLd,
   hreflang = true,
+  keywords,
 }: SeoProps) => {
   const { i18n } = useTranslation();
   const lang = i18n.language?.slice(0, 2) || "de";
@@ -111,6 +113,7 @@ const Seo = ({
     document.documentElement.setAttribute("lang", lang);
 
     setMeta('meta[name="description"]', "name", "description", description);
+    if (keywords) setMeta('meta[name="keywords"]', "name", "keywords", keywords);
     setMeta(
       'meta[name="robots"]',
       "name",
@@ -146,7 +149,7 @@ const Seo = ({
 
     // JSON-LD
     setJsonLd(jsonLd);
-  }, [title, fullTitle, description, canonical, ogImage, type, noindex, lang, path, hreflang, jsonLd]);
+  }, [title, fullTitle, description, canonical, ogImage, type, noindex, lang, path, hreflang, jsonLd, keywords]);
 
   return null;
 };

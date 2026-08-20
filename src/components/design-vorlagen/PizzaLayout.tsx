@@ -20,6 +20,7 @@ import TgtwSection from "../TgtwSection";
 import BlogSection from "../BlogSection";
 import RatingWidget from "../RatingWidget";
 import { FaqAccordion } from "../FaqAccordion";
+import { RestaurantSeo } from "../RestaurantSeo";
 
 // ── Color palette ─────────────────────────────────────────────────────────────
 const P = {
@@ -1713,6 +1714,7 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
   return (
     <DemoModeContext.Provider value={demo}>
       <div data-pizza-root="1" style={{ background: P.charcoal }}>
+        <RestaurantSeo path="/" />
         <PizzaStyleInjector />
         <PizzaNav />
 

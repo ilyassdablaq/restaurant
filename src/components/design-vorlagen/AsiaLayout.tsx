@@ -21,6 +21,7 @@ import TgtwSection from "../TgtwSection";
 import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ─────────────────────────────────────────────────────────────────
@@ -1267,6 +1268,7 @@ export function AsiaLayout({ demo = false }: { demo?: boolean }) {
   return (
     <DemoModeContext.Provider value={demo}>
       <div style={{ background: C.bg }}>
+        <RestaurantSeo path="/" />
         <AsiaNav overlayMode={hasHeroImg} />
         <AsiaHero />
         {sectionOrder.map((key) => renderSection(key))}

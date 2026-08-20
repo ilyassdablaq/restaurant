@@ -21,7 +21,7 @@ import RatingWidget from "../RatingWidget";
 import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
-import Seo from "@/components/Seo";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 function hexBrightness(hex: string) {
@@ -810,6 +810,7 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
   return (
     <DemoModeContext.Provider value={demo}>
     <div className="min-h-screen" style={{ background: C.bg }}>
+      <RestaurantSeo path="/" />
       <CafeNav />
       <main id="main">
         <CafeHero />

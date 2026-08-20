@@ -4,7 +4,7 @@ import {
   Loader2, ChefHat, Smartphone,
   Settings, Palette, Newspaper, CalendarDays, UtensilsCrossed,
   Briefcase, Star, Image as ImageIcon, CreditCard, User as UserIcon,
-  ArrowLeft, ChevronRight, ChevronDown, Check, Store, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut, Megaphone,
+  ArrowLeft, ChevronRight, ChevronDown, Check, Store, LifeBuoy, LayoutGrid, Truck, Sprout, LogOut, Megaphone, Search,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
@@ -17,6 +17,7 @@ import { MenuTab } from "./admin/MenuTab";
 import { CareerTab } from "./admin/CareerTab";
 import { MediaTab } from "./admin/MediaTab";
 import { SettingsTab } from "./admin/SettingsTab";
+import { SeoTab } from "./admin/SeoTab";
 import { RatingsTab } from "./admin/RatingsTab";
 import { AccountTab } from "./admin/AccountTab";
 import { NewsTab } from "./admin/NewsTab";
@@ -33,12 +34,13 @@ import { OnboardingWizard } from "@/components/admin/OnboardingWizard";
 // lazy admin chunk, not the landing bundle.
 import "@/styles/admin-saas.css";
 
-type Tab = "einstellungen" | "reservierungen" | "lieferung" | "toogood" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "popup" | "abrechnung" | "design" | "support" | "extra";
+type Tab = "einstellungen" | "reservierungen" | "lieferung" | "toogood" | "speisekarte" | "karriere" | "bewertungen" | "medien" | "konto" | "neuigkeiten" | "popup" | "abrechnung" | "design" | "support" | "extra" | "seo";
 
 // Icon per section — shown in the iOS-style mobile drill-down list.
 const TAB_ICONS: Record<Tab, typeof Settings> = {
   einstellungen:  Settings,
   design:         Palette,
+  seo:            Search,
   neuigkeiten:    Newspaper,
   popup:          Megaphone,
   speisekarte:    UtensilsCrossed,
@@ -57,7 +59,7 @@ const TAB_ICONS: Record<Tab, typeof Settings> = {
 // Mobile menu order — single continuous list, no group separators.
 // Same sequence as the desktop tab row.
 const MOBILE_TABS: Tab[] = [
-  "einstellungen", "design", "neuigkeiten", "popup", "extra",
+  "einstellungen", "design", "seo", "neuigkeiten", "popup", "extra",
   "speisekarte", "medien", "karriere",
   "reservierungen", "lieferung", "toogood", "bewertungen", "abrechnung", "support", "konto",
 ];
@@ -80,7 +82,7 @@ const AdminDashboard = () => {
   const [sessionChecked, setSessionChecked] = useState(false);
   const [isLoginLoading, setIsLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
-  const VALID_TABS: Tab[] = ["einstellungen", "design", "neuigkeiten", "popup", "extra", "reservierungen", "lieferung", "toogood", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
+  const VALID_TABS: Tab[] = ["einstellungen", "design", "seo", "neuigkeiten", "popup", "extra", "reservierungen", "lieferung", "toogood", "speisekarte", "karriere", "bewertungen", "medien", "abrechnung", "support", "konto"];
 
   function tabFromHash(): Tab {
     const hash = window.location.hash.replace("#", "");
@@ -494,6 +496,7 @@ const AdminDashboard = () => {
 
   const TAB_LABELS: Record<Tab, string> = {
     einstellungen: t("admin.tab_settings"),
+    seo: t("admin.tab_seo", { defaultValue: "SEO & GEO" }),
     reservierungen: t("admin.tab_reservations"),
     lieferung: t("admin.tab_delivery", { defaultValue: "Lieferung" }),
     toogood: t("admin.tab_tgtw", { defaultValue: "Too Good To Waste" }),
@@ -516,7 +519,7 @@ const AdminDashboard = () => {
   // can't accidentally cancel their own plan or delete their own account
   // while helping out on a restaurant they don't own.
   const SAAS_NAV_GROUPS: { label: string | null; tabs: Tab[] }[] = [
-    { label: null, tabs: ["einstellungen", "design", "extra"] },
+    { label: null, tabs: ["einstellungen", "design", "seo", "extra"] },
     { label: t("admin.nav_group_content", { defaultValue: "Inhalte" }), tabs: ["speisekarte", "medien", "neuigkeiten", "popup", "karriere"] },
     { label: t("admin.nav_group_operations", { defaultValue: "Betrieb" }), tabs: ["reservierungen", "lieferung", "toogood", "bewertungen"] },
     { label: t("admin.nav_group_account", { defaultValue: "Konto" }), tabs: isPreviewMode ? ["support"] : ["abrechnung", "support", "konto"] },
@@ -931,6 +934,7 @@ const AdminDashboard = () => {
                     <div className={activeTab === "bewertungen" ? "" : "hidden"}><RatingsTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "medien" ? "" : "hidden"}><MediaTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "einstellungen" ? "" : "hidden"}><SettingsTab restaurantId={restaurantId} plan={restaurantPlan} onNavigateToBilling={isPreviewMode ? undefined : () => navigateTab("abrechnung")} /></div>
+                    <div className={activeTab === "seo" ? "" : "hidden"}><SeoTab restaurantId={restaurantId} restaurantSlug={restaurantSlug} onNavigateToSettings={() => navigateTab("einstellungen")} /></div>
                     <div className={activeTab === "neuigkeiten" ? "" : "hidden"}><NewsTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "popup" ? "" : "hidden"}><PopupTab restaurantId={restaurantId} /></div>
                     <div className={activeTab === "design" ? "" : "hidden"}><DesignTab restaurantId={restaurantId} /></div>

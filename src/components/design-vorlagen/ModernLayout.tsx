@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
@@ -883,6 +884,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
   return (
     <DemoModeContext.Provider value={demo}>
       <div style={{ background: C.bg }}>
+        <RestaurantSeo path="/" />
         <ModernNav overlayMode={hasHeroImg} />
         <ModernHero />
         {sectionOrder.map((key) => renderSection(key))}

@@ -17,7 +17,8 @@ export type AuditAction =
   | "location.update"
   | "location.delete"
   | "media.upload"
-  | "reservation.status_change";
+  | "reservation.status_change"
+  | "seo.save";
 
 type LogEntry = {
   action: AuditAction;

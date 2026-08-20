@@ -22,6 +22,7 @@ import RatingWidget from "../RatingWidget";
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { RestaurantSeo } from "@/components/RestaurantSeo";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 
 // ── Demo image ────────────────────────────────────────────────────────────────
@@ -1029,6 +1030,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
   return (
     <DemoModeContext.Provider value={demo}>
       <div style={{ background: C.bg }}>
+        <RestaurantSeo path="/" />
         <BazaarNav overlayMode={hasHeroImg} />
         <BazaarHero />
         {sectionOrder.map((key) => renderSection(key))}
