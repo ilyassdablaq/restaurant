@@ -4,7 +4,7 @@ import { StatCards } from "@/components/StatCards";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { RestaurantSeo } from "@/components/RestaurantSeo";
 import { MapPin, Phone, Mail, Instagram, Facebook, AlignJustify, X, ArrowRight, ArrowUpRight } from "lucide-react";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { Link } from "react-router-dom";
 import { useTenantSearch } from "@/lib/tenantLinks";
@@ -483,7 +483,7 @@ const ModernLocations = () => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   if (locations.length < 2 || s.locationsVisible === "false") return null;
@@ -789,7 +789,7 @@ export function ModernLayout({ demo = false }: { demo?: boolean }) {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   const sectionOrder = getModernSectionOrder(s.sectionOrder);

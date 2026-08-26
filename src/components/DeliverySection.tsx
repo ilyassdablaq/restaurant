@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useDemoMode } from "@/context/DemoModeContext";
-import { getTenantId } from "@/hooks/useTenant";
+import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
 import { deliveryOrderSchema } from "@/lib/schemas";
 import { parseVariants } from "@/lib/menuVariants";
 import type { ZodIssue } from "zod";
@@ -102,7 +102,7 @@ const DeliverySection = ({ demo: demoProp = false }: { demo?: boolean }) => {
       ]);
       return;
     }
-    fetchDeliveryMenu(getTenantId()).then(setMenu);
+    resolveTenantId().then(fetchDeliveryMenu).then(setMenu);
   }, [visible, isSystem, demo]);
 
   if (!visible) return null;

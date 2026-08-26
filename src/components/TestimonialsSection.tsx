@@ -4,7 +4,7 @@ import { Star, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { DemoModeContext, useRestaurantSettings } from "@/hooks/useRestaurantSettings";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 
 export type TestimonialVariant = "tape" | "pin" | "staple" | "clip" | "tied" | "magnet";
 
@@ -213,29 +213,29 @@ export default function TestimonialsSection({
     }
     if (!hasSupabaseConfig || !supabase) return;
 
-    const restaurantId = getTenantId();
-    if (!restaurantId) return;
+    resolveTenantId().then(async (restaurantId) => {
+      if (!restaurantId) return;
 
-    supabase
-      .from("restaurant_settings")
-      .select("value")
-      .eq("key", "publishedRatingIds")
-      .eq("restaurant_id", restaurantId)
-      .maybeSingle()
-      .then(async ({ data }) => {
-        let ids: number[] = [];
-        try { ids = data?.value ? JSON.parse(data.value) : []; } catch { ids = []; }
-        if (!ids.length) { setReviews([]); return; }
+      const { data } = await supabase!
+        .from("restaurant_settings")
+        .select("value")
+        .eq("key", "publishedRatingIds")
+        .eq("restaurant_id", restaurantId)
+        .maybeSingle();
 
-        const { data: rows } = await supabase!
-          .from("ratings")
-          .select("id, stars_overall, comment, created_at")
-          .in("id", ids)
-          .not("comment", "is", null)
-          .order("created_at", { ascending: false })
-          .limit(6);
-        setReviews((rows ?? []).filter((r) => r.comment));
-      });
+      let ids: number[] = [];
+      try { ids = data?.value ? JSON.parse(data.value) : []; } catch { ids = []; }
+      if (!ids.length) { setReviews([]); return; }
+
+      const { data: rows } = await supabase!
+        .from("ratings")
+        .select("id, stars_overall, comment, created_at")
+        .in("id", ids)
+        .not("comment", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(6);
+      setReviews((rows ?? []).filter((r) => r.comment));
+    });
   }, [demo]);
 
   if (s.reviewsVisible === "false" || (!demo && !reviews.length)) return null;

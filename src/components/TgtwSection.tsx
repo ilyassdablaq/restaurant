@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { useRestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useDemoMode } from "@/context/DemoModeContext";
-import { getTenantId } from "@/hooks/useTenant";
+import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
 import { loadTgtwOffers, type TgtwOffer } from "@/hooks/useTgtwOffers";
 import { tgtwReservationSchema } from "@/lib/schemas";
 import type { ZodIssue } from "zod";
@@ -57,7 +57,7 @@ const TgtwSection = ({ demo: demoProp = false }: { demo?: boolean }) => {
   useEffect(() => {
     if (!visible || !isOwn) return;
     if (demo) { setOffers(DEMO_OFFERS); return; }
-    loadTgtwOffers(getTenantId()).then(setOffers);
+    resolveTenantId().then(loadTgtwOffers).then(setOffers);
   }, [visible, isOwn, demo]);
 
   if (!visible) return null;

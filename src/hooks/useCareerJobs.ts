@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from "react";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId } from "./useTenant";
+import { getTenantId, resolveTenantId } from "./useTenant";
 import { DemoModeContext } from "@/context/DemoModeContext";
 
 export type CareerJob = {
@@ -92,7 +92,18 @@ export function useCareerJobs(restaurantId?: string | null): { jobs: CareerJob[]
 
   useEffect(() => {
     if (demo) { setJobs(DEFAULT_JOBS); return; }
-    if (!rid) return;
+    if (!rid) {
+      // Cache was empty/stale at render time — resolve fresh instead of
+      // giving up, so switching tenants in the same browser session still
+      // picks up the right restaurant's jobs.
+      resolveTenantId().then((freshId) => {
+        if (!freshId) return;
+        loadJobs(freshId)
+          .then(setJobs)
+          .catch((err) => setError(err instanceof Error ? err.message : "Unknown error"));
+      });
+      return;
+    }
     const listeners = getListeners(rid);
     listeners.add(setJobs);
     if (!jobsCache.has(rid)) {

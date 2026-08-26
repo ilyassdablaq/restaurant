@@ -7,7 +7,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import { parseVariants } from "@/lib/menuVariants";
@@ -674,7 +674,7 @@ const BazaarLocations = () => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   if (locations.length < 2 || s.locationsVisible === "false") return null;
@@ -928,7 +928,7 @@ export function BazaarLayout({ demo = false }: { demo?: boolean }) {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   const sectionOrder = getBazaarSectionOrder(s.sectionOrder);

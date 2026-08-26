@@ -6,7 +6,7 @@ import { useTenantSearch } from "@/lib/tenantLinks";
 import { useTranslation } from "react-i18next";
 import { useRestaurantSettings, parsedHours } from "@/hooks/useRestaurantSettings";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { isClosedHours, splitCity, showExtraLocations, footerCopyright } from "./ContactFooter.logic";
 
 function LocationMapCard({ loc, restaurantName }: { loc: RestaurantLocation; restaurantName: string }) {
@@ -84,9 +84,10 @@ const ContactFooter = () => {
   const [extraLocations, setExtraLocations] = useState<RestaurantLocation[]>([]);
 
   useEffect(() => {
-    const rid = getTenantId();
-    if (!rid) return;
-    void loadLocations(rid).then(setExtraLocations);
+    void resolveTenantId().then((rid) => {
+      if (!rid) return;
+      void loadLocations(rid).then(setExtraLocations);
+    });
   }, []);
 
   // Defer Maps iframe until the contact section is in viewport (saves initial JS/CSS).

@@ -137,21 +137,26 @@ export function clearTenantCache() {
 
 // The tenant cache is a single module-level slot backed by localStorage, shared
 // by every site a browser visits. Without this check, a stale tenant from a
-// previously visited restaurant (e.g. still cached from a ?r=<slug> test link
-// or an admin session) gets silently reused on a different restaurant's page,
-// because callers only re-resolve via loadTenant() when the cache is *empty*,
-// not when it's simply wrong for the current URL.
-// Only the explicit ?r=<slug> param is checked here — it's the one lookup mode
-// that unambiguously names "this specific tenant's page" (per getTenantLookup's
-// own comment, it's only ever set by the admin's "Zur Webseite" link). Subdomain
-// and custom-domain hostnames aren't cross-checked because the admin dashboard's
-// own domain can't be reliably told apart from them here, and we don't want to
-// risk invalidating a tenant the admin dashboard deliberately selected.
+// previously visited restaurant (e.g. still cached from a ?r=<slug> test link,
+// a customer subdomain, or an admin session) gets silently reused on a
+// different restaurant's page, because callers only re-resolve via
+// loadTenant() when the cache is *empty*, not when it's simply wrong for the
+// current URL.
+// The admin dashboard lives at the fixed path /admin (see App.tsx's route
+// table) and manages its own tenant selection explicitly via setTenantCache()
+// (AdminDashboard's selectRestaurant/preview flow — the only two callers of
+// setTenantCache in the app) — its hostname doesn't necessarily match any
+// customer's slug, so it's exempted rather than cross-checked here.
+// Everywhere else, a "slug" lookup (?r=<slug> or a customer subdomain) must
+// match the cached tenant. Custom-domain lookups aren't cross-checked — the
+// Tenant record doesn't carry the resolved domain, so there's nothing cheap
+// to compare synchronously here.
 function isCachedTenantValid(): boolean {
   if (!cachedTenant) return false;
-  const qSlug = new URLSearchParams(window.location.search).get("r");
-  if (!qSlug) return true;
-  return cachedTenant.slug === qSlug.trim().toLowerCase();
+  if (window.location.pathname.startsWith("/admin")) return true;
+  const lookup = getTenantLookup();
+  if (!lookup || lookup.type !== "slug") return true;
+  return cachedTenant.slug === lookup.value;
 }
 
 export function getTenantId(): string | null {

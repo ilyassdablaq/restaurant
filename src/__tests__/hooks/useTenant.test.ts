@@ -122,9 +122,18 @@ describe("getTenantId — stale cross-site cache guard", () => {
     expect(getTenantId()).toBe("restaurant-a-id");
   });
 
-  it("trusts the cache when there is no ?r= param (e.g. the admin dashboard)", () => {
+  it("trusts the cache when there is no ?r= param", () => {
+    setTenantCache({ id: "id-1", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/");
+    expect(getTenantId()).toBe("id-1");
+  });
+
+  it("trusts the cache on /admin even if a stray ?r= param names a different restaurant", () => {
+    // AdminDashboard's selectRestaurant()/preview flow is the only place that
+    // calls setTenantCache(), and it always runs on /admin — that explicit
+    // selection must win regardless of the URL's own slug signal.
     setTenantCache({ id: "admin-selected-id", slug: "cuccineta", name: "Cuccineta" });
-    window.history.pushState({}, "", "/admin");
+    window.history.pushState({}, "", "/admin?r=some-other-restaurant");
     expect(getTenantId()).toBe("admin-selected-id");
   });
 });

@@ -8,7 +8,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { MarqueeBand } from "@/components/MarqueeBand";
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import MenuSection from "../MenuSection";
 import GallerySection from "../GallerySection";
@@ -448,7 +448,7 @@ const CafeLocations = () => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   if (locations.length < 2 || s.locationsVisible === "false") return null;
@@ -744,7 +744,7 @@ export const CafeLayout = ({ demo = false }: { demo?: boolean }) => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   const sectionOrder = getCafeSectionOrder(s.sectionOrder);

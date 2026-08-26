@@ -17,7 +17,7 @@ import { RestaurantSeo } from "@/components/RestaurantSeo";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
 import TestimonialsSection, { type TestimonialVariant } from "@/components/TestimonialsSection";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 
 import { RESTAURANT_SECTIONS, getSectionOrder } from "./RestaurantLayout.logic";
 
@@ -33,7 +33,7 @@ export function RestaurantLayout({ demo = false }: { demo?: boolean }) {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   return (

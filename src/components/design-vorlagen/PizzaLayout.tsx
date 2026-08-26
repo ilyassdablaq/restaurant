@@ -8,7 +8,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { defaultMenuData, defaultCafeMenuData, type MenuVariant } from "@/config/restaurant";
 import { parseVariants } from "@/lib/menuVariants";
@@ -1038,29 +1038,30 @@ const PizzaTestimonials = () => {
     if (demo) { setReviews(DEMO_REVIEWS); return; }
     if (!hasSupabaseConfig || !supabase) { setReviews([]); return; }
 
-    const restaurantId = getTenantId();
-
     // Load published IDs for this restaurant, then fetch only those ratings
-    supabase
-      .from("restaurant_settings")
-      .select("value")
-      .eq("key", "publishedRatingIds")
-      .eq("restaurant_id", restaurantId)
-      .maybeSingle()
-      .then(async ({ data }) => {
-        let ids: number[] = [];
-        try { ids = data?.value ? JSON.parse(data.value) : []; } catch { ids = []; }
-        if (!ids.length) { setReviews([]); return; }
+    resolveTenantId().then(async (restaurantId) => {
+      if (!restaurantId) { setReviews([]); return; }
 
-        const { data: rows } = await supabase!
-          .from("ratings")
-          .select("id, stars_overall, comment, created_at")
-          .in("id", ids)
-          .not("comment", "is", null)
-          .order("created_at", { ascending: false })
-          .limit(4);
-        setReviews((rows ?? []).filter(r => r.comment));
-      });
+      const { data } = await supabase!
+        .from("restaurant_settings")
+        .select("value")
+        .eq("key", "publishedRatingIds")
+        .eq("restaurant_id", restaurantId)
+        .maybeSingle();
+
+      let ids: number[] = [];
+      try { ids = data?.value ? JSON.parse(data.value) : []; } catch { ids = []; }
+      if (!ids.length) { setReviews([]); return; }
+
+      const { data: rows } = await supabase!
+        .from("ratings")
+        .select("id, stars_overall, comment, created_at")
+        .in("id", ids)
+        .not("comment", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(4);
+      setReviews((rows ?? []).filter(r => r.comment));
+    });
   }, [demo]);
 
   if (s.reviewsVisible === "false" || !reviews.length) return null;
@@ -1299,7 +1300,7 @@ const PizzaLocations = () => {
 
   useEffect(() => {
     if (demo) return; // no locations in demo mode
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   if (locations.length < 2 || s.locationsVisible === "false") return null;
@@ -1637,7 +1638,7 @@ export function PizzaLayout({ demo = false }: { demo?: boolean }) {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   const sectionOrder = getPizzaSectionOrder(s.sectionOrder);

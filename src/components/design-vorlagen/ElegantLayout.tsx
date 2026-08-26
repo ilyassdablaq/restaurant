@@ -902,7 +902,7 @@ const ElegantLocations = () => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   if (locations.length < 2 || s.locationsVisible === "false") return null;
@@ -1180,7 +1180,7 @@ export const ElegantLayout = ({ demo = false }: { demo?: boolean }) => {
 
   useEffect(() => {
     if (demo) return;
-    loadLocations(getTenantId()).then(setLocations);
+    resolveTenantId().then(loadLocations).then(setLocations);
   }, [demo]);
 
   const sectionOrder = getElegantSectionOrder(s.sectionOrder);
