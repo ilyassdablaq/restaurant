@@ -9,7 +9,7 @@ import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/use
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
 import { getTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
-import { defaultMenuData, ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
+import { ALL_MENU_TAGS, type MenuTag } from "@/config/restaurant";
 import { parseVariants } from "@/lib/menuVariants";
 import { useDoenerColors, DEMO_MENU, type MenuItem, type MenuCategory } from "./DoenerLayout.logic";
 import CareerSection from "../CareerSection";
@@ -411,9 +411,10 @@ const DoenerMenu = () => {
     if (demo) { setMenuData(DEMO_MENU); setActiveTab(DEMO_MENU[0]?.id ?? ""); return; }
     const rid = getTenantId();
     fetchMenuData(rid).then((data) => {
-      const d = data ?? (defaultMenuData as MenuCategory[]);
-      setMenuData(d);
-      setActiveTab(d[0]?.id ?? "");
+      if (data && data.length > 0) {
+        setMenuData(data);
+        setActiveTab(data[0]?.id ?? "");
+      }
     });
   }, [demo]);
 

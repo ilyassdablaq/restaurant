@@ -110,11 +110,11 @@ export async function loadTenant(): Promise<Tenant | null> {
 }
 
 export function useTenant(): Tenant | null {
-  const [tenant, setTenant] = useState<Tenant | null>(cachedTenant);
+  const [tenant, setTenant] = useState<Tenant | null>(isCachedTenantValid() ? cachedTenant : null);
 
   useEffect(() => {
     tenantListeners.add(setTenant);
-    if (!cachedTenant) {
+    if (!isCachedTenantValid()) {
       void loadTenant().then(setTenant);
     }
     return () => { tenantListeners.delete(setTenant); };
@@ -135,6 +135,25 @@ export function clearTenantCache() {
   tenantListeners.forEach((fn) => fn(null));
 }
 
+// The tenant cache is a single module-level slot backed by localStorage, shared
+// by every site a browser visits. Without this check, a stale tenant from a
+// previously visited restaurant (e.g. still cached from a ?r=<slug> test link
+// or an admin session) gets silently reused on a different restaurant's page,
+// because callers only re-resolve via loadTenant() when the cache is *empty*,
+// not when it's simply wrong for the current URL.
+// Only the explicit ?r=<slug> param is checked here — it's the one lookup mode
+// that unambiguously names "this specific tenant's page" (per getTenantLookup's
+// own comment, it's only ever set by the admin's "Zur Webseite" link). Subdomain
+// and custom-domain hostnames aren't cross-checked because the admin dashboard's
+// own domain can't be reliably told apart from them here, and we don't want to
+// risk invalidating a tenant the admin dashboard deliberately selected.
+function isCachedTenantValid(): boolean {
+  if (!cachedTenant) return false;
+  const qSlug = new URLSearchParams(window.location.search).get("r");
+  if (!qSlug) return true;
+  return cachedTenant.slug === qSlug.trim().toLowerCase();
+}
+
 export function getTenantId(): string | null {
-  return cachedTenant?.id ?? null;
+  return isCachedTenantValid() ? (cachedTenant?.id ?? null) : null;
 }

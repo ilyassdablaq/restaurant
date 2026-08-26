@@ -9,6 +9,7 @@ import { defaultMenuData, defaultCafeMenuData, type MenuTag, type MenuVariant } 
 import { parseVariants } from "@/lib/menuVariants";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
+import { getTenantId } from "@/hooks/useTenant";
 import { resolveVisibleTags, resolveActiveCategory, resolveLegendTags } from "./MenuSection.logic";
 
 type MenuItem = {
@@ -25,12 +26,13 @@ type MenuCategory = {
   items: MenuItem[];
 };
 
-async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
-  if (!hasSupabaseConfig || !supabase) return null;
+async function fetchMenuFromSupabase(restaurantId: string | null): Promise<MenuCategory[] | null> {
+  if (!hasSupabaseConfig || !supabase || !restaurantId) return null;
 
   const { data: categories, error: catErr } = await supabase
     .from("menu_categories")
     .select("id, label, sort_order")
+    .eq("restaurant_id", restaurantId)
     .order("sort_order", { ascending: true });
 
   if (catErr || !categories?.length) return null;
@@ -38,6 +40,7 @@ async function fetchMenuFromSupabase(): Promise<MenuCategory[] | null> {
   const { data: items, error: itemErr } = await supabase
     .from("menu_items")
     .select("category_id, name, description, price, tags, variants, sort_order")
+    .eq("restaurant_id", restaurantId)
     .eq("active", true)
     .order("sort_order", { ascending: true });
 
@@ -105,7 +108,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
       setActive(fallback[0]?.id ?? "");
       return;
     }
-    fetchMenuFromSupabase().then((data) => {
+    fetchMenuFromSupabase(getTenantId()).then((data) => {
       if (data && data.length > 0) {
         setMenuData(data);
         setActive(data[0].id);

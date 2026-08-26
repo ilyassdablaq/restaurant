@@ -512,14 +512,14 @@ const ElegantAbout = () => {
 type MenuItem = { name: string; description: string; price: string; tags?: string[]; variants?: MenuVariant[] };
 type MenuCategory = { id: string; label: string; items: MenuItem[] };
 
-async function fetchMenuData(): Promise<MenuCategory[] | null> {
-  if (!hasSupabaseConfig || !supabase) return null;
+async function fetchMenuData(restaurantId: string | null): Promise<MenuCategory[] | null> {
+  if (!hasSupabaseConfig || !supabase || !restaurantId) return null;
   const { data: cats, error: catErr } = await supabase
-    .from("menu_categories").select("id, label, sort_order").order("sort_order", { ascending: true });
+    .from("menu_categories").select("id, label, sort_order").eq("restaurant_id", restaurantId).order("sort_order", { ascending: true });
   if (catErr || !cats?.length) return null;
   const { data: items, error: itemErr } = await supabase
     .from("menu_items").select("category_id, name, description, price, tags, variants, sort_order")
-    .eq("active", true).order("sort_order", { ascending: true });
+    .eq("restaurant_id", restaurantId).eq("active", true).order("sort_order", { ascending: true });
   if (itemErr || !items) return null;
   return cats.map((cat) => ({
     id: cat.id, label: cat.label,
@@ -539,7 +539,7 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
   const GOLD = "hsl(var(--accent))";
 
   useEffect(() => {
-    fetchMenuData().then((d) => {
+    fetchMenuData(getTenantId()).then((d) => {
       if (d?.length) { setMenuData(d); setActive(d[0].id); }
     });
   }, []);

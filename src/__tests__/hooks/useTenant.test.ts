@@ -1,5 +1,5 @@
-﻿import { describe, it, expect } from "vitest";
-import { getTenantLookup } from "@/hooks/useTenant";
+﻿import { describe, it, expect, afterEach } from "vitest";
+import { getTenantLookup, getTenantId, setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 
 describe("getTenantLookup", () => {
   // ── Query-Parameter ?r= ────────────────────────────────────
@@ -90,5 +90,35 @@ describe("getTenantLookup", () => {
   it("prefers ?r= query param over custom domain", () => {
     const result = getTenantLookup("cuccineta.de", "?r=override");
     expect(result).toEqual({ type: "slug", value: "override" });
+  });
+});
+
+// A browser that has visited restaurant A's ?r= link keeps A cached (module
+// state + localStorage). Visiting restaurant B's ?r= link afterwards, in the
+// same browser, must not silently keep serving A's data just because a cache
+// entry exists — getTenantId() has to notice the slug mismatch and refuse it,
+// so callers fall back to re-resolving via loadTenant() instead.
+describe("getTenantId — stale cross-site cache guard", () => {
+  afterEach(() => {
+    clearTenantCache();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("returns null when the cached tenant's slug doesn't match the current ?r= param", () => {
+    setTenantCache({ id: "restaurant-a-id", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/?r=neues-restaurant");
+    expect(getTenantId()).toBeNull();
+  });
+
+  it("returns the cached id when it matches the current ?r= param", () => {
+    setTenantCache({ id: "restaurant-a-id", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/?r=cuccineta");
+    expect(getTenantId()).toBe("restaurant-a-id");
+  });
+
+  it("trusts the cache when there is no ?r= param (e.g. the admin dashboard)", () => {
+    setTenantCache({ id: "admin-selected-id", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/admin");
+    expect(getTenantId()).toBe("admin-selected-id");
   });
 });

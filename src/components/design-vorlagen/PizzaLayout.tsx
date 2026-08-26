@@ -639,16 +639,18 @@ const FOOD_IMGS = [
   "https://images.unsplash.com/photo-1594007654729-407eedc4be65?w=600&q=80&auto=format&fit=crop",
 ];
 
-async function fetchPizzaMenu(): Promise<PizzaMenuCategory[] | null> {
-  if (!hasSupabaseConfig || !supabase) return null;
+async function fetchPizzaMenu(restaurantId: string | null): Promise<PizzaMenuCategory[] | null> {
+  if (!hasSupabaseConfig || !supabase || !restaurantId) return null;
   const { data: cats, error: catErr } = await supabase
     .from("menu_categories")
     .select("id, label, sort_order")
+    .eq("restaurant_id", restaurantId)
     .order("sort_order", { ascending: true });
   if (catErr || !cats?.length) return null;
   const { data: items, error: itemErr } = await supabase
     .from("menu_items")
     .select("category_id, name, description, price, tags, variants, sort_order")
+    .eq("restaurant_id", restaurantId)
     .eq("active", true)
     .order("sort_order", { ascending: true });
   if (itemErr || !items) return null;
@@ -692,7 +694,7 @@ const PizzaMenuCarousel = () => {
       setOffset(0);
       return;
     }
-    fetchPizzaMenu().then((data) => {
+    fetchPizzaMenu(getTenantId()).then((data) => {
       if (data && data.length > 0) {
         setCategories(data);
         setActiveTab(0);
