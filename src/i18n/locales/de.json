@@ -307,6 +307,8 @@
     "menu_name_placeholder": "z.B. Margherita",
     "menu_desc_label": "Beschreibung *",
     "menu_desc_placeholder": "Zutaten / Beschreibung",
+    "menu_image_label": "Gericht-Bild",
+    "menu_image_hint": "(optional — wird in Asia & Bazaar-Vorlage angezeigt)",
     "menu_price_label": "Preis (z.B. 12,90) *",
     "menu_price_placeholder": "12,90",
     "menu_order_label": "Reihenfolge",

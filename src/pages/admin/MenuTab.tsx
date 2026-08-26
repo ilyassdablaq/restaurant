@@ -312,7 +312,7 @@ function ItemForm({
       {/* Bild-Upload */}
       <div>
         <label className="mb-2 block text-xs font-medium text-warm-dark/70">
-          Gericht-Bild <span className="text-warm-dark/40 font-normal">(optional — wird in Asia & Bazaar-Vorlage angezeigt)</span>
+          {t("admin.menu_image_label")} <span className="text-warm-dark/40 font-normal">{t("admin.menu_image_hint")}</span>
         </label>
         <div className="flex items-start gap-3">
           {/* Preview */}

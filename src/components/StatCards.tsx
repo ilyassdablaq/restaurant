@@ -1,4 +1,6 @@
+import { useTranslation } from "react-i18next";
 import type { RestaurantSettings } from "@/hooks/useRestaurantSettings";
+import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import {
   buildStats,
   statShapeOrDefault,
@@ -54,10 +56,15 @@ type Props = {
 };
 
 export function StatCards({ s, accentColor, gap = "2rem", className }: Props) {
+  const { i18n } = useTranslation();
+  const { translations } = useTranslations();
+  const lang = i18n.language.split("-")[0] as SupportedLang;
+  const trLabel = (key: string) => getTranslation(translations, "about", "about", key, lang);
+
   const stats: Stat[] = buildStats([
-    { value: s.stat1Value, label: s.stat1Label },
-    { value: s.stat2Value, label: s.stat2Label },
-    { value: s.stat3Value, label: s.stat3Label },
+    { value: s.stat1Value, label: trLabel("stat1_label") || s.stat1Label },
+    { value: s.stat2Value, label: trLabel("stat2_label") || s.stat2Label },
+    { value: s.stat3Value, label: trLabel("stat3_label") || s.stat3Label },
   ]);
 
   if (stats.length === 0) return null;

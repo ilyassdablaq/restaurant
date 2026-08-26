@@ -262,6 +262,8 @@
     "menu_name_placeholder": "p. ej. Margherita",
     "menu_desc_label": "Descripción *",
     "menu_desc_placeholder": "Ingredientes / descripción",
+    "menu_image_label": "Imagen del plato",
+    "menu_image_hint": "(opcional — se muestra en la plantilla Asia y Bazaar)",
     "menu_price_label": "Precio (p. ej. 12,90) *",
     "menu_price_placeholder": "12,90",
     "menu_order_label": "Orden",

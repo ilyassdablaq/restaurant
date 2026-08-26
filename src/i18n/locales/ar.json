@@ -262,6 +262,8 @@
     "menu_name_placeholder": "مثل: مارغريتا",
     "menu_desc_label": "الوصف *",
     "menu_desc_placeholder": "المكونات / الوصف",
+    "menu_image_label": "صورة الطبق",
+    "menu_image_hint": "(اختياري — يظهر في قالب آسيا وبازار)",
     "menu_price_label": "السعر *",
     "menu_price_placeholder": "12.90",
     "menu_order_label": "ترتيب العرض",

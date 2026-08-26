@@ -6,12 +6,23 @@ import {
 } from "lucide-react";
 import { loadSettings, saveSettings, clearSettingsCache, type RestaurantSettings } from "@/hooks/useRestaurantSettings";
 import { useRestaurantLocations, SQL_LOCATIONS_SETUP, type LocationDraft, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
+import { loadTranslations, saveTranslations, SUPPORTED_LANGS, type SupportedLang } from "@/hooks/useTranslations";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 type FaqItem = { question: string; answer: string };
+
+// Stat label translations — the German label stays the plain settings field
+// (stat1Label etc., edited below); these hold overrides for the other languages
+// so the label actually changes when a visitor switches language.
+const STAT_LABEL_KEYS = ["stat1_label", "stat2_label", "stat3_label"] as const;
+type StatLabelTranslations = Record<SupportedLang, { stat1_label: string; stat2_label: string; stat3_label: string }>;
+const emptyStatLabelTr = (): StatLabelTranslations => {
+  const empty = { stat1_label: "", stat2_label: "", stat3_label: "" };
+  return { de: { ...empty }, en: { ...empty }, fr: { ...empty }, ar: { ...empty }, es: { ...empty }, it: { ...empty } };
+};
 
 // ── Template section definitions ──────────────────────────────────────────────
 const TEMPLATE_SECTIONS: Record<string, { key: string; label: string }[]> = {
@@ -568,16 +579,25 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
   const [isSaving, setIsSaving]       = useState(false);
   const [faqItems, setFaqItems]       = useState<FaqItem[]>([]);
   const [faqDirty, setFaqDirty]       = useState(false);
+  const [statTr, setStatTr]           = useState<StatLabelTranslations>(emptyStatLabelTr());
+  const [statTrLang, setStatTrLang]   = useState<SupportedLang>("en");
 
   // Load settings
   useEffect(() => {
     setIsLoading(true);
-    loadSettings(restaurantId).then((s) => {
+    Promise.all([loadSettings(restaurantId), loadTranslations(restaurantId)]).then(([s, tr]) => {
       setForm(s);
       try {
         const faq = JSON.parse(s.faqJson || "[]");
         if (Array.isArray(faq)) setFaqItems(faq);
       } catch { /* use default */ }
+      const filled = emptyStatLabelTr();
+      for (const lang of SUPPORTED_LANGS) {
+        for (const key of STAT_LABEL_KEYS) {
+          filled[lang][key] = tr[lang][`about:about:${key}`] ?? "";
+        }
+      }
+      setStatTr(filled);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -717,13 +737,65 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
             </div>
           ))}
         </div>
+
+        {/* Beschriftungen in anderen Sprachen — der deutsche Text oben bleibt
+            die Basis; hier wird nur die Übersetzung für andere Sprachen gepflegt. */}
+        <div className="mt-5 border-t border-warm-dark/10 pt-4">
+          <p className="mb-1 text-xs font-semibold text-warm-dark/60 uppercase tracking-wide">
+            {t("admin.section_stats_translations_title", { defaultValue: "Beschriftungen in anderen Sprachen" })}
+          </p>
+          <p className="mb-3 text-xs text-warm-dark/40">
+            {t("admin.section_stats_translations_desc", { defaultValue: "Leer lassen, um den deutschen Text zu verwenden." })}
+          </p>
+          <div className="mb-3 flex gap-1 overflow-x-auto scrollbar-none border-b border-warm-dark/10 pb-1">
+            {SUPPORTED_LANGS.filter((lng) => lng !== "de").map((lng) => (
+              <button
+                key={lng}
+                type="button"
+                onClick={() => setStatTrLang(lng)}
+                className={`shrink-0 px-3 py-1.5 text-xs font-medium rounded-t-sm transition-colors ${
+                  statTrLang === lng ? "bg-accent text-accent-foreground" : "text-warm-dark/50 hover:text-warm-dark"
+                }`}
+              >
+                {t(`admin.lang_${lng}`)}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {([
+              { key: "stat1_label" as const, lk: "stat1Label" as const, label: "Stat 1" },
+              { key: "stat2_label" as const, lk: "stat2Label" as const, label: "Stat 2" },
+              { key: "stat3_label" as const, lk: "stat3Label" as const, label: "Stat 3" },
+            ]).map(({ key, lk, label }) => (
+              <div key={key}>
+                <label className={labelCls}>{label}</label>
+                <input
+                  type="text"
+                  value={statTr[statTrLang][key]}
+                  placeholder={(form[lk] as string) || ""}
+                  onChange={(e) => setStatTr((prev) => ({ ...prev, [statTrLang]: { ...prev[statTrLang], [key]: e.target.value } }))}
+                  className={inputCls}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
         <button
           type="button"
           onClick={async () => {
             if (!form) return;
             setIsSaving(true);
             await saveSettings(form, restaurantId);
-              clearSettingsCache(restaurantId);
+            clearSettingsCache(restaurantId);
+            const trRows: Parameters<typeof saveTranslations>[0] = [];
+            for (const lang of SUPPORTED_LANGS) {
+              if (lang === "de") continue;
+              for (const key of STAT_LABEL_KEYS) {
+                trRows.push({ lang, section: "about", ref_id: "about", key, value: statTr[lang][key] });
+              }
+            }
+            await saveTranslations(trRows, restaurantId);
             setIsSaving(false);
             toast.success("Statistiken gespeichert");
           }}
