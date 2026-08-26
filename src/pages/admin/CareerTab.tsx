@@ -138,6 +138,11 @@ function JobForm({
 export function CareerTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [jobs, setJobs] = useState<CareerJob[]>([]);
+  // Which restaurant `jobs` was loaded for — see SettingsTab.tsx for why this
+  // matters: without it, switching restaurants leaves the previous
+  // restaurant's job list (with edit/delete buttons already wired to the
+  // *new* restaurantId) visible for the whole network round-trip.
+  const [jobsRestaurantId, setJobsRestaurantId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -164,6 +169,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
         byJob[String(job.id)] = jt;
       }
       setJobTranslations(byJob);
+      setJobsRestaurantId(restaurantId);
     } catch (e) {
       setError(`Ladefehler: ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -238,7 +244,7 @@ export function CareerTab({ restaurantId }: { restaurantId: string }) {
     void load();
   };
 
-  if (isLoading) return (
+  if (isLoading || jobsRestaurantId !== restaurantId) return (
     <div className="py-10 text-center text-warm-dark/50">
       <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent mb-3" />
       <p className="text-sm">{t("admin.loading")}</p>

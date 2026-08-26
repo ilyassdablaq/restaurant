@@ -161,6 +161,11 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [postsTr, setPostsTr] = useState<PostTranslations[]>([]);
   const [showSection, setShowSection] = useState(true);
+  // Which restaurant `posts` was loaded for — see SettingsTab.tsx for why
+  // this matters: without it, switching restaurants leaves the previous
+  // restaurant's posts (with add/edit/delete buttons already wired to the
+  // *new* restaurantId) visible for the whole network round-trip.
+  const [postsRestaurantId, setPostsRestaurantId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [editingIdx, setEditingIdx] = useState<number | "new" | null>(null);
@@ -189,6 +194,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
         return pt;
       });
       setPostsTr(restored);
+      setPostsRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -256,7 +262,7 @@ export function NewsTab({ restaurantId }: { restaurantId: string }) {
     await saveAll(posts, postsTr, next);
   };
 
-  if (isLoading) {
+  if (isLoading || postsRestaurantId !== restaurantId) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 size={24} className="animate-spin text-accent" />

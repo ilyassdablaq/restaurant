@@ -492,6 +492,13 @@ function AddGalleryCard({
 export function MediaTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
+  // Which restaurant `form`/images were loaded for — see SettingsTab.tsx for
+  // why this matters: without it, switching restaurants leaves the previous
+  // restaurant's form (and uploads, whose storage path bakes in whichever
+  // restaurantId is in scope at upload time) visible and editable for the
+  // whole network round-trip, so a save or upload fired in that window
+  // writes into the *new* restaurant's row/folder with the *old* one's data.
+  const [formRestaurantId, setFormRestaurantId] = useState<string | null>(null);
   const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
   const [heroImages, setHeroImages] = useState<HeroImage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -511,6 +518,7 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
       setForm(s);
       setGalleryImages(imgs);
       setHeroImages(heroImgs);
+      setFormRestaurantId(restaurantId);
       setIsLoading(false);
     }).catch(() => setIsLoading(false));
   }, [restaurantId]);
@@ -535,7 +543,7 @@ export function MediaTab({ restaurantId }: { restaurantId: string }) {
     );
   }
 
-  if (isLoading || !form) {
+  if (isLoading || !form || formRestaurantId !== restaurantId) {
     return <p className="py-10 text-center text-warm-dark/50">{t("admin.settings_loading")}</p>;
   }
 

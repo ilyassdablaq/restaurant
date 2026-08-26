@@ -575,6 +575,13 @@ function SectionOrderRow({
 export function ExtraTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm]               = useState<RestaurantSettings | null>(null);
+  // Which restaurant `form` was loaded for — see SettingsTab.tsx for why this
+  // matters: without it, switching restaurants leaves the previous
+  // restaurant's form visible and editable for the whole network round-trip,
+  // and saveField() below fires on every field change (not just an explicit
+  // Speichern click), so even a stray edit in that window writes the old
+  // restaurant's value into the new restaurant's row.
+  const [formRestaurantId, setFormRestaurantId] = useState<string | null>(null);
   const [isLoading, setIsLoading]     = useState(true);
   const [isSaving, setIsSaving]       = useState(false);
   const [faqItems, setFaqItems]       = useState<FaqItem[]>([]);
@@ -598,6 +605,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
         }
       }
       setStatTr(filled);
+      setFormRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -636,7 +644,7 @@ export function ExtraTab({ restaurantId }: { restaurantId: string }) {
     setFaqDirty(true);
   };
 
-  if (isLoading || !form) {
+  if (isLoading || !form || formRestaurantId !== restaurantId) {
     return (
       <div className="space-y-4">
         {[1, 2, 3, 4].map(i => (

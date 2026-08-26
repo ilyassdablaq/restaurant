@@ -129,6 +129,13 @@ export function SeoTab({
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // Which restaurant the fields below were loaded for — see SettingsTab.tsx
+  // for why this matters: switching restaurants leaves the previous
+  // restaurant's field values active until the async load below resolves,
+  // and this tab autosaves on a debounce, so a stray keystroke (or even a
+  // pending debounce from before the switch) in that window would save the
+  // old restaurant's values into the new restaurant's row.
+  const [fieldsRestaurantId, setFieldsRestaurantId] = useState<string | null>(null);
 
   // ── 1. Grundlegende SEO-Daten ──
   const [seoTitle, setSeoTitle] = useState("");
@@ -183,6 +190,7 @@ export function SeoTab({
       setSeoGeoDescription(s.seoGeoDescription);
       setContext({ name: s.name, template: s.template, phone: s.phone, hoursJson: s.hoursJson, heroDescription: s.heroDescription });
       skipNextAutoSave.current = true;
+      setFieldsRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -220,7 +228,7 @@ export function SeoTab({
   // Debounced autosave, mirrors PopupTab/DesignTab — a stray field left
   // unsaved is easy to lose otherwise since this tab has many fields.
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || fieldsRestaurantId !== restaurantId) return;
     if (skipNextAutoSave.current) {
       skipNextAutoSave.current = false;
       return;
@@ -249,7 +257,7 @@ export function SeoTab({
     }
   };
 
-  if (isLoading) {
+  if (isLoading || fieldsRestaurantId !== restaurantId) {
     return (
       <div className="space-y-6">
         {[...Array(3)].map((_, i) => (

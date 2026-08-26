@@ -36,6 +36,11 @@ const lieferungTable = () => (supabase as unknown as { from(t: string): Lieferun
 export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
+  // Which restaurant `form` was loaded for — see SettingsTab.tsx for why this
+  // matters: this tab has no explicit save button, every change autosaves,
+  // so a stray edit between a restaurant switch and this load resolving
+  // would otherwise save the previous restaurant's values into the new one.
+  const [formRestaurantId, setFormRestaurantId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const [orders, setOrders] = useState<DeliveryOrderRow[]>([]);
@@ -51,6 +56,7 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
     loadSettings(restaurantId).then((s) => {
       skipAutoSave.current = true;
       setForm(s);
+      setFormRestaurantId(restaurantId);
       setIsLoading(false);
     });
     void loadOrders();
@@ -62,7 +68,7 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
   // button — every change persists on its own, debounced so typing in the
   // notes/provider fields results in a single write per pause.
   useEffect(() => {
-    if (!form) return;
+    if (!form || formRestaurantId !== restaurantId) return;
     if (skipAutoSave.current) { skipAutoSave.current = false; return; }
     const timer = setTimeout(() => {
       void saveSettings(form, restaurantId).then((err) => {
@@ -117,7 +123,7 @@ export function DeliveryTab({ restaurantId }: { restaurantId: string }) {
     toast.success(t("admin.delivery_order_deleted", { defaultValue: "Bestellung gelöscht." }));
   };
 
-  if (isLoading || !form) {
+  if (isLoading || !form || formRestaurantId !== restaurantId) {
     return (
       <div className="space-y-6">
         {[...Array(3)].map((_, i) => (

@@ -239,6 +239,15 @@ function CustomDomainSection({ restaurantId, plan, onNavigateToBilling }: { rest
 export function SettingsTab({ restaurantId, plan, onNavigateToBilling }: { restaurantId: string; plan?: "free" | "pro" | null; onNavigateToBilling?: () => void }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
+  // Which restaurant `form` was loaded for — a super admin switching between
+  // restaurants changes the `restaurantId` prop well before the async load
+  // below resolves; without this, the previous restaurant's form (and its
+  // "Speichern" button, already wired to the *new* restaurantId) stays fully
+  // visible and editable for the whole network round-trip, so a save fired
+  // in that window silently overwrites the new restaurant with the old one's
+  // data. Comparing against the current prop on every render closes that gap
+  // immediately, without waiting for the effect to run.
+  const [formRestaurantId, setFormRestaurantId] = useState<string | null>(null);
   const [hours, setHours] = useState<HourRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -280,6 +289,7 @@ export function SettingsTab({ restaurantId, plan, onNavigateToBilling }: { resta
         }
       }
       setAboutTr(filled);
+      setFormRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -350,7 +360,7 @@ export function SettingsTab({ restaurantId, plan, onNavigateToBilling }: { resta
     }
   };
 
-  if (isLoading || !form) return (
+  if (isLoading || !form || formRestaurantId !== restaurantId) return (
     <div className="space-y-6">
       {[...Array(4)].map((_, i) => (
         <div key={i} className="rounded-lg border border-warm-dark/10 bg-white p-6 shadow-sm space-y-4">

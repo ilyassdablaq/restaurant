@@ -71,6 +71,11 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   const { t } = useTranslation();
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [savedSettings, setSavedSettings] = useState<RestaurantSettings | null>(null);
+  // Which restaurant `form` was loaded for — see SettingsTab.tsx for why this
+  // matters: this tab autosaves 1.5s after any edit, so a stray edit between
+  // a restaurant switch and this load resolving would otherwise save the
+  // previous restaurant's design settings into the new restaurant's row.
+  const [formRestaurantId, setFormRestaurantId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -95,6 +100,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
         setForm(s);
         setSavedSettings(s);
       }
+      setFormRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -102,7 +108,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
   // Auto-save: debounce 1.5s after form changes to save without user clicking
   // "Speichern". This prevents data loss if the user navigates away.
   useEffect(() => {
-    if (!form || !savedSettings || form === savedSettings) return;
+    if (!form || !savedSettings || form === savedSettings || formRestaurantId !== restaurantId) return;
 
     if (autoSaveTimeoutRef.current) clearTimeout(autoSaveTimeoutRef.current);
 
@@ -181,7 +187,7 @@ export function DesignTab({ restaurantId }: { restaurantId: string }) {
     }
   };
 
-  if (isLoading || !form) {
+  if (isLoading || !form || formRestaurantId !== restaurantId) {
     return (
       <div className="space-y-6">
         {[...Array(3)].map((_, i) => (

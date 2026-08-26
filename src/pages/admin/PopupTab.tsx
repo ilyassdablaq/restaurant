@@ -168,6 +168,11 @@ export function PopupTab({ restaurantId }: { restaurantId: string }) {
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // Which restaurant the fields above were loaded for — see SettingsTab.tsx
+  // for why this matters: this tab autosaves on a debounce, so a stray edit
+  // between a restaurant switch and this load resolving would otherwise save
+  // the previous restaurant's values into the new restaurant's row.
+  const [fieldsRestaurantId, setFieldsRestaurantId] = useState<string | null>(null);
   const autoSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const skipNextAutoSave = useRef(true);
 
@@ -189,6 +194,7 @@ export function PopupTab({ restaurantId }: { restaurantId: string }) {
       setFacebookUrl(s.facebookUrl);
       setWhatsappUrl(s.whatsappUrl);
       skipNextAutoSave.current = true;
+      setFieldsRestaurantId(restaurantId);
       setIsLoading(false);
     });
   }, [restaurantId]);
@@ -219,7 +225,7 @@ export function PopupTab({ restaurantId }: { restaurantId: string }) {
   // flipping the toggle first), so this mirrors DesignTab's autosave and
   // avoids ending up with popupVisible=true but stale/empty content.
   useEffect(() => {
-    if (isLoading) return;
+    if (isLoading || fieldsRestaurantId !== restaurantId) return;
     if (skipNextAutoSave.current) {
       skipNextAutoSave.current = false;
       return;
@@ -257,7 +263,7 @@ export function PopupTab({ restaurantId }: { restaurantId: string }) {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || fieldsRestaurantId !== restaurantId) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 size={24} className="animate-spin text-accent" />
