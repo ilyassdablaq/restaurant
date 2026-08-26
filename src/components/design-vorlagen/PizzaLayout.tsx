@@ -8,7 +8,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId } from "@/hooks/useTenant";
+import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { defaultMenuData, defaultCafeMenuData, type MenuVariant } from "@/config/restaurant";
 import { parseVariants } from "@/lib/menuVariants";
@@ -694,7 +694,7 @@ const PizzaMenuCarousel = () => {
       setOffset(0);
       return;
     }
-    fetchPizzaMenu(getTenantId()).then((data) => {
+    resolveTenantId().then(fetchPizzaMenu).then((data) => {
       if (data && data.length > 0) {
         setCategories(data);
         setActiveTab(0);

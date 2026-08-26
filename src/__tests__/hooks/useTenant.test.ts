@@ -1,5 +1,11 @@
-﻿import { describe, it, expect, afterEach } from "vitest";
-import { getTenantLookup, getTenantId, setTenantCache, clearTenantCache } from "@/hooks/useTenant";
+﻿import { describe, it, expect, afterEach, vi } from "vitest";
+
+vi.mock("@/integrations/client", () => ({
+  supabase: null,
+  hasSupabaseConfig: false,
+}));
+
+import { getTenantLookup, getTenantId, resolveTenantId, setTenantCache, clearTenantCache } from "@/hooks/useTenant";
 
 describe("getTenantLookup", () => {
   // ── Query-Parameter ?r= ────────────────────────────────────
@@ -120,5 +126,32 @@ describe("getTenantId — stale cross-site cache guard", () => {
     setTenantCache({ id: "admin-selected-id", slug: "cuccineta", name: "Cuccineta" });
     window.history.pushState({}, "", "/admin");
     expect(getTenantId()).toBe("admin-selected-id");
+  });
+});
+
+// A one-shot fetch-on-mount effect (menu, locations, ...) that reads only
+// getTenantId() has no way to retry once a stale cache gets invalidated and
+// re-resolved — it already ran with null and won't re-render for it. Every
+// such effect must go through resolveTenantId() instead, which awaits a fresh
+// loadTenant() when the cache is empty/stale rather than giving up.
+describe("resolveTenantId", () => {
+  afterEach(() => {
+    clearTenantCache();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("resolves immediately from a valid cache without hitting the network", async () => {
+    setTenantCache({ id: "id-1", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/?r=cuccineta");
+    await expect(resolveTenantId()).resolves.toBe("id-1");
+  });
+
+  it("does not resolve a stale cache from a different ?r= slug", async () => {
+    setTenantCache({ id: "restaurant-a-id", slug: "cuccineta", name: "Cuccineta" });
+    window.history.pushState({}, "", "/?r=neues-restaurant");
+    // hasSupabaseConfig is mocked false above, so the loadTenant() fallback
+    // can't actually re-resolve — it resolves to null. The point being locked
+    // in here is that the stale id is never returned.
+    await expect(resolveTenantId()).resolves.toBeNull();
   });
 });

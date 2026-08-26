@@ -10,7 +10,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId } from "@/hooks/useTenant";
+import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { useElegantColors } from "./ElegantLayout.logic";
 import { reservationSchema } from "@/lib/schemas";
@@ -539,7 +539,7 @@ const ElegantMenu = ({ currency = "€" }: { currency?: string }) => {
   const GOLD = "hsl(var(--accent))";
 
   useEffect(() => {
-    fetchMenuData(getTenantId()).then((d) => {
+    resolveTenantId().then(fetchMenuData).then((d) => {
       if (d?.length) { setMenuData(d); setActive(d[0].id); }
     });
   }, []);

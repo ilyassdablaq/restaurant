@@ -9,7 +9,7 @@ import { defaultMenuData, defaultCafeMenuData, type MenuTag, type MenuVariant } 
 import { parseVariants } from "@/lib/menuVariants";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { useRestaurantSettings, DemoModeContext } from "@/hooks/useRestaurantSettings";
-import { getTenantId } from "@/hooks/useTenant";
+import { resolveTenantId } from "@/hooks/useTenant";
 import { resolveVisibleTags, resolveActiveCategory, resolveLegendTags } from "./MenuSection.logic";
 
 type MenuItem = {
@@ -108,7 +108,7 @@ const MenuSection = ({ currency = "€" }: { currency?: string }) => {
       setActive(fallback[0]?.id ?? "");
       return;
     }
-    fetchMenuFromSupabase(getTenantId()).then((data) => {
+    resolveTenantId().then(fetchMenuFromSupabase).then((data) => {
       if (data && data.length > 0) {
         setMenuData(data);
         setActive(data[0].id);

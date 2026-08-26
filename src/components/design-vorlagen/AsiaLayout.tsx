@@ -7,7 +7,7 @@ import { useRestaurantSettings, parsedHours, DemoModeContext } from "@/hooks/use
 import { useHeroImages } from "@/hooks/useHeroImages";
 import { useTranslations, getTranslation, type SupportedLang } from "@/hooks/useTranslations";
 import { hasSupabaseConfig, supabase } from "@/integrations/client";
-import { getTenantId } from "@/hooks/useTenant";
+import { getTenantId, resolveTenantId } from "@/hooks/useTenant";
 import { loadLocations, type RestaurantLocation } from "@/hooks/useRestaurantLocations";
 import { ALL_MENU_TAGS, type MenuTag, type MenuVariant } from "@/config/restaurant";
 import { parseVariants } from "@/lib/menuVariants";
@@ -700,8 +700,7 @@ const AsiaMenu = () => {
 
   useEffect(() => {
     if (demo) { setMenuData(DEMO_MENU); setActiveTab(DEMO_MENU[0]?.id ?? ""); return; }
-    const rid = getTenantId();
-    fetchMenuData(rid).then((data) => {
+    resolveTenantId().then(fetchMenuData).then((data) => {
       if (data && data.length > 0) {
         setMenuData(data);
         setActiveTab(data[0]?.id ?? "");

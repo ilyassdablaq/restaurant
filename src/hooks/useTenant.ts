@@ -157,3 +157,16 @@ function isCachedTenantValid(): boolean {
 export function getTenantId(): string | null {
   return isCachedTenantValid() ? (cachedTenant?.id ?? null) : null;
 }
+
+// Like getTenantId(), but when the cache is empty or stale (e.g. right after
+// switching from another restaurant's ?r=<slug> in the same browser), this
+// resolves the current page's real tenant via loadTenant() instead of just
+// giving up — callers that fire a one-shot fetch on mount need this, since a
+// bare getTenantId() null has no way to make them retry once the tenant is
+// known.
+export async function resolveTenantId(): Promise<string | null> {
+  const id = getTenantId();
+  if (id) return id;
+  const t = await loadTenant();
+  return t?.id ?? null;
+}
